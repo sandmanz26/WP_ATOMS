@@ -1,0 +1,104 @@
+/* Drawer v5 — ATOM deep, A1–A4 (22 Dec 2026). No tinted callouts, no coloured left borders. */
+.ax .dz-body { gap: 16px; padding: 16px 32px 20px; }
+.ax .dz-sec + .dz-sec { padding-block-start: 16px; }
+.ax .dz-sec-head { margin-block-end: 8px; }
+.ax .ex-head { background: #fff; }
+.ax-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 4px; margin-block-start: 8px; }
+.ax-chips .ant-tag { margin: 0; font-size: 13px; line-height: 22px; }
+.ax-chips .ax-badges { margin-inline-start: 8px; }
+.ax-badges { display: inline-flex; gap: 12px; flex-wrap: wrap; }
+.ax-badges .ant-badge-status-text, .ax .ant-badge-status-text { font-size: 13px; }
+.ax-row { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ax-row .ant-tag { margin: 0; }
+.ax-small { font-size: 12px; line-height: 20px; }
+.ax-updated { font-size: 12px; }
+.ax-full { justify-self: start; padding: 0; height: auto; font-size: 13px; }
+.ax-ok { color: #52c41a; }
+.ax-err { color: #ff4d4f; }
+.ax-warn { color: #fa8c16; }
+.ax-noone.ant-avatar { background: #fff; color: rgba(0, 0, 0, 0.25); border: 1px dashed #d9d9d9; }
+
+/* Descriptions, tuned: label 12/20 secondary, value 14/22 semibold, tight rows */
+.ax-desc .ant-descriptions-item-label { font-size: 12px; line-height: 20px; color: rgba(0, 0, 0, 0.55); padding-bottom: 0 !important; }
+.ax-desc .ant-descriptions-item-content { font-weight: 600; font-size: 14px; line-height: 22px; min-width: 0; overflow-wrap: anywhere; }
+.ax-desc .ant-descriptions-item-content small { display: block; font-weight: 400; font-size: 12px; color: rgba(0, 0, 0, 0.45); }
+.ax-desc.ant-descriptions-small .ant-descriptions-row > td { padding-bottom: 8px; padding-inline-end: 16px; }
+.ax-clamp.ant-typography { margin: 0 !important; font-weight: 400; }
+.ax-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.ax-tags .ant-tag { margin: 0; font-weight: 400; }
+
+/* Avatar cycle grid: day = avatar, problem = Badge dot */
+.ax-grid { display: grid; gap: 2px; justify-content: start; }
+.ax-gr { display: grid; grid-template-columns: 64px repeat(7, var(--ax-cell, 34px)); align-items: center; border-radius: 6px; }
+.ax-gr.this { background: #f5f5f5; }
+.ax-gr.head span { font-size: 12px; line-height: 20px; color: rgba(0, 0, 0, 0.45); text-align: center; }
+.ax-gr.head span.now { color: #1677ff; font-weight: 600; }
+.ax-wk { font-size: 12px; color: rgba(0, 0, 0, 0.55); padding-inline-start: 4px; }
+.ax-c { display: flex; justify-content: center; align-items: center; height: var(--ax-cell, 34px); border-radius: 50%; }
+.ax-c.today { box-shadow: inset 0 0 0 1.5px #1677ff; }
+.ax-c.off i { width: 4px; height: 4px; border-radius: 50%; background: #d9d9d9; }
+.ax-c .ant-avatar-group .ant-avatar + .ant-avatar { margin-inline-start: -10px; }
+.ax-plist { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; }
+.ax-pane { display: grid; gap: 8px; }
+.ax-pane + .ax-pane { margin-block-start: 12px; padding-block-start: 12px; border-block-start: 1px dashed #f0f0f0; }
+
+/* Problem lines: icon + text + link, no box */
+.ax-issues { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 13px; }
+.ax-issues li { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; }
+.ax-issues a { white-space: nowrap; }
+
+/* A1 */
+.ax-a1 .ax-pane .ax-desc { margin-block-end: -4px; }
+.ax-bo { margin-block-start: 8px; }
+.ax-list .ant-list-item { padding-inline: 0 !important; }
+.ax-list .ant-list-item-meta-title { margin: 0 !important; font-size: 13px; }
+.ax-list .ant-list-item-meta-description { font-size: 12px; }
+
+/* A2 timeline */
+.ax-timeline.ant-timeline { margin-block-start: 4px; }
+.ax-timeline .ant-timeline-item { padding-bottom: 12px; }
+.ax-timeline .ant-timeline-item:last-child { padding-bottom: 0; }
+.ax-tl { display: grid; gap: 6px; font-size: 13px; }
+.ax-tl-h { display: flex; gap: 8px; align-items: baseline; }
+.ax-tl-h b { font-size: 14px; }
+.ax-now .ant-badge-status-dot { width: 10px; height: 10px; }
+.ax-now.ant-badge { line-height: 1; }
+
+/* A3 statistics */
+.ax-stats { display: grid; grid-template-columns: 1.25fr 1fr 1fr 1.15fr; gap: 16px; padding-block-end: 16px; border-block-end: 1px solid #f0f0f0; }
+.ax-stats .ant-statistic-title { font-size: 12px; margin-block-end: 2px; color: rgba(0, 0, 0, 0.55); }
+.ax-stats .ant-statistic-content { font-weight: 600; line-height: 26px; }
+.ax-stats .ant-statistic-content-suffix { font-size: 13px; font-weight: 400; color: rgba(0, 0, 0, 0.55); }
+.ax-stat-t { font-size: 12px; line-height: 20px; color: rgba(0, 0, 0, 0.55); margin-block-end: 2px; }
+.ax-stat-v { min-height: 26px; display: flex; align-items: center; }
+.ax-prog.ant-progress { margin: 0; width: 88px; }
+.ax-stats .ax-small { display: block; }
+.ax-stats.page { gap: 24px; }
+
+/* A4 list of days */
+.ax-weeks.ant-collapse > .ant-collapse-item > .ant-collapse-header { padding: 4px 0 !important; align-items: center; }
+.ax-weeks.ant-collapse .ant-collapse-content > .ant-collapse-content-box { padding: 0 0 4px 24px !important; }
+.ax-day.ant-list-item { display: grid !important; grid-template-columns: 64px 28px minmax(0, 1fr) auto auto; gap: 10px; padding: 4px 0 !important; justify-content: start; align-items: center; }
+.ax-day.off { grid-template-columns: 64px auto 1fr; }
+.ax-day .ant-tag { margin: 0; }
+.ax-day .ant-list-item-action { margin: 0 !important; }
+.ax-date { display: flex; gap: 4px; align-items: baseline; font-size: 13px; }
+.ax-who { display: flex; gap: 8px; align-items: baseline; min-width: 0; font-size: 13px; }
+.ax-who b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Pages: header and body share one width */
+.ax.dz-page > .dz-body, .ax.dz-page > .ex-head { max-width: 1040px; box-sizing: border-box; }
+.ax.dz-page > .dz-body { gap: 24px; }
+.ax.dz-page .ex-head { background: #fff; }
+/* Iteration 1 */
+.ax-inline { margin-inline-start: 12px; }
+.ax-date { white-space: nowrap; }
+.ax-day.ant-list-item { grid-template-columns: 76px 28px minmax(0, 1fr) auto auto; }
+.ax-day.off { grid-template-columns: 76px auto 1fr; }
+.ax-stats .ant-badge-status { display: flex; }
+.ax .ant-segmented-item-label .ant-badge { color: inherit; font-size: inherit; }
+/* Iteration 2 */
+.ax-desc .ant-descriptions-item-content { display: block !important; }
+.ax-desc .ant-descriptions-item-content small { display: block; }
+.ax-day.ant-list-item { grid-template-columns: 76px auto minmax(0, 1fr) auto auto; }
+.ax-day .ant-avatar-group { margin-inline-end: 2px; }

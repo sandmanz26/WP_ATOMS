@@ -1,16 +1,10 @@
-// MOVE-1975 — Leave listing. One row = one employee.
-//
-// Built on the listing chrome the rest of the app already uses (Invoice 2.0 /
-// Inspection): right-aligned toolbar, a Filter popover behind the funnel icon,
-// and a detached pagination card under the table. Nothing here is a new
-// pattern; the point is that Leave looks like every other listing.
+// MOVE-1975 — Leave listing. One row = one employee. Sizes and columns: UAT_SPEC.md /leave.
 
 import { useMemo, useState } from 'react'
-import { Typography, Button, Input, Select, DatePicker, Popover, Tag, Tooltip } from 'antd'
+import { Button, Tag, Tooltip } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
-import type { Dayjs } from 'dayjs'
 import dayjs from 'dayjs'
-import { FilterOutlined, SettingOutlined } from '@ant-design/icons'
+import relativeTime from 'dayjs/plugin/relativeTime'
 import {
   DEPARTMENTS,
   HIRING_COMPANIES,
@@ -22,45 +16,56 @@ import {
   type LeaveEmployee,
 } from './leaveData'
 import { listingBalance } from './leaveLogic'
-import DataTable from '../common/DataTable'
-import PaginationBar from './PaginationBar'
+import { FilterButton, ListPage, ListTable, ListToolbar, TwoLine, type DateRange } from '../uat'
+import FilterPanel, { MultiFilter } from '../employees/FilterPanel'
 import { WhatsNewBanner } from './WhatsNew'
 import type { AppPage } from '@/App'
 
-const { Text } = Typography
-const { RangePicker } = DatePicker
+dayjs.extend(relativeTime)
 
-/** "26 Aug 2026" — the format every other listing in the app prints. */
-const fmtDate = (iso: string) => dayjs(iso).format('DD MMM YYYY')
+/** MOVE-3494 biz req 2 row 6 — a null entitlement reads as a dash. */
+const balanceCell = (days: number | null) => (days === null ? '-' : `${days} ${days === 1 ? 'day' : 'days'}`)
 
-/**
- * "1 day ago". The other listings store this as a second hard-coded string,
- * which drifts from the date beside it; deriving it means the two cannot
- * disagree.
- */
-function agoLabel(iso: string, now: Dayjs): string {
-  const then = dayjs(iso)
-  const days = now.startOf('day').diff(then.startOf('day'), 'day')
-  if (days <= 0) return 'Today'
-  if (days === 1) return '1 day ago'
-  if (days < 30) return `${days} days ago`
-  const months = Math.floor(days / 30)
-  return months === 1 ? '1 month ago' : `${months} months ago`
-}
+const COLUMNS: ColumnsType<LeaveEmployee> = [
+  // Biz req 2 — alphabetical, and MOVE-3416 defines the name as given + family, so that is what sorts.
+  { title: 'Employee', width: 199, sorter: (a, b) => fullName(a).localeCompare(fullName(b)), render: (_, rec) => fullName(rec) },
+  {
+    title: 'Hiring Company',
+    width: 199,
+    // Biz req 1 — the most recently created contract shows; the rest hide behind "+n", with the
+    // full list on hover so nothing is lost. UAT has no sorter here; MOVE-1975 biz req 2 asks for one.
+    sorter: (a, b) => a.hiringCompanies[0].localeCompare(b.hiringCompanies[0]),
+    render: (_, rec) => {
+      const [first, ...rest] = rec.hiringCompanies
+      return (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          {first}
+          {rest.length > 0 && <Tooltip title={rest.join(', ')}><Tag>+{rest.length}</Tag></Tooltip>}
+        </div>
+      )
+    },
+  },
+  { title: 'Department', width: 199, dataIndex: 'department', sorter: (a, b) => a.department.localeCompare(b.department) },
+  // Biz req 2 / acceptance criteria — the two balance columns are the ones that deliberately do NOT
+  // sort. "AL Balance" is the driver or non-driver annual leave type, whichever the employee is
+  // actually eligible for, for the current year.
+  { title: 'AL Balance', width: 199, render: (_, rec) => balanceCell(listingBalance(rec, 'AL', dayjs().year())) },
+  { title: 'ML Balance', width: 199, render: (_, rec) => balanceCell(listingBalance(rec, 'ML', dayjs().year())) },
+  {
+    title: 'Last Updated On',
+    width: 165,
+    sorter: (a, b) => a.lastUpdatedOn.localeCompare(b.lastUpdatedOn),
+    render: (_, rec) => <TwoLine main={dayjs(rec.lastUpdatedOn).format('DD MMM YYYY')} sub={dayjs(rec.lastUpdatedOn).fromNow()} />,
+  },
+]
 
 export default function LeavePage({ onNavigate }: { onNavigate: (page: AppPage) => void }) {
   const [search, setSearch] = useState('')
-  const [filterOpen, setFilterOpen] = useState(false)
-  const [filterCompanies, setFilterCompanies] = useState<HiringCompany[]>([])
-  const [filterDepartments, setFilterDepartments] = useState<Department[]>([])
-  const [lastUpdatedRange, setLastUpdatedRange] = useState<[Dayjs, Dayjs] | null>(null)
-  const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(10)
+  const [companies, setCompanies] = useState<HiringCompany[]>([])
+  const [departments, setDepartments] = useState<Department[]>([])
+  const [updated, setUpdated] = useState<DateRange>(null)
 
-  // Fixed per render so every row's "x days ago" is measured from one instant.
-  const now = dayjs()
-
-  const filtered = useMemo(() => {
+  const rows = useMemo(() => {
     const q = search.trim().toLowerCase()
     return (
       LEAVE_EMPLOYEES
@@ -68,260 +73,40 @@ export default function LeavePage({ onNavigate }: { onNavigate: (page: AppPage) 
         // employees are in the dataset but never reach the table.
         .filter(isListedOnLeavePage)
         // Biz req 3 — the search bar is a full-text match on Employee alone.
-        .filter((e) => (q ? fullName(e).toLowerCase().includes(q) : true))
-        .filter((e) => (filterCompanies.length ? e.hiringCompanies.some((c) => filterCompanies.includes(c)) : true))
-        .filter((e) => (filterDepartments.length ? filterDepartments.includes(e.department) : true))
-        .filter((e) => {
-          if (!lastUpdatedRange) return true
-          const d = dayjs(e.lastUpdatedOn)
-          return (
-            d.isAfter(lastUpdatedRange[0].startOf('day')) && d.isBefore(lastUpdatedRange[1].endOf('day'))
-          )
-        })
+        .filter((e) => !q || fullName(e).toLowerCase().includes(q))
+        .filter((e) => !companies.length || e.hiringCompanies.some((c) => companies.includes(c)))
+        .filter((e) => !departments.length || departments.includes(e.department))
+        .filter((e) => !updated || ((!updated[0] || !dayjs(e.lastUpdatedOn).isBefore(updated[0], 'day')) && (!updated[1] || !dayjs(e.lastUpdatedOn).isAfter(updated[1], 'day'))))
         // Biz req 2 — default sort is last updated, newest first. AntD's own
         // sorters take over from here once a column header is clicked.
         .sort((a, b) => b.lastUpdatedOn.localeCompare(a.lastUpdatedOn))
     )
-  }, [search, filterCompanies, filterDepartments, lastUpdatedRange])
-
-  const paged = useMemo(() => {
-    const start = (page - 1) * pageSize
-    return filtered.slice(start, start + pageSize)
-  }, [filtered, page, pageSize])
-
-  /** MOVE-3494 biz req 2 row 6 — a null entitlement reads as a dash. */
-  const balanceCell = (days: number | null) =>
-    days === null ? (
-      <Text style={{ fontSize: 13, color: '#bfbfbf' }}>-</Text>
-    ) : (
-      <Text style={{ fontSize: 13 }}>
-        {days} <Text style={{ fontSize: 12, color: '#8c8c8c' }}>{days === 1 ? 'day' : 'days'}</Text>
-      </Text>
-    )
-
-  const columns: ColumnsType<LeaveEmployee> = [
-    {
-      title: 'Employee',
-      key: 'employee',
-      // Biz req 2 — alphabetical, and MOVE-3416 defines the name as given +
-      // family, so that is what sorts.
-      sorter: (a, b) => fullName(a).localeCompare(fullName(b)),
-      render: (_, rec) => <Text style={{ fontSize: 13, fontWeight: 500 }}>{fullName(rec)}</Text>,
-    },
-    {
-      title: 'Hiring Company',
-      key: 'hiringCompany',
-      // Biz req 1 — the most recently created contract shows; the rest hide
-      // behind "+n", with the full list on hover so nothing is lost.
-      sorter: (a, b) => a.hiringCompanies[0].localeCompare(b.hiringCompanies[0]),
-      render: (_, rec) => {
-        const [first, ...rest] = rec.hiringCompanies
-        return (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <Text style={{ fontSize: 13 }}>{first}</Text>
-            {rest.length > 0 && (
-              <Tooltip title={rest.join(', ')}>
-                <Tag style={{ fontSize: 11, margin: 0, cursor: 'default' }}>+{rest.length}</Tag>
-              </Tooltip>
-            )}
-          </div>
-        )
-      },
-      width: 210,
-    },
-    {
-      title: 'Department',
-      dataIndex: 'department',
-      sorter: (a, b) => a.department.localeCompare(b.department),
-      render: (v: string) => <Text style={{ fontSize: 13 }}>{v}</Text>,
-      width: 160,
-    },
-    {
-      // Biz req 2 / acceptance criteria — the two balance columns are the ones
-      // that deliberately do NOT sort.
-      title: 'AL Balance',
-      key: 'al',
-      // MOVE-1975 — "AL Balance" is the driver or non-driver annual leave type,
-      // whichever the employee is actually eligible for, for the current year.
-      render: (_, rec) => balanceCell(listingBalance(rec, 'AL', now.year())),
-      width: 120,
-    },
-    {
-      title: 'ML Balance',
-      key: 'ml',
-      render: (_, rec) => balanceCell(listingBalance(rec, 'ML', now.year())),
-      width: 120,
-    },
-    {
-      title: 'Last Updated On',
-      key: 'lastUpdatedOn',
-      sorter: (a, b) => a.lastUpdatedOn.localeCompare(b.lastUpdatedOn),
-      render: (_, rec) => (
-        <div>
-          <Text style={{ fontSize: 13, display: 'block' }}>{fmtDate(rec.lastUpdatedOn)}</Text>
-          <Text style={{ fontSize: 11, color: '#8c8c8c' }}>{agoLabel(rec.lastUpdatedOn, now)}</Text>
-        </div>
-      ),
-      width: 160,
-    },
-  ]
-
-  const clearAllFilters = () => {
-    setFilterCompanies([])
-    setFilterDepartments([])
-    setLastUpdatedRange(null)
-    setPage(1)
-  }
-
-  const filterContent = (
-    <div style={{ width: 500 }}>
-      <Text style={{ fontSize: 16, fontWeight: 600, display: 'block', marginBottom: 16 }}>Filter</Text>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
-        <div>
-          <Text style={{ fontSize: 12, color: '#8c8c8c', display: 'block', marginBottom: 6 }}>Hiring Company</Text>
-          <Select
-            mode="multiple"
-            placeholder="Select hiring company"
-            allowClear
-            style={{ width: '100%' }}
-            options={HIRING_COMPANIES.map((c) => ({ value: c, label: c }))}
-            value={filterCompanies}
-            onChange={(v) => {
-              setFilterCompanies(v)
-              setPage(1)
-            }}
-            maxTagCount="responsive"
-          />
-        </div>
-        <div>
-          <Text style={{ fontSize: 12, color: '#8c8c8c', display: 'block', marginBottom: 6 }}>Department</Text>
-          {/* Biz req 3 — this one is the auto-complete search variant. */}
-          <Select
-            mode="multiple"
-            showSearch
-            optionFilterProp="label"
-            placeholder="Search department"
-            allowClear
-            style={{ width: '100%' }}
-            options={DEPARTMENTS.map((d) => ({ value: d, label: d }))}
-            value={filterDepartments}
-            onChange={(v) => {
-              setFilterDepartments(v)
-              setPage(1)
-            }}
-            maxTagCount="responsive"
-          />
-        </div>
-      </div>
-      <div style={{ marginBottom: 16 }}>
-        <Text style={{ fontSize: 12, color: '#8c8c8c', display: 'block', marginBottom: 6 }}>Last Updated On</Text>
-        <RangePicker
-          style={{ width: '100%' }}
-          value={lastUpdatedRange}
-          onChange={(v) => {
-            setLastUpdatedRange(v as [Dayjs, Dayjs] | null)
-            setPage(1)
-          }}
-          placeholder={['Start date', 'End date']}
-        />
-      </div>
-      <Button size="small" onClick={clearAllFilters} style={{ borderRadius: 6 }}>
-        Clear all filters
-      </Button>
-    </div>
-  )
-
-  const hasFilter = filterCompanies.length > 0 || filterDepartments.length > 0 || !!lastUpdatedRange
+  }, [search, companies, departments, updated])
 
   return (
-    <div style={{ padding: 24 }}>
-      <WhatsNewBanner />
-      {/* Title now lives in AppLayout's page header (pageTitle prop). */}
+    <ListPage top={2}>
+      <ListToolbar date={updated} onDate={setUpdated} search={search} onSearch={setSearch} searchPlaceholder="Search Employees">
+        <FilterButton width={656} count={[companies.length, departments.length].filter(Boolean).length}>
+          <FilterPanel heading="Filter" pad={8} clearGap={38} onClear={() => { setCompanies([]); setDepartments([]) }}>
+            <MultiFilter label="Hiring Company" value={companies} options={HIRING_COMPANIES} onChange={setCompanies} />
+            <MultiFilter label="Department" value={departments} options={DEPARTMENTS} onChange={setDepartments} />
+          </FilterPanel>
+        </FilterButton>
+        {/* Biz req 4 — the listing's primary CTA. */}
+        <Button type="primary" onClick={() => onNavigate({ type: 'leave-types' })}>Manage Leave Types</Button>
+      </ListToolbar>
 
-      {/* Standard table shape (common/DataTable.tsx): toolbar glued to the
-          same bordered card as the table, divider in between — not a
-          separate floating row above a separately-bordered table box. The
-          date range sits out here rather than in the popover because it is
-          the listing's only date field and the reference layout keeps "Last
-          Updated On" beside the search. */}
-      <DataTable<LeaveEmployee>
-        toolbar={
-          <>
-            <Text style={{ fontSize: 13, color: '#1a1a1a', flexShrink: 0 }}>Last Updated On :</Text>
-            <RangePicker
-              size="small"
-              style={{ borderRadius: 6 }}
-              value={lastUpdatedRange}
-              onChange={(v) => {
-                setLastUpdatedRange(v as [Dayjs, Dayjs] | null)
-                setPage(1)
-              }}
-              placeholder={['Start of time', 'End date']}
-            />
-            <Input
-              size="small"
-              placeholder="Search Employees"
-              style={{ width: 200, borderRadius: 6 }}
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value)
-                setPage(1)
-              }}
-              allowClear
-            />
-            <Popover
-              content={filterContent}
-              trigger="click"
-              open={filterOpen}
-              onOpenChange={setFilterOpen}
-              placement="bottomRight"
-              arrow={false}
-            >
-              <Button
-                size="small"
-                icon={<FilterOutlined />}
-                style={{
-                  borderRadius: 6,
-                  borderColor: hasFilter ? '#1677ff' : undefined,
-                  color: hasFilter ? '#1677ff' : undefined,
-                }}
-              />
-            </Popover>
-            {/* Biz req 4 — the listing's primary CTA. MOVE-1977 is not built,
-                so the button says so rather than opening an empty page. */}
-            <Button
-              type="primary"
-              size="small"
-              icon={<SettingOutlined />}
-              onClick={() => onNavigate({ type: 'leave-types' })}
-            >
-              Manage Leave Types
-            </Button>
-          </>
-        }
-        columns={columns}
-        dataSource={paged}
+      {/* Biz req 4 — a row opens the employee's leave profile (MOVE-3494). */}
+      <ListTable<LeaveEmployee>
+        noun="employees"
         rowKey="id"
-        pagination={false}
-        onRow={(rec) => ({
-          // Biz req 4 — a row opens the employee's leave profile (MOVE-3494),
-          // which is its own ticket and not built here.
-          onClick: () => onNavigate({ type: 'leave-profile', employeeId: rec.id }),
-          style: { cursor: 'pointer' },
-        })}
+        columns={COLUMNS}
+        dataSource={rows}
+        onRowClick={(rec) => onNavigate({ type: 'leave-profile', employeeId: rec.id })}
       />
 
-      <PaginationBar
-        noun="Employee"
-        page={page}
-        pageSize={pageSize}
-        total={filtered.length}
-        onPageChange={setPage}
-        onPageSizeChange={(n) => {
-          setPageSize(n)
-          setPage(1)
-        }}
-      />
-    </div>
+      {/* Our own review aid, not in UAT: it sits under the table so the listing keeps UAT's positions. */}
+      <WhatsNewBanner />
+    </ListPage>
   )
 }

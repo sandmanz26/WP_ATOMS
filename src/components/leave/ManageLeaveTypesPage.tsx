@@ -5,7 +5,8 @@
 // drawer on a row click.
 
 import { useMemo, useState } from 'react'
-import { Button, Empty, Space, Table, Typography, message } from 'antd'
+import { Button, Empty, Space, message } from 'antd'
+import { LookTable as Table } from '../common/LookTable'
 import type { ColumnsType } from 'antd/es/table'
 import dayjs from 'dayjs'
 import { ArrowLeftOutlined, PlusOutlined } from '@ant-design/icons'
@@ -17,11 +18,9 @@ import {
   entitlementLabel,
   validityLabelOf,
 } from './LeaveTypeDrawers'
-import PaginationBar from './PaginationBar'
+import { ListPage, ListTable, TwoLine } from '../uat'
 import { Mark, WhatsNewBanner } from './WhatsNew'
 import type { AppPage } from '@/App'
-
-const { Text } = Typography
 
 export default function ManageLeaveTypesPage({ onNavigate }: { onNavigate: (page: AppPage) => void }) {
   const [messageApi, contextHolder] = message.useMessage()
@@ -31,8 +30,6 @@ export default function ManageLeaveTypesPage({ onNavigate }: { onNavigate: (page
   const [createOpen, setCreateOpen] = useState(false)
   const [detailsOf, setDetailsOf] = useState<LeaveType | null>(null)
   const [editingOf, setEditingOf] = useState<LeaveType | null>(null)
-  const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(10)
 
   const { custom, system } = useMemo(() => {
     void revision
@@ -44,20 +41,16 @@ export default function ManageLeaveTypesPage({ onNavigate }: { onNavigate: (page
     }
   }, [revision])
 
-  const pagedCustom = useMemo(
-    () => custom.slice((page - 1) * pageSize, (page - 1) * pageSize + pageSize),
-    [custom, page, pageSize],
-  )
-
   const baseColumns = (sortable: boolean): ColumnsType<LeaveType> => [
     {
       title: 'Leave Type',
       dataIndex: 'name',
       // Biz req 2 — only the custom table sorts, and only by name.
+      width: 306,
       sorter: sortable ? (a, b) => a.name.localeCompare(b.name) : undefined,
       render: (v: string, t: LeaveType) => (
         <Space size={6}>
-          <Text style={{ fontSize: 13, fontWeight: 500 }}>{v}</Text>
+          {v}
           {/* The two annual leave types are the ones MOVE-3900 rewrote. */}
           {(t.id === 'lt-al' || t.id === 'lt-al-drv') && <Mark id="annual-leave-drivers" />}
         </Space>
@@ -66,112 +59,79 @@ export default function ManageLeaveTypesPage({ onNavigate }: { onNavigate: (page
     {
       title: 'Entitlement',
       key: 'entitlement',
-      width: 140,
-      render: (_, t) => <Text style={{ fontSize: 13 }}>{entitlementLabel(t)}</Text>,
+      width: 160,
+      render: (_, t) => entitlementLabel(t),
     },
     {
       title: 'Validity Period',
       key: 'validity',
-      width: 240,
-      render: (_, t) => <Text style={{ fontSize: 13 }}>{validityLabelOf(t)}</Text>,
+      width: 292,
+      render: (_, t) => validityLabelOf(t),
     },
     {
       title: 'Employee Eligibility',
       key: 'eligibility',
-      width: 180,
-      render: (_, t) => <Text style={{ fontSize: 13 }}>{ELIGIBILITY_LABEL[t.eligibility]}</Text>,
+      width: 200,
+      render: (_, t) => ELIGIBILITY_LABEL[t.eligibility],
     },
     {
       title: 'Last Updated On',
       key: 'lastUpdatedOn',
-      width: 180,
-      render: (_, t) => (
-        <div>
-          <Text style={{ fontSize: 13, display: 'block' }}>{dayjs(t.lastUpdatedOn).format('D MMM YYYY')}</Text>
-          <Text style={{ fontSize: 11, color: '#8c8c8c' }}>{dayjs(t.lastUpdatedOn).format('h:mm A')}</Text>
-        </div>
-      ),
+      width: 200,
+      render: (_, t) => <TwoLine main={dayjs(t.lastUpdatedOn).format('D MMM YYYY')} sub={dayjs(t.lastUpdatedOn).format('h:mm A')} />,
     },
   ]
 
-  const tableCard = (
-    heading: string,
-    subtitle: string,
-    rows: LeaveType[],
-    sortable: boolean,
-    empty?: React.ReactNode,
-  ) => (
-    <div style={{ marginBottom: 24 }}>
-      <div style={{ marginBottom: 10 }}>
-        <Text strong style={{ fontSize: 14 }}>{heading}</Text>
-        <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>{subtitle}</Text>
-      </div>
-      <div style={{ background: '#fff', borderRadius: 8, border: '1px solid #f0f0f0', overflow: 'hidden' }}>
-        <Table<LeaveType>
-          columns={baseColumns(sortable)}
-          dataSource={rows}
-          rowKey="id"
-          pagination={false}
-          locale={empty ? { emptyText: empty } : undefined}
-          // Biz req 3 — a row in either table opens the details drawer.
-          onRow={(rec) => ({ onClick: () => setDetailsOf(rec), style: { cursor: 'pointer' } })}
-        />
-      </div>
+  const heading = (title: string, subtitle: string) => (
+    <div style={{ marginBottom: 16 }}>
+      <h4 style={{ margin: 0, fontSize: 20, lineHeight: '28px', fontWeight: 600 }}>{title}</h4>
+      <span className="u-sub">{subtitle}</span>
     </div>
   )
 
   return (
-    <div style={{ padding: 24 }}>
+    <ListPage>
       {contextHolder}
-      <WhatsNewBanner />
-      {/* Header divider lines + font-weight now come from index.css globally. */}
-
-      <Button
-        type="link"
-        icon={<ArrowLeftOutlined />}
-        style={{ padding: 0, marginBottom: 8 }}
-        onClick={() => onNavigate({ type: 'leave' })}
-      >
-        Return to Leave
-      </Button>
-
-      {/* Title now lives in AppLayout's page header (pageTitle prop). */}
-      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 20 }}>
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>
-          Create Leave Type
-        </Button>
+      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 24 }}>
+        <Button icon={<ArrowLeftOutlined />} onClick={() => onNavigate({ type: 'leave' })}>Return to Leave</Button>
+        <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>Create Leave Type</Button>
       </div>
 
-      {tableCard(
-        'Custom Leave Types',
-        'Created by your team. Sorted by last updated, newest first.',
-        pagedCustom,
-        true,
-        <Empty
-          image={Empty.PRESENTED_IMAGE_SIMPLE}
-          description="No custom leave types yet. Use Create Leave Type to add one."
-        />,
-      )}
-      {/* The pagination bar only earns its space once there is a second page. */}
-      {custom.length > pageSize && (
-        <div style={{ marginTop: -12, marginBottom: 24 }}>
-          <PaginationBar
-            noun="Leave Type"
-            page={page}
-            pageSize={pageSize}
-            total={custom.length}
-            onPageChange={setPage}
-            onPageSizeChange={(n) => { setPageSize(n); setPage(1) }}
-          />
-        </div>
-      )}
+      {heading('Custom Leave Types', 'Created by your team. Sorted by last updated, newest first.')}
+      <ListTable<LeaveType>
+        noun="leave types"
+        rowKey="id"
+        columns={baseColumns(true)}
+        dataSource={custom}
+        // Biz req 3 — a row in either table opens the details drawer.
+        onRowClick={setDetailsOf}
+        locale={{
+          emptyText: (
+            <Empty
+              image={Empty.PRESENTED_IMAGE_SIMPLE}
+              description="No custom leave types yet. Use Create Leave Type to add one."
+            />
+          ),
+        }}
+      />
 
-      {tableCard(
+      <div style={{ height: 16 }} />
+      {heading(
         'System Leave Types',
         'Pre-created by the system in a fixed order, following Singapore employment law. Their entitlement, supporting document and encashment can still be edited.',
-        system,
-        false,
       )}
+      {/* Biz req 2 — fixed order, no pagination, so not the kit's ListTable. */}
+      <Table<LeaveType>
+        className="u-table"
+        tableLayout="fixed"
+        rowKey="id"
+        columns={baseColumns(false)}
+        dataSource={system}
+        pagination={false}
+        onRow={(rec) => ({ onClick: () => setDetailsOf(rec), style: { cursor: 'pointer' } })}
+      />
+      <div style={{ height: 24 }} />
+      <WhatsNewBanner />
 
       <CreateLeaveTypeDrawer
         open={createOpen}
@@ -179,7 +139,6 @@ export default function ManageLeaveTypesPage({ onNavigate }: { onNavigate: (page
         onCreated={(_, msg) => {
           setCreateOpen(false)
           setRevision((r) => r + 1)
-          setPage(1)
           messageApi.success(msg)
         }}
       />
@@ -199,6 +158,6 @@ export default function ManageLeaveTypesPage({ onNavigate }: { onNavigate: (page
           messageApi.success(msg)
         }}
       />
-    </div>
+    </ListPage>
   )
 }

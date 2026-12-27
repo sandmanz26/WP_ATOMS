@@ -6,7 +6,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import {
-  Button, Checkbox, DatePicker, Drawer, Input, InputNumber, Modal, Select, Table, Tag, Typography,
+  Button, Checkbox, DatePicker, Drawer, Input, InputNumber, Modal, Select, Tag, Typography,
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import dayjs, { type Dayjs } from 'dayjs'
@@ -19,8 +19,9 @@ import {
   nextId,
   type EntitlementUnit,
   type LeaveEmployee,
-  type LeaveType,
 } from './leaveData'
+import { ListTable, TwoLine } from '../uat'
+import { Field } from './fields'
 import { type BalanceRow, entitlementInDays } from './leaveLogic'
 
 const { Text } = Typography
@@ -34,16 +35,6 @@ const UNIT_OPTIONS = [
 const YEAR_LONG_TYPE_IDS = ['lt-mat', 'lt-pat', 'lt-spl', 'lt-adopt']
 const CHILDCARE_ID = 'lt-ccl'
 const INFANT_CARE_ID = 'lt-uicl'
-
-function Field({ label, children, hint }: { label: string; children: React.ReactNode; hint?: string }) {
-  return (
-    <div style={{ marginBottom: 16 }}>
-      <Text style={{ fontSize: 12, color: '#8c8c8c', display: 'block', marginBottom: 6 }}>{label}</Text>
-      {children}
-      {hint && <Text type="secondary" style={{ fontSize: 11, display: 'block', marginTop: 4 }}>{hint}</Text>}
-    </div>
-  )
-}
 
 function logChange(
   employeeId: string,
@@ -447,7 +438,7 @@ export function EditEntitlementModal({
         {/* Biz req 2 — only offered on types that actually recur. */}
         {type.autoRecur && (
           <Checkbox checked={applyForward} onChange={(e) => setApplyForward(e.target.checked)}>
-            <Text style={{ fontSize: 13 }}>Apply this change to subsequent recurring years</Text>
+            <Text>Apply this change to subsequent recurring years</Text>
           </Checkbox>
         )}
         {type.autoRecur && (
@@ -506,34 +497,18 @@ export function ChangeHistoryDrawer({
   )
 
   const columns: ColumnsType<(typeof ENTITLEMENT_CHANGES)[number]> = [
-    {
-      title: 'Updated On',
-      key: 'updatedOn',
-      width: 150,
-      render: (_, c) => (
-        <div>
-          <Text style={{ fontSize: 12, display: 'block' }}>{dayjs(c.updatedOn).format('D MMM YYYY')}</Text>
-          <Text style={{ fontSize: 11, color: '#8c8c8c' }}>{dayjs(c.updatedOn).format('h:mm A')}</Text>
-        </div>
-      ),
-    },
-    { title: 'Updated By', dataIndex: 'updatedBy', width: 130, render: (v: string) => <Text style={{ fontSize: 12 }}>{v}</Text> },
-    {
-      title: 'Edit Type',
-      dataIndex: 'editType',
-      width: 90,
-      render: (v: string) => <Tag color={v === 'Add' ? 'blue' : 'default'} style={{ fontSize: 11 }}>{v}</Tag>,
-    },
-    { title: 'Field Edited', dataIndex: 'fieldEdited', render: (v: string) => <Text style={{ fontSize: 12 }}>{v}</Text> },
-    { title: 'Previous Input', dataIndex: 'previousInput', render: (v: string) => <Text style={{ fontSize: 12, color: '#8c8c8c' }}>{v}</Text> },
-    { title: 'New Input', dataIndex: 'newInput', render: (v: string) => <Text style={{ fontSize: 12 }}>{v}</Text> },
+    { title: 'Updated On', width: 150, render: (_, c) => <TwoLine main={dayjs(c.updatedOn).format('D MMM YYYY')} sub={dayjs(c.updatedOn).format('h:mm A')} /> },
+    { title: 'Updated By', dataIndex: 'updatedBy', width: 130 },
+    { title: 'Edit Type', dataIndex: 'editType', width: 100, render: (v: string) => <Tag color={v === 'Add' ? 'blue' : 'default'}>{v}</Tag> },
+    { title: 'Field Edited', dataIndex: 'fieldEdited', width: 172 },
+    { title: 'Previous Input', dataIndex: 'previousInput', width: 180 },
+    { title: 'New Input', dataIndex: 'newInput', width: 200 },
   ]
 
   return (
     <Drawer open={open} onClose={onClose} width={980} title="Leave Entitlement Change History">
       <div style={{ display: 'flex', gap: 10, marginBottom: 14, flexWrap: 'wrap' }}>
         <Input
-          size="small"
           allowClear
           placeholder="Search previous or new input"
           style={{ width: 240 }}
@@ -541,7 +516,6 @@ export function ChangeHistoryDrawer({
           onChange={(e) => setSearch(e.target.value)}
         />
         <Select
-          size="small"
           mode="multiple"
           allowClear
           placeholder="User"
@@ -552,7 +526,6 @@ export function ChangeHistoryDrawer({
           maxTagCount="responsive"
         />
         <Select
-          size="small"
           mode="multiple"
           allowClear
           placeholder="Edit type"
@@ -563,18 +536,16 @@ export function ChangeHistoryDrawer({
           maxTagCount="responsive"
         />
         <DatePicker.RangePicker
-          size="small"
           value={range}
           onChange={(v) => setRange(v as [Dayjs, Dayjs] | null)}
           placeholder={['Date of edit', 'End date']}
         />
       </div>
-      <Table
+      <ListTable
+        noun="changes"
         columns={columns}
         dataSource={rows}
         rowKey="id"
-        size="small"
-        pagination={false}
         locale={{ emptyText: 'No entitlement changes recorded for this employee.' }}
       />
     </Drawer>

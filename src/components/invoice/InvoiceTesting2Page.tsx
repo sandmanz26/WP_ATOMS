@@ -1,7 +1,9 @@
 import { useState, useMemo, useEffect } from 'react'
+import { useUrlParam } from '@/url'
 import {
-  Typography, Table, Tag, Button, Input, Select, DatePicker, Drawer, Dropdown, Divider, Popover, Tooltip,
+  Typography, Tag, Button, Input, Select, DatePicker, Drawer, Dropdown, Divider, Popover, Tooltip,
 } from 'antd'
+import { LookTable as Table } from '../common/LookTable'
 import type { Dayjs } from 'dayjs'
 import {
   FilterOutlined, EyeOutlined, DownOutlined, FileTextOutlined,
@@ -118,7 +120,7 @@ export default function InvoiceTesting2Page({ onNavigate }: Props) {
   const [filterStatus, setFilterStatus] = useState<InvoiceStatus | null>(null)
   const [filterDueDate, setFilterDueDate] = useState<[Dayjs, Dayjs] | null>(null)
   const [lastUpdatedRange, setLastUpdatedRange] = useState<[Dayjs, Dayjs] | null>(null)
-  const [drawerInvoiceId, setDrawerInvoiceId] = useState<string | null>(null)
+  const [drawerInvoiceId, setDrawerInvoiceId] = useUrlParam('open')
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
 

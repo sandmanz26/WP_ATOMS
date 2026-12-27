@@ -23,7 +23,8 @@
 // against someone else's application.
 
 import { useMemo, useState } from 'react'
-import { Button, DatePicker, Empty, Select, Space, Table, Tag, Typography } from 'antd'
+import { Button, DatePicker, Empty, Select, Space, Tag, Typography } from 'antd'
+import { LookTable as Table } from '../common/LookTable'
 import type { ColumnsType } from 'antd/es/table'
 import dayjs, { type Dayjs } from 'dayjs'
 import { PlusOutlined } from '@ant-design/icons'

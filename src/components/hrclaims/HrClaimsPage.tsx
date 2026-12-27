@@ -1,18 +1,15 @@
 // Epic MOVE-4021 — HR Claims listing. MOVE-3798 (listing, sort, search,
-// filters) and MOVE-3797 (highlights as quick filters).
-//
-// Same listing chrome as Leave (`leave/LeavePage.tsx`): DataTable with its
-// toolbar glued on, Filter popover behind the funnel icon, detached
-// pagination card. The highlight cards follow Customer Notification's KPI
-// cards, the one existing page whose highlights are already quick filters.
+// filters) and MOVE-3797 (highlights as quick filters). Sizes and columns: UAT_SPEC.md /claims.
 
 import { useMemo, useState } from 'react'
-import { Button, DatePicker, Input, Popover, Select, Typography, message } from 'antd'
+import { useUrlParam } from '@/url'
+import { Button, DatePicker, message } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
-import dayjs, { type Dayjs } from 'dayjs'
-import { FilterOutlined, PlusOutlined } from '@ant-design/icons'
-import DataTable from '../common/DataTable'
-import PaginationBar from '../leave/PaginationBar'
+import dayjs from 'dayjs'
+import relativeTime from 'dayjs/plugin/relativeTime'
+import { PlusOutlined } from '@ant-design/icons'
+import { FilterButton, FilterField, ListPage, ListTable, ListToolbar, StatCards, TwoLine, type DateRange } from '../uat'
+import FilterPanel, { MultiFilter } from '../employees/FilterPanel'
 import { LEAVE_EMPLOYEES, isListedOnLeavePage } from '../leave/leaveData'
 import {
   DEPARTMENTS,
@@ -32,368 +29,107 @@ import {
 } from './hrClaimsData'
 import { HrClaimDetailsDrawer, HrClaimStatusTag, SubmitHrClaimDrawer } from './HrClaimDrawers'
 
-const { Text } = Typography
-const { RangePicker } = DatePicker
+dayjs.extend(relativeTime)
 
 const fmtDate = (iso: string) => dayjs(iso).format('DD MMM YYYY')
 
-function agoLabel(iso: string, now: Dayjs): string {
-  const days = now.startOf('day').diff(dayjs(iso).startOf('day'), 'day')
-  if (days <= 0) return 'Today'
-  if (days === 1) return '1 day ago'
-  if (days < 30) return `${days} days ago`
-  const months = Math.floor(days / 30)
-  return months === 1 ? '1 month ago' : `${months} months ago`
-}
-
-const inRange = (iso: string, range: [Dayjs, Dayjs] | null) =>
-  !range || (!dayjs(iso).isBefore(range[0].startOf('day')) && !dayjs(iso).isAfter(range[1].endOf('day')))
+const inRange = (iso: string, range: DateRange) =>
+  !range || ((!range[0] || !dayjs(iso).isBefore(range[0], 'day')) && (!range[1] || !dayjs(iso).isAfter(range[1], 'day')))
 
 /** MOVE-3797 — the two highlights, each a quick filter on one status. */
-const HIGHLIGHTS: { label: string; status: HrClaimStatus }[] = [
-  { label: 'Pending Approval', status: 'Pending Approval' },
-  { label: 'Pending Payment', status: 'Pending Payment' },
-]
+const HIGHLIGHTS: HrClaimStatus[] = ['Pending Approval', 'Pending Payment']
+
+interface Filters { employees: string[]; departments: Department[]; types: HrClaimType[]; statuses: HrClaimStatus[]; submitted: DateRange }
+const NO_FILTERS: Filters = { employees: [], departments: [], types: [], statuses: [], submitted: null }
+
+const by = (val: (c: HrClaim) => string) => (a: HrClaim, b: HrClaim) => val(a).localeCompare(val(b))
 
 /**
  * MOVE-3798 biz req 2 — alphabetical on Claim No., Claim Type, Employee,
  * Department, Status; chronological on Submission Date and Last Updated On.
  * Amount is in neither list, so it doesn't sort. (Remarks left the listing in
- * the 14 Oct 2026 edit, but search still covers it — biz req 3.) Applied to the
- * whole filtered list before paging — AntD's own client-side sort would only
- * reorder the rows already on the current page.
+ * the 14 Oct 2026 edit, but search still covers it — biz req 3.)
  */
-type SortKey = 'claimNo' | 'createdOn' | 'type' | 'employee' | 'department' | 'status' | 'lastUpdatedOn'
-const SORTERS: Record<SortKey, (a: HrClaim, b: HrClaim) => number> = {
-  claimNo: (a, b) => a.claimNo.localeCompare(b.claimNo),
-  createdOn: (a, b) => a.createdOn.localeCompare(b.createdOn),
-  type: (a, b) => hrClaimTypeLabel(a).localeCompare(hrClaimTypeLabel(b)),
-  employee: (a, b) => employeeName(a.employeeId).localeCompare(employeeName(b.employeeId)),
-  department: (a, b) => employeeDepartment(a.employeeId).localeCompare(employeeDepartment(b.employeeId)),
-  status: (a, b) => a.status.localeCompare(b.status),
-  lastUpdatedOn: (a, b) => a.lastUpdatedOn.localeCompare(b.lastUpdatedOn),
-}
+const COLUMNS: ColumnsType<HrClaim> = [
+  { title: 'Claim No.', dataIndex: 'claimNo', width: 150, sorter: by((c) => c.claimNo) },
+  { title: 'Submission Date', width: 150, sorter: by((c) => c.createdOn), render: (_, c) => fmtDate(c.createdOn) },
+  { title: 'Claim Type', width: 200, sorter: by(hrClaimTypeLabel), render: (_, c) => hrClaimTypeLabel(c) },
+  { title: 'Employee', width: 180, sorter: by((c) => employeeName(c.employeeId)), render: (_, c) => employeeName(c.employeeId) },
+  { title: 'Department', width: 160, sorter: by((c) => employeeDepartment(c.employeeId)), render: (_, c) => employeeDepartment(c.employeeId) },
+  { title: 'Amount', width: 130, render: (_, c) => formatClaimAmount(c.amount) },
+  { title: 'Status', width: 160, sorter: by((c) => c.status), render: (_, c) => <HrClaimStatusTag status={c.status} /> },
+  { title: 'Last Updated On', width: 150, sorter: by((c) => c.lastUpdatedOn), render: (_, c) => <TwoLine main={fmtDate(c.lastUpdatedOn)} sub={dayjs(c.lastUpdatedOn).fromNow()} /> },
+]
 
 export default function HrClaimsPage() {
   // Bumped after any mutation of HR_CLAIMS so the derived lists recompute.
   const [version, setVersion] = useState(0)
   const [search, setSearch] = useState('')
-  const [filterOpen, setFilterOpen] = useState(false)
-  const [fEmployees, setFEmployees] = useState<string[]>([])
-  const [fDepartments, setFDepartments] = useState<Department[]>([])
-  const [fSubmitted, setFSubmitted] = useState<[Dayjs, Dayjs] | null>(null)
-  const [fTypes, setFTypes] = useState<HrClaimType[]>([])
-  const [fStatuses, setFStatuses] = useState<HrClaimStatus[]>([])
-  const [fUpdated, setFUpdated] = useState<[Dayjs, Dayjs] | null>(null)
-  const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(10)
-  const [sort, setSort] = useState<{ key: SortKey; order: 'ascend' | 'descend' } | null>(null)
+  const [updated, setUpdated] = useState<DateRange>(null)
+  const [filters, setFilters] = useState<Filters>(NO_FILTERS)
   const [submitOpen, setSubmitOpen] = useState(false)
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [selectedId, setSelectedId] = useUrlParam('open')
+  const [messageApi, messageHolder] = message.useMessage()
+  const patch = (p: Partial<Filters>) => setFilters((f) => ({ ...f, ...p }))
 
-  const now = dayjs()
   // MOVE-3798 biz req 3 / MOVE-3799 biz req 2 — "active employees" is
   // Active + Suspended, the same rule Leave's listing applies.
   const activeEmployees = useMemo(() => LEAVE_EMPLOYEES.filter(isListedOnLeavePage), [])
 
-  const counts = useMemo(
-    () => Object.fromEntries(HIGHLIGHTS.map((h) => [h.status, HR_CLAIMS.filter((c) => c.status === h.status).length])),
-    [version],
-  )
-
-  const filtered = useMemo(() => {
+  const rows = useMemo(() => {
     const q = search.trim().toLowerCase()
     return (
       HR_CLAIMS
         // Biz req 3 — full-text search over Claim No., Claim Type and Remarks.
-        .filter((c) =>
-          !q ||
-          [c.claimNo, hrClaimTypeLabel(c), ...remarksLines(c)].some((s) => s.toLowerCase().includes(q)),
-        )
-        .filter((c) => !fEmployees.length || fEmployees.includes(c.employeeId))
-        .filter((c) => !fDepartments.length || fDepartments.includes(employeeDepartment(c.employeeId) as Department))
-        .filter((c) => inRange(c.createdOn, fSubmitted))
-        .filter((c) => !fTypes.length || fTypes.includes(c.type))
-        .filter((c) => !fStatuses.length || fStatuses.includes(c.status))
-        .filter((c) => inRange(c.lastUpdatedOn, fUpdated))
+        .filter((c) => !q || [c.claimNo, hrClaimTypeLabel(c), ...remarksLines(c)].some((s) => s.toLowerCase().includes(q)))
+        .filter((c) => !filters.employees.length || filters.employees.includes(c.employeeId))
+        .filter((c) => !filters.departments.length || filters.departments.includes(employeeDepartment(c.employeeId) as Department))
+        .filter((c) => !filters.types.length || filters.types.includes(c.type))
+        .filter((c) => !filters.statuses.length || filters.statuses.includes(c.status))
+        .filter((c) => inRange(c.createdOn, filters.submitted) && inRange(c.lastUpdatedOn, updated))
         // Biz req 2 — default sort is last updated, newest first.
-        .sort((a, b) => {
-          if (!sort) return b.lastUpdatedOn.localeCompare(a.lastUpdatedOn)
-          const d = SORTERS[sort.key](a, b)
-          return sort.order === 'ascend' ? d : -d
-        })
+        .sort((a, b) => b.lastUpdatedOn.localeCompare(a.lastUpdatedOn))
     )
-  }, [search, fEmployees, fDepartments, fSubmitted, fTypes, fStatuses, fUpdated, sort, version])
+  }, [search, updated, filters, version])
 
-  const paged = filtered.slice((page - 1) * pageSize, page * pageSize)
+  const count = [filters.employees.length, filters.departments.length, filters.types.length, filters.statuses.length, filters.submitted].filter(Boolean).length
+  const activeHighlight = count === 1 && filters.statuses.length === 1 && !search && !updated ? filters.statuses[0] : null
 
-  const resetPage = () => setPage(1)
-
-  /** MOVE-3797 biz req 2 — a highlight overrides every search/filter already applied. */
-  const applyHighlight = (status: HrClaimStatus) => {
+  /** MOVE-3797 biz req 2 — a highlight overrides every search/filter already applied; clicking it again clears it. */
+  const toggleHighlight = (status: HrClaimStatus) => {
     setSearch('')
-    setFEmployees([])
-    setFDepartments([])
-    setFSubmitted(null)
-    setFTypes([])
-    setFUpdated(null)
-    setFStatuses([status])
-    setPage(1)
+    setUpdated(null)
+    setFilters(activeHighlight === status ? NO_FILTERS : { ...NO_FILTERS, statuses: [status] })
   }
 
-  const clearAllFilters = () => {
-    setFEmployees([])
-    setFDepartments([])
-    setFSubmitted(null)
-    setFTypes([])
-    setFStatuses([])
-    resetPage()
-  }
-
-  const hasFilter = fEmployees.length + fDepartments.length + fTypes.length + fStatuses.length > 0 || !!fSubmitted
-  const activeHighlight =
-    fStatuses.length === 1 && !search && !fEmployees.length && !fDepartments.length && !fSubmitted && !fTypes.length && !fUpdated
-      ? fStatuses[0]
-      : null
-
-  const cell = (v: React.ReactNode) => <Text style={{ fontSize: 13 }}>{v}</Text>
-  const sortable = (key: SortKey) => ({ key, sorter: true, sortOrder: sort?.key === key ? sort.order : null })
-
-  const columns: ColumnsType<HrClaim> = [
-    {
-      title: 'Claim No.',
-      dataIndex: 'claimNo',
-      width: 120,
-      ...sortable('claimNo'),
-      render: (v: string) => <Text style={{ fontSize: 13, fontWeight: 500 }}>{v}</Text>,
-    },
-    {
-      title: 'Submission Date',
-      width: 130,
-      ...sortable('createdOn'),
-      render: (_, c) => cell(fmtDate(c.createdOn)),
-    },
-    {
-      title: 'Claim Type',
-      width: 160,
-      ...sortable('type'),
-      render: (_, c) => cell(hrClaimTypeLabel(c)),
-    },
-    {
-      title: 'Employee',
-      width: 160,
-      ...sortable('employee'),
-      render: (_, c) => cell(employeeName(c.employeeId)),
-    },
-    {
-      title: 'Department',
-      width: 140,
-      ...sortable('department'),
-      render: (_, c) => cell(employeeDepartment(c.employeeId)),
-    },
-    {
-      title: 'Amount',
-      key: 'amount',
-      width: 100,
-      align: 'right',
-      render: (_, c) => cell(formatClaimAmount(c.amount)),
-    },
-    {
-      title: 'Status',
-      width: 150,
-      ...sortable('status'),
-      render: (_, c) => <HrClaimStatusTag status={c.status} />,
-    },
-    {
-      title: 'Last Updated On',
-      width: 140,
-      ...sortable('lastUpdatedOn'),
-      render: (_, c) => (
-        <div>
-          <Text style={{ fontSize: 13, display: 'block' }}>{fmtDate(c.lastUpdatedOn)}</Text>
-          <Text style={{ fontSize: 11, color: '#8c8c8c' }}>{agoLabel(c.lastUpdatedOn, now)}</Text>
-        </div>
-      ),
-    },
-  ]
-
-  const label = (t: string) => (
-    <Text style={{ fontSize: 12, color: '#8c8c8c', display: 'block', marginBottom: 6 }}>{t}</Text>
-  )
-
-  const filterContent = (
-    <div style={{ width: 520 }}>
-      <Text style={{ fontSize: 16, fontWeight: 600, display: 'block', marginBottom: 16 }}>Filter</Text>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
-        <div>
-          {/* Filter popover inputs carry no placeholder — the label above says it all (user rule, FIGMA_DESIGN_SYSTEM.md §4.8). */}
-          {label('Employee')}
-          <Select
-            mode="multiple"
-            showSearch
-            optionFilterProp="label"
-            allowClear
-            style={{ width: '100%' }}
-            maxTagCount="responsive"
-            value={fEmployees}
-            onChange={(v) => { setFEmployees(v); resetPage() }}
-            options={activeEmployees.map((e) => ({ value: e.id, label: fullName(e) }))}
-          />
-        </div>
-        <div>
-          {label('Department')}
-          <Select
-            mode="multiple"
-            allowClear
-            style={{ width: '100%' }}
-            maxTagCount="responsive"
-            value={fDepartments}
-            onChange={(v) => { setFDepartments(v); resetPage() }}
-            options={DEPARTMENTS.map((d) => ({ value: d, label: d }))}
-          />
-        </div>
-        <div>
-          {label('Claim Type')}
-          <Select
-            mode="multiple"
-            allowClear
-            style={{ width: '100%' }}
-            maxTagCount="responsive"
-            value={fTypes}
-            onChange={(v) => { setFTypes(v); resetPage() }}
-            options={HR_CLAIM_TYPES.map((t) => ({ value: t, label: t }))}
-          />
-        </div>
-        <div>
-          {label('Status')}
-          <Select
-            mode="multiple"
-            allowClear
-            style={{ width: '100%' }}
-            maxTagCount="responsive"
-            value={fStatuses}
-            onChange={(v) => { setFStatuses(v); resetPage() }}
-            options={HR_CLAIM_STATUSES.map((s) => ({ value: s, label: s }))}
-          />
-        </div>
-      </div>
-      <div style={{ marginBottom: 16 }}>
-        {label('Submitted On')}
-        <RangePicker
-          style={{ width: '100%' }}
-          placeholder={['', '']}
-          value={fSubmitted}
-          onChange={(v) => { setFSubmitted(v as [Dayjs, Dayjs] | null); resetPage() }}
-        />
-      </div>
-      <Button size="small" onClick={clearAllFilters} style={{ borderRadius: 6 }}>
-        Clear all filters
-      </Button>
-    </div>
-  )
-
-  const selected = selectedId ? HR_CLAIMS.find((c) => c.id === selectedId) ?? null : null
   const changed = (msg: string) => {
-    message.success(msg)
+    messageApi.success(msg)
     setVersion((v) => v + 1)
   }
 
   return (
-    <div style={{ padding: 24 }}>
-      {/* Highlights Card size from the Figma file (43114:431210): 277×78, number 30px, label 12px semibold grey. */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 277px)', gap: 16, marginBottom: 16 }}>
-        {HIGHLIGHTS.map((h) => {
-          const active = activeHighlight === h.status
-          return (
-            <div
-              key={h.status}
-              role="button"
-              onClick={() => applyHighlight(h.status)}
-              style={{
-                background: '#fff',
-                borderRadius: 8,
-                border: `1px solid ${active ? '#1677ff' : '#f0f0f0'}`,
-                padding: '8px 16px',
-                height: 78,
-                boxSizing: 'border-box',
-                cursor: 'pointer',
-              }}
-            >
-              <Text style={{ fontSize: 30, fontWeight: 600, color: '#1a1a1a', display: 'block', lineHeight: '38px' }}>
-                {counts[h.status]}
-              </Text>
-              <Text style={{ fontSize: 12, fontWeight: 600, color: active ? '#1677ff' : '#8c8c8c', lineHeight: '20px', display: 'block' }}>
-                {h.label}
-              </Text>
-            </div>
-          )
-        })}
-      </div>
+    <ListPage>
+      {messageHolder}
+      <StatCards items={HIGHLIGHTS.map((status) => ({
+        label: status, value: HR_CLAIMS.filter((c) => c.status === status).length,
+        active: activeHighlight === status, onClick: () => toggleHighlight(status),
+      }))} />
 
-      <DataTable<HrClaim>
-        toolbar={
-          <>
-            <Text style={{ fontSize: 13, color: '#1a1a1a', flexShrink: 0 }}>Last Updated On :</Text>
-            <RangePicker
-              size="small"
-              style={{ borderRadius: 6 }}
-              value={fUpdated}
-              onChange={(v) => { setFUpdated(v as [Dayjs, Dayjs] | null); resetPage() }}
-              placeholder={['Start of time', 'End date']}
-            />
-            <Input
-              size="small"
-              placeholder="Search Claims"
-              style={{ width: 222, borderRadius: 6 }}
-              value={search}
-              onChange={(e) => { setSearch(e.target.value); resetPage() }}
-              allowClear
-            />
-            <Popover
-              content={filterContent}
-              trigger="click"
-              open={filterOpen}
-              onOpenChange={setFilterOpen}
-              placement="bottomRight"
-              arrow={false}
-            >
-              <Button
-                size="small"
-                icon={<FilterOutlined />}
-                style={{
-                  borderRadius: 6,
-                  borderColor: hasFilter ? '#1677ff' : undefined,
-                  color: hasFilter ? '#1677ff' : undefined,
-                }}
-              />
-            </Popover>
-            {/* Biz req 4 — the listing's primary CTA. */}
-            <Button type="primary" size="small" icon={<PlusOutlined />} onClick={() => setSubmitOpen(true)}>
-              Submit Claim
-            </Button>
-          </>
-        }
-        columns={columns}
-        dataSource={paged}
-        rowKey="id"
-        pagination={false}
-        scroll={{ x: 1100 }}
-        onChange={(_, __, sorter) => {
-          const s = Array.isArray(sorter) ? sorter[0] : sorter
-          setSort(s?.order ? { key: s.columnKey as SortKey, order: s.order } : null)
-          resetPage()
-        }}
-        onRow={(c) => ({ onClick: () => setSelectedId(c.id), style: { cursor: 'pointer' } })}
-      />
+      <ListToolbar date={updated} onDate={setUpdated} search={search} onSearch={setSearch} searchPlaceholder="Search Claims">
+        <FilterButton count={count}>
+          <FilterPanel onClear={() => setFilters(NO_FILTERS)}>
+            <MultiFilter label="Employee" value={filters.employees} options={activeEmployees.map((e) => ({ value: e.id, label: fullName(e) }))} onChange={(employees) => patch({ employees })} />
+            <MultiFilter label="Department" value={filters.departments} options={DEPARTMENTS} onChange={(departments) => patch({ departments })} />
+            <MultiFilter label="Claim Type" value={filters.types} options={HR_CLAIM_TYPES} onChange={(types) => patch({ types })} />
+            <MultiFilter label="Status" value={filters.statuses} options={HR_CLAIM_STATUSES} onChange={(statuses) => patch({ statuses })} />
+            <FilterField label="Submitted On"><DatePicker.RangePicker format="DD MMM YYYY" value={filters.submitted} onChange={(submitted) => patch({ submitted })} /></FilterField>
+          </FilterPanel>
+        </FilterButton>
+        {/* Biz req 4 — the listing's primary CTA. */}
+        <Button type="primary" icon={<PlusOutlined />} onClick={() => setSubmitOpen(true)}>Submit Claim</Button>
+      </ListToolbar>
 
-      <PaginationBar
-        noun="Claim"
-        page={page}
-        pageSize={pageSize}
-        total={filtered.length}
-        onPageChange={setPage}
-        onPageSizeChange={(n) => { setPageSize(n); setPage(1) }}
-      />
+      <ListTable<HrClaim> noun="claims" rowKey="id" columns={COLUMNS} dataSource={rows} onRowClick={(c) => setSelectedId(c.id)} />
 
       <SubmitHrClaimDrawer
         open={submitOpen}
@@ -405,7 +141,7 @@ export default function HrClaimsPage() {
         }}
       />
 
-      <HrClaimDetailsDrawer claim={selected} onClose={() => setSelectedId(null)} onChanged={changed} />
-    </div>
+      <HrClaimDetailsDrawer claim={HR_CLAIMS.find((c) => c.id === selectedId) ?? null} onClose={() => setSelectedId(null)} onChanged={changed} />
+    </ListPage>
   )
 }

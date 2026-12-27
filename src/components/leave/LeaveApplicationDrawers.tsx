@@ -3,10 +3,10 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import {
-  Button, DatePicker, Drawer, Dropdown, Input, Modal, Select, Space, Tag, TimePicker, Tooltip, Typography, Upload,
+  Button, DatePicker, Drawer, Input, Modal, Select, Space, Tag, TimePicker, Tooltip, Typography, Upload,
 } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
-import { DownOutlined, PaperClipOutlined, UploadOutlined } from '@ant-design/icons'
+import { PaperClipOutlined, UploadOutlined } from '@ant-design/icons'
 import {
   CURRENT_USER,
   LEAVE_APPLICATIONS,
@@ -28,6 +28,8 @@ import {
   requiresDocument,
   yearsSpanned,
 } from './leaveLogic'
+import { DetailDrawer, DetailGrid, DetailSection, TwoLine } from '../uat'
+import { Field } from './fields'
 import { Mark } from './WhatsNew'
 
 const { Text } = Typography
@@ -45,26 +47,7 @@ export const STATUS_COLOR: Record<LeaveStatus, string> = {
 }
 
 export function StatusTag({ status }: { status: LeaveStatus }) {
-  return <Tag color={STATUS_COLOR[status]} style={{ fontSize: 11, margin: 0 }}>{status}</Tag>
-}
-
-function Field({ label, children, hint }: { label: string; children: React.ReactNode; hint?: string }) {
-  return (
-    <div style={{ marginBottom: 16 }}>
-      <Text style={{ fontSize: 12, color: '#8c8c8c', display: 'block', marginBottom: 6 }}>{label}</Text>
-      {children}
-      {hint && <Text type="secondary" style={{ fontSize: 11, display: 'block', marginTop: 4 }}>{hint}</Text>}
-    </div>
-  )
-}
-
-function ReadRow({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div style={{ display: 'flex', gap: 12, padding: '9px 0', borderBottom: '1px solid #f5f5f5' }}>
-      <Text style={{ fontSize: 12, color: '#8c8c8c', width: 150, flexShrink: 0 }}>{label}</Text>
-      <div style={{ fontSize: 13, minWidth: 0 }}>{value}</div>
-    </div>
-  )
+  return <Tag color={STATUS_COLOR[status]} style={{ margin: 0 }}>{status}</Tag>
 }
 
 const TIME_OFF_ID = 'lt-timeoff'
@@ -210,7 +193,7 @@ export function ApplyLeaveDrawer({
     <Drawer
       open={open}
       onClose={onClose}
-      width={560}
+      width={600}
       title="Apply for Leave"
       extra={
         <Space>
@@ -509,110 +492,80 @@ export function LeaveApplicationDrawer({
     item('cancel', 'Cancel', canCancel, `A ${statusWord} application cannot be cancelled.`, true),
   ]
 
+  const when = (iso?: string) => (iso ? dayjs(iso).format('D MMM YYYY, h:mm A') : '-')
+  const time = (hhmm?: string) => dayjs(hhmm, 'HH:mm').format('h:mm A')
+
   return (
     <>
-      <Drawer
+      {/* Biz req 2 — no primary CTA; everything sits under the actions menu. */}
+      <DetailDrawer
         open
         onClose={onClose}
-        width={480}
-        title={
-          <Space>
-            <span>{type?.name ?? 'Leave'}</span>
-            <StatusTag status={app.status} />
-          </Space>
-        }
-        // Biz req 2 — no primary CTA; everything sits under an actions menu.
-        extra={
-          <Space>
-            <Mark id="action-labels-trimmed" />
-            <Dropdown
-              menu={{
-                items: menuItems,
-                onClick: ({ key }) => { setPending(key as PendingAction); setReasonInput('') },
-              }}
-              trigger={['click']}
-            >
-              <Button>
-                Actions <DownOutlined />
-              </Button>
-            </Dropdown>
-          </Space>
-        }
+        title={type?.name ?? 'Leave'}
+        status={<StatusTag status={app.status} />}
+        extra={<Mark id="action-labels-trimmed" />}
+        actions={{ items: menuItems, onClick: ({ key }) => { setPending(key as PendingAction); setReasonInput('') } }}
       >
         {!canApproveReject && !canCancel && (
-          <div style={{ background: '#fafafa', border: '1px solid #f0f0f0', borderRadius: 6, padding: '8px 12px', marginBottom: 14 }}>
+          <div style={{ background: '#fafafa', border: '1px solid #f0f0f0', borderRadius: 6, padding: '8px 12px', marginBottom: 24 }}>
             <Text type="secondary" style={{ fontSize: 12 }}>
               This application is {statusWord}, so no further action can be taken on it.
             </Text>
           </div>
         )}
 
-        <ReadRow
-          label="Dates"
-          value={
-            <div>
-              <Text style={{ fontSize: 13, display: 'block' }}>
-                {dayjs(app.startDate).format('D MMM YYYY')} - {dayjs(app.endDate).format('D MMM YYYY')}
-              </Text>
-              {isTimeOff && app.startTime && (
-                <Text style={{ fontSize: 11, color: '#8c8c8c' }}>
-                  {dayjs(app.startTime, 'HH:mm').format('h:mm A')} - {dayjs(app.endTime, 'HH:mm').format('h:mm A')}
-                </Text>
-              )}
-            </div>
-          }
-        />
-        {/* Biz req 1 — Time Off has no day count, so it prints a dash. */}
-        <ReadRow label="Days Used" value={isTimeOff ? '-' : formatDays(app.days)} />
-        <ReadRow label="Remarks" value={app.remarks || '-'} />
-        <ReadRow
-          label="Supporting Document"
-          value={
-            app.documentName ? (
-              <Tooltip title="This prototype records the file name only — there is nothing to download.">
-                <Space size={4}>
-                  <PaperClipOutlined style={{ color: '#1677ff' }} />
-                  <Text style={{ fontSize: 13, color: '#1677ff' }}>{app.documentName}</Text>
-                </Space>
-              </Tooltip>
-            ) : (
-              '-'
-            )
-          }
-        />
+        <DetailSection title="Basic Information">
+          <DetailGrid items={[
+            {
+              label: 'Dates',
+              value: (
+                <TwoLine
+                  main={`${dayjs(app.startDate).format('D MMM YYYY')} - ${dayjs(app.endDate).format('D MMM YYYY')}`}
+                  sub={isTimeOff && app.startTime ? `${time(app.startTime)} - ${time(app.endTime)}` : undefined}
+                />
+              ),
+            },
+            // Biz req 1 — Time Off has no day count, so it prints a dash.
+            { label: 'Days Used', value: isTimeOff ? '-' : formatDays(app.days) },
+            { label: 'Remarks', value: app.remarks || '-', span: 2 },
+            {
+              label: 'Supporting Document',
+              span: 2,
+              value: app.documentName ? (
+                <Tooltip title="This prototype records the file name only — there is nothing to download.">
+                  <span style={{ color: '#1677ff' }}><PaperClipOutlined /> {app.documentName}</span>
+                </Tooltip>
+              ) : '-',
+            },
+          ]} />
+        </DetailSection>
 
-        <div style={{ height: 20 }} />
-        <Text style={{ fontSize: 12, color: '#8c8c8c', fontWeight: 600 }}>Additional Information</Text>
-        <div style={{ marginTop: 8 }}>
-          {/* MOVE-3889 / MOVE-3965 both name this "Created On/By" — it is the
-              same appliedOn/appliedBy pair, since HR applying on an employee's
-              behalf is what "created by" is there to distinguish. */}
-          <ReadRow label="Created On" value={dayjs(app.appliedOn).format('D MMM YYYY, h:mm A')} />
-          <ReadRow label="Created By" value={app.appliedBy} />
-          {/* Biz req 1 — each pair shows only for its own status. */}
-          {app.status === 'Approved' && (
-            <>
-              <ReadRow label="Approved On" value={app.approvedOn ? dayjs(app.approvedOn).format('D MMM YYYY, h:mm A') : '-'} />
-              <ReadRow label="Approved By" value={app.approvedBy ?? '-'} />
-            </>
-          )}
-          {app.status === 'Rejected' && (
-            <>
-              <ReadRow label="Rejected On" value={app.rejectedOn ? dayjs(app.rejectedOn).format('D MMM YYYY, h:mm A') : '-'} />
-              <ReadRow label="Rejected By" value={app.rejectedBy ?? '-'} />
-              <ReadRow label="Reason for Rejection" value={app.rejectionReason || '-'} />
-            </>
-          )}
-          {app.status === 'Cancelled' && (
-            <>
-              <ReadRow label="Cancelled On" value={app.cancelledOn ? dayjs(app.cancelledOn).format('D MMM YYYY, h:mm A') : '-'} />
-              <ReadRow label="Cancelled By" value={app.cancelledBy ?? '-'} />
-              <ReadRow label="Reason for Cancellation" value={app.cancellationReason || '-'} />
-            </>
-          )}
-          <ReadRow label="Employee" value={`${employee.givenName} ${employee.familyName}`} />
-        </div>
-      </Drawer>
+        <DetailSection title="Additional Information">
+          <DetailGrid items={[
+            // MOVE-3889 / MOVE-3965 both name this "Created On/By" — it is the
+            // same appliedOn/appliedBy pair, since HR applying on an employee's
+            // behalf is what "created by" is there to distinguish.
+            { label: 'Created On', value: when(app.appliedOn) },
+            { label: 'Created By', value: app.appliedBy },
+            // Biz req 1 — each pair shows only for its own status.
+            ...(app.status === 'Approved' ? [
+              { label: 'Approved On', value: when(app.approvedOn) },
+              { label: 'Approved By', value: app.approvedBy ?? '-' },
+            ] : []),
+            ...(app.status === 'Rejected' ? [
+              { label: 'Rejected On', value: when(app.rejectedOn) },
+              { label: 'Rejected By', value: app.rejectedBy ?? '-' },
+              { label: 'Reason for Rejection', value: app.rejectionReason || '-', span: 2 as const },
+            ] : []),
+            ...(app.status === 'Cancelled' ? [
+              { label: 'Cancelled On', value: when(app.cancelledOn) },
+              { label: 'Cancelled By', value: app.cancelledBy ?? '-' },
+              { label: 'Reason for Cancellation', value: app.cancellationReason || '-', span: 2 as const },
+            ] : []),
+            { label: 'Employee', value: `${employee.givenName} ${employee.familyName}`, span: 2 },
+          ]} />
+        </DetailSection>
+      </DetailDrawer>
 
       <Modal
         open={!!pending}
@@ -626,7 +579,7 @@ export function LeaveApplicationDrawer({
         }}
         onOk={() => pending && apply(pending, reasonInput.trim())}
       >
-        <Text style={{ fontSize: 13 }}>{pending ? ACTION_COPY[pending].body : ''}</Text>
+        <Text>{pending ? ACTION_COPY[pending].body : ''}</Text>
         {/* Reject requires a reason; cancel's is optional; approve has none. */}
         {(pending === 'reject' || pending === 'cancel') && (
           <div style={{ marginTop: 14 }}>

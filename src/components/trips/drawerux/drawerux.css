@@ -1,0 +1,89 @@
+/* Drawer UX options A to C (22 Dec 2026). One type scale: 24 title, 16 section,
+   14 body, 12 meta. 8px grid, no boxes in boxes, no tinted banners. */
+.dx { min-height: 100%; background: #fff; color: rgba(0, 0, 0, 0.88); font-size: 14px; line-height: 22px; }
+.dx-head { padding: 16px 32px 24px; border-block-end: 1px solid #f0f0f0; }
+.dx-head .dr-bar { margin-block-end: 8px; }
+.dx-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.dx-title h1 { margin: 0 0 8px; font-size: 24px; line-height: 32px; font-weight: 600; }
+.dx-tags { display: flex; gap: 8px; }
+.dx-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.dx-menu .anticon { font-size: 10px; color: rgba(0, 0, 0, 0.25); }
+.dx-body { padding: 24px 32px 48px; display: grid; gap: 32px; align-content: start; }
+.dx-h { margin: 0 0 16px; font-size: 16px; line-height: 24px; font-weight: 600; }
+.dx-muted { color: rgba(0, 0, 0, 0.45); }
+.dx-ellipsis { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.dx-spacer { flex: 1; }
+.dx-bad { color: #cf1322; font-size: 12px; }
+.ant-btn.dx-link { padding: 0; height: auto; font-weight: 600; }
+.ant-btn.dx-more { padding: 0; height: auto; margin-block-start: 12px; font-size: 12px; font-weight: 700; }
+
+/* Pairs: label over value (A), label left of value (B, C rows) */
+.dx-pair { min-width: 0; overflow-wrap: anywhere; }
+.dx-pair > span { display: block; color: rgba(0, 0, 0, 0.65); }
+.dx-pair > div { font-weight: 600; }
+.dx-pair small { display: block; font-size: 12px; line-height: 20px; font-weight: 400; color: rgba(0, 0, 0, 0.45); }
+.dx-pair small.dx-next { color: #d46b08; }
+.dx-pair.empty > div { color: rgba(0, 0, 0, 0.45); font-weight: 400; }
+.dx-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px; }
+.dx-empties { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-block-start: 20px; padding-block-start: 12px; border-block-start: 1px solid #f0f0f0; font-size: 12px; line-height: 20px; color: rgba(0, 0, 0, 0.45); }
+.dx-empties b { font-weight: 400; margin-inline-start: 4px; }
+.dx-rows { display: grid; gap: 8px; }
+.dx-rows + .dx-rows, .dx-periods + .dx-rows, .dx-later + .dx-rows, .dx-now + .dx-rows { margin-block-start: 20px; }
+.dx-rows > .dx-pair { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 16px; }
+.dx-rows > .dx-pair > span { display: block; }
+
+/* Route */
+.dx-route { display: inline-flex; flex-direction: column; align-items: flex-start; }
+.dx-stops { font-size: 12px; line-height: 20px; font-weight: 400; color: rgba(0, 0, 0, 0.65); }
+
+/* Problems: one line each, icon + Figma wording + detail + action. No tinted boxes. */
+.dx-issues, .dx-attention { display: grid; gap: 4px; margin-block-end: 16px; }
+.dx-issue { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding-block: 8px; border-block-end: 1px solid #f0f0f0; }
+.dx-issue:last-child { border-block-end: 0; }
+.dx-issue > .anticon { margin-block-start: 4px; }
+.dx-issue > div > b { display: block; font-weight: 600; }
+.dx-issue > div > span { display: block; font-size: 12px; line-height: 20px; color: rgba(0, 0, 0, 0.65); }
+.dx-issue.bad > .anticon, .dx-flag.bad, .dx-line.bad .anticon { color: #cf1322; }
+.dx-issue.warn > .anticon, .dx-flag.warn, .dx-line.warn .anticon { color: #d46b08; }
+.dx-issue.info > .anticon { color: #1677ff; }
+.dx-flag { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; line-height: 20px; font-weight: 600; white-space: nowrap; }
+.dx-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; line-height: 20px; }
+.dx-chip { display: inline-block; max-width: 100%; padding: 2px 10px; border: 1px solid #d9d9d9; border-radius: 24px; font-size: 12px; line-height: 20px; color: rgba(0, 0, 0, 0.65); }
+
+/* A: Figma schedule card stays; only a lighter frame */
+.dx-a .tr-schedule.drawer { border-radius: 8px; }
+
+/* B: periods as rows that open in place */
+.dx-periods { border-block-start: 1px solid #f0f0f0; }
+.dx-period { border-block-end: 1px solid #f0f0f0; }
+.dx-period-row { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 8px; padding: 12px 0; cursor: pointer; }
+.dx-period-row:focus-visible { outline: 2px solid #1677ff; outline-offset: 2px; }
+.dx-period-row > .anticon { font-size: 10px; color: rgba(0, 0, 0, 0.45); }
+.dx-period-row .range, .dx-now-head .range, .dx-later-row .range { font-weight: 600; white-space: nowrap; }
+.dx-period-body { display: grid; gap: 12px; padding: 0 0 16px 18px; justify-items: start; }
+.dx-driver { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; padding-block: 8px; border-block-start: 1px solid #f5f5f5; }
+.dx-driver > div > b { margin-inline-end: 8px; }
+.dx-driver.bad > div > b { color: #cf1322; }
+.dx-days { font-size: 12px; line-height: 22px; color: rgba(0, 0, 0, 0.65); text-align: end; }
+
+/* C: key facts line, day-by-day schedule, folded info */
+.dx-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 24px; padding-block-end: 24px; border-block-end: 1px solid #f0f0f0; }
+.dx-facts > .dx-pair > span { font-size: 12px; line-height: 20px; }
+.dx-facts > .dx-pair.wide { grid-column: span 3; }
+.dx-c .dx-attention { margin: 0; padding-block-end: 8px; border-block-end: 1px solid #f0f0f0; }
+.dx-c .dx-body { gap: 24px; }
+.dx-now { display: grid; gap: 8px; justify-items: start; }
+.dx-now-head { display: flex; align-items: center; gap: 8px; }
+.dx-slots { width: 100%; margin-block-start: 8px; border-block-start: 1px solid #f0f0f0; }
+.dx-slot { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 16px; padding-block: 8px; border-block-end: 1px solid #f0f0f0; }
+.dx-slot .day { color: rgba(0, 0, 0, 0.65); }
+.dx-slot .who { display: flex; flex-direction: column; gap: 2px; }
+.dx-slot.bad .who b { color: #cf1322; }
+.dx-later { margin-block-start: 16px; display: grid; }
+.dx-later-row { display: flex; align-items: center; gap: 8px; padding-block: 8px; border-block-end: 1px solid #f0f0f0; }
+.dx-later-row:first-child { border-block-start: 1px solid #f0f0f0; }
+.dx-fold { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: baseline; gap: 8px; cursor: pointer; }
+.dx-fold:focus-visible { outline: 2px solid #1677ff; outline-offset: 2px; }
+.dx-fold > .anticon { font-size: 10px; color: rgba(0, 0, 0, 0.45); }
+.dx-fold .dx-h { margin: 0; }
+.dx-fold + .dx-rows { margin-block-start: 16px; }

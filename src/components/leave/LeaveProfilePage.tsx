@@ -5,12 +5,13 @@
 // entitlement, used, pending and balance are all specific to the viewing year,
 // and that an application spanning a year boundary shows in both years.
 
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
-  Button, DatePicker, Empty, Segmented, Select, Space, Table, Tag, Tooltip, Typography, message,
+  Button, DatePicker, Empty, Segmented, Space, Tag, Tooltip, Typography, message,
 } from 'antd'
+import { LookTable as Table } from '../common/LookTable'
 import type { ColumnsType } from 'antd/es/table'
-import dayjs, { type Dayjs } from 'dayjs'
+import dayjs from 'dayjs'
 import { ArrowLeftOutlined, PlusOutlined } from '@ant-design/icons'
 import {
   LEAVE_APPLICATIONS,
@@ -32,11 +33,15 @@ import {
 import { AddEntitlementModal, ChangeHistoryDrawer, EditEntitlementModal } from './EntitlementModals'
 import { ApplyLeaveDrawer, LeaveApplicationDrawer, StatusTag } from './LeaveApplicationDrawers'
 import LeaveBalanceDrawer from './LeaveBalanceDrawer'
-import PaginationBar from './PaginationBar'
+import { FilterButton, FilterField, ListTable, TwoLine, type DateRange } from '../uat'
+import FilterPanel, { MultiFilter } from '../employees/FilterPanel'
 import { Mark, WhatsNewBanner } from './WhatsNew'
 import type { AppPage } from '@/App'
 
-const { Text, Title } = Typography
+const { Title } = Typography
+
+const CARD: React.CSSProperties = { marginBottom: 32, padding: 24, border: '1px solid #f0f0f0', borderRadius: 8, background: '#fff' }
+const H4: React.CSSProperties = { margin: 0, fontSize: 20, lineHeight: '28px', fontWeight: 600 }
 
 const STATUS_OPTIONS: { value: LeaveStatus; label: string }[] = [
   { value: 'Pending Approval', label: 'Pending Approval' },
@@ -70,19 +75,16 @@ export default function LeaveProfilePage({
   // a year change instead of showing the figures it captured on open.
   const [detailTypeId, setDetailTypeId] = useState<string | null>(null)
   const [openAppId, setOpenAppId] = useState<string | null>(null)
-  // MOVE-3494 biz req 3 — 10 rows per page.
-  const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(10)
 
   // MOVE-3494 biz req 3.2 — the applications table needs its own filters.
   const [filterTypes, setFilterTypes] = useState<string[]>([])
   const [filterStatuses, setFilterStatuses] = useState<LeaveStatus[]>([])
-  const [periodRange, setPeriodRange] = useState<[Dayjs, Dayjs] | null>(null)
-  const [appliedRange, setAppliedRange] = useState<[Dayjs, Dayjs] | null>(null)
+  const [periodRange, setPeriodRange] = useState<DateRange>(null)
+  const [appliedRange, setAppliedRange] = useState<DateRange>(null)
 
   if (!employee) {
     return (
-      <div style={{ padding: 24 }}>
+      <div className="u-page">
         <Empty description="Employee not found." />
       </div>
     )
@@ -100,31 +102,13 @@ export default function LeaveProfilePage({
       .filter((a) => a.employeeId === employee.id && touchesYear(a, year))
       .filter((a) => (filterTypes.length ? filterTypes.includes(a.leaveTypeId) : true))
       .filter((a) => (filterStatuses.length ? filterStatuses.includes(a.status) : true))
-      .filter((a) => {
-        if (!periodRange) return true
-        return (
-          !dayjs(a.endDate).isBefore(periodRange[0], 'day') && !dayjs(a.startDate).isAfter(periodRange[1], 'day')
-        )
-      })
-      .filter((a) => {
-        if (!appliedRange) return true
-        const d = dayjs(a.appliedOn)
-        return d.isAfter(appliedRange[0].startOf('day')) && d.isBefore(appliedRange[1].endOf('day'))
-      })
+      .filter((a) => !periodRange
+        || ((!periodRange[0] || !dayjs(a.endDate).isBefore(periodRange[0], 'day')) && (!periodRange[1] || !dayjs(a.startDate).isAfter(periodRange[1], 'day'))))
+      .filter((a) => !appliedRange
+        || ((!appliedRange[0] || !dayjs(a.appliedOn).isBefore(appliedRange[0], 'day')) && (!appliedRange[1] || !dayjs(a.appliedOn).isAfter(appliedRange[1], 'day'))))
       // Biz req 3 — default sort is applied on, newest first.
       .sort((a, b) => b.appliedOn.localeCompare(a.appliedOn))
   }, [employee, year, revision, filterTypes, filterStatuses, periodRange, appliedRange])
-
-  // Biz req 3 — paginated at 10. Any change to what is being listed sends the
-  // reader back to page 1, so they never land on an empty page.
-  useEffect(() => {
-    setPage(1)
-  }, [year, filterTypes, filterStatuses, periodRange, appliedRange])
-
-  const pagedApplications = useMemo(
-    () => applications.slice((page - 1) * pageSize, page * pageSize),
-    [applications, page, pageSize],
-  )
 
   const detailRow = detailTypeId ? balances.find((r) => r.leaveType.id === detailTypeId) ?? null : null
 
@@ -141,12 +125,13 @@ export default function LeaveProfilePage({
     {
       title: 'Leave Type',
       key: 'type',
+      width: 328,
       render: (_, r) => (
         <Space size={6}>
-          <Text style={{ fontSize: 13, fontWeight: 500 }}>{r.leaveType.name}</Text>
+          {r.leaveType.name}
           {/* Manually added rows are worth marking: they are the ones an HR
               user put there, and the only ones that can be missing next year. */}
-          {r.manual && <Tag style={{ fontSize: 10, margin: 0 }}>Added</Tag>}
+          {r.manual && <Tag>Added</Tag>}
         </Space>
       ),
     },
@@ -154,7 +139,7 @@ export default function LeaveProfilePage({
       title: <Space size={6}>Validity Period <Mark id="validity-period" /></Space>,
       key: 'validity',
       width: 220,
-      render: (_, r) => <Text style={{ fontSize: 13 }}>{formatValidity(r.validity)}</Text>,
+      render: (_, r) => formatValidity(r.validity),
     },
     {
       title: <Space size={6}>Entitlement <Mark id="entitlement-total" /></Space>,
@@ -162,25 +147,25 @@ export default function LeaveProfilePage({
       width: 200,
       render: (_, r) => (
         <Tooltip title={r.carriedForward > 0 ? `Includes ${r.carriedForward} days carried forward from ${year - 1}` : undefined}>
-          <Text style={{ fontSize: 13 }}>{formatEntitlement(r, employee)}</Text>
+          <span>{formatEntitlement(r, employee)}</span>
         </Tooltip>
       ),
     },
-    { title: 'Used', key: 'used', width: 100, render: (_, r) => <Text style={{ fontSize: 13 }}>{formatDays(r.usedDays)}</Text> },
+    { title: 'Used', key: 'used', width: 100, render: (_, r) => formatDays(r.usedDays) },
     {
       title: 'Pending Approval',
       key: 'pending',
       width: 140,
-      render: (_, r) => <Text style={{ fontSize: 13 }}>{formatDays(r.pendingDays)}</Text>,
+      render: (_, r) => formatDays(r.pendingDays),
     },
     {
       title: 'Balance',
       key: 'balance',
       width: 120,
       render: (_, r) => (
-        <Text strong style={{ fontSize: 13, color: r.balance !== null && r.balance < 0 ? '#cf1322' : '#1a1a1a' }}>
+        <b style={{ fontWeight: 600, color: r.balance !== null && r.balance < 0 ? '#cf1322' : undefined }}>
           {r.balance === null ? '-' : formatDays(r.balance)}
-        </Text>
+        </b>
       ),
     },
     // MOVE-3775 biz req 1, as rewritten on 18 Sep 2026 — the actions column is
@@ -193,23 +178,18 @@ export default function LeaveProfilePage({
     {
       title: 'Leave Type',
       key: 'type',
-      render: (_, a) => <Text style={{ fontSize: 13, fontWeight: 500 }}>{leaveTypeById(a.leaveTypeId)?.name ?? '-'}</Text>,
+      width: 350,
+      render: (_, a) => leaveTypeById(a.leaveTypeId)?.name ?? '-',
     },
     {
       title: 'Dates',
       key: 'dates',
       width: 240,
       render: (_, a) => (
-        <div>
-          <Text style={{ fontSize: 13, display: 'block' }}>
-            {dayjs(a.startDate).format('D MMM YYYY')} - {dayjs(a.endDate).format('D MMM YYYY')}
-          </Text>
-          {a.startTime && (
-            <Text style={{ fontSize: 11, color: '#8c8c8c' }}>
-              {dayjs(a.startTime, 'HH:mm').format('h:mm A')} - {dayjs(a.endTime, 'HH:mm').format('h:mm A')}
-            </Text>
-          )}
-        </div>
+        <TwoLine
+          main={`${dayjs(a.startDate).format('D MMM YYYY')} - ${dayjs(a.endDate).format('D MMM YYYY')}`}
+          sub={a.startTime ? `${dayjs(a.startTime, 'HH:mm').format('h:mm A')} - ${dayjs(a.endTime, 'HH:mm').format('h:mm A')}` : undefined}
+        />
       ),
     },
     {
@@ -227,65 +207,43 @@ export default function LeaveProfilePage({
           const hours = a.startTime && a.endTime
             ? dayjs(a.endTime, 'HH:mm').diff(dayjs(a.startTime, 'HH:mm'), 'minute') / 60
             : 0
-          return <Text style={{ fontSize: 13 }}>{hours} hr</Text>
+          return `${hours} hr`
         }
         const inYear = deductionInYear(employee, a.startDate, a.endDate, a.startHalf, a.endHalf, year)
-        return (
-          <div>
-            <Text style={{ fontSize: 13, display: 'block' }}>{formatDays(a.days)}</Text>
-            {inYear !== a.days && (
-              <Text style={{ fontSize: 11, color: '#8c8c8c' }}>{formatDays(inYear)} in {year}</Text>
-            )}
-          </div>
-        )
+        return <TwoLine main={formatDays(a.days)} sub={inYear !== a.days ? `${formatDays(inYear)} in ${year}` : undefined} />
       },
     },
     {
       title: 'Applied On',
       key: 'appliedOn',
       width: 160,
-      render: (_, a) => (
-        <div>
-          <Text style={{ fontSize: 13, display: 'block' }}>{dayjs(a.appliedOn).format('D MMM YYYY')}</Text>
-          <Text style={{ fontSize: 11, color: '#8c8c8c' }}>{dayjs(a.appliedOn).format('h:mm A')}</Text>
-        </div>
-      ),
+      render: (_, a) => <TwoLine main={dayjs(a.appliedOn).format('D MMM YYYY')} sub={dayjs(a.appliedOn).format('h:mm A')} />,
     },
-    { title: 'Status', key: 'status', width: 150, render: (_, a) => <StatusTag status={a.status} /> },
+    { title: 'Status', key: 'status', width: 228, render: (_, a) => <StatusTag status={a.status} /> },
   ]
 
   return (
-    <div style={{ padding: 24 }}>
+    // Title at y 121 like every UAT detail page (UAT_SPEC.md "Form page").
+    <div className="u-page" style={{ paddingTop: 26 }}>
       {contextHolder}
-      {/* Header divider lines + font-weight now come from index.css globally. */}
 
-      <WhatsNewBanner />
-
-      <Button
-        type="link"
-        icon={<ArrowLeftOutlined />}
-        style={{ padding: 0, marginBottom: 8 }}
-        onClick={() => onNavigate({ type: 'leave' })}
-      >
-        Return to Leave
-      </Button>
-
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, marginBottom: 4 }}>
+      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16 }}>
         <div>
-          <Title level={2} style={{ margin: 0, fontWeight: 700 }}>{fullName(employee)}</Title>
-          <Text type="secondary" style={{ fontSize: 13 }}>
+          <Title level={2} style={{ margin: 0, fontSize: 30, lineHeight: '38px', fontWeight: 700, letterSpacing: 1.5 }}>{fullName(employee)}</Title>
+          <span className="u-sub">
             {employee.department} · {employee.hiringCompanies[0]} · {employee.workingDaysPerWeek} working days per week
             {employee.leaveApprover
               ? ` · Approver: ${employee.leaveApprover}`
               : ' · No leave approver — applications are auto-approved'}
-          </Text>
+          </span>
         </div>
         {/* MOVE-3494 biz req 4 — two CTAs and nothing else. Add Leave Entitlement
             is the primary, Apply Leave the secondary, and the Actions dropdown
             that used to sit beside them is struck out of the ticket: both of the
             entries it held now open from the balance details drawer instead. */}
-        <Space size={8}>
+        <Space size={4} style={{ paddingTop: 3 }}>
           <Mark id="page-actions-removed" label="ACTIONS MOVED" />
+          <Button icon={<ArrowLeftOutlined />} onClick={() => onNavigate({ type: 'leave' })}>Return to Leave</Button>
           <Button onClick={() => setApplyOpen(true)}>Apply Leave</Button>
           <Button type="primary" icon={<PlusOutlined />} onClick={() => setAddOpen(true)}>
             Add Leave Entitlement
@@ -302,20 +260,22 @@ export default function LeaveProfilePage({
         />
       </div>
 
-      <div style={{ marginBottom: 10 }}>
-        <Space size={6}>
-          <Text strong style={{ fontSize: 14 }}>Leave Balances</Text>
-          <Mark id="balance-row-click" />
-          <Mark id="edit-from-drawer" label="NO ACTIONS COL" />
-          <Mark id="balances-sort" label="SORT" />
-        </Space>
-        <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>
-          Every leave type {employee.givenName} is eligible for in {year}. Balance = entitlement − used − pending approval.
-          Click a row for its full details.
-        </Text>
-      </div>
-      <div style={{ background: '#fff', borderRadius: 8, border: '1px solid #f0f0f0', overflow: 'hidden', marginBottom: 28 }}>
+      <div style={CARD}>
+        <div style={{ marginBottom: 24 }}>
+          <Space size={6}>
+            <h4 style={H4}>Leave Balances</h4>
+            <Mark id="balance-row-click" />
+            <Mark id="edit-from-drawer" label="NO ACTIONS COL" />
+            <Mark id="balances-sort" label="SORT" />
+          </Space>
+          <div className="u-sub">
+            Every leave type {employee.givenName} is eligible for in {year}. Balance = entitlement − used − pending approval.
+            Click a row for its full details.
+          </div>
+        </div>
         <Table<BalanceRow>
+          className="u-table"
+          tableLayout="fixed"
           columns={balanceColumns}
           dataSource={balances}
           rowKey={(r) => r.leaveType.id}
@@ -333,62 +293,36 @@ export default function LeaveProfilePage({
         />
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, marginBottom: 10, flexWrap: 'wrap' }}>
-        <div>
-          <Space size={6}>
-            <Text strong style={{ fontSize: 14 }}>Leave Applications</Text>
-            <Mark id="applications-pagination" label="PAGED" />
-          </Space>
-          <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>
-            Sorted by applied on, newest first. An application spanning two years appears in both.
-          </Text>
+      <div style={CARD}>
+        <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, marginBottom: 24 }}>
+          <div>
+            <Space size={6}>
+              <h4 style={H4}>Leave Applications</h4>
+              <Mark id="applications-pagination" label="PAGED" />
+            </Space>
+            <div className="u-sub">
+              Sorted by applied on, newest first. An application spanning two years appears in both.
+            </div>
+          </div>
+          {/* MOVE-3494 biz req 3.2 — the applications table has its own filters. */}
+          <FilterButton count={[filterTypes.length, filterStatuses.length, periodRange, appliedRange].filter(Boolean).length}>
+            <FilterPanel onClear={() => { setFilterTypes([]); setFilterStatuses([]); setPeriodRange(null); setAppliedRange(null) }}>
+              <MultiFilter label="Leave Type" value={filterTypes} options={balances.map((r) => ({ value: r.leaveType.id, label: r.leaveType.name }))} onChange={setFilterTypes} />
+              <MultiFilter label="Status" value={filterStatuses} options={STATUS_OPTIONS} onChange={setFilterStatuses} />
+              <FilterField label="Leave Period"><DatePicker.RangePicker format="DD MMM YYYY" value={periodRange} onChange={setPeriodRange} /></FilterField>
+              <FilterField label="Applied On"><DatePicker.RangePicker format="DD MMM YYYY" value={appliedRange} onChange={setAppliedRange} /></FilterField>
+            </FilterPanel>
+          </FilterButton>
         </div>
-        <Space wrap>
-          <Select
-            size="small"
-            mode="multiple"
-            allowClear
-            showSearch
-            optionFilterProp="label"
-            placeholder="Leave type"
-            style={{ minWidth: 170 }}
-            value={filterTypes}
-            onChange={setFilterTypes}
-            maxTagCount="responsive"
-            options={balances.map((r) => ({ value: r.leaveType.id, label: r.leaveType.name }))}
-          />
-          <Select
-            size="small"
-            mode="multiple"
-            allowClear
-            placeholder="Status"
-            style={{ minWidth: 150 }}
-            value={filterStatuses}
-            onChange={setFilterStatuses}
-            maxTagCount="responsive"
-            options={STATUS_OPTIONS}
-          />
-          <DatePicker.RangePicker
-            size="small"
-            value={periodRange}
-            onChange={(v) => setPeriodRange(v as [Dayjs, Dayjs] | null)}
-            placeholder={['Leave period', 'End']}
-          />
-          <DatePicker.RangePicker
-            size="small"
-            value={appliedRange}
-            onChange={(v) => setAppliedRange(v as [Dayjs, Dayjs] | null)}
-            placeholder={['Applied on', 'End']}
-          />
-        </Space>
-      </div>
-      <div style={{ background: '#fff', borderRadius: 8, border: '1px solid #f0f0f0', overflow: 'hidden' }}>
-        <Table<LeaveApplication>
+        <ListTable<LeaveApplication>
+          // Biz req 3 — paginated at 10. The key sends the reader back to page 1 when what is listed
+          // changes, so they never land on an empty page.
+          key={JSON.stringify([year, filterTypes, filterStatuses, periodRange, appliedRange])}
+          noun="applications"
           columns={applicationColumns}
-          dataSource={pagedApplications}
+          dataSource={applications}
           rowKey="id"
-          pagination={false}
-          onRow={(rec) => ({ onClick: () => setOpenAppId(rec.id), style: { cursor: 'pointer' } })}
+          onRowClick={(rec) => setOpenAppId(rec.id)}
           locale={{
             emptyText: (
               <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={`No leave applications in ${year}.`} />
@@ -397,14 +331,7 @@ export default function LeaveProfilePage({
         />
       </div>
 
-      <PaginationBar
-        noun="Application"
-        page={page}
-        pageSize={pageSize}
-        total={applications.length}
-        onPageChange={setPage}
-        onPageSizeChange={(n) => { setPageSize(n); setPage(1) }}
-      />
+      <WhatsNewBanner />
 
       <AddEntitlementModal
         open={addOpen}

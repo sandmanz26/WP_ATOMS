@@ -1,0 +1,47 @@
+/* Content colour (data-paint), typography (data-type) and font (data-font) of the theme, on drawers and pages (.dm)
+   and the Assign Driver dialog (.ad-root). Plain, standard and helvetica have no rule here: they are the looks as they were.
+   The other css asks for these colours by name and falls back to its own:
+   --a1 --a2 --al fills and lines of what is drawn (schedule, tiles), --am its marks, --ac text on it, --g1 soft grey fills.
+   Chips, links, warnings and the selected state keep their colour: it means something. */
+
+/* ── Colour ── */
+:is(.dm, .ad-root):is([data-paint='accent'], [data-paint='all']) { --a1: var(--t1); --a2: var(--t2); --al: var(--tl); --am: var(--tm); --ac: var(--tk); }
+:is(.dm, .ad-root)[data-paint='duo'] { --a1: var(--t3); --a2: color-mix(in srgb, var(--t3) 82%, #000 6%); --al: var(--tl); --am: var(--tm); --ac: var(--tk); --g1: var(--t1); }
+:is(.dm, .ad-root):is([data-paint='fills'], [data-paint='all']) { --g1: var(--t1); }
+:is(.dm, .ad-root):is([data-paint='labels'], [data-paint='all']) { --mut: var(--tk); }
+/* Grey labels on a tinted sheet, and soft sections on it stay apart from it */
+.dm.dm.dm-drawer[data-paint='sheet'] { --sheet: var(--t1); --g1: #fff; } .dm.dm.dm-page[data-paint='sheet'] { --g1: #fff; background: var(--t1); padding-top: 12px; border-radius: max(var(--r), 8px); }
+.dm.dm.dm-page[data-paint='sheet']:is([data-surface='lines'], [data-surface='space'], [data-surface='soft']) .dm-body { background: none; border: 0; padding-inline: 8px; }
+.ad-root[data-paint='sheet'] .ant-modal-body { background: var(--t1); } .ad-root[data-paint='sheet'] .ad-board th:first-child, .ad-root[data-paint='sheet'] .ad-x .act, .ad-root[data-paint='sheet'] .ad-table thead th { background: var(--t1); }
+.ad-root[data-paint='sheet']:is([data-surface='outline'], [data-surface='soft'], [data-surface='cards']) :is(.ad-board th:first-child, .ad-x .act, .ad-table thead th, .ad-sec) { background: #fff; }
+.dm.dm.dm:is([data-paint='values'], [data-paint='all']) :is(dd, .dm-body b, .dm-hero b):not(.dm-sub), .ad-root:is([data-paint='values'], [data-paint='all']) .ad-sec b { color: var(--tk); }
+/* Title bars */
+.dm.dm.dm:is([data-paint='heads'], [data-paint='all']) .dm-sec > .dz-sec-head { padding: 6px 12px; border-radius: max(calc(var(--r) - 4px), 0px); background: color-mix(in srgb, var(--t1), var(--t2) 35%); } .dm.dm.dm:is([data-paint='heads'], [data-paint='all']) .dm-sec > .dz-sec-head h2 { color: var(--tk); }
+/* Titles in a column of their own: only the text, a row of boxes of different heights looks loose */
+.dm.dm.dm:is([data-layout='rail'], [data-layout='sheet']):is([data-paint='heads'], [data-paint='all']) .dm-sec > .dz-sec-head { padding: 0; background: none; }
+.ad-root:is([data-paint='heads'], [data-paint='all']) .ad-sec h3 { padding: 6px 12px; border-radius: max(calc(var(--r) - 4px), 0px); background: color-mix(in srgb, var(--t1), var(--t2) 35%); color: var(--tk); }
+
+/* ── Typography. Labels: names of fields, notes under a value, table headers. Values: what they name. ── */
+.dm.dm[data-type='small'] { font-size: 13px; line-height: 20px; } .dm.dm.dm[data-type='small'] :is(dt, .dm-sub, .dm-kicker, dd small, .dm-table th) { font-size: 12px !important; line-height: 18px; } .dm.dm[data-type='small'] .dm-h1 h1 { font-size: 18px; }
+.dm.dm[data-type='large'] { font-size: 15px; line-height: 24px; } .dm.dm.dm[data-type='large'] .dm-body :is(dt, .dm-table th), .dm.dm.dm[data-type='large'] :is(.dm-facts, .dm-under) dt { font-size: 14px !important; line-height: 22px; } .dm.dm[data-type='large'] .dm-h1 h1 { font-size: 22px; line-height: 32px; }
+.dm.dm.dm:is([data-type='small'], [data-type='large'], [data-type='titles']):not([data-titles='quiet'], [data-layout='rail'], [data-layout='group']) .dm-sec h2 { font-size: var(--h2); } .dm[data-type='small'] { --h2: 15px; } .dm[data-type='large'] { --h2: 17px; } .dm[data-type='titles'] { --h2: 18px; }
+.dm.dm.dm[data-type='titles'] .dm-h1 h1 { font-size: 26px; line-height: 34px; letter-spacing: -.01em; }
+.dm.dm.dm[data-type='light'] :is(h1, h2, h3) { font-weight: 500; } .dm.dm.dm[data-type='light'] :is(dd, b, .dm-headline, .dm-strong) { font-weight: 400; }
+.dm.dm.dm[data-type='strong'] :is(h1, h2, h3) { font-weight: 700; } .dm.dm.dm[data-type='strong'] :is(dd:not(.dm-sub), b) { font-weight: 600; }
+.dm.dm.dm[data-type='values'] :is(.dm-detail, .dm-grid) dd { font-size: 16px; line-height: 24px; font-weight: 600; } .dm.dm.dm.dm-page[data-type='values'] .dm-under dd { font-size: 18px; line-height: 26px; }
+.dm.dm.dm[data-type='labels'] :is(dt, .dm-table th) { font-weight: 600; color: var(--ink) !important; } .dm.dm.dm[data-type='labels'][data-paint] :is(.dm-detail, .dm-grid, .dm-under, .dm-facts) dd { font-weight: 400; }
+.dm.dm.dm:is([data-paint='labels'], [data-paint='all'])[data-type='labels'] :is(dt, .dm-table th) { color: var(--tk) !important; }
+.dm.dm.dm[data-type='caps'] :is(dt, .dm-table th) { font-size: 12px !important; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; } .dm.dm.dm[data-type='caps'] dt small { letter-spacing: 0; text-transform: none; font-weight: 400; }
+/* A note and a small line in a value keep their weight */
+.dm.dm.dm[data-type] :is(dd, b) :is(small, .dm-sub) { font-weight: 400; }
+.ad-root[data-type='small'] :is(.ad-body, .ant-form-item-label > label) { font-size: 13px; } .ad-root[data-type='large'] :is(.ad-body, .ant-form-item-label > label) { font-size: 15px; }
+.ad-root[data-type='small'] .ad-title b { font-size: 16px; } .ad-root[data-type='large'] .ad-title b { font-size: 20px; } .ad-root[data-type='titles'] .ad-title b { font-size: 22px; line-height: 30px; } .ad-root[data-type='titles'] .ad-sec h3 { font-size: 17px; }
+.ad-root[data-type='light'] :is(.ad-title b, h3) { font-weight: 500; } .ad-root[data-type='light'] .ad-sec b { font-weight: 400; } .ad-root[data-type='strong'] :is(.ad-title b, h3) { font-weight: 700; } .ad-root:is([data-type='values'], [data-type='strong']) .ad-sec b { font-weight: 700; }
+.ad-root[data-type='labels'] .ant-form-item-label > label { font-weight: 600; } .ad-root[data-type='caps'] .ant-form-item-label > label { font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+
+/* ── Font ── the chips and the buttons keep the one of the app */
+[data-font='system'] { --ff: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; } [data-font='humanist'] { --ff: 'Avenir Next', Avenir, 'Segoe UI', 'Trebuchet MS', sans-serif; } [data-font='verdana'] { --ff: Verdana, 'DejaVu Sans', sans-serif; } [data-font='trebuchet'] { --ff: 'Trebuchet MS', 'Segoe UI', sans-serif; }
+.dm:is([data-font='system'], [data-font='humanist'], [data-font='verdana'], [data-font='trebuchet']), .ad-root:is([data-font='system'], [data-font='humanist'], [data-font='verdana'], [data-font='trebuchet']) :is(.ad-title, .ad-body) { font-family: var(--ff); }
+.dm[data-font='verdana'] { letter-spacing: -.02em; }
+.dm[data-font='serif'] :is(h1, h2, h3), .ad-root[data-font='serif'] :is(.ad-title b, h3) { font-family: Georgia, 'Times New Roman', serif; }
+:is(.dm, .ad-root) .ant-tag { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: normal; }

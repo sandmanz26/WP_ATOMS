@@ -1,0 +1,54 @@
+/* Service & Maintenance and Incidents: create, edit and details pages (SM-* / INC-* screenshots).
+   Sizes: UAT_SPEC.md "Form page"; listings and the incident drawer come from ../uat. */
+
+/* The title and tabs stay put, the cards scroll below. */
+.smx-page { display: flex; flex-direction: column; height: var(--smx-h, calc(100vh - var(--shell-top, 105px))); padding: 16px 16px 0; }
+.smx-page > header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.smx-page > header > div:last-child { display: flex; gap: 4px; }
+.smx-scroll { flex: 1; min-height: 0; margin-top: 16px; padding-bottom: 24px; overflow-y: auto; }
+.smx-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.smx-title h1 { margin: 0; font-size: 30px; line-height: 38px; font-weight: 700; letter-spacing: 1.5px; }
+
+/* Bordered inner tables on details pages and the drawer. */
+.smx-inner .ant-table-tbody > tr > td { overflow-wrap: anywhere; }
+
+/* Pill tabs. */
+.smx-tabs { flex: none; display: flex; height: 36px; padding: 2px; background: #fff; border: 1px solid #f0f0f0; border-radius: 8px; }
+.smx-tabs button {
+  flex: 1; border: none; background: none; border-radius: 6px; font: inherit; font-size: 14px; font-weight: 600; color: rgba(37, 42, 49, 0.65);
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 30px;
+}
+.smx-tabs button[aria-selected='true'] { background: #1677ff; color: #fff; }
+.smx-badge {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 16px; height: 16px; border-radius: 8px; padding: 0 4px;
+  background: #ff4d4f; color: #fff; font-size: 10px; font-weight: 600; line-height: 16px;
+}
+.smx-tabs button[aria-selected='true'] .smx-badge { background: rgba(255, 255, 255, 0.45); }
+
+/* Cards. */
+.smx-card { padding: 24px; background: #fff; border: 1px solid #f0f0f0; border-radius: 8px; }
+.smx-card + .smx-card { margin-top: 32px; }
+.smx-card > h2 { display: flex; align-items: center; gap: 16px; margin: 0 0 24px; font-size: 20px; line-height: 28px; font-weight: 600; }
+.smx-h3 { margin: 24px 0 16px; font-size: 14px; line-height: 22px; font-weight: 600; }
+.smx-card > h2 + .smx-h3 { margin-top: 0; }
+
+/* Label over value. */
+.smx-info > div { display: grid; padding: 24px 0; border-bottom: 1px solid #f0f0f0; }
+.smx-info > div:first-child { padding-top: 0; }
+.smx-info > div:last-child { padding-bottom: 0; border-bottom: 0; }
+.smx-info > div > div { min-width: 0; padding-right: 16px; }
+.smx-info span { display: block; margin-bottom: 9px; font-size: 12px; line-height: 16px; color: rgba(37, 42, 49, 0.45); }
+.smx-info span + div { font-size: 13px; line-height: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.smx-ago { font-weight: 400; color: #697d95; }
+
+/* Form fields: label 24 + 8, control 32, 16 below. */
+.smx-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 12px; }
+.smx-field { min-width: 0; margin-bottom: 16px; }
+.smx-field-label { display: flex; align-items: center; gap: 4px; margin-bottom: 8px; font-size: 14px; line-height: 24px; }
+.smx-field-label .req, .smx-field-error { color: #ff4d4f; }
+.smx-field-error { font-size: 14px; line-height: 22px; }
+.smx-hint { font-size: 12px; line-height: 16px; color: rgba(37, 42, 49, 0.45); }
+
+/* Change history timeline. */
+.smx-history { display: grid; grid-template-columns: 1fr 20px minmax(0, 270px); column-gap: 8px; }
+.smx-link-u { color: #1677ff; text-decoration: underline; font-size: 13px; font-weight: 400; cursor: pointer; }

@@ -3,6 +3,8 @@ import { Modal, Form, Input, Select, DatePicker, Typography, Tooltip, message } 
 import { QuestionCircleOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import type { Contract } from '@/types/contract'
+import { INVOICE_DAYS } from './contractStore'
+import PaymentTerms, { termsMissing } from './PaymentTerms'
 
 const { Text } = Typography
 
@@ -12,22 +14,6 @@ interface CreateGroupModalProps {
   onSuccess: (groupName: string) => void
   selectedContracts: Contract[]
 }
-
-const dayOptions = [
-  ...Array.from({ length: 31 }, (_, i) => ({
-    value: String(i + 1),
-    label: String(i + 1),
-  })),
-  { value: 'last', label: 'Last day of month' },
-]
-
-const paymentTermsOptions = [
-  { value: 'net7', label: 'Net 7 days' },
-  { value: 'net14', label: 'Net 14 days' },
-  { value: 'net30', label: 'Net 30 days' },
-  { value: 'net60', label: 'Net 60 days' },
-  { value: 'net90', label: 'Net 90 days' },
-]
 
 function FieldLabel({ children, tooltip }: { children: React.ReactNode; tooltip?: string }) {
   return (
@@ -72,10 +58,7 @@ export default function CreateGroupModal({
       const invoiceGenDay = values.invoiceGenerationDate as string
 
       if (effectiveMonth && invoiceGenDay) {
-        const day =
-          invoiceGenDay === 'last'
-            ? effectiveMonth.endOf('month').date()
-            : parseInt(invoiceGenDay, 10)
+        const day = parseInt(invoiceGenDay, 10)
         const firstInvoiceDate = effectiveMonth.date(day)
 
         if (!firstInvoiceDate.isAfter(dayjs(), 'day')) {
@@ -110,7 +93,7 @@ export default function CreateGroupModal({
       cancelText="Cancel"
       width={520}
       okButtonProps={{ type: 'primary' }}
-      destroyOnClose
+      forceRender
     >
       {/* Invoice schedule — read-only context info */}
       <div
@@ -184,7 +167,7 @@ export default function CreateGroupModal({
         >
           {isRecurring ? (
             <Select
-              options={dayOptions}
+              options={INVOICE_DAYS}
               placeholder="Select day of month"
               showSearch
               optionFilterProp="label"
@@ -205,7 +188,7 @@ export default function CreateGroupModal({
         >
           {isRecurring ? (
             <Select
-              options={dayOptions}
+              options={INVOICE_DAYS}
               placeholder="Select day of month"
               showSearch
               optionFilterProp="label"
@@ -222,9 +205,9 @@ export default function CreateGroupModal({
         <Form.Item
           label="Payment Terms"
           name="paymentTerms"
-          rules={[{ required: true, message: 'Payment terms is required' }]}
+          rules={[{ required: true, validator: (_, v?: string) => (termsMissing(v) ? Promise.reject(new Error('Payment terms is required')) : Promise.resolve()) }]}
         >
-          <Select options={paymentTermsOptions} placeholder="Select payment terms" />
+          <PaymentTerms booking={isRecurring ? 'Term' : 'Ad-hoc'} />
         </Form.Item>
       </Form>
     </Modal>

@@ -3,6 +3,8 @@ import { Modal, Form, Select, Input, DatePicker, Tooltip, Typography, message } 
 import dayjs from 'dayjs'
 import type { Dayjs } from 'dayjs'
 import type { Contract } from '@/types/contract'
+import { INVOICE_DAYS } from './contractStore'
+import PaymentTerms, { termsMissing } from './PaymentTerms'
 
 const { Text } = Typography
 
@@ -10,38 +12,19 @@ interface EditPaymentDetailsModalProps {
   open: boolean
   onClose: () => void
   contract: Contract
+  onSave: (patch: Partial<Contract>) => void
 }
-
-// Invoice Generation Date: 1-31 + "last day of month" (Term/Others+per-month)
-const invoiceGenDayOptions = [
-  ...Array.from({ length: 31 }, (_, i) => ({ label: String(i + 1), value: String(i + 1) })),
-  { label: 'Last day of month', value: 'last' },
-]
-
-// Invoice Date: 1-31 only (no "last day")
-const invoiceDateDayOptions = Array.from({ length: 31 }, (_, i) => ({
-  label: String(i + 1),
-  value: String(i + 1),
-}))
-
-const paymentTermsOptions = [
-  { value: '7', label: '7 days' },
-  { value: '14', label: '14 days' },
-  { value: '30', label: '30 days' },
-  { value: '60', label: '60 days' },
-  { value: '90', label: '90 days' },
-]
 
 function RequiredLabel({ children }: { children: React.ReactNode }) {
   return (
-    <Text style={{ color: '#8c8c8c', fontSize: 13 }}>
+    <Text>
       <span style={{ color: '#ff4d4f', marginRight: 3 }}>*</span>
       {children}
     </Text>
   )
 }
 
-export default function EditPaymentDetailsModal({ open, onClose, contract }: EditPaymentDetailsModalProps) {
+export default function EditPaymentDetailsModal({ open, onClose, contract, onSave }: EditPaymentDetailsModalProps) {
   const [form] = Form.useForm()
 
   const isGroupManaged = Boolean(contract.contractGroup?.trim())
@@ -69,6 +52,17 @@ export default function EditPaymentDetailsModal({ open, onClose, contract }: Edi
   const groupTooltip = 'Tooltip: disable invoice & payment terms fields'
 
   const handleSave = () => {
+    // Every field is required; invoice and payment terms are set on the group when there is one.
+    const gen = isAdHoc ? invoiceGenPicker?.format('D MMM YYYY') : invoiceGenDay
+    const inv = isAdHoc ? invoiceDatePicker?.format('D MMM YYYY') : invoiceDateDay
+    if (!terminationNotice || (!isGroupManaged && (!gen || !inv || termsMissing(paymentTerms)))) {
+      message.error('Please fill in all required fields')
+      return
+    }
+    onSave({
+      terminationNotice: Number(terminationNotice),
+      ...(isGroupManaged ? {} : { invoiceGenerationDate: gen, invoiceDate: inv, paymentTerms }),
+    })
     message.success('Saved successfully')
     onClose()
   }
@@ -88,23 +82,11 @@ export default function EditPaymentDetailsModal({ open, onClose, contract }: Edi
         {/* Row 1: Billing Company + Account Payable */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
           <Form.Item label={<RequiredLabel>Billing Company</RequiredLabel>} style={{ marginBottom: 12 }}>
-            <Select
-              value={contract.billingCompany ?? undefined}
-              disabled
-              placeholder="—"
-              options={contract.billingCompany ? [{ label: contract.billingCompany, value: contract.billingCompany }] : []}
-              style={{ width: '100%' }}
-            />
+            <Input value={contract.billingCompany ?? '-'} disabled />
           </Form.Item>
 
           <Form.Item label={<RequiredLabel>Account Payable</RequiredLabel>} style={{ marginBottom: 12 }}>
-            <Select
-              value={contract.accountPayable ?? undefined}
-              disabled
-              placeholder="—"
-              options={contract.accountPayable ? [{ label: contract.accountPayable, value: contract.accountPayable }] : []}
-              style={{ width: '100%' }}
-            />
+            <Input value={contract.accountPayable ?? '-'} disabled />
           </Form.Item>
         </div>
 
@@ -117,7 +99,7 @@ export default function EditPaymentDetailsModal({ open, onClose, contract }: Edi
                   value={invoiceGenPicker}
                   onChange={setInvoiceGenPicker}
                   disabled={isGroupManaged}
-                  format="D MMM YYYY"
+                  format="DD MMM YYYY"
                   style={{ width: '100%' }}
                   placeholder="Select date"
                 />
@@ -127,7 +109,7 @@ export default function EditPaymentDetailsModal({ open, onClose, contract }: Edi
                   onChange={setInvoiceGenDay}
                   disabled={isGroupManaged}
                   placeholder="Select day"
-                  options={invoiceGenDayOptions}
+                  options={INVOICE_DAYS}
                   style={{ width: '100%' }}
                 />
               )}
@@ -141,7 +123,7 @@ export default function EditPaymentDetailsModal({ open, onClose, contract }: Edi
                   value={invoiceDatePicker}
                   onChange={setInvoiceDatePicker}
                   disabled={isGroupManaged}
-                  format="D MMM YYYY"
+                  format="DD MMM YYYY"
                   style={{ width: '100%' }}
                   placeholder="Select date"
                 />
@@ -151,7 +133,7 @@ export default function EditPaymentDetailsModal({ open, onClose, contract }: Edi
                   onChange={setInvoiceDateDay}
                   disabled={isGroupManaged}
                   placeholder="Select day"
-                  options={invoiceDateDayOptions}
+                  options={INVOICE_DAYS}
                   style={{ width: '100%' }}
                 />
               )}
@@ -163,24 +145,17 @@ export default function EditPaymentDetailsModal({ open, onClose, contract }: Edi
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
           <Form.Item label={<RequiredLabel>Payment Terms</RequiredLabel>} style={{ marginBottom: 0 }}>
             <Tooltip title={isGroupManaged ? groupTooltip : undefined}>
-              <Select
-                value={paymentTerms || undefined}
-                onChange={setPaymentTerms}
-                disabled={isGroupManaged}
-                placeholder="Select payment terms"
-                options={paymentTermsOptions}
-                style={{ width: '100%' }}
-              />
+              <div><PaymentTerms booking={contract.bookingType} value={paymentTerms} onChange={setPaymentTerms} disabled={isGroupManaged} /></div>
             </Tooltip>
           </Form.Item>
 
-          <Form.Item label={<RequiredLabel>Termination Notice</RequiredLabel>} style={{ marginBottom: 0 }}>
+          <Form.Item label={<RequiredLabel>Termination Notice (days)</RequiredLabel>} style={{ marginBottom: 0 }}>
             <Input
               value={terminationNotice}
               onChange={e => setTerminationNotice(e.target.value)}
               type="number"
               min={0}
-              addonAfter="days"
+              suffix="days"
               placeholder="e.g. 30"
             />
           </Form.Item>

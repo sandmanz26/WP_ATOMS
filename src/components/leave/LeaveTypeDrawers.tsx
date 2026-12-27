@@ -8,10 +8,9 @@
 
 import { useEffect, useState } from 'react'
 import {
-  Button, DatePicker, Drawer, Input, InputNumber, Radio, Select, Space, Tag, Typography, message,
+  Button, DatePicker, Drawer, Input, InputNumber, Radio, Select, Space, Tag, Typography, message as antdMessage,
 } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
-import { EditOutlined } from '@ant-design/icons'
 import {
   CURRENT_USER,
   ELIGIBILITY_LABEL,
@@ -24,6 +23,8 @@ import {
   type LeaveType,
   type SupportingDocumentRule,
 } from './leaveData'
+import { DetailDrawer, DetailGrid, DetailSection } from '../uat'
+import { Field } from './fields'
 import { Mark } from './WhatsNew'
 
 const { Text, Title } = Typography
@@ -57,24 +58,6 @@ export function validityLabelOf(t: LeaveType): string {
   return t.validityLabel
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div style={{ marginBottom: 16 }}>
-      <Text style={{ fontSize: 12, color: '#8c8c8c', display: 'block', marginBottom: 6 }}>{label}</Text>
-      {children}
-    </div>
-  )
-}
-
-function ReadRow({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div style={{ display: 'flex', gap: 12, padding: '9px 0', borderBottom: '1px solid #f5f5f5' }}>
-      <Text style={{ fontSize: 12, color: '#8c8c8c', width: 150, flexShrink: 0 }}>{label}</Text>
-      <div style={{ fontSize: 13, minWidth: 0 }}>{value}</div>
-    </div>
-  )
-}
-
 // ---------------------------------------------------------------------------
 // MOVE-4019 — View leave type details
 // ---------------------------------------------------------------------------
@@ -88,37 +71,34 @@ export function LeaveTypeDetailsDrawer({
   onClose: () => void
   onEdit: (t: LeaveType) => void
 }) {
-  if (!leaveType) return <Drawer open={false} onClose={onClose} />
   const t = leaveType
+  const when = (iso: string) => dayjs(iso).format('D MMM YYYY, h:mm A')
   return (
-    <Drawer
-      open
-      onClose={onClose}
-      width={480}
-      title={t.name}
-      // Biz req 2 — Edit is allowed on every leave type, system ones included.
-      extra={
-        <Button type="primary" icon={<EditOutlined />} onClick={() => onEdit(t)}>
-          Edit
-        </Button>
-      }
-    >
-      <ReadRow label="Entitlement" value={entitlementLabel(t)} />
-      <ReadRow label="Validity Period" value={validityLabelOf(t)} />
-      <ReadRow label="Supporting Document" value={t.supportingDocument === 'required' ? 'Required' : 'Optional'} />
-      <ReadRow label="Encashment" value={ENCASHMENT_LABEL[t.encashment]} />
-      <ReadRow label="Employee Eligibility" value={ELIGIBILITY_LABEL[t.eligibility]} />
-
-      <div style={{ height: 20 }} />
-      <Text style={{ fontSize: 12, color: '#8c8c8c', fontWeight: 600 }}>Additional Information</Text>
-      <div style={{ marginTop: 8 }}>
-        <ReadRow label="Last Updated On" value={dayjs(t.lastUpdatedOn).format('D MMM YYYY, h:mm A')} />
-        <ReadRow label="Last Updated By" value={t.lastUpdatedBy} />
-        {/* Biz req 1 — a system type has no creation record: "-" and "system". */}
-        <ReadRow label="Created On" value={t.createdOn ? dayjs(t.createdOn).format('D MMM YYYY, h:mm A') : '-'} />
-        <ReadRow label="Created By" value={t.createdBy} />
-      </div>
-    </Drawer>
+    // Biz req 2 — Edit is allowed on every leave type, system ones included.
+    <DetailDrawer open={!!t} onClose={onClose} title={t?.name} onEdit={() => t && onEdit(t)}>
+      {t && (
+        <>
+          <DetailSection title="Basic Information">
+            <DetailGrid items={[
+              { label: 'Entitlement', value: entitlementLabel(t) },
+              { label: 'Validity Period', value: validityLabelOf(t) },
+              { label: 'Supporting Document', value: t.supportingDocument === 'required' ? 'Required' : 'Optional' },
+              { label: 'Encashment', value: ENCASHMENT_LABEL[t.encashment] },
+              { label: 'Employee Eligibility', value: ELIGIBILITY_LABEL[t.eligibility], span: 2 },
+            ]} />
+          </DetailSection>
+          <DetailSection title="Additional Information">
+            <DetailGrid items={[
+              { label: 'Last Updated On', value: when(t.lastUpdatedOn) },
+              { label: 'Last Updated By', value: t.lastUpdatedBy },
+              // Biz req 1 — a system type has no creation record: "-" and "system".
+              { label: 'Created On', value: t.createdOn ? when(t.createdOn) : '-' },
+              { label: 'Created By', value: t.createdBy },
+            ]} />
+          </DetailSection>
+        </>
+      )}
+    </DetailDrawer>
   )
 }
 
@@ -144,6 +124,7 @@ export function CreateLeaveTypeDrawer({
   const [encashment, setEncashment] = useState<Encashment>('not-available')
   const [eligibility, setEligibility] = useState<EmployeeEligibility>('all')
   const [touched, setTouched] = useState(false)
+  const [message, messageHolder] = antdMessage.useMessage()
 
   useEffect(() => {
     if (!open) return
@@ -210,7 +191,7 @@ export function CreateLeaveTypeDrawer({
     <Drawer
       open={open}
       onClose={onClose}
-      width={520}
+      width={600}
       title="Create Leave Type"
       extra={
         <Space>
@@ -222,6 +203,7 @@ export function CreateLeaveTypeDrawer({
         </Space>
       }
     >
+      {messageHolder}
       {/* Leave Type and Entitlement sit side by side (Figma: Frame 2608910),
           not stacked — the field-row pairing is part of the component, not a
           styling choice. */}
@@ -265,7 +247,7 @@ export function CreateLeaveTypeDrawer({
         </Field>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
         <Field label="Effective Date">
           <DatePicker
             style={{ width: '100%' }}
@@ -373,6 +355,7 @@ export function EditLeaveTypeDrawer({
   const [doc, setDoc] = useState<SupportingDocumentRule>('optional')
   const [encashment, setEncashment] = useState<Encashment>('not-available')
   const [touched, setTouched] = useState(false)
+  const [message, messageHolder] = antdMessage.useMessage()
 
   useEffect(() => {
     if (!leaveType) return
@@ -424,7 +407,7 @@ export function EditLeaveTypeDrawer({
     <Drawer
       open
       onClose={onClose}
-      width={520}
+      width={600}
       title={`Edit ${t.name}`}
       extra={
         <Space>
@@ -434,6 +417,7 @@ export function EditLeaveTypeDrawer({
         </Space>
       }
     >
+      {messageHolder}
       {/* Says up front why half the form may be read-only, rather than leaving
           the user to work it out from the greyed controls. */}
       <div style={{ background: '#f6f8fa', border: '1px solid #e8eaed', borderRadius: 6, padding: '8px 12px', marginBottom: 16 }}>
@@ -470,11 +454,11 @@ export function EditLeaveTypeDrawer({
         // Biz req 2 — for a system type the period is display-only, shown as
         // the manage page words it rather than as an inert date picker.
         <Field label="Validity Period">
-          <Text style={{ fontSize: 13 }}>{t.validityLabel}</Text>
+          <Text>{t.validityLabel}</Text>
         </Field>
       ) : (
         <>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             <Field label="Effective Date">
               <DatePicker
                 style={{ width: '100%' }}

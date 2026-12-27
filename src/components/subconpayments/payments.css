@@ -1,0 +1,10 @@
+/* Subcontractor Payments: pieces the UAT kit does not cover. */
+.spy-stepper { display: flex; align-items: center; gap: 12px; }
+.spy-stepper > b { min-width: 130px; font-size: 16px; line-height: 24px; font-weight: 600; text-align: center; }
+.spy-stepper .ant-btn { width: 32px; padding: 0; }
+.spy-stepper .spy-cal.ant-btn { width: 42px; }
+.spy-cal-box { position: relative; display: inline-flex; }
+.spy-month-picker { position: absolute; left: 0; bottom: 0; width: 0; height: 0; padding: 0; border: 0; overflow: hidden; opacity: 0; }
+
+/* A deduction reads in red. */
+.spy-deduct .ant-input-number-input, .spy-deduct .ant-input-number-prefix { color: #ff4d4f; }

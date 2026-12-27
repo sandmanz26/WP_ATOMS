@@ -1,0 +1,60 @@
+/* Daily Schedule (production screenshots DSC-01…DSC-06). Scoped by the dsc- prefix. */
+
+/* Toolbar card */
+.dsc-bar { background: #fff; border-radius: 8px; padding: 16px; height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dsc-bar-left, .dsc-bar-right { display: flex; align-items: center; gap: 12px; }
+.dsc-date { font-size: 16px; font-weight: 600; line-height: 24px; color: rgba(0,0,0,0.85); min-width: 143px; }
+.dsc-cal-btn.ant-btn { width: 42px; }
+.dsc-cal-picker { position: absolute; width: 0; height: 0; padding: 0; border: 0; overflow: hidden; opacity: 0; }
+
+/* Filter popover */
+.dsc-filter { width: 574px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; row-gap: 16px; padding: 0; }
+.dsc-filter-label { font-size: 14px; line-height: 22px; margin-bottom: 12px; color: rgba(0,0,0,0.88); }
+.dsc-filter-pop .ant-popover-arrow { display: none; }
+
+/* Grid */
+.dsc-grid { background: #fff; border-radius: 8px; overflow: hidden; margin-top: 22px; }
+.dsc-scroll { overflow-x: auto; overflow-y: hidden; }
+.dsc-canvas { position: relative; }
+.dsc-row { display: flex; }
+.dsc-left { position: sticky; left: 0; z-index: 4; width: 286px; flex: 0 0 286px; background: #fff; border-right: 1px solid #f0f0f0; box-shadow: 2px 0 4px rgba(0,0,0,0.04); }
+.dsc-time { position: relative; flex: 0 0 auto; }
+.dsc-lines { background-image: repeating-linear-gradient(to right, #f0f0f0 0 1px, transparent 1px 123px); }
+
+.dsc-head-left { height: 56px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; color: rgba(0,0,0,0.85); border-bottom: 1px solid #f0f0f0; }
+.dsc-head-labels { display: flex; height: 34px; border-bottom: 1px solid #f0f0f0; }
+.dsc-head-slot { flex: 0 0 auto; border-left: 1px solid #f0f0f0; padding: 0 8px; font-size: 12px; font-weight: 500; line-height: 33px; color: rgba(0,0,0,0.85); }
+.dsc-head-sub { position: relative; height: 22px; background: #fafafa; border-bottom: 1px solid #f0f0f0; }
+.dsc-now-tag { position: absolute; top: 2px; transform: translateX(-50%); z-index: 5; background: #fff; border: 1px solid #f0f0f0; border-radius: 4px; padding: 0 6px; font-size: 12px; font-weight: 600; line-height: 18px; color: rgba(0,0,0,0.85); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.dsc-now-line { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #e8262c; z-index: 3; pointer-events: none; }
+
+/* Unassigned */
+.dsc-unassigned { background: #fde8e7; position: relative; z-index: 2; box-shadow: 0 2px 4px rgba(0,0,0,0.08); }
+.dsc-unassigned .dsc-left { background: #fde8e7; }
+.dsc-unassigned .dsc-lines { background-image: repeating-linear-gradient(to right, rgba(0,0,0,0.05) 0 1px, transparent 1px 123px); }
+.dsc-u-left { padding: 10px 8px; }
+.dsc-u-tag { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px; border: 1px solid #ffa39e; border-radius: 4px; background: #fff1f0; color: #cf1322; font-size: 12px; font-weight: 500; cursor: pointer; user-select: none; }
+.dsc-u-tag .anticon { font-size: 9px; }
+.dsc-hidden-chip { position: sticky; display: inline-flex; align-items: center; gap: 6px; margin-top: 9px; height: 30px; padding: 0 13px; border: 1px solid #ffa39e; border-radius: 15px; background: #fff1f0; color: #a8071a; font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.dsc-hidden-chip .anticon { font-size: 13px; }
+
+/* Drivers */
+.dsc-driver { border-bottom: 1px solid #e8e8e8; }
+.dsc-nextday { background-image: repeating-linear-gradient(to right, #f0f0f0 0 1px, transparent 1px 123px), linear-gradient(to right, transparent 5904px, #f7f8fa 5904px); }
+.dsc-d-left { display: flex; align-items: center; gap: 8px; padding: 0 9px 0 8px; }
+.dsc-d-text { flex: 1; min-width: 0; font-size: 12px; line-height: 17px; color: rgba(0,0,0,0.85); }
+.dsc-d-name { font-weight: 500; }
+.dsc-ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 192px; }
+.dsc-pin.ant-btn { width: 24px; height: 24px; min-width: 24px; color: rgba(0,0,0,0.35); border: 1px solid transparent; }
+.dsc-pin-on.ant-btn, .dsc-pin-on.ant-btn:hover { color: #1677ff; background: #e6f4ff; border-color: #91caff; }
+
+/* Trips */
+.dsc-trip { position: absolute; z-index: 1; background: #eceef2; border-radius: 2px; overflow: hidden; }
+.dsc-trip-inner { display: inline-block; padding: 5px 8px; max-width: 100%; }
+.dsc-trip-time { font-size: 12px; font-weight: 700; line-height: 16px; color: rgba(0,0,0,0.88); }
+.dsc-trip-label { font-size: 12px; line-height: 16px; color: rgba(0,0,0,0.65); white-space: nowrap; }
+.dsc-tag.ant-tag { font-size: 12px; line-height: 16px; padding: 0 6px; margin: 0; }
+.dsc-tag-pending.ant-tag { color: #f5222d; border-color: #ffa39e; background: #fff; }
+
+/* Footer (edit page) */
+.dsc-footer { padding: 7px 8px 9px; font-size: 12px; line-height: 16px; color: rgba(0,0,0,0.65); border-top: 1px solid #f0f0f0; }

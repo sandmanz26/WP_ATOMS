@@ -685,7 +685,7 @@ export default function LiveTrackingTestingPage() {
           display: 'flex',
           flexDirection: 'column',
           gap: 12,
-          height: 'calc(100vh - 96px)',
+          height: 'calc(100vh - 149px)',
         }}
       >
         {/* ── KPI bar: counts are filters ── */}

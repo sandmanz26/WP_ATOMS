@@ -1,0 +1,7 @@
+/* Account Management: only what the UAT kit (../uat) and the theme do not give. Scoped by the amx- prefix. */
+.amx-empty { min-height: 480px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: #fff; font-size: 16px; font-weight: 500; }
+.amx-field { margin-bottom: 16px; }
+.amx-field-label { font-size: 14px; line-height: 24px; margin-bottom: 8px; }
+.amx-field-label .req { color: #ff4d4f; margin-right: 4px; }
+.amx-err { color: #ff4d4f; font-size: 14px; line-height: 22px; }
+.amx-pair { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }

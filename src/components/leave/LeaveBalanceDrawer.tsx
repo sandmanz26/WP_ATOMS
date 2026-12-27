@@ -6,7 +6,8 @@
 // actions dropdown, because a page-level "edit entitlement" has no row context
 // and so no answer to *which* leave type it edits. Here it does.
 
-import { Button, Drawer, Empty, Space, Table, Tag, Tooltip, Typography } from 'antd'
+import { Button, Empty, Space, Tag, Tooltip, Typography } from 'antd'
+import { LookTable as Table } from '../common/LookTable'
 import type { ColumnsType } from 'antd/es/table'
 import dayjs from 'dayjs'
 import type { LeaveApplication, LeaveEmployee } from './leaveData'
@@ -23,43 +24,11 @@ import {
   type BalanceRow,
   type MonthUsage,
 } from './leaveLogic'
+import { DetailDrawer, DetailGrid, DetailSection } from '../uat'
 import { StatusTag } from './LeaveApplicationDrawers'
 import { Mark } from './WhatsNew'
 
 const { Text } = Typography
-
-function Section({ title, children, extra }: { title: string; children: React.ReactNode; extra?: React.ReactNode }) {
-  return (
-    <div style={{ marginBottom: 22 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-        <Text strong style={{ fontSize: 13 }}>{title}</Text>
-        {extra}
-      </div>
-      {children}
-    </div>
-  )
-}
-
-function Row({ label, value, strong }: { label: string; value: React.ReactNode; strong?: boolean }) {
-  return (
-    <div
-      style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        gap: 16,
-        padding: '7px 0',
-        borderBottom: '1px solid #f5f5f5',
-      }}
-    >
-      <Text style={{ fontSize: 12, color: '#8c8c8c' }}>{label}</Text>
-      {typeof value === 'string' || typeof value === 'number' ? (
-        <Text strong={strong} style={{ fontSize: 12, textAlign: 'right' }}>{value}</Text>
-      ) : (
-        value
-      )}
-    </div>
-  )
-}
 
 const stamp = (on: string | null) => (on ? dayjs(on).format('D MMM YYYY, h:mm A') : '-')
 
@@ -153,62 +122,49 @@ export default function LeaveBalanceDrawer({
   ]
 
   return (
-    <Drawer
+    <DetailDrawer
       open
       onClose={onClose}
-      width={520}
-      title={
-        <div>
-          <Space size={8}>
-            <span style={{ fontSize: 15 }}>{type.name}</span>
-            <M id="balance-drawer" />
-          </Space>
-          <Text type="secondary" style={{ fontSize: 12, display: 'block', fontWeight: 400 }}>
-            {formatValidity(row.validity)}
-          </Text>
-        </div>
-      }
-      extra={
-        <Space size={8}>
+      title={type.name}
+      status={<M id="balance-drawer" />}
+      extra={(
+        <>
           {/* Biz req 2 — Edit is the primary CTA, change history the secondary.
               Both moved here from the page's actions dropdown. */}
           <M id="drawer-actions" label="MOVED HERE" />
-          <Button size="small" onClick={onHistory}>View Change History</Button>
-          {onEdit && <Button size="small" type="primary" onClick={() => onEdit(row)}>Edit</Button>}
-        </Space>
-      }
+          <Button onClick={onHistory}>View Change History</Button>
+        </>
+      )}
+      onEdit={onEdit && (() => onEdit(row))}
     >
-      <Section title={`Balance in ${year}`}>
-        <Row label="Entitlement" value={formatEntitlement(row, employee)} />
-        <Row label="Used" value={formatDays(row.usedDays)} />
-        <Row label="Pending Approval" value={formatDays(row.pendingDays)} />
-        <Row
-          label="Balance"
-          strong
-          value={
-            <Text
-              strong
-              style={{ fontSize: 12, color: row.balance !== null && row.balance < 0 ? '#cf1322' : '#1a1a1a' }}
-            >
-              {row.balance === null ? '-' : formatDays(row.balance)}
-            </Text>
-          }
-        />
-      </Section>
+      <div style={{ margin: '-8px 0 24px' }}>{formatValidity(row.validity)}</div>
+      <DetailSection title={`Balance in ${year}`}>
+        <DetailGrid items={[
+          { label: 'Entitlement', value: formatEntitlement(row, employee) },
+          { label: 'Used', value: formatDays(row.usedDays) },
+          { label: 'Pending Approval', value: formatDays(row.pendingDays) },
+          {
+            label: 'Balance',
+            value: <span style={row.balance !== null && row.balance < 0 ? { color: '#cf1322' } : undefined}>{row.balance === null ? '-' : formatDays(row.balance)}</span>,
+          },
+        ]} />
+      </DetailSection>
 
       {/* Biz req 1.2 — this section exists only for the two annual leave types. */}
       {breakdown && (
-        <Section title="Entitlement" extra={<M id="carry-forward" />}>
-          <Row label={`Carried Forward from ${year - 1}`} value={formatDays(breakdown.carriedForward)} />
-          <Row label="Entitlement This Year" value={formatDays(breakdown.thisYear)} />
-          <Row label="Total Entitlement This Year" strong value={formatDays(breakdown.total)} />
-        </Section>
+        <DetailSection title="Entitlement" extra={<M id="carry-forward" />}>
+          <DetailGrid items={[
+            { label: `Carried Forward from ${year - 1}`, value: formatDays(breakdown.carriedForward) },
+            { label: 'Entitlement This Year', value: formatDays(breakdown.thisYear) },
+            { label: 'Total Entitlement This Year', value: formatDays(breakdown.total), span: 2 },
+          ]} />
+        </DetailSection>
       )}
 
       {/* Biz req 1.3 offers two shapes for the usage list and asks for one or
           the other "depending on dev effort". Both are built, and labelled, so
           the choice can be made by looking rather than by imagining. */}
-      <Section
+      <DetailSection
         title="Option 1 — Days Used by Month"
         extra={<M id="usage-options" label="PICK ONE" />}
       >
@@ -216,7 +172,7 @@ export default function LeaveBalanceDrawer({
           columns={monthColumns}
           dataSource={months}
           rowKey={(m) => m.month.format('YYYY-MM')}
-          size="small"
+          className="u-table"
           pagination={false}
           locale={{
             emptyText: (
@@ -227,9 +183,9 @@ export default function LeaveBalanceDrawer({
             ),
           }}
         />
-      </Section>
+      </DetailSection>
 
-      <Section
+      <DetailSection
         title="Option 2 — Leave Applications"
         extra={
           <Space size={6}>
@@ -242,7 +198,7 @@ export default function LeaveBalanceDrawer({
           columns={applicationColumns}
           dataSource={applications}
           rowKey="id"
-          size="small"
+          className="u-table"
           pagination={false}
           locale={{
             emptyText: (
@@ -250,26 +206,28 @@ export default function LeaveBalanceDrawer({
             ),
           }}
         />
-      </Section>
+      </DetailSection>
 
-      <Section title="Record">
-        <Row label="Last Updated On" value={stamp(audit.lastUpdatedOn)} />
-        <Row label="Last Updated By" value={audit.lastUpdatedBy} />
-        <Row label="Added On" value={stamp(audit.addedOn)} />
-        <Row
-          label="Added By"
-          value={
-            <Space size={6}>
-              <Text style={{ fontSize: 12 }}>{audit.addedBy}</Text>
-              {audit.addedBy === 'System' && (
-                <Tooltip title="Auto-added to this profile from the leave type's employee eligibility, so no user added it.">
-                  <Tag style={{ fontSize: 10, margin: 0 }}>auto</Tag>
-                </Tooltip>
-              )}
-            </Space>
-          }
-        />
-      </Section>
-    </Drawer>
+      <DetailSection title="Record">
+        <DetailGrid items={[
+          { label: 'Last Updated On', value: stamp(audit.lastUpdatedOn) },
+          { label: 'Last Updated By', value: audit.lastUpdatedBy },
+          { label: 'Added On', value: stamp(audit.addedOn) },
+          {
+            label: 'Added By',
+            value: (
+              <Space size={6}>
+                {audit.addedBy}
+                {audit.addedBy === 'System' && (
+                  <Tooltip title="Auto-added to this profile from the leave type's employee eligibility, so no user added it.">
+                    <Tag style={{ margin: 0 }}>auto</Tag>
+                  </Tooltip>
+                )}
+              </Space>
+            ),
+          },
+        ]} />
+      </DetailSection>
+    </DetailDrawer>
   )
 }

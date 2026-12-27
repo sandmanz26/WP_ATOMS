@@ -123,7 +123,7 @@ export const FIGMA_TOKENS_DEFAULT: ThemeConfig['token'] = {
   // system-UI stack is appended: designers see the real face, everyone else
   // sees the nearest one instead of the browser's default serif.
   fontFamily:
-    "'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+    "'Helvetica Neue', Helvetica, Arial, sans-serif",
   fontSize: 14,
   fontSizeHeading1: 38,
   fontSizeHeading2: 30,
@@ -267,7 +267,7 @@ export const FIGMA_TOKENS_COMPACT: ThemeConfig['token'] = {
   // system-UI stack is appended: designers see the real face, everyone else
   // sees the nearest one instead of the browser's default serif.
   fontFamily:
-    "'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+    "'Helvetica Neue', Helvetica, Arial, sans-serif",
   fontSize: 12,
   fontSizeHeading1: 32,
   fontSizeHeading2: 26,

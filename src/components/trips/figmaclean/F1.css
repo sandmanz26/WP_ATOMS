@@ -1,0 +1,59 @@
+/* Shared by F1 and F2 (imported by F1-parts.tsx users). 8px grid throughout. */
+.fc-empty { color: rgba(0, 0, 0, 0.88); }
+.fc-tabs.tr-tabs .ant-tabs-nav { margin-block-end: 24px; }
+.fc-sub + .fc-sub { margin-block-start: 24px; }
+.ant-btn.fc-more { padding: 0; height: auto; margin-block-start: 12px; font-size: 12px; font-weight: 700; }
+
+/* Tidy tables: one header style, no column separators, one row height. */
+.fc-table .ant-table-thead > tr > th { padding: 12px; white-space: nowrap; background: #fafafa; font-weight: 600; line-height: 22px; }
+.fc-table .ant-table-thead > tr > th::before { display: none !important; }
+.fc-table .ant-table-tbody > tr > td { padding: 16px 12px; height: 72px; vertical-align: middle; line-height: 22px; }
+.fc-table .ant-table-tbody > tr > td .ant-typography { line-height: 20px; }
+.fc-table .ant-table-tbody > tr:last-child > td { border-block-end: 0; }
+.fc-table .ant-table { border: 1px solid #f0f0f0; border-radius: 8px; overflow: hidden; }
+.fc-table .ant-table-container { border-radius: 8px; }
+
+/* Short columns size to their content; the two point columns share the rest. */
+.fc-table .fc-nw { white-space: nowrap; }
+.fc-table td.fc-point { min-width: 140px; }
+.fc-table td.fc-code { min-width: 128px; }
+
+/* Drawer head (bar + title + actions) */
+.fc-dhead { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.fc-dtitle h1 { margin: 0 0 8px; font-size: 24px; line-height: 32px; font-weight: 600; color: rgba(0, 0, 0, 0.88); }
+
+/* ---------- F1 Refined ---------- */
+.fc1 { padding: 8px 32px 96px; }
+.fc1-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-block-end: 24px; }
+.fc1-top .tr-title { line-height: 40px; }
+.fc1-stack { display: grid; gap: 24px; }
+.fc1-card { background: #fff; border-radius: 12px; padding: 24px; min-width: 0; }
+.fc1-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 32px; margin-block-end: 24px; }
+.fc1-h { margin: 0; font-size: 18px; line-height: 26px; font-weight: 600; color: rgba(0, 0, 0, 0.88); }
+.fc1-label { display: block; margin-block-end: 12px; font-size: 14px; line-height: 22px; font-weight: 600; color: rgba(0, 0, 0, 0.88); }
+
+/* One grid per section: columns line up across rows and across sections. */
+.fc1-grid { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); row-gap: 24px; }
+/* Gutter as padding, so hairlines run unbroken across the row. */
+.fc1-grid > .tr-field { padding-inline-end: 24px; }
+.fc1-grid.lined { row-gap: 0; }
+.fc1-grid.lined > .tr-field { padding-block: 16px; border-block-start: 1px solid #f0f0f0; }
+.fc1-grid.lined > .tr-field:nth-child(-n + 4) { border-block-start: 0; padding-block-start: 0; }
+.fc1-grid.lined > .tr-field:nth-last-child(-n + 4) { padding-block-end: 0; }
+.fc1-grid .tr-field > span { margin-block-end: 4px; }
+@container fc1 (max-width: 760px) { .fc1-grid { --cols: 2 !important; } }
+.fc1-card { container: fc1 / inline-size; }
+
+/* F1 drawer: white head, light grey body with the same white cards. */
+.fc1-drawer { min-height: 100%; display: flex; flex-direction: column; background: #f5f5f5; }
+.fc1-drawer > header { background: #fff; padding: 16px 32px 24px; border-block-end: 1px solid #f0f0f0; }
+.fc1-drawer > header .dr-bar { margin-block-end: 8px; }
+.fc1-drawer > .body { display: grid; gap: 16px; padding: 16px 16px 32px; align-content: start; }
+.fc1-drawer .fc1-card { padding: 24px 16px; }
+.fc1-drawer .fc1-head { margin-block-end: 16px; }
+.fc1-drawer .fc1-grid { --cols: 2; }
+.fc1-drawer .fc1-grid.lined > .tr-field:nth-child(-n + 4) { border-block-start: 1px solid #f0f0f0; padding-block-start: 16px; }
+.fc1-drawer .fc1-grid.lined > .tr-field:nth-child(-n + 2) { border-block-start: 0; padding-block-start: 0; }
+.fc1-drawer .fc1-grid.lined > .tr-field:nth-last-child(-n + 4) { padding-block-end: 16px; }
+.fc1-drawer .fc1-grid.lined > .tr-field:nth-last-child(-n + 2) { padding-block-end: 0; }
+.fc1-drawer .tr-schedule.drawer { border: 0; padding: 0; }

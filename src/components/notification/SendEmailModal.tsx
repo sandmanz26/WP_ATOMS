@@ -95,7 +95,7 @@ export default function SendEmailModal({ open, onClose, contractNo, selectedTrip
       footer={null}
       width={720}
       centered
-      destroyOnClose
+      destroyOnHidden
     >
       <div style={{ background: '#fafafa', border: '1px solid #f0f0f0', borderRadius: 8, padding: 20, marginBottom: 20 }}>
         <Text style={{ fontSize: 14, fontWeight: 700, display: 'block', marginBottom: 12 }}>Email Information</Text>

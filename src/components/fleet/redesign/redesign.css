@@ -1,0 +1,133 @@
+/* Details page redesign options (prototype). The flow is production's: same
+   tabs, sections, index and Actions menu. Only the presentation differs. */
+
+.fd {
+  --ink: rgba(0, 0, 0, 0.88);
+  --muted: rgba(0, 0, 0, 0.56);
+  --line: rgba(0, 0, 0, 0.07);
+  --blue: #1677ff;
+  --surface: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.04);
+  height: calc(100vh - var(--shell-top, 105px));
+  padding: 16px 16px 0;
+  display: flex;
+  flex-direction: column;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 22px;
+}
+.fd h1, .fd h2, .fd h3, .fd p, .fd dl, .fd dd { margin: 0; padding: 0; }
+.fd h1 { font-size: 30px; line-height: 38px; font-weight: 700; letter-spacing: 1.5px; }
+.fd h2 { font-size: 16px; line-height: 24px; font-weight: 600; margin-block-end: 16px; }
+.fd h3 { font-size: 13px; line-height: 20px; font-weight: 600; margin-block-end: 6px; }
+.fd h3 + .fd-cells { margin-block-start: 12px; }
+.fd .muted { color: var(--muted); }
+.fd .small { font-size: 12px; line-height: 18px; }
+.fd .warn-text { color: #ad6800; }
+.fd .bad-text { color: #cf1322; }
+.fd-surface { background: #fff; border-radius: 12px; box-shadow: var(--surface); padding: 24px; }
+
+/* Header and tabs: same place, same content as production */
+.fd-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-block-end: 8px; }
+.fd-bar { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; border-block-end: 1px solid rgba(0, 0, 0, 0.1); }
+.fd-tabs { display: flex; gap: 32px; }
+.fd button.tab, .fd button.entry { border: 0; background: none; font: inherit; cursor: pointer; color: var(--muted); transition: color 120ms ease-out; }
+.fd button.tab:hover, .fd button.entry:hover { color: var(--ink); }
+.fd button.tab { padding: 10px 0; margin-block-end: -1px; border-block-end: 2px solid transparent; }
+.fd button.tab[aria-selected='true'] { color: var(--ink); font-weight: 600; border-color: var(--blue); }
+
+/* Body: index beside a scrolling column */
+.fd-body { flex: 1; min-height: 0; display: flex; gap: 32px; }
+.fd-index { width: 184px; flex-shrink: 0; padding-block-start: 24px; display: grid; gap: 2px; align-content: start; }
+.fd button.entry { text-align: start; padding: 7px 12px; border-radius: 8px; }
+.fd button.entry[aria-current='true'] { color: var(--blue); background: #e6f4ff; font-weight: 500; }
+.fd-index[data-row='true'] { width: auto; padding: 12px 0 0; gap: 4px; margin-inline-start: -10px; display: flex; flex-wrap: wrap; }
+.fd-index[data-row='true'] button.entry { padding: 4px 10px; font-size: 13px; }
+.fd-scroll { flex: 1; min-width: 0; overflow-y: auto; position: relative; padding: 20px 2px 128px; container-type: inline-size; }
+
+/* Fields, label beside value */
+.fd-rows { columns: var(--cols, 2); column-gap: 56px; }
+.fd-rows > div { break-inside: avoid; display: grid; grid-template-columns: minmax(120px, 192px) minmax(0, 1fr); gap: 16px; padding-block: 7px; }
+.fd dt { color: var(--muted); }
+.fd dd { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+/* Fields, label above value */
+.fd-cells { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 20px 32px; }
+.fd-cells dt { font-size: 12px; line-height: 18px; margin-block-end: 2px; }
+.fd-cells dd { font-weight: 500; }
+
+.fd-groups { display: grid; gap: 24px; }
+.fd-list > section + section { margin-block-start: 32px; padding-block-start: 32px; border-block-start: 1px solid var(--line); }
+.fd-cards { display: grid; gap: 16px; }
+
+/* C */
+.fd-summary { flex-shrink: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; padding: 18px 24px; margin-block: 8px 12px; }
+.fd-summary .value { font-weight: 600; margin-block-start: 4px; min-height: 22px; }
+.fd-split > section { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 32px; }
+
+/* D */
+.fd-rail { width: 272px; flex-shrink: 0; margin-block: 20px 24px; padding: 8px; overflow-y: auto; align-self: flex-start; max-height: calc(100% - 44px); }
+.fd-rail > img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 6px; }
+.fd-rail > div { padding: 16px 12px; display: grid; gap: 14px; }
+.fd-rail .fd-index { width: auto; padding: 12px 0 8px; border-block-start: 1px solid var(--line); }
+
+/* E */
+.fd-sheet { columns: 3 300px; column-gap: 40px; }
+.fd-sheet > section { break-inside: avoid; margin-block-end: 28px; }
+.fd-sheet > section:first-child { break-inside: auto; }
+.fd-sheet .fd-rows { --cols: 1 !important; }
+.fd-sheet .fd-rows > div { padding-block: 5px; grid-template-columns: 164px minmax(0, 1fr); gap: 12px; }
+.fd-sheet .fd-groups { gap: 14px; display: block; }
+.fd-sheet .fd-groups > div + div { margin-block-start: 14px; }
+
+/* Images & Documents */
+.fd-files { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 24px; }
+.fd-files a { color: inherit; display: block; }
+.fd-files img { display: block; width: 100%; height: 150px; object-fit: cover; object-position: top; border-radius: 8px; outline: 1px solid rgba(0, 0, 0, 0.1); outline-offset: -1px; margin-block-end: 10px; background: #fff; }
+.fd-noimage { display: grid; place-items: center; height: 150px; border-radius: 8px; margin-block-end: 10px; font-size: 32px; color: var(--muted); background: #fafafa; outline: 1px solid rgba(0, 0, 0, 0.1); outline-offset: -1px; }
+.fd-files a:hover span:first-of-type { color: var(--blue); }
+
+@container (max-width: 760px) {
+  .fd-rows { --cols: 1 !important; }
+  .fd-split > section { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
+@media (max-width: 1100px) {
+  .fd-body { gap: 20px; }
+  .fd-index { width: 150px; }
+  .fd-rail { width: 220px; }
+  .fd-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 24px; }
+}
+
+/* F to J: other groupings of the same facts */
+.fd .big dt { font-size: 13px; }
+.fd .big dd { font-size: 16px; line-height: 24px; }
+
+/* G: a line from purchase to today and the next renewals */
+.fd-time > section { position: relative; display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 44px; padding-block-end: 36px; }
+.fd-time > section:last-child { padding-block-end: 0; }
+.fd-time > section > .when { text-align: end; font-weight: 600; line-height: 24px; font-variant-numeric: tabular-nums; }
+.fd-time > section::before { content: ''; position: absolute; inset-inline-start: 133px; top: 7px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--blue); background: #fff; z-index: 1; }
+.fd-time > section.today::before { background: var(--blue); }
+.fd-time > section:not(:last-child)::after { content: ''; position: absolute; inset-inline-start: 137px; top: 14px; bottom: -8px; width: 2px; background: #dbe7f7; }
+
+/* H: one block per team, side by side */
+.fd-teams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 56px; }
+.fd-teams .fd-rows { --cols: 1 !important; }
+
+/* I: closed group with a hint of what is in it */
+.fd button.fold { width: 100%; display: flex; gap: 12px; align-items: baseline; padding: 0; border: 0; background: none; font: inherit; text-align: start; color: inherit; cursor: pointer; }
+.fd button.fold h2 { margin: 0; white-space: nowrap; }
+.fd button.fold .muted { flex: 1; }
+.fd button.fold + * { margin-block-start: 16px; }
+
+/* J: what runs out, soonest first */
+.fd-renew { width: 100%; border-collapse: collapse; }
+.fd-renew th { text-align: start; font-weight: 400; font-size: 12px; line-height: 18px; color: var(--muted); padding: 0 16px 8px 0; }
+.fd-renew td { padding: 10px 16px 10px 0; border-block-start: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.fd-renew td:first-child { font-weight: 500; }
+
+@container (max-width: 760px) {
+  .fd-teams { grid-template-columns: minmax(0, 1fr); }
+  .fd-time > section { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-inline-start: 28px; }
+  .fd-time > section > .when { text-align: start; color: var(--muted); font-weight: 400; }
+  .fd-time > section::before { inset-inline-start: 0; }
+  .fd-time > section:not(:last-child)::after { inset-inline-start: 4px; }
+}

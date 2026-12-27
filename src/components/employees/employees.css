@@ -1,0 +1,18 @@
+/* Employees: only what the UAT kit (../uat) and the theme do not give. Scoped by the emp- prefix. */
+/* Create / edit drawer: two columns, fields 64 high and 16 apart (EMP-02) */
+.emp-drawer .ant-drawer-title { font-size: 16px; font-weight: 600; }
+.emp-drawer-close { color: rgba(0, 0, 0, 0.45); }
+.emp-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; }
+.emp-form .ant-form-item { margin-bottom: 16px; }
+.emp-form .ant-form-item-label > label { height: 24px; }
+.emp-radio { height: 32px; display: flex; align-items: center; }
+
+/* Details page: UAT_SPEC.md "Form page" */
+.emp-head { display: flex; align-items: center; gap: 12px; padding: 16px 0; }
+.emp-head h1 { margin: 0; font-size: 30px; line-height: 38px; font-weight: 700; letter-spacing: 1.5px; }
+.emp-head > div { display: flex; gap: 4px; margin-left: auto; }
+.emp-card { margin-bottom: 32px; padding: 24px; border: 1px solid #f0f0f0; border-radius: 8px; background: #fff; }
+.emp-card .u-section { margin: 0; }
+.emp-card h4 { margin-bottom: 24px; }
+.emp-card .u-grid { grid-template-columns: repeat(3, 1fr); column-gap: 12px; }
+.emp-card .u-grid > div { padding: 0 0 16px; border: 0; }

@@ -26,7 +26,7 @@ export const mockContracts: Contract[] = [
     lastUpdatedOn: '31 Mar 2027 15:45',
     createdOn: '27 Sep 2024, 2:03pm',
     lastUpdatedBy: 'Jasmine Tan',
-    contractRemark: 'This is only example of remark data, it will be very long remark',
+    contractRemark: 'Invoice at month end, copy to the finance manager.',
     priceType: 'Per Trip',
     companyName: 'APL Shipping Pte Ltd',
     address: '18 Tuas Ave 20',
@@ -36,11 +36,11 @@ export const mockContracts: Contract[] = [
     picName: 'Jasmine Tan',
     picContact: '+65 6234 5678',
     picEmail: 'jasmine.tan@apl.com',
-    billingCompany: 'APL Shipping Pte Ltd',
-    accountPayable: 'Finance Dept',
+    billingCompany: 'Westpoint Transit',
+    accountPayable: 'DBS',
     invoiceGenerationDate: '1',
     invoiceDate: '5',
-    paymentTerms: '30',
+    paymentTerms: '30 days',
     terminationNotice: 30,
     discount: 500,
     discountType: '$',
@@ -49,11 +49,11 @@ export const mockContracts: Contract[] = [
     surchargeType: '$',
     surchargeReason: 'Fuel surcharge',
     trips: [
-      { id: 't1', tripType: 'Fixed', startTime: '08:30 AM', endTime: '08:30 PM', capacity: 10, activeDays: 'Every 4 weeks - Week 1 | Mon, Sat · Week 2 | Tue, Fri', linkedRoute: 'SGC-01', startDate: '14 Jan 2026', endDate: '14 Dec 2026', tripDescription: 'Cross-border customs route A', tripPrice: 1200, tripStatus: 'Active' },
-      { id: 't2', tripType: 'Fixed', startTime: '08:30 AM', endTime: '08:30 PM', capacity: 20, activeDays: 'Every 4 weeks - Week 1 | Mon, Sat · Week 2 | Tue, Fri', linkedRoute: 'SGC-02', startDate: '14 Mar 2026', endDate: '31 Dec 2026', tripDescription: 'Cross-border customs route B', tripPrice: 1200, tripStatus: 'Active' },
-      { id: 't3', tripType: 'One-day', startTime: '08:30 AM', endTime: '09:00 PM', capacity: 30, activeDays: 'Every 4 weeks - Week 1 | Mon, Sat · Week 2 | Tue, Fri', linkedRoute: 'SGC-03', startDate: '20 Apr 2026', endDate: '31 Dec 2026', tripDescription: 'One-day service route', tripPrice: 1200, tripStatus: 'Active' },
-      { id: 't4', tripType: 'Shuttle', startTime: '08:30 AM', endTime: '08:30 PM', capacity: 10, activeDays: 'Every 4 weeks - Week 1 | Mon, Sat · Week 2 | Tue, Fri', linkedRoute: 'SGC-04', startDate: '10 Jan 2026', endDate: '31 Dec 2026', tripDescription: 'Shuttle route central', tripPrice: 1200, tripStatus: 'Active' },
-      { id: 't5', tripType: 'Fixed', startTime: '08:30 AM', endTime: '08:30 PM', capacity: 15, activeDays: 'Every 4 weeks - Week 1 | Mon, Sat · Week 2 | Tue, Fri', linkedRoute: 'SGC-05', startDate: '21 Jan 2026', endDate: '31 Dec 2026', tripDescription: 'Disposal route', tripPrice: 800, tripStatus: 'Active' },
+      { id: 't1', tripType: 'Fixed', startTime: '8:30 AM', endTime: '8:30 PM', capacity: 10, activeDays: 'Every 4 weeks - Week 1 | Mon, Sat · Week 2 | Tue, Fri', linkedRoute: 'SGC-01', startDate: '14 Jan 2026', endDate: '14 Dec 2026', tripDescription: 'Cross-border customs route A', tripPrice: 1200, tripStatus: 'Active' },
+      { id: 't2', tripType: 'Fixed', startTime: '8:30 AM', endTime: '8:30 PM', capacity: 20, activeDays: 'Every 4 weeks - Week 1 | Mon, Sat · Week 2 | Tue, Fri', linkedRoute: 'SGC-02', startDate: '14 Mar 2026', endDate: '31 Dec 2026', tripDescription: 'Cross-border customs route B', tripPrice: 1200, tripStatus: 'Active' },
+      { id: 't3', tripType: 'One-day', startTime: '8:30 AM', endTime: '9:00 PM', capacity: 30, activeDays: '', linkedRoute: 'SGC-03', startDate: '20 Apr 2026', endDate: '20 Apr 2026', tripDescription: 'One-day service route', tripPrice: 1200, tripStatus: 'Active' },
+      { id: 't4', tripType: 'Shuttle', startTime: '8:30 AM', endTime: '8:30 PM', capacity: 10, activeDays: 'Every 4 weeks - Week 1 | Mon, Sat · Week 2 | Tue, Fri', linkedRoute: 'SGC-04', startDate: '10 Jan 2026', endDate: '31 Dec 2026', tripDescription: 'Shuttle route central', tripPrice: 1200, tripStatus: 'Active' },
+      { id: 't5', tripType: 'Fixed', startTime: '8:30 AM', endTime: '8:30 PM', capacity: 15, activeDays: 'Every 4 weeks - Week 1 | Mon, Sat · Week 2 | Tue, Fri', linkedRoute: 'SGC-05', startDate: '21 Jan 2026', endDate: '31 Dec 2026', tripDescription: 'Yard to depot route', tripPrice: 800, tripStatus: 'Active' },
     ],
     otherCharges: [
       { id: 'oc1', description: 'Additional breakfast Fee', quantity: 4, unitPrice: 50, amount: 200, itemRemarks: 'Standard service' },
@@ -80,18 +80,18 @@ export const mockContracts: Contract[] = [
     lastUpdatedOn: '29 Mar 2027 09:00',
     createdOn: '10 Dec 2026, 10:00am',
     lastUpdatedBy: 'Heng Yi Ting',
-    contractRemark: 'Covers all port documentation and customs handling for APL-SHP01.',
+    contractRemark: 'Covers port documentation and customs handling.',
     priceType: 'Per Month',
     companyName: 'APL Shipping Pte Ltd',
     address: '18 Tuas Ave 20, Singapore 638820',
     picName: 'John Lee',
     picContact: '+65 6345 6789',
     picEmail: 'john.lee@apl.com',
-    billingCompany: 'APL Shipping Pte Ltd',
-    accountPayable: 'Operations Dept',
+    billingCompany: 'Westpoint Coach',
+    accountPayable: 'UOB',
     invoiceGenerationDate: '1',
     invoiceDate: '10',
-    paymentTerms: '14',
+    paymentTerms: '14 days',
     terminationNotice: 60,
     discount: 300,
     discountType: '$',
@@ -100,8 +100,8 @@ export const mockContracts: Contract[] = [
     surchargeType: '$',
     surchargeReason: '',
     trips: [
-      { id: 't1', tripType: 'Fixed', startTime: '07:00 AM', capacity: 6, activeDays: 'Every Week - Mon to Fri', linkedRoute: 'TR011', startDate: '1 Jan 2027', endDate: '31 Dec 2027', tripDescription: 'Morning port run', tripPrice: 800, tripStatus: 'Upcoming' },
-      { id: 't2', tripType: 'Shuttle', startTime: '05:00 PM', capacity: 6, activeDays: 'Every Week - Mon to Fri', linkedRoute: 'TR011', startDate: '1 Jan 2027', endDate: '31 Dec 2027', tripDescription: 'Evening port shuttle', tripPrice: 750, tripStatus: 'Upcoming' },
+      { id: 't1', tripType: 'Fixed', startTime: '7:00 AM', capacity: 6, activeDays: 'Every week - Mon to Fri', linkedRoute: 'TR011', startDate: '01 Jan 2027', endDate: '31 Dec 2027', tripDescription: 'Morning port run', tripPrice: 800, tripStatus: 'Upcoming' },
+      { id: 't2', tripType: 'Shuttle', startTime: '5:00 PM', capacity: 6, activeDays: 'Every week - Mon to Fri', linkedRoute: 'TR011', startDate: '01 Jan 2027', endDate: '31 Dec 2027', tripDescription: 'Evening port shuttle', tripPrice: 750, tripStatus: 'Upcoming' },
     ],
     otherCharges: [
       { id: 'oc1', description: 'Documentation fee', quantity: 12, unitPrice: 80, amount: 960, itemRemarks: 'Monthly docs' },
@@ -123,18 +123,18 @@ export const mockContracts: Contract[] = [
     lastUpdatedOn: '28 Mar 2027 14:00',
     createdOn: '20 Feb 2027, 3:00pm',
     lastUpdatedBy: 'Chloe Ng',
-    contractRemark: 'Master agreement for all freight forwarding activities in 2027.',
+    contractRemark: 'Master agreement for freight forwarding in 2027.',
     priceType: 'Per Day',
     companyName: 'APL Shipping Pte Ltd',
     address: '18 Tuas Ave 20, Singapore 638820',
     picName: 'Chloe Ng',
     picContact: '+65 6456 7890',
     picEmail: 'chloe.ng@apl.com',
-    billingCompany: 'APL Shipping Pte Ltd',
-    accountPayable: 'Logistics Dept',
+    billingCompany: 'Westpoint Rapid',
+    accountPayable: 'OCBC',
     invoiceGenerationDate: '5',
     invoiceDate: '15',
-    paymentTerms: '30',
+    paymentTerms: '30 days',
     terminationNotice: 30,
     discount: 10,
     discountType: '%',
@@ -143,7 +143,7 @@ export const mockContracts: Contract[] = [
     surchargeType: '%',
     surchargeReason: 'Handling surcharge',
     trips: [
-      { id: 't1', tripType: 'Fixed', startTime: '08:00 AM', capacity: 8, activeDays: 'Every Week - Mon to Sat', linkedRoute: 'TR012', startDate: '1 Mar 2027', endDate: '28 Feb 2028', tripDescription: 'Freight main route', tripPrice: 600, tripStatus: 'Upcoming' },
+      { id: 't1', tripType: 'Fixed', startTime: '8:00 AM', capacity: 8, activeDays: 'Every week - Mon to Sat', linkedRoute: 'TR012', startDate: '01 Mar 2027', endDate: '28 Feb 2028', tripDescription: 'Freight main route', tripPrice: 600, tripStatus: 'Upcoming' },
     ],
     otherCharges: [
       { id: 'oc1', description: 'Freight forwarding surcharge', quantity: 5, unitPrice: 100, amount: 500, itemRemarks: 'Per shipment' },
@@ -167,10 +167,10 @@ export const mockContracts: Contract[] = [
     lastUpdatedOn: '31 Mar 2027 15:45',
     createdOn: '1 May 2024, 8:00am',
     lastUpdatedBy: 'Mei Ling Lim',
-    contractRemark: 'Full warehouse management including pick-and-pack services.',
+    contractRemark: 'Warehouse management with pick-and-pack.',
     trips: [
-      { id: 't1', tripType: 'Fixed', startTime: '08:00 AM', capacity: 20, activeDays: 'Every Week - Mon to Sat', linkedRoute: 'TR007' },
-      { id: 't2', tripType: 'Shuttle', startTime: '04:00 PM', capacity: 20, activeDays: 'Every Week - Mon to Sat', linkedRoute: 'TR007' },
+      { id: 't1', tripType: 'Fixed', startTime: '8:00 AM', capacity: 20, activeDays: 'Every week - Mon to Sat', linkedRoute: 'TR007' },
+      { id: 't2', tripType: 'Shuttle', startTime: '4:00 PM', capacity: 20, activeDays: 'Every week - Mon to Sat', linkedRoute: 'TR007' },
     ],
     otherCharges: [
       { id: 'oc1', description: 'Warehousing surcharge', quantity: 10 },
@@ -193,9 +193,9 @@ export const mockContracts: Contract[] = [
     lastUpdatedOn: '27 Mar 2027 10:30',
     createdOn: '15 Mar 2025, 4:00pm',
     lastUpdatedBy: 'Nurul Aishah',
-    contractRemark: 'Dedicated last-mile delivery covering Jurong Industrial Zone.',
+    contractRemark: 'Last-mile delivery for Jurong Industrial Zone.',
     trips: [
-      { id: 't1', tripType: 'Fixed', startTime: '06:00 AM', capacity: 2, activeDays: 'Every Week - Mon to Fri', linkedRoute: 'TR013' },
+      { id: 't1', tripType: 'Fixed', startTime: '6:00 AM', capacity: 2, activeDays: 'Every week - Mon to Fri', linkedRoute: 'TR013' },
     ],
     otherCharges: [
       { id: 'oc1', description: 'Fuel surcharge', quantity: 8 },
@@ -217,9 +217,9 @@ export const mockContracts: Contract[] = [
     lastUpdatedOn: '26 Mar 2027 08:00',
     createdOn: '20 Mar 2027, 2:00pm',
     lastUpdatedBy: 'Mei Ling Lim',
-    contractRemark: 'On-demand express delivery for IDM industrial clients.',
+    contractRemark: 'On-demand express delivery for IDM clients.',
     trips: [
-      { id: 't1', tripType: 'One-day', startTime: '10:00 AM', capacity: 5, activeDays: 'Every Week - Mon to Fri', linkedRoute: 'TR014' },
+      { id: 't1', tripType: 'One-day', startTime: '10:00 AM', capacity: 5, activeDays: '', linkedRoute: 'TR014' },
     ],
     otherCharges: [
       { id: 'oc1', description: 'Express handling fee', quantity: 20 },
@@ -243,9 +243,9 @@ export const mockContracts: Contract[] = [
     lastUpdatedOn: '29 Mar 2027 13:00',
     createdOn: '10 Jun 2026, 11:00am',
     lastUpdatedBy: 'Tan Wei Chen',
-    contractRemark: 'Strict compliance with hazmat regulations required.',
+    contractRemark: 'Strict compliance with hazmat rules required.',
     trips: [
-      { id: 't1', tripType: 'Fixed', startTime: '07:00 AM', capacity: 3, activeDays: 'Every Week - Mon to Fri', linkedRoute: 'TR005' },
+      { id: 't1', tripType: 'Fixed', startTime: '7:00 AM', capacity: 3, activeDays: 'Every week - Mon to Fri', linkedRoute: 'TR005' },
     ],
     otherCharges: [
       { id: 'oc1', description: 'Hazmat handling surcharge', quantity: 3 },
@@ -270,7 +270,7 @@ export const mockContracts: Contract[] = [
     lastUpdatedBy: 'Sarah Seah',
     contractRemark: 'Intermodal contract for north region routes.',
     trips: [
-      { id: 't1', tripType: 'Shuttle', startTime: '08:00 AM', capacity: 25, activeDays: 'Every Week - Mon to Fri', linkedRoute: 'TR013' },
+      { id: 't1', tripType: 'Shuttle', startTime: '8:00 AM', capacity: 25, activeDays: 'Every week - Mon to Fri', linkedRoute: 'TR013' },
     ],
     otherCharges: [
       { id: 'oc1', description: 'Rail connection fee', quantity: 3 },
@@ -294,10 +294,10 @@ export const mockContracts: Contract[] = [
     lastUpdatedOn: '30 Mar 2027 11:20',
     createdOn: '15 Jan 2024, 9:00am',
     lastUpdatedBy: 'Chloe Ng',
-    contractRemark: 'Cold chain agreement for perishable goods transport.',
+    contractRemark: 'Cold chain agreement for perishable goods.',
     trips: [
-      { id: 't1', tripType: 'Fixed', startTime: '06:00 AM', capacity: 5, activeDays: 'Every Week - Mon to Fri', linkedRoute: 'TR004' },
-      { id: 't2', tripType: 'Shuttle', startTime: '06:00 AM', capacity: 8, activeDays: 'Every Week - Mon to Sat', linkedRoute: 'TR004' },
+      { id: 't1', tripType: 'Fixed', startTime: '6:00 AM', capacity: 5, activeDays: 'Every week - Mon to Fri', linkedRoute: 'TR004' },
+      { id: 't2', tripType: 'Shuttle', startTime: '6:00 AM', capacity: 8, activeDays: 'Every week - Mon to Sat', linkedRoute: 'TR004' },
     ],
     otherCharges: [
       { id: 'oc1', description: 'Cold storage fee', quantity: 2 },
@@ -321,9 +321,9 @@ export const mockContracts: Contract[] = [
     lastUpdatedOn: '28 Mar 2027 09:15',
     createdOn: '10 Mar 2026, 2:00pm',
     lastUpdatedBy: 'Aaron Wong',
-    contractRemark: 'Government last-mile delivery SLA — voided due to policy change.',
+    contractRemark: 'Government delivery, voided after a policy change.',
     trips: [
-      { id: 't1', tripType: 'One-day', startTime: '10:00 AM', capacity: 10, activeDays: 'Every Week - Mon to Fri', linkedRoute: 'TR010' },
+      { id: 't1', tripType: 'One-day', startTime: '10:00 AM', capacity: 10, activeDays: '', linkedRoute: 'TR010' },
     ],
     otherCharges: [
       { id: 'oc1', description: 'Government surcharge', quantity: 2 },
@@ -346,9 +346,9 @@ export const mockContracts: Contract[] = [
     lastUpdatedOn: '28 Mar 2027 09:15',
     createdOn: '5 Feb 2024, 3:00pm',
     lastUpdatedBy: 'Fatima binti Hassan',
-    contractRemark: 'Open-ended contract for Asia-Pacific ocean freight.',
+    contractRemark: 'Open-ended, Asia-Pacific ocean freight.',
     trips: [
-      { id: 't1', tripType: 'One-day', startTime: '10:00 AM', capacity: 50, activeDays: 'Every Week - Mon to Fri', linkedRoute: 'TR006' },
+      { id: 't1', tripType: 'One-day', startTime: '10:00 AM', capacity: 50, activeDays: '', linkedRoute: 'TR006' },
     ],
     otherCharges: [
       { id: 'oc1', description: 'Port handling fee', quantity: 4 },
@@ -370,10 +370,10 @@ export const mockContracts: Contract[] = [
     lastUpdatedOn: '30 Mar 2027 11:20',
     createdOn: '18 Jun 2025, 10:30am',
     lastUpdatedBy: 'Zulkhairi bin Ali',
-    contractRemark: 'EV fleet dedicated for NUS campus shuttle operations.',
+    contractRemark: 'EV fleet for the NUS campus shuttle.',
     trips: [
-      { id: 't1', tripType: 'Shuttle', startTime: '07:30 AM', capacity: 30, activeDays: 'Every Week - Mon to Fri', linkedRoute: 'TR008' },
-      { id: 't2', tripType: 'Shuttle', startTime: '12:30 PM', capacity: 30, activeDays: 'Every Week - Mon to Fri', linkedRoute: 'TR008' },
+      { id: 't1', tripType: 'Shuttle', startTime: '7:30 AM', capacity: 30, activeDays: 'Every week - Mon to Fri', linkedRoute: 'TR008' },
+      { id: 't2', tripType: 'Shuttle', startTime: '12:30 PM', capacity: 30, activeDays: 'Every week - Mon to Fri', linkedRoute: 'TR008' },
     ],
     otherCharges: [
       { id: 'oc1', description: 'EV charging fee', quantity: 30 },
@@ -395,9 +395,9 @@ export const mockContracts: Contract[] = [
     lastUpdatedOn: '29 Mar 2027 13:00',
     createdOn: '20 Oct 2024, 9:15am',
     lastUpdatedBy: 'Nurul Aishah',
-    contractRemark: 'Master logistics agreement with DHL for NUS deliveries.',
+    contractRemark: 'Master agreement with DHL for NUS deliveries.',
     trips: [
-      { id: 't1', tripType: 'Fixed', startTime: '09:00 AM', capacity: 15, activeDays: 'Every Week - Mon to Fri', linkedRoute: 'TR009' },
+      { id: 't1', tripType: 'Fixed', startTime: '9:00 AM', capacity: 15, activeDays: 'Every week - Mon to Fri', linkedRoute: 'TR009' },
     ],
     otherCharges: [
       { id: 'oc1', description: 'Express delivery surcharge', quantity: 5 },
@@ -421,7 +421,7 @@ export const mockContracts: Contract[] = [
     lastUpdatedBy: 'Heng Yi Ting',
     contractRemark: 'Express courier for same-day delivery within city.',
     trips: [
-      { id: 't1', tripType: 'Fixed', startTime: '08:00 AM', capacity: 5, activeDays: 'Every Week - Mon to Sat', linkedRoute: 'TR014' },
+      { id: 't1', tripType: 'Fixed', startTime: '8:00 AM', capacity: 5, activeDays: 'Every week - Mon to Sat', linkedRoute: 'TR014' },
     ],
     otherCharges: [
       { id: 'oc1', description: 'Express handling fee', quantity: 20 },
@@ -444,7 +444,7 @@ export const mockContracts: Contract[] = [
     lastUpdatedBy: 'Sarah Seah',
     contractRemark: 'Annual fleet management for government agencies.',
     trips: [
-      { id: 't1', tripType: 'Shuttle', startTime: '07:00 AM', capacity: 40, activeDays: 'Every Week - Mon to Fri', linkedRoute: 'TR015' },
+      { id: 't1', tripType: 'Shuttle', startTime: '7:00 AM', capacity: 40, activeDays: 'Every week - Mon to Fri', linkedRoute: 'TR015' },
     ],
     otherCharges: [
       { id: 'oc1', description: 'Vehicle inspection fee', quantity: 4 },
@@ -466,9 +466,9 @@ export const mockContracts: Contract[] = [
     lastUpdatedOn: '15 Mar 2027 11:30',
     createdOn: '20 Jun 2026, 2:00pm',
     lastUpdatedBy: 'Zulkhairi bin Ali',
-    contractRemark: 'Shuttle service for university inter-campus routes.',
+    contractRemark: 'Shuttle service between university campuses.',
     trips: [
-      { id: 't1', tripType: 'Shuttle', startTime: '08:00 AM', capacity: 35, activeDays: 'Every Week - Mon to Fri', linkedRoute: 'TR016' },
+      { id: 't1', tripType: 'Shuttle', startTime: '8:00 AM', capacity: 35, activeDays: 'Every week - Mon to Fri', linkedRoute: 'TR016' },
     ],
     otherCharges: [
       { id: 'oc1', description: 'Campus access permit', quantity: 5 },
@@ -489,9 +489,9 @@ export const mockContracts: Contract[] = [
     lastUpdatedOn: '10 Mar 2027 14:00',
     createdOn: '5 Aug 2026, 9:30am',
     lastUpdatedBy: 'Fatima binti Hassan',
-    contractRemark: 'Annual corporate events transportation for ABC Corp.',
+    contractRemark: 'Yearly events transport for ABC Corp.',
     trips: [
-      { id: 't1', tripType: 'One-day', startTime: '07:00 AM', capacity: 60, activeDays: 'As required', linkedRoute: 'TR017' },
+      { id: 't1', tripType: 'One-day', startTime: '7:00 AM', capacity: 60, activeDays: '', linkedRoute: 'TR017' },
     ],
     otherCharges: [
       { id: 'oc1', description: 'Event setup fee', quantity: 12 },
@@ -515,7 +515,7 @@ export const mockContracts: Contract[] = [
     lastUpdatedBy: 'Mei Ling Lim',
     contractRemark: 'Supply chain optimization with real-time tracking.',
     trips: [
-      { id: 't1', tripType: 'Fixed', startTime: '08:30 AM', capacity: 18, activeDays: 'Every Week - Mon to Fri', linkedRoute: 'TR018' },
+      { id: 't1', tripType: 'Fixed', startTime: '8:30 AM', capacity: 18, activeDays: 'Every week - Mon to Fri', linkedRoute: 'TR018' },
     ],
     otherCharges: [
       { id: 'oc1', description: 'Route optimization fee', quantity: 1 },
@@ -536,9 +536,9 @@ export const mockContracts: Contract[] = [
     lastUpdatedOn: '16 Apr 2027 08:00',
     createdOn: '10 Apr 2027, 11:00am',
     lastUpdatedBy: 'Chloe Ng',
-    contractRemark: 'Regional distribution covering Sumatra and Java corridors.',
+    contractRemark: 'Regional distribution in Sumatra and Java.',
     trips: [
-      { id: 't1', tripType: 'Shuttle', startTime: '05:00 AM', capacity: 22, activeDays: 'Every Week - Mon to Sat', linkedRoute: 'TR019' },
+      { id: 't1', tripType: 'Shuttle', startTime: '5:00 AM', capacity: 22, activeDays: 'Every week - Mon to Sat', linkedRoute: 'TR019' },
     ],
     otherCharges: [
       { id: 'oc1', description: 'Cross-region toll', quantity: 6 },

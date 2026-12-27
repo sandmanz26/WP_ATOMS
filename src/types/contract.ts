@@ -3,7 +3,7 @@ export type BookingType = 'Term' | 'Ad-hoc'
 
 export interface Trip {
   id: string
-  tripType: 'Fixed' | 'One-day' | 'Shuttle'
+  tripType: 'Fixed' | 'One-day' | 'Shuttle' | 'Disposal'
   startTime: string
   endTime?: string
   capacity: number

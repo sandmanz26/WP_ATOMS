@@ -1,0 +1,354 @@
+// Create and edit a trip. Figma "🧩 Trips": create 13194:450657, 13692:139170,
+// 13776:203810; edit 15361:210845, 15355:206017, 14431:849621.
+//
+// Creating fills the fields directly. Editing opens a dialog per field with an
+// effective date: today changes the trip, a later date becomes a future edit.
+
+import { useMemo, useState, type ReactNode } from 'react'
+import { Alert, Button, DatePicker, Form, Input, Modal, Result, Select, Tabs, Typography, message } from 'antd'
+import { LookTable as Table } from '../common/LookTable'
+import dayjs from 'dayjs'
+import { ClockCircleOutlined, DeleteOutlined, DownOutlined, EditOutlined } from '@ant-design/icons'
+import type { AppPage } from '@/App'
+import AppLayout from '../layout/AppLayout'
+import { CURRENT_USER } from '../leave/leaveData'
+import { fmtBlackout,
+  FIELD_LABEL, OPEN, TRIPS, assignmentProblem, clashElsewhere, createTrip, fieldText, fmtDate, fmtRange, newId, periodOf, routeMinutes, scheduleProblems, tripName, tripTitle, updateTrip,
+  type EditableField, type FutureEdit, type Period, type Blackout, type Range, type Route, type Schedule, type TripInput,
+} from './tripsData'
+import { ConfirmDelete, PreviewButton, RouteTable, ScheduleBlock, splitFooter } from './TripParts'
+import { ActiveDaysModal, BlackoutModal, DATE_FORMAT, EditFieldModal, FieldInput, Item, LinkRouteModal, Tall, dayOf, isoOf } from './TripModals'
+import { AssignDriver, AssignSwitch } from './assign'
+import { useUrlParam } from '@/url'
+
+const { Text } = Typography
+const PERIODS: Period[] = ['Current', 'Upcoming', 'Passed']
+const MISSING = 'Some required fields are missing. Please check the trip information and try again.'
+
+/** The form's working copy: the same shape as a trip, with the required fields still allowed to be empty. */
+type Draft = Omit<TripInput, 'capacity' | 'startTime' | 'endTime' | 'start'> & Partial<Pick<TripInput, 'capacity' | 'startTime' | 'endTime' | 'start'>>
+
+const EMPTY: Draft = { tripType: 'Internal Ops', end: OPEN, schedules: [], blackouts: [], futureEdits: [] }
+
+type Dialog =
+  | { type: 'field'; field: EditableField }
+  | { type: 'days'; schedule: Schedule }
+  | { type: 'delete-days'; schedule: Schedule }
+  | { type: 'blackout'; range?: Blackout }
+  | { type: 'route' }
+  | { type: 'discard' }
+
+const byStart = <T extends Range>(list: T[]) => [...list].sort((a, b) => a.start.localeCompare(b.start))
+
+export default function TripFormPage({ tripId, onNavigate }: { tripId?: string; onNavigate: (page: AppPage) => void }) {
+  const trip = TRIPS.find((t) => t.id === tripId)
+  const editing = !!tripId
+  const [initial] = useState<Draft>(() => {
+    if (!trip) return EMPTY
+    const { customerCode, contractId, bookingType, tripType, capacity, startTime, endTime, start, end, instructions, route, schedules, blackouts, futureEdits } = trip
+    return { customerCode, contractId, bookingType, tripType, capacity, startTime, endTime, start, end, instructions, route, schedules, blackouts, futureEdits }
+  })
+  const [draft, setDraft] = useState(initial)
+  const [tried, setTried] = useState(false)
+  const [dialog, setDialog] = useState<Dialog | null>(null)
+  /** Assign Driver is open for this schedule (1 = the earliest). In the address, so a link opens the dialog. */
+  const [assigning, setAssigning] = useUrlParam('drivers')
+  const [period, setPeriod] = useState<Period>(() => PERIODS.find((p) => initial.schedules.some((s) => periodOf(s) === p)) ?? 'Current')
+  const patch = (p: Partial<Draft>) => setDraft((d) => ({ ...d, ...p }))
+  const close = () => setDialog(null)
+
+  const schedules = byStart(draft.schedules)
+  const range = draft.start ? { start: draft.start, end: draft.end } : undefined
+  const problems = [
+    ...scheduleProblems(schedules, { start: draft.start, end: draft.end }),
+    ...draft.blackouts.filter((b) => (draft.start && b.start < draft.start) || b.end > draft.end).map((b) => `Blackout days ${fmtRange(b)} are outside the trip dates.`),
+  ]
+  const clashes = useMemo(() => {
+    const out: Record<string, string> = {}
+    for (const d of draft.schedules.flatMap((s) => s.drivers)) {
+      const clash = clashElsewhere(tripId, draft, draft, d)
+      if (clash) out[d.id] = clash
+    }
+    return out
+  }, [draft, tripId])
+
+  if (editing && !trip) return <Result status="404" title="Trip not found" />
+
+  const today = isoOf(dayjs())
+  const running = editing && initial.start! <= today
+  const back: AppPage = trip ? { type: 'trip-detail', tripId: trip.id } : { type: 'trips' }
+  const cancel = () => (JSON.stringify(draft) === JSON.stringify(initial) ? onNavigate(back) : setDialog({ type: 'discard' }))
+  const need = (v: unknown, label: string) => (tried && v === undefined ? `${label} is required` : undefined)
+
+  /* ── Basic information ── */
+
+  const setStart = (start?: string) => {
+    // The first active days always start with the trip.
+    const [first, ...rest] = schedules
+    patch({ start, schedules: first && start && start <= first.end ? [{ ...first, start }, ...rest] : schedules })
+  }
+
+  const control = (field: EditableField): ReactNode => {
+    const value = draft[field]
+    if (!editing) return <FieldInput field={field} value={value} onChange={(v) => patch({ [field]: v })} />
+    const open = () => setDialog({ type: 'field', field })
+    const props = {
+      'aria-label': FIELD_LABEL[field], readOnly: true, value: value === undefined ? '' : fieldText(field, value), onClick: open, style: { cursor: 'pointer' },
+      onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter') { e.preventDefault(); open() } },
+    }
+    if (field === 'instructions') return <Input.TextArea {...props} rows={2} maxLength={120} showCount={{ formatter: ({ count, maxLength }) => `${count} / ${maxLength}` }} />
+    const icon = field === 'customerCode' ? <DownOutlined /> : field === 'capacity' ? null : <ClockCircleOutlined />
+    return <Input {...props} suffix={<span style={{ color: 'rgba(0,0,0,0.25)' }}>{icon}</span>} />
+  }
+
+  const saveField = (field: EditableField, value: string | number | undefined, futureOn?: string) => {
+    if (futureOn) {
+      const edit: FutureEdit = { id: newId(), effectiveOn: futureOn, field, value: value!, by: CURRENT_USER, on: dayjs().format('YYYY-MM-DDTHH:mm:ss') }
+      // One future edit per field: a new one takes the place of the old.
+      patch({ futureEdits: [...draft.futureEdits.filter((e) => e.field !== field), edit].sort((a, b) => a.effectiveOn.localeCompare(b.effectiveOn)) })
+      message.success(`Future edit to ${FIELD_LABEL[field]} has been added`)
+    } else patch({ [field]: value })
+    close()
+  }
+
+  /* ── Schedule ── */
+
+  const needsStart = () => {
+    if (draft.start) return false
+    message.error('Please add Start Date first')
+    return true
+  }
+  const addDays = () => {
+    if (needsStart()) return
+    const last = schedules[schedules.length - 1]
+    if (last && last.end >= draft.end) { message.error('Active days already run until the end of the trip. Shorten the last ones first.'); return }
+    const start = last ? dayjs(last.end).add(1, 'day').format('YYYY-MM-DD') : draft.start!
+    setDialog({ type: 'days', schedule: { id: newId(), start, end: draft.end, pattern: { unit: 'week', every: 1, slots: [], holiday: 'None' }, drivers: [] } })
+  }
+  const saveDays = (s: Schedule) => {
+    const exists = schedules.some((x) => x.id === s.id)
+    const next = exists ? schedules.map((x) => (x.id === s.id ? s : x)) : [...schedules, s]
+    patch({ schedules: byStart(next) })
+    // Kept on screen like the design: the problem is listed and saving stays blocked.
+    if (scheduleProblems(next, { start: draft.start, end: draft.end }).length || s.drivers.some((d) => assignmentProblem(s, d))) message.error('There is a problem in the active days, please check the schedule')
+    if (editing) setPeriod(periodOf(s))
+    close()
+  }
+  const saveBlackout = (r: Blackout, old?: Blackout) => { patch({ blackouts: byStart([...draft.blackouts.filter((b) => b !== old), r]) }); if (editing) setPeriod(periodOf(r)); close() }
+
+  /* ── Route ── */
+
+  const linkRoute = (route: Route) => {
+    if (draft.startTime) {
+      patch({ route, endTime: dayjs(`2026-01-01T${draft.startTime}`).add(routeMinutes(route), 'minute').format('HH:mm') })
+      message.success('End Time has been updated based on duration of linked route')
+    } else patch({ route })
+    close()
+  }
+
+  const save = () => {
+    setTried(true)
+    const { capacity, startTime, endTime, start } = draft
+    if (capacity === undefined || !startTime || !endTime || !start) { message.error(MISSING); return }
+    if (draft.end < start) { message.error('End Date must be later than Start Date'); return }
+    if (startTime === endTime) { message.error('End Time must be different from Start Time'); return }
+    if (problems.length || Object.keys(clashes).length || schedules.some((s) => s.drivers.some((d) => assignmentProblem(s, d)))) {
+      message.error('There is a problem in the schedule, please check and try again')
+      return
+    }
+    const input: TripInput = { ...draft, capacity, startTime, endTime, start, schedules }
+    if (trip) {
+      if (updateTrip(trip, input)) message.success(`${tripName(trip)} has been saved`)
+      onNavigate({ type: 'trips', openTripId: trip.id })
+    } else {
+      const created = createTrip(input)
+      message.success(`${tripName(created)} has been created`)
+      onNavigate({ type: 'trips', openTripId: created.id })
+    }
+  }
+
+  /* ── Parts of the right column ── */
+
+  const shown = editing ? schedules.filter((s) => periodOf(s) === period) : schedules
+  const blackouts = editing ? draft.blackouts.filter((b) => periodOf(b) === period) : draft.blackouts
+  const alert = problems.length > 0 && (
+    <Alert type="error" showIcon style={{ marginBottom: 12 }} message="Please check the schedule" description={problems.map((p) => <div key={p}>{p}</div>)} />
+  )
+  const scheduleList = (
+    <div className="tr-stack">
+      {shown.map((s, i) => (
+        <ScheduleBlock
+          key={s.id} schedule={s} look={editing ? 'page' : 'form'} startOpen={i === 0} clashes={clashes}
+          // What has passed stays as it was.
+          controls={editing && period === 'Passed' ? undefined : {
+            onDrivers: () => setAssigning(String(schedules.indexOf(s) + 1)), onEdit: () => setDialog({ type: 'days', schedule: s }), onDelete: () => setDialog({ type: 'delete-days', schedule: s }),
+          }}
+        />
+      ))}
+    </div>
+  )
+  const blackoutList = (
+    <div className="tr-blackouts">
+      {blackouts.map((b) => (
+        <div key={b.start}>
+          {fmtBlackout(b)}
+          {!(editing && period === 'Passed') && (
+            <span style={{ display: 'flex', gap: 8 }}>
+              <Button aria-label="Edit blackout days" icon={<EditOutlined />} onClick={() => setDialog({ type: 'blackout', range: b })} />
+              <Button aria-label="Delete blackout days" icon={<DeleteOutlined />} onClick={() => patch({ blackouts: draft.blackouts.filter((x) => x !== b) })} />
+            </span>
+          )}
+        </div>
+      ))}
+    </div>
+  )
+  const empty = !editing && !schedules.length && !draft.blackouts.length
+  const big = empty ? { size: 'large' as const, style: { width: 193 } } : {}
+  const addButtons = (
+    <>
+      <Button type="primary" {...big} onClick={addDays}>Add Active Days</Button>
+      <Button type="primary" {...big} onClick={() => !needsStart() && setDialog({ type: 'blackout' })}>Add Blackout Days</Button>
+    </>
+  )
+  const preview = <PreviewButton plan={draft} range={range} />
+  const route = draft.route
+    ? <RouteTable route={draft.route} startTime={draft.startTime} onUnlink={() => patch({ route: undefined })} />
+    : (
+      <Button
+        type="primary" size="large" style={{ width: 193 }}
+        onClick={() => (draft.customerCode ? setDialog({ type: 'route' }) : message.error('Please add customer code first before add route'))}
+      >
+        Link Route
+      </Button>
+    )
+
+  // What has passed can't be opened from an address either.
+  const picked = assigning ? schedules[Number(assigning) - 1] : undefined
+  const active = picked && !(editing && periodOf(picked) === 'Passed') ? picked : undefined
+
+  // The switcher opens Assign Driver for the schedule in view, or else the first one that can still change.
+  const open = schedules.filter((s) => !(editing && periodOf(s) === 'Passed'))
+  const first = open.find((s) => periodOf(s) === period) ?? open[0]
+
+  return (
+    <AppLayout activeKey="trips" breadcrumbItems={['Trips', editing ? 'Edit Trip' : 'Create Trip']} onNavigate={onNavigate}>
+      <div style={{ padding: `8px 32px ${first ? 96 : 32}px` }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, marginBottom: 24 }}>
+          <h1 className="tr-title">{trip ? tripTitle(trip) : 'Create Trip'}</h1>
+          <div style={{ display: 'flex', gap: 4 }}>
+            <Button onClick={cancel}>Cancel</Button>
+            <Button type="primary" onClick={save}>{editing ? 'Save' : 'Create'}</Button>
+          </div>
+        </div>
+
+        <div className="tr-form">
+          <Form layout="vertical">
+            <h2 className="tr-h" style={{ marginBottom: 16 }}>Basic Information</h2>
+            <Tall>
+              <Item label="Trip Type"><Select aria-label="Trip Type" disabled value={draft.tripType} options={[{ value: draft.tripType, label: draft.tripType === 'Internal Ops' ? 'Internal Operations' : draft.tripType }]} /></Item>
+              <Item label="Customer Code">{control('customerCode')}</Item>
+              <Item label="Capacity" required error={need(draft.capacity, 'Capacity')}>{control('capacity')}</Item>
+              <Item label="Start Time" required error={need(draft.startTime, 'Start Time')}>{control('startTime')}</Item>
+              <Item label="End Time" required error={need(draft.endTime, 'End Time')}>{control('endTime')}</Item>
+              <Item label="Start Date" required error={need(draft.start, 'Start Date')}>
+                <DatePicker aria-label="Start Date" format={DATE_FORMAT} placeholder="" style={{ width: '100%' }} disabled={running} value={dayOf(draft.start)} disabledDate={(d) => d.isBefore(dayjs(), 'day')} onChange={(d) => setStart(d ? isoOf(d) : undefined)} />
+              </Item>
+              <Item label="End Date" error={draft.start && draft.end < draft.start ? 'End Date must be later than Start Date' : undefined}>
+                <DatePicker
+                  aria-label="End Date" format={DATE_FORMAT} placeholder="" style={{ width: '100%' }} value={dayOf(draft.end)}
+                  disabledDate={(d) => d.isBefore(dayjs(), 'day') || (!!draft.start && !d.isAfter(dayjs(draft.start), 'day'))} onChange={(d) => patch({ end: d ? isoOf(d) : OPEN })}
+                />
+              </Item>
+              <div style={{ marginBottom: 32 }}><Item label="Instructions to Driver">{control('instructions')}</Item></div>
+              {/* Both come from the customer's contract, so they stay closed for internal trips. */}
+              <Item label="Contract ID"><Select aria-label="Contract ID" disabled placeholder="Select" value={draft.contractId} /></Item>
+              <Item label="Booking Type"><Select aria-label="Booking Type" disabled placeholder="Select" value={draft.bookingType} /></Item>
+            </Tall>
+          </Form>
+
+          {editing ? (
+            <div style={{ minWidth: 0 }}>
+              <section className="tr-section">
+                <div className="head">
+                  <h2 className="tr-h">Schedule</h2>
+                  <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>{preview}{addButtons}</div>
+                </div>
+                {alert}
+                <Tabs className="tr-tabs" activeKey={period} onChange={(k) => setPeriod(k as Period)} items={PERIODS.map((p) => ({ key: p, label: p }))} />
+                <span className="tr-label">Active Days</span>
+                {shown.length ? scheduleList : <Text>No Active Day</Text>}
+                <span className="tr-label" style={{ marginTop: 16 }}>Blackout Days</span>
+                {blackouts.length ? blackoutList : <Text>No Blackout Day</Text>}
+              </section>
+              <section className="tr-section"><div className="head"><h2 className="tr-h">Route Details</h2></div>{route}</section>
+              {draft.futureEdits.length > 0 && (
+                <section className="tr-section">
+                  <div className="head"><h2 className="tr-h">Future Edits</h2></div>
+                  <Table<FutureEdit>
+                    rowKey="id" pagination={false} dataSource={draft.futureEdits} scroll={{ x: 700 }}
+                    columns={[
+                      { title: 'Edit Effective Date', width: 180, render: (_, e) => fmtDate(e.effectiveOn) },
+                      { title: 'Field Edited', width: 180, render: (_, e) => FIELD_LABEL[e.field] },
+                      { title: 'Edit Made', render: (_, e) => fieldText(e.field, e.value) },
+                      { title: 'Added By', width: 160, render: (_, e) => <>{e.by}<Text style={{ display: 'block', fontSize: 12, color: 'rgba(0,0,0,0.45)' }}>{fmtDate(e.on)}</Text></> },
+                      { title: 'Action', width: 80, align: 'center', fixed: 'right', render: (_, e) => <Button type="link" aria-label={`Delete future edit to ${FIELD_LABEL[e.field]}`} icon={<DeleteOutlined />} onClick={() => patch({ futureEdits: draft.futureEdits.filter((x) => x !== e) })} /> },
+                    ]}
+                  />
+                </section>
+              )}
+            </div>
+          ) : (
+            <div className="form" style={{ minWidth: 0 }}>
+              <h2 className="tr-h" style={{ marginBottom: 16 }}>Schedule</h2>
+              <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>{addButtons}<span style={{ flex: 1 }} />{!empty && preview}</div>
+              {alert}
+              {schedules.length > 0 && <><span className="tr-label">Active Days</span>{scheduleList}</>}
+              {blackouts.length > 0 && <><span className="tr-label" style={{ marginTop: 16 }}>Blackout Days</span>{blackoutList}</>}
+              <h2 className="tr-h" style={{ margin: '24px 0 16px' }}>Route Details</h2>
+              {route}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {dialog?.type === 'field' && range && (
+        <EditFieldModal
+          field={dialog.field} value={draft[dialog.field]} trip={range} planned={draft.futureEdits.find((e) => e.field === dialog.field)}
+          onClose={close} onSave={(v, futureOn) => saveField(dialog.field, v, futureOn)}
+        />
+      )}
+      {dialog?.type === 'days' && (
+        <ActiveDaysModal
+          initial={dialog.schedule} trip={{ start: draft.start, end: draft.end }} onClose={close} onSave={saveDays}
+          lockStart={!schedules.some((s) => s.id !== dialog.schedule.id && s.start < dialog.schedule.start) || (editing && dialog.schedule.start <= today)}
+        />
+      )}
+      <ConfirmDelete
+        open={dialog?.type === 'delete-days'} onCancel={close} title={`Are you sure you want to delete schedule ${dialog?.type === 'delete-days' ? fmtRange(dialog.schedule) : ''}?`}
+        onOk={() => { if (dialog?.type === 'delete-days') patch({ schedules: schedules.filter((s) => s.id !== dialog.schedule.id) }); close() }}
+      >
+        This schedule will be permanently deleted and your assignment will be reverted. Are you sure you want to continue?
+      </ConfirmDelete>
+      {!active && first && <AssignSwitch onPick={() => setAssigning(String(schedules.indexOf(first) + 1))} />}
+      {active && (
+        <AssignDriver
+          key={active.id} schedule={active} tripId={tripId} times={draft} plan={draft} onClose={() => setAssigning(null)}
+          onChange={(drivers) => patch({ schedules: schedules.map((s) => (s.id === active.id ? { ...s, drivers } : s)) })}
+        />
+      )}
+      {dialog?.type === 'blackout' && (
+        <BlackoutModal
+          initial={dialog.range} trip={{ start: editing && draft.start! < today ? today : draft.start, end: draft.end }} existing={draft.blackouts.filter((b) => b !== dialog.range)}
+          onClose={close} onSave={(r) => saveBlackout(r, dialog.range)}
+        />
+      )}
+      {dialog?.type === 'route' && <LinkRouteModal onClose={close} onPick={linkRoute} />}
+      <Modal
+        open={dialog?.type === 'discard'} onCancel={close} title={editing ? 'Discard your changes?' : 'Discard this trip?'} footer={splitFooter}
+        okText="Discard" okButtonProps={{ danger: true }} cancelText="Back to editing" onOk={() => onNavigate(back)}
+      >
+        {trip ? `Changes to ${tripName(trip)} will not be saved.` : 'The details you entered will not be saved.'}
+      </Modal>
+    </AppLayout>
+  )
+}

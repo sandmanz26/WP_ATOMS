@@ -1,394 +1,142 @@
-import { useState, useMemo } from 'react'
-import {
-  Table,
-  Input,
-  Button,
-  DatePicker,
-  Typography,
-  Space,
-  Tooltip,
-  message,
-} from 'antd'
-import {
-  SearchOutlined,
-  FilterOutlined,
-  QuestionCircleOutlined,
-} from '@ant-design/icons'
-import type { ColumnsType, TablePaginationConfig } from 'antd/es/table'
-import type { Key } from 'react'
-import type { Contract } from '@/types/contract'
-import { mockContracts, upcomingCount, endingNextFourteenDays } from '@/data/mockData'
-import StatusBadge from '@/components/common/StatusBadge'
-import StatCard from '@/components/contracts/StatCard'
-import ContractDrawer from '@/components/contracts/ContractDrawer'
-import CreateGroupModal from '@/components/contracts/CreateGroupModal'
+// Customer Contract listing (CCT-01). Sizes and columns: UAT_SPEC.md. "Group Contracts" turns the
+// rows into checkboxes (PRD A.1) and checks the selection before the Create Group form opens (PRD A.2).
+import { useMemo, useState, type Key } from 'react'
+import { useUrlDrawer } from '@/url'
+import { Button, DatePicker, Select, Tooltip, message } from 'antd'
+import { QuestionCircleOutlined } from '@ant-design/icons'
+import type { ColumnsType } from 'antd/es/table'
 import type { AppPage } from '@/App'
+import type { Contract, ContractStatus } from '@/types/contract'
+import { FilterButton, FilterField, ListPage, ListTable, ListToolbar, StatCards, TwoLine, type DateRange } from '../uat'
+import ContractDrawer from './ContractDrawer'
+import CreateGroupModal from './CreateGroupModal'
+import { ContractStatusTag } from './ContractParts'
+import { PRICE_HINT, ago, fmtDate, isEnding, money, parse, period, updateContracts, useContracts } from './contractStore'
 
-const { RangePicker } = DatePicker
-const { Text } = Typography
+const STATUSES: ContractStatus[] = ['Upcoming', 'Active', 'Ending', 'Ended', 'Voided']
 
-const PAGE_SIZE = 10
+interface Filters { codes: string[]; booking: string[]; groups: string[]; period: DateRange; creators: string[]; statuses: string[] }
+const NO_FILTERS: Filters = { codes: [], booking: [], groups: [], period: null, creators: [], statuses: [] }
 
-// PRD A.2 — determine invoice schedule from booking type
-function getInvoiceSchedule(bookingType: string) {
-  return bookingType === 'Term' ? 'recurring' : 'once-off'
-}
+// PRD A.2: Term is invoiced monthly, the rest once.
+const invoiceSchedule = (c: Contract) => (c.bookingType === 'Term' ? 'recurring' : 'once-off')
 
-interface CustomerContractsPageProps {
-  onNavigate: (page: AppPage) => void
-}
+const text = (f: (c: Contract) => string) => (a: Contract, b: Contract) => f(a).localeCompare(f(b))
+const date = (f: (c: Contract) => string) => (a: Contract, b: Contract) => parse(f(a)).valueOf() - parse(f(b)).valueOf()
+const opts = (v: string[]) => [...new Set(v.filter(Boolean))].sort().map((x) => ({ value: x, label: x }))
+const has = (list: string[], v: string) => !list.length || list.includes(v)
 
-export default function CustomerContractsPage({ onNavigate }: CustomerContractsPageProps) {
+export default function CustomerContractsPage({ onNavigate }: { onNavigate: (page: AppPage) => void }) {
+  const contracts = useContracts()
   const [search, setSearch] = useState('')
-  const [selectedContract, setSelectedContract] = useState<Contract | null>(null)
-  const [drawerOpen, setDrawerOpen] = useState(false)
-  const [pagination, setPagination] = useState<TablePaginationConfig>({ current: 1, pageSize: PAGE_SIZE })
+  const [updated, setUpdated] = useState<DateRange>(null)
+  const [filters, setFilters] = useState<Filters>(NO_FILTERS)
+  const [card, setCard] = useState<'upcoming' | 'ending' | null>(null)
+  const [drawerId, drawerOpen, openDrawer] = useUrlDrawer()
 
-  // ── Grouping mode ──────────────────────────────────────────────────────────
-  const [isGroupingMode, setIsGroupingMode] = useState(false)
-  const [selectedRowKeys, setSelectedRowKeys] = useState<Key[]>([])
-  const [groupModalOpen, setGroupModalOpen] = useState(false)
+  const [grouping, setGrouping] = useState(false)
+  const [keys, setKeys] = useState<Key[]>([])
+  const [groupModal, setGroupModal] = useState(false)
 
-  const selectedContracts = useMemo(
-    () => mockContracts.filter(c => selectedRowKeys.includes(c.id)),
-    [selectedRowKeys]
+  const patch = (p: Partial<Filters>) => setFilters((f) => ({ ...f, ...p }))
+  const count = Object.values(filters).filter((v) => v && (v.length as number) > 0).length
+
+  const rows = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    const [uFrom, uTo] = updated ?? []
+    const [pFrom, pTo] = filters.period ?? []
+    return contracts.filter((c) =>
+      (!q || [c.contractNo, c.customerCode, c.contractTitle, c.contractGroup, c.createdBy].some((s) => s.toLowerCase().includes(q)))
+      && (!card || (card === 'upcoming' ? c.status === 'Upcoming' : isEnding(c)))
+      && (!uFrom || !parse(c.lastUpdatedOn).isBefore(uFrom, 'day')) && (!uTo || !parse(c.lastUpdatedOn).isAfter(uTo, 'day'))
+      // Contract Period: any overlap with the range.
+      && (!pTo || !parse(c.contractPeriodStart).isAfter(pTo, 'day')) && (!pFrom || !c.contractPeriodEnd || !parse(c.contractPeriodEnd).isBefore(pFrom, 'day'))
+      && has(filters.codes, c.customerCode) && has(filters.booking, c.bookingType) && has(filters.groups, c.contractGroup)
+      && has(filters.creators, c.createdBy) && has(filters.statuses, c.status))
+  }, [contracts, search, updated, filters, card])
+
+  const picked = useMemo(() => contracts.filter((c) => keys.includes(c.id)), [contracts, keys])
+  const opened = contracts.find((c) => c.id === drawerId)
+
+  const setMode = (on: boolean) => { setGrouping(on); setKeys([]); openDrawer(null) }
+
+  // PRD A.2: check the selection before the form opens.
+  const group = () => {
+    if (keys.length < 2) return message.warning('Select at least 2 contracts to create a group')
+    if (new Set(picked.map((c) => c.customerCode)).size > 1) return message.error('Unable to group contracts — different customer code')
+    if (new Set(picked.map(invoiceSchedule)).size > 1) return message.error('Unable to group contracts — different invoice generation schedule')
+    if (picked.some((c) => c.status === 'Voided')) return message.error('Unable to group contracts — one or more contracts are voided')
+    if (picked.some((c) => c.contractGroup?.trim())) return message.error('Unable to group contracts — one or more contracts are already in a group')
+    setGroupModal(true)
+  }
+
+  const multi = (label: string, value: string[], options: { value: string; label: string }[], onChange: (v: string[]) => void) => (
+    <FilterField label={label}>
+      <Select mode="multiple" allowClear maxTagCount="responsive" aria-label={label} placeholder="Select" value={value} onChange={onChange} options={options} />
+    </FilterField>
   )
 
-  const enterGroupingMode = () => {
-    setIsGroupingMode(true)
-    setSelectedRowKeys([])
-    setDrawerOpen(false)
-  }
-
-  const exitGroupingMode = () => {
-    setIsGroupingMode(false)
-    setSelectedRowKeys([])
-  }
-
-  // PRD A.2 — validate selected contracts before opening modal
-  const handleGroupButtonClick = () => {
-    if (selectedRowKeys.length < 2) {
-      message.warning('Select at least 2 contracts to create a group')
-      return
-    }
-
-    // Validation 1: same customer code
-    const codes = new Set(selectedContracts.map(c => c.customerCode))
-    if (codes.size > 1) {
-      message.error('Unable to group contracts — different customer code')
-      return
-    }
-
-    // Validation 2: same invoice generation schedule
-    const schedules = new Set(selectedContracts.map(c => getInvoiceSchedule(c.bookingType)))
-    if (schedules.size > 1) {
-      message.error('Unable to group contracts — different invoice generation schedule')
-      return
-    }
-
-    // Validation 3: no voided
-    if (selectedContracts.some(c => c.status === 'Voided')) {
-      message.error('Unable to group contracts — one or more contracts are voided')
-      return
-    }
-
-    // Validation 4: none already in a group (contractGroup set and not empty)
-    if (selectedContracts.some(c => c.contractGroup && c.contractGroup.trim() !== '')) {
-      message.error('Unable to group contracts — one or more contracts are already in a group')
-      return
-    }
-
-    setGroupModalOpen(true)
-  }
-
-  const handleGroupSuccess = (groupName: string) => {
-    setGroupModalOpen(false)
-    exitGroupingMode()
-    message.success(`Group "${groupName}" created successfully`)
-  }
-
-  // ── Search / filter ────────────────────────────────────────────────────────
-  const filtered = useMemo(() => {
-    const q = search.toLowerCase()
-    if (!q) return mockContracts
-    return mockContracts.filter(
-      (c) =>
-        c.contractNo.toLowerCase().includes(q) ||
-        c.customerCode.toLowerCase().includes(q) ||
-        c.contractTitle.toLowerCase().includes(q) ||
-        c.contractGroup.toLowerCase().includes(q) ||
-        c.createdBy.toLowerCase().includes(q)
-    )
-  }, [search])
-
-  // ── Row click ──────────────────────────────────────────────────────────────
-  const handleRowClick = (record: Contract) => {
-    if (isGroupingMode) {
-      // Toggle checkbox selection
-      setSelectedRowKeys(prev =>
-        prev.includes(record.id)
-          ? prev.filter(k => k !== record.id)
-          : [...prev, record.id]
-      )
-      return
-    }
-    setSelectedContract(record)
-    setDrawerOpen(true)
-  }
-
-  // ── Formatters ─────────────────────────────────────────────────────────────
-  const formatPrice = (price: number | null) => {
-    if (price === null) return <Text style={{ color: '#bfbfbf' }}>-</Text>
-    return `$ ${price.toLocaleString('en-US', { minimumFractionDigits: 3 }).replace(',', '.')}`
-  }
-
-  const formatPeriod = (start: string, end: string | null) =>
-    end ? `${start} - ${end}` : `${start} - no end date`
-
-  // ── Columns ────────────────────────────────────────────────────────────────
   const columns: ColumnsType<Contract> = [
-    {
-      title: 'Contract No',
-      dataIndex: 'contractNo',
-      key: 'contractNo',
-      sorter: (a, b) => a.contractNo.localeCompare(b.contractNo),
-      render: (v) => <Text style={{ fontSize: 13, color: '#1a1a1a' }}>{v}</Text>,
-      width: 180,
-    },
-    {
-      title: 'Customer Code',
-      dataIndex: 'customerCode',
-      key: 'customerCode',
-      sorter: (a, b) => a.customerCode.localeCompare(b.customerCode),
-      render: (v) => <Text style={{ fontSize: 13 }}>{v}</Text>,
-      width: 140,
-    },
-    {
-      title: 'Contract Group',
-      dataIndex: 'contractGroup',
-      key: 'contractGroup',
-      sorter: (a, b) => a.contractGroup.localeCompare(b.contractGroup),
-      render: (v) => <Text style={{ fontSize: 13 }}>{v || '-'}</Text>,
-      width: 180,
-    },
-    {
-      title: 'Booking Type',
-      dataIndex: 'bookingType',
-      key: 'bookingType',
-      sorter: (a, b) => a.bookingType.localeCompare(b.bookingType),
-      render: (v) => <Text style={{ fontSize: 13 }}>{v}</Text>,
-      width: 120,
-    },
-    {
-      title: (
-        <Space size={4}>
-          Price
-          <Tooltip
-            title="Refers to either the actual total for 1st full month of service, or total quotation value, depending on booking and price type. View contract for details."
-            placement="top"
-          >
-            <QuestionCircleOutlined style={{ color: '#8c8c8c', fontSize: 12 }} />
-          </Tooltip>
-        </Space>
-      ),
-      dataIndex: 'price',
-      key: 'price',
-      sorter: (a, b) => (a.price ?? 0) - (b.price ?? 0),
-      render: (v) => <Text style={{ fontSize: 13 }}>{formatPrice(v)}</Text>,
-      width: 110,
-    },
-    {
-      title: 'Contract Title',
-      dataIndex: 'contractTitle',
-      key: 'contractTitle',
-      sorter: (a, b) => a.contractTitle.localeCompare(b.contractTitle),
-      render: (v) => <Text style={{ fontSize: 13 }}>{v}</Text>,
-      width: 240,
-    },
-    {
-      title: 'Contract Period',
-      key: 'contractPeriod',
-      sorter: (a, b) => a.contractPeriodStart.localeCompare(b.contractPeriodStart),
-      render: (_, record) => (
-        <Text style={{ fontSize: 13 }}>
-          {formatPeriod(record.contractPeriodStart, record.contractPeriodEnd)}
-        </Text>
-      ),
-      width: 200,
-    },
-    {
-      title: 'Created By',
-      dataIndex: 'createdBy',
-      key: 'createdBy',
-      sorter: (a, b) => a.createdBy.localeCompare(b.createdBy),
-      render: (v) => <Text style={{ fontSize: 13 }}>{v}</Text>,
-      width: 150,
-    },
-    {
-      title: 'Status',
-      dataIndex: 'status',
-      key: 'status',
-      sorter: (a, b) => a.status.localeCompare(b.status),
-      render: (v) => <StatusBadge status={v} />,
-      width: 100,
-    },
-    {
-      title: 'Last Updated On',
-      dataIndex: 'lastUpdatedOn',
-      key: 'lastUpdatedOn',
-      sorter: (a, b) => a.lastUpdatedOn.localeCompare(b.lastUpdatedOn),
-      render: (v) => <Text style={{ fontSize: 13, color: '#595959' }}>{v}</Text>,
-      width: 160,
-    },
+    { title: 'Contract No.', width: 160, sorter: text((c) => c.contractNo), dataIndex: 'contractNo' },
+    { title: 'Customer Code', width: 150, sorter: text((c) => c.customerCode), dataIndex: 'customerCode' },
+    { title: 'Contract Group', width: 180, render: (_, c) => c.contractGroup || '-' },
+    { title: 'Booking Type', width: 130, sorter: text((c) => c.bookingType), dataIndex: 'bookingType' },
+    { title: 'Contract Title', width: 240, sorter: text((c) => c.contractTitle), dataIndex: 'contractTitle' },
+    { title: 'Contract Period', width: 220, sorter: date((c) => c.contractPeriodStart), render: (_, c) => period(c) },
+    { title: <>Price <Tooltip title={PRICE_HINT}><QuestionCircleOutlined /></Tooltip></>, key: 'price', width: 130, render: (_, c) => money(c.price) },
+    { title: 'Created By', width: 150, sorter: text((c) => c.createdBy), dataIndex: 'createdBy' },
+    { title: 'Status', width: 130, sorter: text((c) => c.status), render: (_, c) => <ContractStatusTag status={c.status} /> },
+    { title: 'Last Updated On', width: 170, sorter: date((c) => c.lastUpdatedOn), render: (_, c) => <TwoLine main={fmtDate(c.lastUpdatedOn)} sub={ago(c.lastUpdatedOn)} /> },
   ]
 
-  const start = ((pagination.current ?? 1) - 1) * PAGE_SIZE + 1
-  const end = Math.min((pagination.current ?? 1) * PAGE_SIZE, filtered.length)
+  const toggle = (k: 'upcoming' | 'ending') => () => setCard((v) => (v === k ? null : k))
 
   return (
-    <div style={{ padding: '28px 32px', minHeight: '100vh', background: '#f5f5f5' }}>
-      {/* Title now lives in AppLayout's page header (pageTitle prop). */}
+    <ListPage>
+      <StatCards items={[
+        { label: 'Upcoming', value: contracts.filter((c) => c.status === 'Upcoming').length, active: card === 'upcoming', onClick: toggle('upcoming') },
+        { label: 'Ending (Next 14 Days)', value: contracts.filter(isEnding).length, active: card === 'ending', onClick: toggle('ending') },
+      ]} />
 
-      {/* Stat Cards */}
-      <div style={{ display: 'flex', gap: 16, marginBottom: 24 }}>
-        <StatCard count={upcomingCount} label="Upcoming" />
-        <StatCard count={endingNextFourteenDays} label="Ending (Next 14 Days)" />
-      </div>
-
-      {/* Table Card */}
-      <div
-        style={{
-          background: '#fff',
-          border: '1px solid #f0f0f0',
-          borderRadius: 8,
-          overflow: 'hidden',
-        }}
-      >
-        {/* ── Toolbar ──────────────────────────────────────────────── */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            padding: '14px 20px',
-            gap: 12,
-            flexWrap: 'wrap',
-            minHeight: 60,
-          }}
-        >
-          {isGroupingMode ? (
-            /* Grouping mode toolbar — PRD A.1 */
-            <>
-              <Text style={{ fontSize: 13, color: '#595959', fontWeight: 500 }}>
-                {selectedRowKeys.length > 0
-                  ? `${selectedRowKeys.length} Contract${selectedRowKeys.length > 1 ? 's' : ''} Selected`
-                  : 'Select contracts to group'}
-              </Text>
-              <Space size={8}>
-                <Button onClick={exitGroupingMode}>Cancel</Button>
-                <Button
-                  type="primary"
-                  disabled={selectedRowKeys.length < 2}
-                  onClick={handleGroupButtonClick}
-                >
-                  Group
-                </Button>
-              </Space>
-            </>
-          ) : (
-            /* Normal toolbar */
-            <>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Text style={{ fontSize: 13, color: '#595959', whiteSpace: 'nowrap' }}>Last updated on:</Text>
-                <RangePicker
-                  size="middle"
-                  placeholder={['Start of time', '23 Oct 2024']}
-                  style={{ fontSize: 13 }}
-                />
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Input
-                  prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
-                  placeholder="Search Customer Contracts"
-                  value={search}
-                  onChange={(e) => {
-                    setSearch(e.target.value)
-                    setPagination(p => ({ ...p, current: 1 }))
-                  }}
-                  style={{ width: 240, fontSize: 13 }}
-                  allowClear
-                />
-                <Button icon={<FilterOutlined />} style={{ color: '#595959' }} />
-                <Button type="primary" onClick={enterGroupingMode}>
-                  Group customer contracts
-                </Button>
-              </div>
-            </>
-          )}
-        </div>
-
-        {/* ── Table ────────────────────────────────────────────────── */}
-        <Table<Contract>
-          dataSource={filtered}
-          columns={columns}
-          rowKey="id"
-          scroll={{ x: 1400 }}
-          /* PRD A.1 — row checkboxes only in grouping mode */
-          rowSelection={
-            isGroupingMode
-              ? {
-                  type: 'checkbox',
-                  selectedRowKeys,
-                  onChange: (keys) => setSelectedRowKeys(keys),
-                  columnWidth: 48,
-                }
-              : undefined
-          }
-          pagination={{
-            current: pagination.current,
-            pageSize: PAGE_SIZE,
-            total: filtered.length,
-            showSizeChanger: true,
-            pageSizeOptions: ['10', '20', '50'],
-            onChange: (page, size) => setPagination({ current: page, pageSize: size }),
-            style: { padding: '8px 20px' },
-          }}
-          onChange={(pag) => setPagination(pag)}
-          onRow={(record) => ({
-            onClick: () => handleRowClick(record),
-            style: { cursor: 'pointer' },
-          })}
-          rowClassName={(record) => {
-            if (isGroupingMode && selectedRowKeys.includes(record.id)) return 'selected-row'
-            if (!isGroupingMode && selectedContract?.id === record.id) return 'selected-row'
-            return ''
-          }}
-          footer={() => (
-            <Text style={{ fontSize: 13, color: '#595959' }}>
-              You are now viewing Customer Contract {start} – {end} of {filtered.length}
-            </Text>
-          )}
-          style={{ borderRadius: 0 }}
-        />
-      </div>
-
-      {/* Side drawer — hidden while in grouping mode */}
-      {!isGroupingMode && (
-        <ContractDrawer
-          contract={selectedContract}
-          open={drawerOpen}
-          onClose={() => setDrawerOpen(false)}
-          onNavigate={onNavigate}
-        />
+      {grouping ? (
+        <ListToolbar before={<span>{keys.length ? `${keys.length} Contract${keys.length > 1 ? 's' : ''} Selected` : 'Select contracts to group'}</span>}>
+          <Button onClick={() => setMode(false)}>Cancel</Button>
+          <Button type="primary" disabled={keys.length < 2} onClick={group}>Group</Button>
+        </ListToolbar>
+      ) : (
+        <ListToolbar date={updated} onDate={setUpdated} search={search} onSearch={setSearch} searchPlaceholder="Search Customer Contracts">
+          <FilterButton bare count={count} onClear={() => setFilters(NO_FILTERS)}>
+            {multi('Customer Code', filters.codes, opts(contracts.map((c) => c.customerCode)), (codes) => patch({ codes }))}
+            {multi('Booking Type', filters.booking, opts(['Term', 'Ad-hoc', '-']), (booking) => patch({ booking }))}
+            {multi('Contract Group', filters.groups, opts(contracts.map((c) => c.contractGroup)), (groups) => patch({ groups }))}
+            <FilterField label="Contract Period"><DatePicker.RangePicker format="DD MMM YYYY" value={filters.period} onChange={(p) => patch({ period: p })} /></FilterField>
+            {multi('Created By', filters.creators, opts(contracts.map((c) => c.createdBy)), (creators) => patch({ creators }))}
+            <div style={{ paddingBottom: 16 }}>{multi('Status', filters.statuses, STATUSES.map((s) => ({ value: s, label: s })), (statuses) => patch({ statuses }))}</div>
+          </FilterButton>
+          <Button type="primary" onClick={() => setMode(true)}>Group Contracts</Button>
+        </ListToolbar>
       )}
 
-      {/* Create Group Modal */}
-      <CreateGroupModal
-        open={groupModalOpen}
-        onCancel={() => setGroupModalOpen(false)}
-        onSuccess={handleGroupSuccess}
-        selectedContracts={selectedContracts}
+      <ListTable<Contract>
+        noun="customer contracts" rowKey="id" columns={columns} dataSource={rows}
+        rowSelection={grouping ? { selectedRowKeys: keys, onChange: setKeys, columnWidth: 48 } : undefined}
+        onRowClick={(c) => {
+          if (grouping) setKeys((k) => (k.includes(c.id) ? k.filter((x) => x !== c.id) : [...k, c.id]))
+          else { openDrawer(c.id) }
+        }}
       />
-    </div>
+
+      {opened && <ContractDrawer contract={opened} open={drawerOpen} onClose={() => openDrawer(null)} onNavigate={onNavigate} />}
+
+      <CreateGroupModal
+        open={groupModal} onCancel={() => setGroupModal(false)} selectedContracts={picked}
+        onSuccess={(name) => {
+          updateContracts(picked.map((c) => c.id), { contractGroup: name })
+          setGroupModal(false)
+          setMode(false)
+          message.success(`Group "${name}" created successfully`)
+        }}
+      />
+    </ListPage>
   )
 }

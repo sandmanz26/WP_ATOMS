@@ -1820,7 +1820,7 @@ function makeLabelIcon(label: string, color: string, selected: boolean): google.
     <svg width="${w}" height="${totalH}" viewBox="0 0 ${w} ${totalH}" xmlns="http://www.w3.org/2000/svg">
       <path d="M${cx - 7} ${h - 2} L${cx} ${totalH - 1} L${cx + 7} ${h - 2} Z" fill="${color}" stroke="${stroke}" stroke-width="${sw}"/>
       <rect x="${sw / 2}" y="${sw / 2}" width="${w - sw}" height="${h}" rx="7" fill="${color}" stroke="${stroke}" stroke-width="${sw}"/>
-      <text x="${cx}" y="${h / 2 + 4.5}" text-anchor="middle" font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="12" font-weight="700" fill="#ffffff">${label}</text>
+      <text x="${cx}" y="${h / 2 + 4.5}" text-anchor="middle" font-family="'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="12" font-weight="700" fill="#ffffff">${label}</text>
     </svg>
   `
   return {
@@ -2514,7 +2514,7 @@ export default function LiveTrackingPage() {
           padding: 16,
           display: 'flex',
           flexDirection: 'column',
-          height: 'calc(100vh - 96px)',
+          height: 'calc(100vh - 149px)',
         }}
       >
         <div style={{ display: 'flex', gap: 16, flex: 1, minHeight: 0 }}>

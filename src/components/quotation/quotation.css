@@ -1,0 +1,48 @@
+/* Quotation module (production screenshots QUO-*). Scoped by .quo-* classes; page.css has the shared form styles. */
+
+/* Tables in the form and details cards (QUO-22, QUO-34). */
+.quo-card-table .ant-table-thead > tr > th {
+  font-size: 12px;
+  height: 52px;
+  padding: 8px 16px;
+}
+.quo-card-table .ant-table-tbody > tr > td { height: 64px; padding: 8px 16px; font-size: 12px; }
+.quo-card-table.quo-detail-table .ant-table-thead > tr > th { height: 38px; font-size: 14px; padding: 8px; }
+.quo-card-table.quo-detail-table .ant-table-tbody > tr > td { height: 48px; font-size: 14px; padding: 8px; }
+
+/* Pill tabs (Segmented) with the error count badge. */
+.quo-pills.ant-segmented { flex: none; margin: 0 16px; padding: 3px; border: 1px solid #e5e7eb; background: #fff; border-radius: 8px; }
+.quo-pills .ant-segmented-item { border-radius: 6px; }
+.quo-pills .ant-segmented-item-label { font-size: 14px; font-weight: 600; min-height: 30px; line-height: 30px; color: rgba(0, 0, 0, 0.75); }
+.quo-pills .ant-segmented-item-selected .ant-segmented-item-label { color: #fff; }
+.quo-pills .ant-segmented-thumb, .quo-pills .ant-segmented-item-selected { background: #1677ff; box-shadow: 0 1px 3px rgba(22, 119, 255, 0.35); }
+
+.quo-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: #ff4d4f;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  vertical-align: 1px;
+}
+.ant-segmented-item-selected .quo-badge { background: rgba(255, 255, 255, 0.4); }
+
+/* Form */
+.quo-card { margin-bottom: 32px; padding: 24px; border: 1px solid #f0f0f0; border-radius: 8px; background: #fff; }
+.quo-card-title { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; }
+.quo-form textarea.ant-input { resize: none; }
+
+/* Plain label above a non-field block (Active Days, Route Details) */
+.quo-sub-label { font-size: 14px; line-height: 22px; margin-bottom: 8px; }
+
+/* Read-only field (details) */
+.quo-field-label { font-size: 12px; line-height: 16px; color: rgba(37, 42, 49, 0.45); }
+.quo-field-value { margin-top: 9px; font-size: 13px; line-height: 16px; font-weight: 600; word-break: break-word; }
+.quo-field-sub { margin-top: 2px; font-size: 12px; line-height: 16px; color: #697d95; }

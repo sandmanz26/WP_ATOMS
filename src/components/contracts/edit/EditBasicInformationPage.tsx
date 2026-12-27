@@ -1,512 +1,132 @@
-import { useState, useRef } from 'react'
-import {
-  Input, Select, Table, Typography, Tag, Divider, message, DatePicker,
-} from 'antd'
-import dayjs from 'dayjs'
+import { useState } from 'react'
+import { Button, DatePicker, Input, Select, Tag, message } from 'antd'
+import { LookTable as Table } from '../../common/LookTable'
 import type { Dayjs } from 'dayjs'
-import type { ColumnsType } from 'antd/es/table'
-import EditPageLayout from './EditPageLayout'
-import { mockContracts } from '@/data/mockData'
-import type { Trip, OtherCharge } from '@/types/contract'
-import StatusBadge from '@/components/common/StatusBadge'
+import type { AppPage } from '@/App'
+import type { OtherCharge, Trip } from '@/types/contract'
+import { Card, Field, SectionTabs } from '../../customer/pageParts'
+import ContractPage, { TABS, goTo, invoiceDay } from '../ContractPage'
+import { ContractStatusTag, PriceSummary } from '../ContractParts'
+import { NOW, REMARK_MAX, chargesTotal, money, parse, priceOf, tripsTotal, updateContracts, useContract } from '../contractStore'
 
-const { Text } = Typography
-const { TextArea } = Input
+const Locked = ({ v }: { v?: string | number }) => <Input value={v || '-'} disabled />
 
-interface Props { contractId: string; onBack: () => void }
+export default function EditBasicInformationPage({ contractId, onNavigate, onBack }: { contractId: string; onNavigate: (page: AppPage) => void; onBack: () => void }) {
+  const c = useContract(contractId)
+  const [remarks, setRemarks] = useState(c.contractRemark ?? '')
+  const [picName, setPicName] = useState(c.picName)
+  const [start, setStart] = useState<Dayjs | null>(() => parse(c.contractPeriodStart))
+  const [end, setEnd] = useState<Dayjs | null>(() => (c.contractPeriodEnd ? parse(c.contractPeriodEnd) : null))
+  const [tab, setTab] = useState('basic')
 
-const CARD: React.CSSProperties = {
-  background: '#fff', border: '1px solid #e8e8e8', borderRadius: 10,
-  padding: '24px', marginBottom: 16,
-}
-const SECTION_TITLE: React.CSSProperties = {
-  fontSize: 15, fontWeight: 600, color: '#1a1a1a', marginBottom: 20, display: 'block',
-}
-const DISABLED_INPUT: React.CSSProperties = { background: '#fafafa', color: '#595959' }
+  const editable = c.status !== 'Ended' && c.status !== 'Voided'
+  // The start date can only move while the contract has not started.
+  const startEditable = editable && !parse(c.contractPeriodStart).isBefore(NOW, 'day')
+  const price = priceOf(tripsTotal(c), chargesTotal(c), c.discountType, c.discount ?? 0, c.surchargeType, c.surcharge ?? 0)
+  const badPeriod = !!start && !!end && end.isBefore(start, 'day')
 
-function FieldLabel({ children, required }: { children: React.ReactNode; required?: boolean }) {
-  return (
-    <div style={{ marginBottom: 4 }}>
-      <Text style={{ fontSize: 13, color: '#8c8c8c' }}>
-        {required && <span style={{ color: '#ff4d4f', marginRight: 3 }}>*</span>}
-        {children}
-      </Text>
-    </div>
-  )
-}
-
-const TAB_KEYS = ['basic', 'customer', 'trips', 'charges', 'payment'] as const
-type TabKey = typeof TAB_KEYS[number]
-const TAB_LABELS: Record<TabKey, string> = {
-  basic: 'Basic Information',
-  customer: 'Customer Details',
-  trips: 'Trips',
-  charges: 'Other Charges',
-  payment: 'Payment Details',
-}
-
-const dayOptions = [
-  ...Array.from({ length: 31 }, (_, i) => ({ label: String(i + 1), value: String(i + 1) })),
-  { label: 'Last day of month', value: 'last' },
-]
-
-export default function EditBasicInformationPage({ contractId, onBack }: Props) {
-  const contract = mockContracts.find(c => c.id === contractId)!
-  const [remarks, setRemarks] = useState(contract.contractRemark ?? '')
-  const [picName, setPicName] = useState(contract.picName ?? '')
-  const [startDate, setStartDate] = useState<Dayjs | null>(
-    () => dayjs(contract.contractPeriodStart, 'D MMM YYYY')
-  )
-  const [endDate, setEndDate] = useState<Dayjs | null>(
-    () => contract.contractPeriodEnd ? dayjs(contract.contractPeriodEnd, 'D MMM YYYY') : null
-  )
-  const [activeTab, setActiveTab] = useState<TabKey>('basic')
-
-  const basicRef = useRef<HTMLDivElement>(null)
-  const customerRef = useRef<HTMLDivElement>(null)
-  const tripsRef = useRef<HTMLDivElement>(null)
-  const chargesRef = useRef<HTMLDivElement>(null)
-  const paymentRef = useRef<HTMLDivElement>(null)
-
-  const REFS: Record<TabKey, React.RefObject<HTMLDivElement>> = {
-    basic: basicRef, customer: customerRef, trips: tripsRef,
-    charges: chargesRef, payment: paymentRef,
-  }
-
-  const scrollTo = (key: TabKey) => {
-    setActiveTab(key)
-    const el = REFS[key].current
-    if (!el) return
-    const top = el.getBoundingClientRect().top + window.scrollY - 130
-    window.scrollTo({ top, behavior: 'smooth' })
-  }
-
-  const isEditable = contract.status !== 'Ended' && contract.status !== 'Voided'
-
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  const startDateEditable = (() => {
-    if (!isEditable) return false
-    const m = contract.contractPeriodStart.match(/^(\d{1,2})\s+(\w{3})\s+(\d{4})$/)
-    if (!m) return false
-    const monthMap: Record<string, number> = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 }
-    const month = monthMap[m[2]]
-    if (month == null) return false
-    const d = new Date(parseInt(m[3]), month, parseInt(m[1]))
-    return d >= today
-  })()
-
-  const fmt = (n: number) => {
-    const isInt = Number.isInteger(n)
-    return `$ ${n.toLocaleString('en-US', { minimumFractionDigits: isInt ? 0 : 2, maximumFractionDigits: 2 })}`
-  }
-
-  const fmtAdjust = (type: '$' | '%' | undefined, rawValue: number | undefined, computedAmt: number): string => {
-    if (type === '%') return `${rawValue ?? 0}%`
-    return fmt(computedAmt)
-  }
-
-  const subtotalTrips = contract.trips.reduce((s, t) => s + (t.tripPrice ?? 0), 0)
-  const subtotalCharges = contract.otherCharges.reduce((s, c) => s + (c.amount ?? 0), 0)
-  const subtotal = subtotalTrips + subtotalCharges
-  const discountAmt = contract.discountType === '$'
-    ? (contract.discount ?? 0)
-    : (contract.discount ?? 0) / 100 * subtotal
-  const surchargeAmt = contract.surchargeType === '$'
-    ? (contract.surcharge ?? 0)
-    : (contract.surcharge ?? 0) / 100 * subtotal
-  const gst = (subtotal - discountAmt + surchargeAmt) * 0.09
-  const total = subtotal - discountAmt + surchargeAmt + gst
-
-  const tripCols: ColumnsType<Trip> = [
-    { title: 'Trip Type', dataIndex: 'tripType', key: 'tt', width: 90, onHeaderCell: () => ({ style: { whiteSpace: 'nowrap' as const } }) },
-    { title: 'Start Date', dataIndex: 'startDate', key: 'sd', width: 105, onHeaderCell: () => ({ style: { whiteSpace: 'nowrap' as const } }), render: (v: string) => v || '-' },
-    { title: 'End Date', dataIndex: 'endDate', key: 'ed', width: 105, onHeaderCell: () => ({ style: { whiteSpace: 'nowrap' as const } }), render: (v: string) => v || '-' },
-    { title: 'Start Time', dataIndex: 'startTime', key: 'st', width: 95, onHeaderCell: () => ({ style: { whiteSpace: 'nowrap' as const } }) },
-    { title: 'Capacity', dataIndex: 'capacity', key: 'cap', width: 80 },
-    { title: 'Active Days', dataIndex: 'activeDays', key: 'ad' },
-    { title: 'Linked Routes', dataIndex: 'linkedRoute', key: 'lr', width: 120, onHeaderCell: () => ({ style: { whiteSpace: 'nowrap' as const } }), render: (v: string) => <Text style={{ color: '#1677ff' }}>{v}</Text> },
-    {
-      title: 'Trip Status', dataIndex: 'tripStatus', key: 'ts', width: 100, onHeaderCell: () => ({ style: { whiteSpace: 'nowrap' as const } }),
-      render: (v: string) => v ? (
-        <Tag color={v === 'Active' ? 'green' : v === 'Upcoming' ? 'blue' : 'default'} style={{ borderRadius: 4 }}>{v}</Tag>
-      ) : '-',
-    },
-  ]
-
-  const chargeCols: ColumnsType<OtherCharge> = [
-    { title: 'Item Description', dataIndex: 'description', key: 'desc' },
-    { title: 'Quantity', dataIndex: 'quantity', key: 'qty', width: 90 },
-    { title: 'Unit Price', dataIndex: 'unitPrice', key: 'up', width: 110, render: (v: number | undefined) => v != null ? fmt(v) : '-' },
-    { title: 'Amount', dataIndex: 'amount', key: 'amt', width: 110, render: (v: number | undefined) => v != null ? fmt(v) : '-' },
-    { title: 'Remark', dataIndex: 'itemRemarks', key: 'ir', render: (v: string) => v || '-' },
-  ]
-
-  const handleSave = () => {
+  const save = () => {
+    if (!start || badPeriod) return void message.error(start ? 'Contract End Date must be after the Contract Start Date' : 'Please fill in all required fields')
+    updateContracts([c.id], { contractRemark: remarks, picName, contractPeriodStart: start.format('D MMM YYYY'), contractPeriodEnd: end ? end.format('D MMM YYYY') : null })
     message.success('Saved successfully')
     onBack()
   }
 
   return (
-    <EditPageLayout
-      title={`Edit ${contract.contractNo} - Basic Information`}
-      breadcrumb="Edit Customer Contract"
-      onBack={onBack}
-      onSave={handleSave}
+    <ContractPage
+      crumb="Edit Customer Contract" title={`Edit ${c.contractNo} - Basic Information`} status={<ContractStatusTag status={c.status} />} onBack={onBack} onNavigate={onNavigate}
+      actions={<><Button onClick={onBack}>Cancel</Button><Button type="primary" onClick={save}>Save</Button></>}
     >
-      <div style={{ marginBottom: 12 }}>
-        <StatusBadge status={contract.status} />
-      </div>
+      <SectionTabs items={TABS} active={tab} onSelect={(k) => { setTab(k); goTo(k) }} />
 
-      {/* ── Sticky tab anchor navigation ── */}
-      <div style={{
-        position: 'sticky', top: 112, zIndex: 8,
-        background: '#fff', border: '1px solid #e8e8e8', borderRadius: 10,
-        marginBottom: 16, overflow: 'hidden',
-      }}>
-        <div style={{ display: 'flex', padding: '0 8px' }}>
-          {TAB_KEYS.map(key => (
-            <button
-              key={key}
-              onClick={() => scrollTo(key)}
-              style={{
-                padding: '13px 20px', border: 'none', background: 'none',
-                cursor: 'pointer', fontSize: 14, outline: 'none',
-                color: activeTab === key ? '#1677ff' : '#595959',
-                borderBottom: activeTab === key ? '2px solid #1677ff' : '2px solid transparent',
-                fontWeight: activeTab === key ? 500 : 400,
-                marginBottom: -1, transition: 'color 0.2s',
-              }}
-            >
-              {TAB_LABELS[key]}
-            </button>
-          ))}
+      <Card id="basic" title="Basic Information">
+        <div className="pg-grid">
+          <Field label="Contract Title" required><Locked v={c.contractTitle} /></Field>
+          <Field label="Booking Type"><Locked v={c.bookingType} /></Field>
+          <Field label="Price Type"><Locked v={c.priceType} /></Field>
+          <Field label="Contract Start Date" required><DatePicker value={start} onChange={setStart} disabled={!startEditable} status={start ? undefined : 'error'} format="DD MMM YYYY" /></Field>
+          <Field label="Contract End Date"><DatePicker value={end} onChange={setEnd} disabled={!editable} status={badPeriod ? 'error' : undefined} format="DD MMM YYYY" placeholder="No End Date" /></Field>
+          <Field label="Contract Group"><Locked v={c.contractGroup} /></Field>
+          <Field label="Source Quotation"><Locked /></Field>
+          <Field label="Contract Remarks" span={2}>
+            <Input.TextArea value={remarks} onChange={(e) => setRemarks(e.target.value)} maxLength={REMARK_MAX} showCount rows={3} disabled={!editable} style={{ marginBottom: 22 }} />
+          </Field>
         </div>
-      </div>
+      </Card>
 
-      {/* ── Basic Information ── */}
-      <div ref={basicRef} style={CARD}>
-        <Text style={SECTION_TITLE}>Basic Information</Text>
-
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16, marginBottom: 16 }}>
-          <div>
-            <FieldLabel required>Contract Title</FieldLabel>
-            <Input
-              value={contract.contractTitle}
-              disabled
-              style={DISABLED_INPUT}
-              maxLength={120}
-            />
-          </div>
-          <div>
-            <FieldLabel>Booking Type</FieldLabel>
-            <Input value={contract.bookingType} disabled style={DISABLED_INPUT} />
-          </div>
-          <div>
-            <FieldLabel>Price Type</FieldLabel>
-            <Select
-              value={contract.priceType ?? undefined}
-              disabled
-              style={{ width: '100%' }}
-              placeholder="—"
-              options={contract.priceType ? [{ label: contract.priceType, value: contract.priceType }] : []}
-            />
-          </div>
+      <Card id="customer" title="Customer Details">
+        <div className="pg-grid">
+          <Field label="Customer Code" required><Locked v={c.customerCode} /></Field>
+          <Field label="Company Name" span={2}><Locked v={c.companyName} /></Field>
         </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16, marginBottom: 16 }}>
-          <div>
-            <FieldLabel>Contract Start Date</FieldLabel>
-            {startDateEditable ? (
-              <DatePicker
-                value={startDate}
-                onChange={setStartDate}
-                format="D MMM YYYY"
-                style={{ width: '100%' }}
-              />
-            ) : (
-              <Input value={contract.contractPeriodStart} disabled style={DISABLED_INPUT} />
-            )}
-          </div>
-          <div>
-            <FieldLabel>Contract End Date</FieldLabel>
-            {isEditable ? (
-              <DatePicker
-                value={endDate}
-                onChange={setEndDate}
-                format="D MMM YYYY"
-                style={{ width: '100%' }}
-                allowClear
-                placeholder="No end date"
-              />
-            ) : (
-              <Input value={contract.contractPeriodEnd ?? ''} disabled style={DISABLED_INPUT} placeholder="—" />
-            )}
-          </div>
-          <div>
-            <FieldLabel>Contract Group</FieldLabel>
-            <Input value={contract.contractGroup || '—'} disabled style={DISABLED_INPUT} />
-          </div>
+        <div className="pg-grid" style={{ gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}>
+          <Field label="Postal Code"><Input.Search value={c.postalCode} enterButton="Search" disabled /></Field>
+          <Field label="Street Address"><Locked v={c.address} /></Field>
+          <Field label="Unit No"><Locked v={c.unitNo} /></Field>
+          <Field label="Building Name"><Locked v={c.buildingName} /></Field>
         </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-          <div>
-            <FieldLabel>Source Quotation</FieldLabel>
-            <Input value="—" disabled style={DISABLED_INPUT} />
-          </div>
-          <div>
-            <FieldLabel>Contract Remarks</FieldLabel>
-            <TextArea
-              value={remarks}
-              onChange={e => setRemarks(e.target.value)}
-              maxLength={120}
-              showCount
-              rows={2}
-              disabled={!isEditable}
-              placeholder="Enter contract remarks"
-            />
-          </div>
+        <div className="pg-grid">
+          <Field label="PIC Name" required>
+            <Select value={picName} onChange={setPicName} disabled={!editable} placeholder="Select" options={c.picName ? [{ label: c.picName, value: c.picName }] : []} />
+          </Field>
+          <Field label="PIC Email"><Locked v={c.picEmail} /></Field>
+          <Field label="PIC Contact Number"><Locked v={c.picContact} /></Field>
         </div>
-      </div>
+      </Card>
 
-      {/* ── Customer Detail ── */}
-      <div ref={customerRef} style={CARD}>
-        <Text style={SECTION_TITLE}>Customer Detail</Text>
-
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
-          <div>
-            <FieldLabel required>Customer Code</FieldLabel>
-            <Select
-              value={contract.customerCode}
-              disabled={Boolean(contract.contractGroup) || !isEditable}
-              style={{ width: '100%' }}
-              options={[{ label: contract.customerCode, value: contract.customerCode }]}
-            />
-          </div>
-          <div>
-            <FieldLabel>Company Name</FieldLabel>
-            <Input value={contract.companyName ?? '—'} disabled style={DISABLED_INPUT} />
-          </div>
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: '180px 1fr 110px 160px', gap: 16, marginBottom: 16, alignItems: 'end' }}>
-          <div>
-            <FieldLabel>Postal Code</FieldLabel>
-            <Input.Search
-              value={contract.postalCode ?? ''}
-              placeholder="Postal code"
-              enterButton="Search"
-              disabled={!isEditable}
-              onSearch={() => {}}
-            />
-          </div>
-          <div>
-            <FieldLabel>Street Address</FieldLabel>
-            <Input value={contract.address ?? '—'} disabled style={DISABLED_INPUT} />
-          </div>
-          <div>
-            <FieldLabel>Unit No</FieldLabel>
-            <Input value={contract.unitNo ?? '—'} disabled style={DISABLED_INPUT} />
-          </div>
-          <div>
-            <FieldLabel>Building Name</FieldLabel>
-            <Input value={contract.buildingName ?? '—'} disabled style={DISABLED_INPUT} />
-          </div>
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16 }}>
-          <div>
-            <FieldLabel required>PIC Name</FieldLabel>
-            <Select
-              value={picName || undefined}
-              onChange={setPicName}
-              disabled={!isEditable}
-              style={{ width: '100%' }}
-              placeholder="Select PIC"
-              options={contract.picName ? [{ label: contract.picName, value: contract.picName }] : []}
-            />
-          </div>
-          <div>
-            <FieldLabel>PIC Email</FieldLabel>
-            <Input value={contract.picEmail ?? '—'} disabled style={DISABLED_INPUT} />
-          </div>
-          <div>
-            <FieldLabel>PIC Contact Number</FieldLabel>
-            <Input value={contract.picContact ?? '—'} disabled style={DISABLED_INPUT} />
-          </div>
-        </div>
-      </div>
-
-      {/* ── Trips ── */}
-      <div ref={tripsRef} style={CARD}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-          <Text style={{ ...SECTION_TITLE, marginBottom: 0 }}>Trips</Text>
-          <Text style={{ fontSize: 15, fontWeight: 600 }}>{fmt(subtotalTrips)}</Text>
-        </div>
+      <Card id="trips" title="Trips" extra={money(tripsTotal(c))}>
         <Table<Trip>
-          dataSource={contract.trips}
-          columns={tripCols}
-          rowKey="id"
-          size="small"
-          pagination={false}
-          scroll={{ x: 900 }}
+          size="small" rowKey="id" dataSource={c.trips} pagination={false} scroll={{ x: 960 }}
+          columns={[
+            { title: 'Trip Type', dataIndex: 'tripType', width: 100 },
+            { title: 'Start Date', dataIndex: 'startDate', width: 120, render: (v?: string) => v || '-' },
+            { title: 'End Date', dataIndex: 'endDate', width: 120, render: (v?: string) => v || '-' },
+            { title: 'Start Time', dataIndex: 'startTime', width: 100 },
+            { title: 'Capacity', dataIndex: 'capacity', width: 90 },
+            { title: 'Active Days', dataIndex: 'activeDays' },
+            { title: 'Linked Routes', dataIndex: 'linkedRoute', width: 130 },
+            { title: 'Trip Status', dataIndex: 'tripStatus', width: 110, render: (v?: string) => (v ? <Tag color={v === 'Active' ? 'success' : v === 'Upcoming' ? 'processing' : undefined}>{v}</Tag> : '-') },
+          ]}
         />
+      </Card>
+
+      <Card id="charges" title="Other Charges" extra={money(chargesTotal(c))}>
+        <Table<OtherCharge>
+          size="small" rowKey="id" dataSource={c.otherCharges} pagination={false} locale={{ emptyText: 'No other charges' }}
+          columns={[
+            { title: 'Item Description', dataIndex: 'description' },
+            { title: 'Quantity', dataIndex: 'quantity', width: 100 },
+            { title: 'Unit Price', dataIndex: 'unitPrice', width: 130, render: money },
+            { title: 'Amount', dataIndex: 'amount', width: 130, render: money },
+            { title: 'Item Remarks', dataIndex: 'itemRemarks', render: (v?: string) => v || '-' },
+          ]}
+        />
+      </Card>
+
+      <div className="pg-row" style={{ gridTemplateColumns: 'minmax(0, 1fr) 372px' }}>
+        <Card title="Discount and Surcharge">
+          <div className="pg-grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
+            <Field label="Discount Amount"><Input prefix={c.discountType ?? '$'} value={c.discount} disabled /></Field>
+            <Field label="Reason for Discount"><Locked v={c.discountReason} /></Field>
+            <Field label="Surcharge Amount"><Input prefix={c.surchargeType ?? '$'} value={c.surcharge} disabled /></Field>
+            <Field label="Reason for Surcharge"><Locked v={c.surchargeReason} /></Field>
+          </div>
+        </Card>
+        <Card title="Price Summary">
+          <PriceSummary term={c.bookingType === 'Term'} price={price} discountType={c.discountType} discount={c.discount ?? 0} surchargeType={c.surchargeType} surcharge={c.surcharge ?? 0} />
+        </Card>
       </div>
 
-      {/* ── Other Charges ── */}
-      <div ref={chargesRef} style={CARD}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-          <Text style={{ ...SECTION_TITLE, marginBottom: 0 }}>Other Charges</Text>
-          <Text style={{ fontSize: 15, fontWeight: 600 }}>{fmt(subtotalCharges)}</Text>
+      <Card id="payment" title="Payment Details">
+        <div className="pg-grid">
+          <Field label="Billing Company"><Locked v={c.billingCompany} /></Field>
+          <Field label="Invoice Generation Date"><Locked v={invoiceDay(c.invoiceGenerationDate)} /></Field>
+          <Field label="Invoice Date"><Locked v={invoiceDay(c.invoiceDate)} /></Field>
+          <Field label="Account Payable"><Locked v={c.accountPayable} /></Field>
+          <Field label="Payment Terms" required><Locked v={c.paymentTerms} /></Field>
+          <Field label="Termination Notice (days)" required><Locked v={c.terminationNotice} /></Field>
         </div>
-        {contract.otherCharges.length > 0 ? (
-          <Table<OtherCharge>
-            dataSource={contract.otherCharges}
-            columns={chargeCols}
-            rowKey="id"
-            size="small"
-            pagination={false}
-          />
-        ) : (
-          <div style={{ textAlign: 'center', padding: 40 }}>
-            <Text style={{ color: '#8c8c8c' }}>No other charges</Text>
-          </div>
-        )}
-      </div>
-
-      {/* ── Discount and Surcharge ── */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
-        <div style={CARD}>
-          <Text style={SECTION_TITLE}>Discount and Surcharge</Text>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 12 }}>
-            <div>
-              <FieldLabel>Discount Amount</FieldLabel>
-              <Input
-                addonBefore="$"
-                value={contract.discount ?? ''}
-                disabled
-                style={DISABLED_INPUT}
-                placeholder="0"
-              />
-            </div>
-            <div>
-              <FieldLabel>Reason for Discount</FieldLabel>
-              <TextArea
-                value={contract.discountReason ?? ''}
-                disabled
-                rows={1}
-                style={DISABLED_INPUT}
-                placeholder="Sample Reason"
-              />
-            </div>
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-            <div>
-              <FieldLabel>Surcharge Amount</FieldLabel>
-              <Input
-                addonBefore="$"
-                value={contract.surcharge ?? ''}
-                disabled
-                style={DISABLED_INPUT}
-                placeholder="0"
-              />
-            </div>
-            <div>
-              <FieldLabel>Reason for Surcharge</FieldLabel>
-              <TextArea
-                value={contract.surchargeReason ?? ''}
-                disabled
-                rows={1}
-                style={DISABLED_INPUT}
-                placeholder="Sample Reason"
-              />
-            </div>
-          </div>
-        </div>
-
-        <div style={{ ...CARD, display: 'flex', flexDirection: 'column', gap: 0 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 20 }}>
-            <Text style={{ fontSize: 14, color: '#595959' }}>
-              {contract.bookingType === 'Term' ? 'Actual Total for Full Month of Service' : 'Total Quotation Value'}
-            </Text>
-            <Text style={{ fontSize: 15, fontWeight: 700 }}>{fmt(total)}</Text>
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0' }}>
-            <Text style={{ color: '#595959', fontSize: 14 }}>Subtotal</Text>
-            <Text style={{ fontSize: 14 }}>{fmt(subtotal)}</Text>
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0' }}>
-            <Text style={{ color: '#595959', fontSize: 14 }}>Discount</Text>
-            <Text style={{ fontSize: 14 }}>{fmtAdjust(contract.discountType, contract.discount, discountAmt)}</Text>
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0' }}>
-            <Text style={{ color: '#595959', fontSize: 14 }}>Surcharge</Text>
-            <Text style={{ fontSize: 14 }}>{fmtAdjust(contract.surchargeType, contract.surcharge, surchargeAmt)}</Text>
-          </div>
-          <Divider style={{ margin: '8px 0' }} />
-          <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0' }}>
-            <Text style={{ color: '#595959', fontSize: 14 }}>GST (9%)</Text>
-            <Text style={{ fontSize: 14, color: '#8c8c8c' }}>{fmt(gst)}</Text>
-          </div>
-        </div>
-      </div>
-
-      {/* ── Payment Details ── */}
-      <div ref={paymentRef} style={CARD}>
-        <Text style={SECTION_TITLE}>Payment Details</Text>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16, marginBottom: 16 }}>
-          <div>
-            <FieldLabel>Billing Company</FieldLabel>
-            <Select
-              value={contract.billingCompany ?? undefined}
-              disabled
-              style={{ width: '100%' }}
-              placeholder="Select"
-              options={contract.billingCompany ? [{ label: contract.billingCompany, value: contract.billingCompany }] : []}
-            />
-          </div>
-          <div>
-            <FieldLabel>Invoice Generation Date</FieldLabel>
-            <Select
-              value={contract.invoiceGenerationDate ?? undefined}
-              disabled
-              style={{ width: '100%' }}
-              placeholder="Select"
-              options={dayOptions}
-            />
-          </div>
-          <div>
-            <FieldLabel>Invoice Date</FieldLabel>
-            <Select
-              value={contract.invoiceDate ?? undefined}
-              disabled
-              style={{ width: '100%' }}
-              placeholder="Select"
-              options={dayOptions}
-            />
-          </div>
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16 }}>
-          <div>
-            <FieldLabel>Account Payable</FieldLabel>
-            <Select
-              value={contract.accountPayable ?? undefined}
-              disabled
-              style={{ width: '100%' }}
-              placeholder="Select"
-              options={contract.accountPayable ? [{ label: contract.accountPayable, value: contract.accountPayable }] : []}
-            />
-          </div>
-          <div>
-            <FieldLabel required>Payment Terms (days)</FieldLabel>
-            <Input value={contract.paymentTerms ?? ''} disabled style={DISABLED_INPUT} placeholder="30" />
-          </div>
-          <div>
-            <FieldLabel required>Termination Notice (days)</FieldLabel>
-            <Input value={String(contract.terminationNotice ?? '')} disabled style={DISABLED_INPUT} placeholder="3" />
-          </div>
-        </div>
-      </div>
-    </EditPageLayout>
+      </Card>
+    </ContractPage>
   )
 }

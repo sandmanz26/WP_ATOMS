@@ -17,6 +17,7 @@
 
 import type { ReactNode } from 'react'
 import { Table, type TableProps } from 'antd'
+import { TableLook } from './LookTable'
 
 export default function DataTable<RecordType extends object = object>({
   toolbar,
@@ -29,7 +30,7 @@ export default function DataTable<RecordType extends object = object>({
   toolbar?: ReactNode
 } & TableProps<RecordType>) {
   return (
-    <div style={{ background: '#fff', borderRadius: 8, border: '1px solid #f0f0f0', overflow: 'hidden' }}>
+    <TableLook><div style={{ background: '#fff', borderRadius: 8, border: '1px solid #f0f0f0', overflow: 'hidden' }}>
       {toolbar && (
         <div
           style={{
@@ -46,6 +47,6 @@ export default function DataTable<RecordType extends object = object>({
         </div>
       )}
       <Table<RecordType> {...tableProps} />
-    </div>
+    </div></TableLook>
   )
 }

@@ -28,8 +28,19 @@ import ManageLeaveTypesPage from '@/components/leave/ManageLeaveTypesPage'
 import LeaveProfilePage from '@/components/leave/LeaveProfilePage'
 import EmployeePortalPage from '@/components/employeeportal/EmployeePortalPage'
 import HrClaimsPage from '@/components/hrclaims/HrClaimsPage'
+import TripsPage, { TripBlackoutPage } from '@/components/trips/TripsPage'
+import TripDetailPage from '@/components/trips/TripDetailPage'
+import TripFormPage from '@/components/trips/TripFormPage'
+import TripHistoryPage from '@/components/trips/TripHistoryPage'
+import VehicleFormPage from '@/components/fleet/VehicleFormPage'
+import FleetPage from '@/components/fleet/FleetPage'
+import { ModulePage, type ModuleKey } from '@/components/modules'
+import FleetDetailPage from '@/components/fleet/FleetDetailPage'
 import { Button } from 'antd'
-import { ArrowLeftOutlined } from '@ant-design/icons'
+import { useContracts } from '@/components/contracts/contractStore'
+import { HOME, navigate, pageAt } from './routes'
+import { startUrl, useUrlPath } from './url'
+import { ArrowLeftOutlined, RollbackOutlined } from '@ant-design/icons'
 
 export type AppPage =
   | { type: 'listing' }
@@ -58,11 +69,28 @@ export type AppPage =
   | { type: 'leave-profile'; employeeId: string }
   | { type: 'personal-dashboard' }
   | { type: 'claims' }
+  | { type: 'trips'; openTripId?: string; only?: string[] }
+  | { type: 'trips-blackout' }
+  | { type: 'trip-create' }
+  | { type: 'trip-edit'; tripId: string }
+  | { type: 'trip-history'; tripId: string }
+  | { type: 'trip-detail'; tripId: string }
+  | { type: 'fleet'; openVehicleId?: string }
+  | { type: 'module'; module: ModuleKey }
+  | { type: 'fleet-create'; ownership: 'own' | 'subcon' }
+  | { type: 'fleet-detail'; vehicleId: string }
+  /** `send` runs Send for Approval as soon as the form opens. */
+  | { type: 'fleet-edit'; vehicleId: string; send?: boolean }
+
+// Every module above has registered its design style by now, so a style in the address is applied before the first render.
+startUrl(HOME)
 
 export default function App() {
-  const [page, setPage] = useState<AppPage>({ type: 'live-tracking-testing-2' })
-  const navigate = (p: AppPage) => setPage(p)
-  const goBack = () => setPage({ type: 'listing' })
+  const asked = pageAt(useUrlPath())
+  const contracts = useContracts()
+  // An address can name a contract that does not exist (a typo, or one made before a refresh).
+  const page: AppPage = 'contractId' in asked && !contracts.some((c) => c.id === asked.contractId) ? { type: 'listing' } : asked
+  const goBack = () => navigate({ type: 'listing' })
 
   // PRD §9.2/§17 — "Return to Listing" must be hidden while the Customer
   // Notification detail page is in a multi-select mode (Email/SMS/Mark as
@@ -83,9 +111,9 @@ export default function App() {
   if (webTracking) return <WebTrackingPage key={hash} audience={webTracking.audience} tripId={webTracking.tripId} />
 
   if (page.type === 'detail') return <ContractDetailPage contractId={page.contractId} onNavigate={navigate} onBack={goBack} />
-  if (page.type === 'edit-basic') return <EditBasicInformationPage contractId={page.contractId} onBack={goBack} />
-  if (page.type === 'edit-price') return <EditPricePage contractId={page.contractId} onBack={goBack} />
-  if (page.type === 'edit-group') return <EditGroupPage contractId={page.contractId} onBack={goBack} />
+  if (page.type === 'edit-basic') return <EditBasicInformationPage contractId={page.contractId} onNavigate={navigate} onBack={goBack} />
+  if (page.type === 'edit-price') return <EditPricePage contractId={page.contractId} onNavigate={navigate} onBack={goBack} />
+  if (page.type === 'edit-group') return <EditGroupPage contractId={page.contractId} onNavigate={navigate} onBack={goBack} />
 
   if (page.type === 'live-tracking') {
     return (
@@ -115,8 +143,8 @@ export default function App() {
     return (
       <AppLayout
         activeKey="live-tracking-testing-2"
-        breadcrumbLabel="Live Tracking Testing 2"
-        pageTitle="Sales Module Live Tracking 2.0"
+        breadcrumbLabel="Live Tracking"
+        pageTitle="Live Tracking"
         onNavigate={navigate}
       >
         <LiveTrackingTesting2Page />
@@ -301,6 +329,82 @@ export default function App() {
         onNavigate={navigate}
       >
         <LeaveProfilePage employeeId={page.employeeId} onNavigate={navigate} />
+      </AppLayout>
+    )
+  }
+
+  if (page.type === 'trips') {
+    return (
+      <AppLayout activeKey="trips" breadcrumbLabel="Trips" pageTitle="Trips" onNavigate={navigate}>
+        <TripsPage onNavigate={navigate} only={page.only} />
+      </AppLayout>
+    )
+  }
+
+  if (page.type === 'trips-blackout') {
+    return (
+      <AppLayout activeKey="trips" breadcrumbItems={['Trips', 'Set Blackout']} pageTitle="Set Blackout Day" onNavigate={navigate}>
+        <TripBlackoutPage onNavigate={navigate} />
+      </AppLayout>
+    )
+  }
+
+  // The form brings its own AppLayout, like the vehicle form.
+  if (page.type === 'trip-create') return <TripFormPage key="new" onNavigate={navigate} />
+  if (page.type === 'trip-edit') return <TripFormPage key={page.tripId} tripId={page.tripId} onNavigate={navigate} />
+
+  if (page.type === 'trip-history') {
+    const back: AppPage = { type: 'trip-detail', tripId: page.tripId }
+    return (
+      <AppLayout
+        activeKey="trips"
+        breadcrumbItems={['Trips', 'Trip Details', 'Change History']}
+        back={{ label: 'Return to Trip Details', onClick: () => navigate(back) }}
+        onNavigate={navigate}
+      >
+        <TripHistoryPage tripId={page.tripId} />
+      </AppLayout>
+    )
+  }
+
+  if (page.type === 'trip-detail') {
+    return (
+      <AppLayout
+        activeKey="trips"
+        breadcrumbItems={['Trips', 'Trip Details']}
+        back={{ label: 'Return to Listing', onClick: () => navigate({ type: 'trips' }), inHead: true }}
+        onNavigate={navigate}
+      >
+        <TripDetailPage tripId={page.tripId} onNavigate={navigate} />
+      </AppLayout>
+    )
+  }
+
+  if (page.type === 'module') return <ModulePage module={page.module} onNavigate={navigate} />
+
+  if (page.type === 'fleet') {
+    return (
+      <AppLayout activeKey="fleet" breadcrumbLabel="Fleet" pageTitle="Fleet" onNavigate={navigate}>
+        <FleetPage onNavigate={navigate} />
+      </AppLayout>
+    )
+  }
+
+  // Bring their own AppLayout: "Return to Listing" must go through the form's discard check.
+  if (page.type === 'fleet-create') return <VehicleFormPage key={page.ownership} ownership={page.ownership} onNavigate={navigate} />
+  if (page.type === 'fleet-edit') return <VehicleFormPage key={page.vehicleId} vehicleId={page.vehicleId} send={page.send} onNavigate={navigate} />
+
+  if (page.type === 'fleet-detail') {
+    return (
+      <AppLayout
+        activeKey="fleet"
+        breadcrumbItems={['Fleet', 'Fleet Details']}
+        topBarRight={
+          <Button icon={<RollbackOutlined />} onClick={() => navigate({ type: 'fleet' })}>Return to Listing</Button>
+        }
+        onNavigate={navigate}
+      >
+        <FleetDetailPage vehicleId={page.vehicleId} onNavigate={navigate} />
       </AppLayout>
     )
   }

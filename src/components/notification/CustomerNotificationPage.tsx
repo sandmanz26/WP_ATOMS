@@ -1,452 +1,158 @@
-import { useState, useMemo } from 'react'
-import { Typography, Table, Button, Input, Select, DatePicker, Popover } from 'antd'
-import type { Dayjs } from 'dayjs'
-import { FilterOutlined, LeftOutlined, RightOutlined } from '@ant-design/icons'
+// Customer Notifications listing (CNO-01). Sizes and columns: UAT_SPEC.md; rules: the notification PRD.
+import { useMemo, useState } from 'react'
+import { DatePicker, Segmented, Select, Typography } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
-import { NOTIFICATIONS, type CustomerNotification, type ContractStatus, type NotificationStatus } from './notificationData'
+import dayjs from 'dayjs'
+import relativeTime from 'dayjs/plugin/relativeTime'
+import type { AppPage } from '@/App'
+import { FilterButton, FilterField, ListPage, ListTable, ListToolbar, StatCards, TwoLine, type DateRange } from '../uat'
+import FilterPanel from '../employees/FilterPanel'
+import { PageTitle } from '../customer/pageParts'
+import { NOTIFICATIONS, type ContractStatus, type CustomerNotification, type NotificationStatus } from './notificationData'
 import { ContractStatusBadge, NotificationStatusBadge, computeContractNotificationStatus } from './notificationStatusLogic'
 import DriverLeaveApp from '../driverleave/DriverLeaveApp'
 import PersonalDashboardLeaveTab from '../personaldashboard/PersonalDashboardLeaveTab'
-import type { AppPage } from '@/App'
 
-const { Text, Title } = Typography
-const { RangePicker } = DatePicker
+dayjs.extend(relativeTime)
 
-interface Props {
-  onNavigate: (page: AppPage) => void
-}
-
-const CONTRACT_STATUS_OPTIONS: { value: ContractStatus; label: string }[] = [
-  { value: 'Active', label: 'Active' },
-  { value: 'Upcoming', label: 'Upcoming' },
-  { value: 'Ending', label: 'Ending' },
-  { value: 'Ended', label: 'Ended' },
-  { value: 'Voided', label: 'Voided' },
-]
-
-const NOTIFICATION_STATUS_OPTIONS: { value: NotificationStatus; label: string }[] = [
-  { value: 'Pending Assignment', label: 'Pending Assignment' },
-  { value: 'Ready to Send', label: 'Ready to Send' },
-  { value: 'Partially Sent', label: 'Partially Sent' },
-  { value: 'Completed', label: 'Completed' },
-]
-
-const PAGE_SIZE_OPTIONS = [
-  { value: 10, label: '10 / page' },
-  { value: 20, label: '20 / page' },
-  { value: 50, label: '50 / page' },
-]
+const CONTRACT_STATUSES: ContractStatus[] = ['Active', 'Upcoming', 'Ending', 'Ended', 'Voided']
+const NOTIFICATION_STATUSES: NotificationStatus[] = ['Pending Assignment', 'Ready to Send', 'Partially Sent', 'Completed']
 
 // A notification row + its computed (never stored) contract-level status
-interface NotificationRow extends CustomerNotification {
-  computedStatus: NotificationStatus
+interface Row extends CustomerNotification { computedStatus: NotificationStatus }
+
+interface Filters { customers: string[]; period: DateRange; contract: string[]; status: string[] }
+const NO_FILTERS: Filters = { customers: [], period: null, contract: [], status: [] }
+
+const opts = (v: string[]) => [...new Set(v)].map((x) => ({ value: x, label: x }))
+const text = (f: (n: Row) => string) => (a: Row, b: Row) => f(a).localeCompare(f(b))
+const sent = (n: Row) => n.trips.filter((t) => t.notificationStatus === 'Sent').length
+const stamp = (n: Row) => dayjs(n.lastUpdatedOn).valueOf()
+/** "18 Jun 2026 - 20 Jun 2026" overlaps the range. */
+const inPeriod = (period: string, r: DateRange) => {
+  const [from, to] = period.split(' - ').map((d) => dayjs(d))
+  return !r || ((!r[1] || !from.isAfter(r[1], 'day')) && (!r[0] || !to.isBefore(r[0], 'day')))
+}
+const ACTIVE = ['Upcoming', 'Active']
+
+type Surface = 'notifications' | 'driver-leave' | 'personal-dashboard'
+const TITLE: Record<Surface, string> = {
+  notifications: 'Customer Notifications', 'driver-leave': 'Driver App — Manage Leave', 'personal-dashboard': 'Personal Dashboard',
 }
 
-/* Pagination lives in its own card, detached from the table — same
-   pattern as InvoiceTesting2Page.tsx's PaginationBar. */
-function PaginationBar({
-  page, pageSize, total, onPageChange, onPageSizeChange,
-}: {
-  page: number
-  pageSize: number
-  total: number
-  onPageChange: (p: number) => void
-  onPageSizeChange: (n: number) => void
-}) {
-  const totalPages = Math.max(1, Math.ceil(total / pageSize))
-  const from = total === 0 ? 0 : (page - 1) * pageSize + 1
-  const to = Math.min(page * pageSize, total)
-
-  const btnStyle = (active: boolean): React.CSSProperties => ({
-    display: 'flex', alignItems: 'center', justifyContent: 'center',
-    minWidth: 32, height: 32, padding: '0 6px', borderRadius: 6,
-    border: `1px solid ${active ? '#1677ff' : '#e8eaed'}`,
-    background: '#fff', cursor: 'pointer', fontSize: 13,
-    color: active ? '#1677ff' : '#1a1d23', fontWeight: active ? 600 : 400,
-  })
-
+export default function CustomerNotificationPage({ onNavigate }: { onNavigate: (page: AppPage) => void }) {
+  const [surface, setSurface] = useState<Surface>('notifications')
   return (
-    <div style={{
-      background: '#fff', border: '1px solid #f0f0f0', borderRadius: 10,
-      marginTop: 16, padding: '13px 20px',
-      display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8,
-    }}>
-      <Text style={{ fontSize: 13, color: '#595959' }}>
-        You are now viewing Notification {from} – {to} of {total}
-      </Text>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-        <button
-          onClick={() => onPageChange(Math.max(1, page - 1))}
-          disabled={page === 1}
-          style={{ ...btnStyle(false), color: '#8c8c8c', opacity: page === 1 ? 0.5 : 1, cursor: page === 1 ? 'not-allowed' : 'pointer' }}
-        >
-          <LeftOutlined style={{ fontSize: 11 }} />
-        </button>
-        {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-          <button key={p} onClick={() => onPageChange(p)} style={btnStyle(p === page)}>{p}</button>
-        ))}
-        <button
-          onClick={() => onPageChange(Math.min(totalPages, page + 1))}
-          disabled={page === totalPages}
-          style={{ ...btnStyle(false), color: '#8c8c8c', opacity: page === totalPages ? 0.5 : 1, cursor: page === totalPages ? 'not-allowed' : 'pointer' }}
-        >
-          <RightOutlined style={{ fontSize: 11 }} />
-        </button>
-        <Select
-          size="small"
-          value={pageSize}
-          onChange={onPageSizeChange}
-          options={PAGE_SIZE_OPTIONS}
-          style={{ marginLeft: 8, width: 100 }}
+    <>
+      {/* Parked here deliberately. The driver Leave prototype (epic MOVE-4113) has no menu of its own
+          yet and is not meant to be found by accident, so it rides along behind this switch. */}
+      <PageTitle title={TITLE[surface]} actions={(
+        <Segmented<Surface>
+          size="small" value={surface} onChange={setSurface}
+          options={[
+            { value: 'notifications', label: 'Customer Notifications' },
+            { value: 'driver-leave', label: 'Driver Leave (mobile)' },
+            { value: 'personal-dashboard', label: 'Personal Dashboard (web)' },
+          ]}
         />
-      </div>
-    </div>
+      )} />
+      <ListPage>
+        {surface === 'notifications' && <Listing onNavigate={onNavigate} />}
+        {surface === 'driver-leave' && (
+          <>
+            <Typography.Paragraph type="secondary">MOVE-2481 · MOVE-4073 · MOVE-4074 · MOVE-4075 — epic MOVE-4113, Driver Accounts Tab.</Typography.Paragraph>
+            <DriverLeaveApp />
+          </>
+        )}
+        {surface === 'personal-dashboard' && (
+          <>
+            <Typography.Paragraph type="secondary">MOVE-3946 · MOVE-3947 · MOVE-3948 · MOVE-3950 · MOVE-3952 · MOVE-3956 · MOVE-3965 — epic MOVE-3412, Personal Dashboard.</Typography.Paragraph>
+            <PersonalDashboardLeaveTab />
+          </>
+        )}
+      </ListPage>
+    </>
   )
 }
 
-export default function CustomerNotificationPage({ onNavigate }: Props) {
-  const [surface, setSurface] = useState<'notifications' | 'driver-leave' | 'personal-dashboard'>('notifications')
+function Listing({ onNavigate }: { onNavigate: (page: AppPage) => void }) {
   const [search, setSearch] = useState('')
-  const [filterOpen, setFilterOpen] = useState(false)
-  const [filterCustomer, setFilterCustomer] = useState<string[]>([])
-  const [filterContractPeriod, setFilterContractPeriod] = useState<[Dayjs, Dayjs] | null>(null)
-  const [filterContractStatus, setFilterContractStatus] = useState<ContractStatus[]>([])
-  const [filterNotificationStatus, setFilterNotificationStatus] = useState<NotificationStatus[]>([])
-  const [lastUpdatedRange, setLastUpdatedRange] = useState<[Dayjs, Dayjs] | null>(null)
-  const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(10)
+  const [updated, setUpdated] = useState<DateRange>(null)
+  const [filters, setFilters] = useState<Filters>(NO_FILTERS)
+  const [card, setCard] = useState<NotificationStatus | null>(null)
 
-  const customerOptions = useMemo(() => {
-    const codes = [...new Set(NOTIFICATIONS.map((n) => n.customerCode))]
-    return codes.map((c) => ({ value: c, label: c }))
-  }, [])
-
-  // Contract-level status is always computed from trips (never read from a
-  // stored field), per the aggregation rule in the notification PRD §2.2.
-  const rows: NotificationRow[] = useMemo(
-    () => NOTIFICATIONS.map((n) => ({ ...n, computedStatus: computeContractNotificationStatus(n.trips) })),
+  // Contract-level status is always computed from trips (never read from a stored field), PRD §2.2.
+  const all: Row[] = useMemo(
+    () => NOTIFICATIONS.map((n) => ({ ...n, computedStatus: computeContractNotificationStatus(n.trips) })).sort((a, b) => stamp(b) - stamp(a)),
     [],
   )
+  const rows = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    return all.filter((n) =>
+      (!q || n.contractNo.toLowerCase().includes(q) || n.contractTitle.toLowerCase().includes(q))
+      && (!filters.customers.length || filters.customers.includes(n.customerCode))
+      && inPeriod(n.contractPeriod, filters.period)
+      && (!filters.contract.length || filters.contract.includes(n.contractStatus))
+      && (!filters.status.length || filters.status.includes(n.computedStatus))
+      && (!updated?.[0] || !dayjs(n.lastUpdatedOn).isBefore(updated[0], 'day'))
+      && (!updated?.[1] || !dayjs(n.lastUpdatedOn).isAfter(updated[1], 'day')))
+  }, [all, search, filters, updated])
 
-  const filtered = useMemo(() => {
-    return rows.filter((n) => {
-      if (search) {
-        const q = search.toLowerCase()
-        if (!n.contractNo.toLowerCase().includes(q) &&
-            !n.contractTitle.toLowerCase().includes(q)) return false
-      }
-      if (filterCustomer.length && !filterCustomer.includes(n.customerCode)) return false
-      if (filterContractStatus.length && !filterContractStatus.includes(n.contractStatus)) return false
-      if (filterNotificationStatus.length && !filterNotificationStatus.includes(n.computedStatus)) return false
-      if (lastUpdatedRange) {
-        const [from, to] = lastUpdatedRange
-        const d = new Date(n.lastUpdatedOn).getTime()
-        if (d < from.startOf('day').valueOf() || d > to.endOf('day').valueOf()) return false
-      }
-      return true
-    })
-  }, [rows, search, filterCustomer, filterContractStatus, filterNotificationStatus, lastUpdatedRange])
+  const patch = (p: Partial<Filters>) => { setFilters((f) => ({ ...f, ...p })); setCard(null) }
+  const count = Object.values(filters).filter((v) => v && (v.length as number) > 0).length
 
-  const paged = useMemo(() => {
-    const start = (page - 1) * pageSize
-    return filtered.slice(start, start + pageSize)
-  }, [filtered, page, pageSize])
+  // Highlights only count contracts that are still upcoming/active (PRD §6.1). A click replaces
+  // every search and filter in place (PRD §6.2); a second click clears it.
+  const highlight = (label: string, status: NotificationStatus) => ({
+    label, value: all.filter((n) => ACTIVE.includes(n.contractStatus) && n.computedStatus === status).length, active: card === status,
+    onClick: () => {
+      setSearch('')
+      setUpdated(null)
+      setFilters(card === status ? NO_FILTERS : { ...NO_FILTERS, contract: ACTIVE, status: [status] })
+      setCard(card === status ? null : status)
+    },
+  })
 
-  // Highlights only count ad-hoc contracts that are still upcoming/active
-  // (voided/ended contracts don't need further notification action) — PRD §6.1
-  const activeRows = rows.filter((n) => n.contractStatus === 'Upcoming' || n.contractStatus === 'Active')
-  const pendingAssignmentCount = activeRows.filter((n) => n.computedStatus === 'Pending Assignment').length
-  const toSendCount = activeRows.filter((n) => n.computedStatus === 'Ready to Send').length
-
-  const applyHighlightFilter = (status: NotificationStatus) => {
-    setFilterCustomer([])
-    setFilterContractPeriod(null)
-    setFilterContractStatus(['Upcoming', 'Active'])
-    setFilterNotificationStatus([status])
-    setLastUpdatedRange(null)
-    setPage(1)
-  }
-
-  const columns: ColumnsType<NotificationRow> = [
-    {
-      title: 'Contract No.',
-      dataIndex: 'contractNo',
-      sorter: (a, b) => a.contractNo.localeCompare(b.contractNo),
-      render: (v: string) => <Text style={{ fontSize: 13, fontWeight: 500 }}>{v}</Text>,
-      width: 140,
-    },
-    {
-      title: 'Customer Code',
-      dataIndex: 'customerCode',
-      sorter: (a, b) => a.customerCode.localeCompare(b.customerCode),
-      render: (v: string) => <Text style={{ fontSize: 13 }}>{v}</Text>,
-      width: 130,
-    },
-    {
-      title: 'Contract Period',
-      dataIndex: 'contractPeriod',
-      sorter: (a, b) => a.contractPeriod.localeCompare(b.contractPeriod),
-      render: (v: string) => <Text style={{ fontSize: 13, whiteSpace: 'nowrap' }}>{v}</Text>,
-      width: 190,
-    },
-    {
-      title: 'Contract Title',
-      dataIndex: 'contractTitle',
-      sorter: (a, b) => a.contractTitle.localeCompare(b.contractTitle),
-      render: (v: string) => <Text style={{ fontSize: 13 }}>{v}</Text>,
-    },
-    {
-      title: 'Contract Status',
-      dataIndex: 'contractStatus',
-      sorter: (a, b) => a.contractStatus.localeCompare(b.contractStatus),
-      render: (v: ContractStatus) => <ContractStatusBadge status={v} />,
-      width: 130,
-    },
-    {
-      title: 'Notification Status',
-      dataIndex: 'computedStatus',
-      sorter: (a, b) => a.computedStatus.localeCompare(b.computedStatus),
-      render: (v: NotificationStatus) => <NotificationStatusBadge status={v} />,
-      width: 170,
-    },
-    {
-      title: 'Progress',
-      key: 'progress',
-      sorter: (a, b) => (a.trips.filter((t) => t.notificationStatus === 'Sent').length / a.trips.length) -
-                         (b.trips.filter((t) => t.notificationStatus === 'Sent').length / b.trips.length),
-      render: (_, rec) => {
-        const sent = rec.trips.filter((t) => t.notificationStatus === 'Sent').length
-        return <Text style={{ fontSize: 13, fontVariantNumeric: 'tabular-nums' }}>{sent}/{rec.trips.length}</Text>
-      },
-      width: 90,
-    },
-    {
-      title: 'Last Updated On',
-      key: 'lastUpdatedOn',
-      sorter: (a, b) => a.lastUpdatedOn.localeCompare(b.lastUpdatedOn),
-      render: (_, rec) => (
-        <div>
-          <Text style={{ fontSize: 13, display: 'block' }}>{rec.lastUpdatedOn}</Text>
-          <Text style={{ fontSize: 11, color: '#8c8c8c' }}>{rec.lastUpdatedAgo}</Text>
-        </div>
-      ),
-      width: 160,
-    },
-  ]
-
-  const clearAllFilters = () => {
-    setFilterCustomer([])
-    setFilterContractPeriod(null)
-    setFilterContractStatus([])
-    setFilterNotificationStatus([])
-  }
-
-  const filterContent = (
-    <div style={{ width: 500 }}>
-      <Text style={{ fontSize: 16, fontWeight: 600, display: 'block', marginBottom: 16 }}>Filter</Text>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
-        <div>
-          <Text style={{ fontSize: 12, color: '#8c8c8c', display: 'block', marginBottom: 6 }}>Customer Code</Text>
-          <Select
-            mode="multiple"
-            placeholder="Select customer"
-            allowClear
-            style={{ width: '100%' }}
-            options={customerOptions}
-            value={filterCustomer}
-            onChange={(v) => { setFilterCustomer(v); setPage(1) }}
-            maxTagCount="responsive"
-          />
-        </div>
-        <div>
-          <Text style={{ fontSize: 12, color: '#8c8c8c', display: 'block', marginBottom: 6 }}>Contract Period</Text>
-          <RangePicker
-            style={{ width: '100%' }}
-            value={filterContractPeriod}
-            onChange={(v) => { setFilterContractPeriod(v as [Dayjs, Dayjs] | null); setPage(1) }}
-            placeholder={['Start date', 'End date']}
-          />
-        </div>
-      </div>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
-        <div>
-          <Text style={{ fontSize: 12, color: '#8c8c8c', display: 'block', marginBottom: 6 }}>Contract Status</Text>
-          <Select
-            mode="multiple"
-            placeholder="Select status"
-            allowClear
-            style={{ width: '100%' }}
-            options={CONTRACT_STATUS_OPTIONS}
-            value={filterContractStatus}
-            onChange={(v) => { setFilterContractStatus(v); setPage(1) }}
-            maxTagCount="responsive"
-          />
-        </div>
-        <div>
-          <Text style={{ fontSize: 12, color: '#8c8c8c', display: 'block', marginBottom: 6 }}>Notification Status</Text>
-          <Select
-            mode="multiple"
-            placeholder="Select status"
-            allowClear
-            style={{ width: '100%' }}
-            options={NOTIFICATION_STATUS_OPTIONS}
-            value={filterNotificationStatus}
-            onChange={(v) => { setFilterNotificationStatus(v); setPage(1) }}
-            maxTagCount="responsive"
-          />
-        </div>
-      </div>
-      <Button size="small" onClick={clearAllFilters} style={{ borderRadius: 6 }}>
-        Clear all filters
-      </Button>
-    </div>
+  const multi = (label: string, value: string[], values: string[], onChange: (v: string[]) => void) => (
+    <FilterField label={label}>
+      <Select mode="multiple" allowClear maxTagCount="responsive" aria-label={label} placeholder="Select" value={value} onChange={onChange} options={opts(values)} />
+    </FilterField>
   )
 
-  const hasFilter = filterCustomer.length > 0 || !!filterContractPeriod || filterContractStatus.length > 0 || filterNotificationStatus.length > 0 || !!lastUpdatedRange
+  const columns: ColumnsType<Row> = [
+    { title: 'Contract No.', width: 160, sorter: text((n) => n.contractNo), dataIndex: 'contractNo' },
+    { title: 'Customer Code', width: 150, sorter: text((n) => n.customerCode), dataIndex: 'customerCode' },
+    { title: 'Contract Period', width: 210, dataIndex: 'contractPeriod' },
+    { title: 'Contract Title', width: 280, sorter: text((n) => n.contractTitle), dataIndex: 'contractTitle' },
+    { title: 'Contract Status', width: 150, sorter: text((n) => n.contractStatus), render: (_, n) => <ContractStatusBadge status={n.contractStatus} /> },
+    { title: 'Notification Status', width: 180, sorter: text((n) => n.computedStatus), render: (_, n) => <NotificationStatusBadge status={n.computedStatus} /> },
+    { title: 'Progress', width: 110, render: (_, n) => `${sent(n)}/${n.trips.length}` },
+    { title: 'Last Updated On', width: 180, sorter: (a, b) => stamp(a) - stamp(b), render: (_, n) => <TwoLine main={dayjs(n.lastUpdatedOn).format('DD MMM YYYY')} sub={dayjs(n.lastUpdatedOn).fromNow()} /> },
+  ]
 
   return (
-    <div style={{ padding: 24 }}>
-      {/* Parked here deliberately. The driver Leave prototype (epic MOVE-4113)
-          has no menu of its own yet and is not meant to be found by accident,
-          so it rides along behind this switch and the page opens as it always
-          did. */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
-        {([
-          { key: 'notifications', label: 'Customer Notifications' },
-          { key: 'driver-leave', label: 'Driver Leave (mobile)' },
-          { key: 'personal-dashboard', label: 'Personal Dashboard (web)' },
-        ] as const).map((t) => (
-          <span
-            key={t.key}
-            onClick={() => setSurface(t.key)}
-            style={{
-              fontSize: 12,
-              fontWeight: 600,
-              padding: '5px 12px',
-              borderRadius: 999,
-              cursor: 'pointer',
-              border: '1px solid',
-              borderColor: surface === t.key ? '#1677ff' : '#e8eaed',
-              color: surface === t.key ? '#1677ff' : '#8c8c8c',
-              background: surface === t.key ? '#e6f4ff' : '#fff',
-            }}
-          >
-            {t.label}
-          </span>
-        ))}
+    <>
+      {/* UAT lays the cards on four columns and shows two. */}
+      <div style={{ width: 'calc(50% - 8px)' }}>
+        <StatCards fill items={[highlight('Pending Assignment', 'Pending Assignment'), highlight('To Send', 'Ready to Send')]} />
       </div>
-
-      {surface === 'driver-leave' ? (
-        <>
-          <Title level={2} style={{ marginBottom: 4, fontWeight: 700 }}>Driver App — Manage Leave</Title>
-          <Text type="secondary" style={{ fontSize: 13, display: 'block', marginBottom: 20 }}>
-            MOVE-2481 · MOVE-4073 · MOVE-4074 · MOVE-4075 — epic MOVE-4113, Driver Accounts Tab.
-          </Text>
-          <DriverLeaveApp />
-        </>
-      ) : surface === 'personal-dashboard' ? (
-        <>
-          <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>
-            MOVE-3946 · MOVE-3947 · MOVE-3948 · MOVE-3950 · MOVE-3952 · MOVE-3956 · MOVE-3965 — epic MOVE-3412, Personal Dashboard.
-          </Text>
-          <PersonalDashboardLeaveTab />
-        </>
-      ) : (
-      <>
-      {/* Title */}
-      <Title level={2} style={{ marginBottom: 20, fontWeight: 700 }}>Customer Notifications</Title>
-
-      {/* KPI stat cards — also act as quick filters that override any
-          existing search/filter (PRD §6.2) */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16, marginBottom: 20, maxWidth: 720 }}>
-        {([
-          { label: 'Pending Assignment', count: pendingAssignmentCount, status: 'Pending Assignment' as NotificationStatus },
-          { label: 'To Send',            count: toSendCount,            status: 'Ready to Send' as NotificationStatus },
-        ]).map((kpi) => (
-          <div
-            key={kpi.label}
-            onClick={() => applyHighlightFilter(kpi.status)}
-            style={{
-              background: '#fff', borderRadius: 10, border: '1px solid #f0f0f0',
-              padding: '20px 24px', cursor: 'pointer',
-            }}
-          >
-            <Text style={{ fontSize: 32, fontWeight: 700, color: '#1a1a1a', display: 'block', lineHeight: 1 }}>
-              {kpi.count}
-            </Text>
-            <Text style={{ fontSize: 13, color: '#8c8c8c', marginTop: 6, display: 'block' }}>{kpi.label}</Text>
-          </div>
-        ))}
-      </div>
-
-      {/* Filter row — no card background, floats on the page itself, one
-          right-aligned cluster, detached from the table below. */}
-      <div style={{
-        padding: '0 4px', display: 'flex', alignItems: 'center', justifyContent: 'flex-end',
-        gap: 12, marginBottom: 16,
-      }}>
-        <Text style={{ fontSize: 13, color: '#1a1a1a', flexShrink: 0 }}>Last updated on :</Text>
-        <RangePicker
-          size="small"
-          style={{ borderRadius: 6 }}
-          value={lastUpdatedRange}
-          onChange={(v) => { setLastUpdatedRange(v as [Dayjs, Dayjs] | null); setPage(1) }}
-          placeholder={['Start of Date', 'End Date']}
-        />
-        <Input
-          size="small"
-          placeholder="Search customer notifications"
-          style={{ width: 230, borderRadius: 6 }}
-          value={search}
-          onChange={(e) => { setSearch(e.target.value); setPage(1) }}
-          allowClear
-        />
-        <Popover
-          content={filterContent}
-          trigger="click"
-          open={filterOpen}
-          onOpenChange={setFilterOpen}
-          placement="bottomRight"
-          arrow={false}
-        >
-          <Button
-            size="small"
-            icon={<FilterOutlined />}
-            style={{
-              borderRadius: 6,
-              borderColor: hasFilter ? '#1677ff' : undefined,
-              color: hasFilter ? '#1677ff' : undefined,
-            }}
-          />
-        </Popover>
-      </div>
-
-      {/* Table card — 8px radius, header divider lines and font-weight now
-          come from index.css globally rather than a page-scoped <style>. */}
-      <div style={{ background: '#fff', borderRadius: 8, border: '1px solid #f0f0f0', overflow: 'hidden' }}>
-        <Table<NotificationRow>
-          columns={columns}
-          dataSource={paged}
-          rowKey="id"
-          pagination={false}
-          onRow={(rec) => ({
-            onClick: () => onNavigate({ type: 'customer-notification-detail', notificationId: rec.id }),
-            style: { cursor: 'pointer' },
-          })}
-          style={{ borderRadius: 0 }}
-        />
-      </div>
-
-      {/* Pagination — its own card, detached from the table */}
-      <PaginationBar
-        page={page}
-        pageSize={pageSize}
-        total={filtered.length}
-        onPageChange={setPage}
-        onPageSizeChange={(n) => { setPageSize(n); setPage(1) }}
+      <ListToolbar
+        date={updated} onDate={(r) => { setUpdated(r); setCard(null) }} dateLabel="Last updated on :" dateWidth={280}
+        search={search} onSearch={(s) => { setSearch(s); setCard(null) }} searchPlaceholder="Search customer notifications" searchWidth={260}
+      >
+        <FilterButton width={600} count={count}>
+          <FilterPanel heading="Filter" pad={8} headGap={16} rowGap={24} clearGap={36} onClear={() => patch(NO_FILTERS)}>
+            {multi('Customer Code', filters.customers, all.map((n) => n.customerCode), (customers) => patch({ customers }))}
+            <FilterField label="Contract Period"><DatePicker.RangePicker format="DD MMM YYYY" value={filters.period} onChange={(period) => patch({ period })} /></FilterField>
+            {multi('Contract Status', filters.contract, CONTRACT_STATUSES, (contract) => patch({ contract }))}
+            {multi('Notification Status', filters.status, NOTIFICATION_STATUSES, (status) => patch({ status }))}
+          </FilterPanel>
+        </FilterButton>
+      </ListToolbar>
+      <ListTable<Row>
+        noun="customer notifications" rowKey="id" columns={columns} dataSource={rows}
+        onRowClick={(n) => onNavigate({ type: 'customer-notification-detail', notificationId: n.id })}
       />
-      </>
-      )}
-    </div>
+    </>
   )
 }

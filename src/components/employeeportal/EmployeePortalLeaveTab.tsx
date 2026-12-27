@@ -22,7 +22,8 @@
 
 import { useMemo, useState } from 'react'
 import dayjs, { type Dayjs } from 'dayjs'
-import { Button, Card, DatePicker, Empty, Segmented, Select, Space, Table, Tabs, Typography, message } from 'antd'
+import { Button, Card, DatePicker, Empty, Segmented, Select, Space, Tabs, Typography, message } from 'antd'
+import { LookTable as Table } from '../common/LookTable'
 import type { ColumnsType } from 'antd/es/table'
 import { PlusOutlined } from '@ant-design/icons'
 import {

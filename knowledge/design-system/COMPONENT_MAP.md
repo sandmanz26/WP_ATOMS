@@ -19,6 +19,7 @@ Sources: the details behind each row are in `FIGMA_DESIGN_SYSTEM.md` (web, §3�
    4. hand-built, named `(hand-built, no <X> component)`.
 3. **Ids are per file.** A node id (`1234:5678`) is valid only in the file named in the row. A **key** (40-hex) works across files with `importComponentByKeyAsync` / `importComponentSetByKeyAsync`, but imports often time out. Prefer copying an instance that's already in the file.
 4. Change **variants and properties**, never raw colours. Bind colours to the DS variables (COMPASS "1. Colors", Integral "Colors").
+5. **ATOM Business Component → always `Library=COMPASS`** (user, 18 Dec 2026). Every set defaults to `Library=Old`; after create or swap call `instance.setProperties({Library:'COMPASS'})` and check it. Inventory: `ATOM_BC_SAFE_MIGRATION.md`, section "Library=COMPASS inventory".
 
 ---
 
@@ -26,9 +27,9 @@ Sources: the details behind each row are in `FIGMA_DESIGN_SYSTEM.md` (web, §3�
 
 | Id | Element | Component | Where (file · node / key) | How to set | Ref |
 |---|---|---|---|---|---|
-| W01 | Side navigation | `Side Navbar` | ATOM Business Component `ZpEYnJ4POb86CDMAM3BWCG` · `425:16539` | Clone from a Production frame | DS §3, Index |
-| W02 | Page tab bar | `Tab/Tab Group` | ATOM Business Component · `424:16506` | Equal-width items; code `PageTabs` | DS §3 |
-| W03 | Table toolbar (search, filters, date) | `FilterBar 3.0` (composable row) | ATOM Business Component · `21:9490` | Compose the slots, see §3.2 | DS §3.2, §4.5 |
+| W01 | Side navigation | `Side Navbar` | ATOM Business Component `ZpEYnJ4POb86CDMAM3BWCG` · `425:16539` | Clone from a Production frame (no `Library` property) | DS §3, Index |
+| W02 | Page tab bar | `Tab/Tab Group` | ATOM Business Component · `424:16506` | Equal-width items; code `PageTabs`; set `Library=COMPASS` (default is Old) | DS §3 |
+| W03 | Table toolbar (search, filters, date) | `FilterBar 3.0` (composable row) | ATOM Business Component · `21:9490` | Compose the slots, see §3.2; set `Library=COMPASS` (default is Old) | DS §3.2, §4.5 |
 | W04 | Data table | `Table` → `Header Row` + `Row n`, cells `Table / Table cell` | Leave HR file `VYGulw8yaudo3FRAWh4sEh` · `41042:54541`; also in every Production listing | Widths must sum to the table width; the table repeats behind every drawer, so edit all copies | DS §3.3, §4.10 |
 | W05 | Status tag | `Tag / Status` | Instances in Production frames | `Status` variant (Default = grey "Cancelled"); for Active / Suspended swap to the drawer tag's main component, `Select#…` off | DS §4.10, §4.17 |
 | W06 | Form field (text, select, date, phone, textarea) | `_Form / Form Item / Vertical` | COMPASS `gbSCJ7q9FcMZsZ6d5dbrRN` · page `388:11438` | `Type` variant; `State: Filled` for values in black; phone = `Type=Phone`, inner `Input / Pre Post Tab` `Size: Default`, `Post Tab: No`, `Pre Tab Text` "+65"; full width 620 / half 302 | DS §4.4, §4.11 |

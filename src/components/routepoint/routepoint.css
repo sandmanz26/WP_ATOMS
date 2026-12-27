@@ -1,0 +1,49 @@
+/* Route Point Manager. Listing and drawer come from ../uat; page sizes: UAT_SPEC.md "Form page". */
+.rp-prompt { display: grid; place-items: center; height: calc(100vh - 235px); background: #fff; font-size: 16px; line-height: 28px; font-weight: 500; }
+
+.rp-page { padding: 16px 16px 24px; }
+.rp-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 16px; }
+.rp-head h1 { margin: 0; font-size: 30px; line-height: 38px; font-weight: 700; letter-spacing: 1.5px; }
+.rp-head > div:last-child { display: flex; margin-top: 3px; flex: none; gap: 4px; }
+.rp-card { padding: 24px; background: #fff; border: 1px solid #f0f0f0; border-radius: 8px; }
+.rp-card + .rp-card { margin-top: 32px; }
+.rp-card > h2 { margin: 0 0 24px; font-size: 20px; line-height: 28px; font-weight: 600; }
+.rp-two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.rp-form .ant-form-item-label { padding-bottom: 8px; line-height: 24px; }
+.rp-form .ant-form-item-label > label { height: 24px; }
+
+/* Drawer and details page, measured on UAT 23 Dec 2026. */
+.rp-linked h4 { margin: 24px 0; font-size: 20px; line-height: 28px; font-weight: 600; }
+.rp-linked .ant-modal-header { margin: 0; }
+.rp-linked .ant-table-thead > tr > th { font-size: 12px; font-weight: 600; }
+.rp-linked .ant-table-tbody > tr > td { font-size: 12px; }
+
+.rp-view h4 { margin: 0 0 16px; font-size: 20px; line-height: 28px; font-weight: 600; }
+.rp-fields { display: grid; margin: 0; }
+.rp-fields > div { padding: 24px 16px 24px 0; border-bottom: 1px solid rgba(5, 5, 5, 0.06); }
+.rp-fields dt { margin-bottom: 9px; color: rgba(37, 42, 49, 0.45); }
+.rp-fields dd { margin: 0; overflow-wrap: anywhere; }
+.rp-fields small { display: block; font-size: 14px; line-height: 22px; color: rgba(37, 42, 49, 0.45); }
+.rp-fields + h4 { margin-top: 64px; }
+
+.rp-view.drawer .rp-fields { grid-template-columns: 1fr 2fr; }
+.rp-view.drawer dt, .rp-view.drawer dd { font-size: 14px; line-height: 22px; }
+.rp-mapbox { margin-top: 40px; padding: 25px 0; border: solid rgba(5, 5, 5, 0.06); border-width: 1px 0; }
+.rp-mapbox > span { display: block; margin-bottom: 19px; font-size: 14px; line-height: 22px; color: rgba(37, 42, 49, 0.45); }
+
+.rp-view.page .rp-fields { grid-template-columns: repeat(3, 1fr); }
+.rp-view.page > .rp-fields > div:nth-child(-n + 3) { padding-top: 0; }
+.rp-view.page dt { font-size: 12px; line-height: 16px; }
+.rp-view.page dd { font-size: 13px; line-height: 16px; font-weight: 600; }
+.rp-view .rp-audit .rp-fields > div:nth-child(-n + 2) { padding-top: 0; }
+.rp-view .rp-audit .rp-fields > div:nth-child(2n) { grid-column: span 2; }
+.rp-view.drawer .rp-audit .rp-fields > div:nth-child(2n) { grid-column: auto; }
+.rp-view .rp-audit dd { font-weight: 600; }
+
+.rp-top { display: grid; grid-template-columns: 1fr auto; column-gap: 24px; margin-bottom: 22px; }
+.rp-top h1 { margin: 0; font-size: 32px; line-height: 36px; font-weight: 500; }
+.rp-top > div { display: flex; gap: 8px; }
+.rp-top > .ant-btn-link { grid-column: 2; justify-self: end; margin-top: 8px; }
+.rp-page > .rp-two { grid-template-columns: 565px minmax(0, 1fr); gap: 26px; align-items: start; }
+.rp-two > .rp-view.page { padding-top: 6px; }
+@media (max-width: 1300px) { .rp-page > .rp-two { grid-template-columns: 1fr; } }

@@ -341,3 +341,10 @@ resolve: { alias: { '@': resolve(__dirname, './src') } }
 ```
 
 Convention in this codebase: use `@/...` for cross-cutting imports (`@/App`, `@/types/contract`, `@/data/mockData`, `@/components/common/StatusBadge`) and relative paths (`./invoiceData`, `./EditPageLayout`) for same-folder/sibling imports within a module.
+
+## Addresses (23 Dec 2026)
+Every screen has its own address, so two samples can be open side by side. `src/routes.ts` maps an `AppPage` to a path; `src/url.ts` keeps the rest in the query. For a new screen:
+- New `AppPage` type: add its path to `PATHS` in `routes.ts`. New module: nothing, the module key is the path.
+- A module's own page state: `useUrlPage` instead of `useState`, with a check that the record exists.
+- The record in a drawer: `useUrlDrawer` (id, open, setter). A tab: `useUrlParam('tab', 'first')`.
+- A design style: `defineMix({ url: { on: /^my-module/, off: 'uat' } })`, or `styleParam` for another kind of choice. Store it with `readStore` and `writeStore`, never `localStorage` directly, so tabs stay independent.
