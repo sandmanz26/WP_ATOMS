@@ -7,10 +7,13 @@ Offline copy of every module epic in Jira project MOVE (westpoint.atlassian.net)
 | Epic | Module | Status | Tickets | File |
 |---|---|---|---|---|
 | MOVE-125 | WLA: Operations - Fleet | To Do | 40 | `MOVE125_WLA_OPERATIONS_FLEET_TICKETS.md` |
+| MOVE-129 | WLA: Operations - Trips | To Do | 36 | `MOVE129_WLA_OPERATIONS_TRIPS_TICKETS.md` (fetched 2026-12-27) |
+| MOVE-137 | WLA: Operations - Incidents | To Do | 40 | `MOVE137_WLA_OPERATIONS_INCIDENTS_TICKETS.md` (fetched 2026-12-27) |
 | MOVE-131 | WLA: Operations - Route Point Manager | To Do | 10 | `MOVE131_WLA_OPERATIONS_ROUTE_POINT_MANAGER_TICKETS.md` |
 | MOVE-136 | WLA: Operations - Customer Notification | To Do | 36 | `MOVE136_WLA_OPERATIONS_CUSTOMER_NOTIFICATION_TICKETS.md` |
 | MOVE-1608 | WLA: Operations - Live Tracking | In Progress | 59 | `MOVE1608_WLA_OPERATIONS_LIVE_TRACKING_TICKETS.md` |
 | MOVE-1963 | WL Mobile Apps: Passenger - Trips | To Do | 20 | `MOVE1963_WL_MOBILE_APPS_PASSENGER_TRIPS_TICKETS.md` |
+| MOVE-2397 | WLA: Sales - Customer Contracts | To Do | 56 | `MOVE2397_WLA_SALES_CUSTOMER_CONTRACTS_TICKETS.md` (fetched 2026-12-27) |
 | MOVE-2543 | WLA: Change Requests | To Do | 39 | `MOVE2543_WLA_CHANGE_REQUESTS_TICKETS.md` |
 | MOVE-3410 | WLA: HR - Leave | To Do | 57 | `MOVE3410_WLA_HR_LEAVE_TICKETS.md` |
 | MOVE-3411 | WLA: HR - Payroll | To Do | 15 | `MOVE3411_WLA_HR_PAYROLL_TICKETS.md` |

@@ -1,5 +1,7 @@
 # Trips knowledge base
 
+**Business rules from Jira (MOVE-129, read 27 Dec 2026), sample data and negative cases: `TRIPS_JIRA_RULES.md` and `OPS_SALES_SAMPLE_DATA.md`.**
+
 Figma "🧩 Trips" `6eXKTOkWGg2T8aMLNI4mSU`, page 🟢 Production `5591:536400`, section "Iteration 4.0" `13061:77958`. Read-only so far. The repo's Jira snapshot has no Trips epic, so there is no ticket source yet.
 
 ## 1. Figma map

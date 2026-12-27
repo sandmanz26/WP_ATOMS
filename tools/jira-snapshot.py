@@ -7,7 +7,8 @@ import json, re, sys, os, collections
 date, files = sys.argv[1], sys.argv[2:]
 issues = {}
 for f in files:
-    for x in json.load(open(f))['issues']['nodes']:
+    _d = json.load(open(f))['issues']
+    for x in (_d['nodes'] if isinstance(_d, dict) else _d):
         issues[x['key']] = x
 def adf(n):
     # Fallback when Jira returns Atlassian Document Format instead of markdown.

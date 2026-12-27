@@ -1,0 +1,187 @@
+# Customer Contracts (WLA Sales) — knowledge base
+
+Epic **MOVE-2397** "WLA: Sales - Customer Contracts". Written for agents **without Jira access**. Source: full Jira read on 27 Dec 2026 (snapshot `MOVE2397_WLA_SALES_CUSTOMER_CONTRACTS_TICKETS.md`, 56 child tickets) plus the two Quotation tickets it depends on (MOVE-2399 create quotation overview, MOVE-2404 confirm quotation; epic MOVE-2396 "WLA: Sales - Quotations", not snapshotted). Sample data: `OPS_SALES_SAMPLE_DATA.md`. Related: `TRIPS_JIRA_RULES.md`. Figma: Contract (Sales Module) `DI6Y8jTq9WLobiR3dBhQhn`.
+
+Copy keys (`Toaster: …`, `Tooltip: …`, `Modal: …`, `Info panel: …`) live in the Lark copy master list (not reachable here).
+
+## 0. Ticket map
+
+| Ticket | Topic | Status (27 Dec 2026) |
+|---|---|---|
+| MOVE-2579 | Auto-create contract from confirmed quotation | Ready for QA |
+| MOVE-2580 | Edit – Basic Information (+ customer details, trip date clamp) | Ready for QA |
+| MOVE-2581 | Edit – Price (trips, other charges, discount/surcharge, cancel trip) | Ready for QA |
+| MOVE-2938 | Edit – Payment Details | Ready for QA |
+| MOVE-2582 | Group contracts (create group) | Ready for QA |
+| MOVE-2583 | Edit group | Ready for QA |
+| MOVE-2584 | Add contract to existing group | Ready for QA |
+| MOVE-3085 | Auto-set group status Inactive (backend only) | Ready for QA |
+| MOVE-2585 / MOVE-2944 | Existing-invoice checks when grouping / joining | To Define (after Invoices module) |
+| MOVE-2586 | Download contract PDF | Ready for QA |
+| MOVE-2587 | Void contract | Ready for QA |
+| MOVE-2588 | Listing | Ready for QA |
+| MOVE-2589 | Details drawer | Ready for QA |
+| MOVE-2593 | Details page | Ready for QA |
+| MOVE-2590 | Price change history | Ready for QA |
+| MOVE-2591 | Highlights | Ready for QA |
+| MOVE-2592 / MOVE-3990 | Change history / redo | Ready for QA |
+| MOVE-3768 | QA: Trip – Quotation – Contract integration | Done |
+
+## 1. Where contracts come from (Quotation → Contract → Trips)
+
+- Contracts are **never created manually**. Confirming a quotation (MOVE-2404) creates, in one go: the **customer contract**, its **trips** (term / ad-hoc only, see Trips KB §5) and, if the customer was new, a **customer** with status "pending information".
+- Confirm is enabled only when the quotation is Draft, every "optional to create, required to confirm" field is filled, and **every route linked to its trips is Approved**. The confirm modal asks for **Invoice Generation Date** and **Invoice Date** (both required).
+- Quotation types (MOVE-2399):
+
+| | Term Booking | Ad-hoc Booking | Others |
+|---|---|---|---|
+| Booking type | Term | Ad-hoc | `-` |
+| Price type | Per month / Per trip / Per day | Per trip / Per day / Lump sum | Per month / Once-off |
+| Contract end date | optional | **required** | optional |
+| Trips | ≥1 required (trip end optional) | ≥1 required (trip end required) | not allowed |
+| Other charges | optional | optional | ≥1 required |
+| Discount / surcharge | recurring monthly | once-off on final invoice | per month → recurring; once-off → once |
+| Total label | Actual Total for 1st Full Month of Service | Total Quotation (Contract) Value | per month → Actual Total…; once-off → Total … Value |
+| Invoice generation schedule | **recurring monthly** (day 1–28 dropdown) | **once-off** (date picker, after contract end or today, whichever later) | per month → recurring; once-off → once-off |
+| Invoice date | dropdown 1–28 | date picker (after contract end) | follows price type |
+
+- Other numbering: quotation **QT-YYYY-DDDHHMMSS**; contract **CC-YYYY-DDDHHMMSS** (YYYY year, DDD day of year 001–366, HHMMSS time of creation). Contract no. ≠ quotation no.
+
+## 2. Contract fields (auto-created, MOVE-2579)
+
+- Basic: Contract No., Status, Contract Title, Booking Type, Price Type, Contract Start / End Date, Contract Remarks, Source Quotation (link), Contract Group (blank by default).
+- Price summary: Sub-total (= trips + other charges), Discount ($ or % of sub-total), Surcharge ($ or %), **GST 9%** of (sub-total − discount + surcharge) when the billing company is GST-registered (else $0; rate hard-coded until tenant settings), Actual Total for 1st Full Month of Service **or** Total Contract Value.
+- Customer: Customer Code, Company Name, Address, PIC Name, PIC Contact Number, PIC Email.
+- Trips table (term/ad-hoc): Trip Type, Start Date, End Date, Start Time, Capacity, Active Days (ADR summary text), Trip Description, Trip Price (hidden when price type per day / lump sum), Trip Status, actions View / Edit. A contract can have many trips (none for "Others").
+- Other charges: Item Description, Quantity, Unit Price, Amount (= qty × unit price), Item Remarks.
+- Payment: Billing Company (hard-coded options Westpoint Transit / Coach / Tours / Rapid), Account Payable (DBS / UOB / OCBC), Invoice Generation Date, Invoice Date, Payment Terms, Termination Notice (days; default 30; not 0).
+- Additional: Created On/By (= quotation confirmed on/by; change history shows creator "system"), Last Updated On/By, Voided On/By/Reason.
+
+## 3. Contract statuses
+
+| Status | Rule |
+|---|---|
+| Upcoming | start date not passed |
+| Active | start passed, end not passed (or no end date) |
+| Ending | **term only**: from 14 days before end date |
+| Ended | end date passed |
+| Voided | manual void of an Upcoming contract |
+
+Edit (basic / price / payment) allowed only in **Upcoming / Active / Ending**; Ended and Voided are read-only (buttons disabled with tooltip).
+
+## 4. Listing, highlights, drawer, page, download
+
+- **Listing** (MOVE-2588): Contract No. · Customer Code · Contract Group ("-") · Booking Type (Term / Ad-hoc / -) · Contract Title (wraps) · Contract Period ("1 Jan 2026 - 31 Dec 2026" or "1 Jan 2026 - *no end date*") · Price (tooltip: actual total for full month or total contract value) · Created By · Status · Last Updated On. Default sort last updated desc; alpha sort contract no., customer code, booking type, title, status, created by; date sort contract period (start), last updated. Search "Search Customer Contracts" (contract no., title). Filters: customer code, booking type, **contract period** (overlap: shows contracts whose period intersects the range), contract group, created by (sales staff), status, last updated on. Primary CTA "Group contracts".
+- **Highlights** (MOVE-2591, quick filters overriding others): Upcoming (count status upcoming) · Ending (Next 14 Days) (term only).
+- **Drawer** (MOVE-2589): header contract no. + status; title, customer code, booking type, price, period, group (name + effective month sub-text for recurring; name only for once-off), remarks; trips summary (Trip Type, Start Time, Capacity, Description; 5 per page; hidden when booking type "-"); other charges summary (Description, Quantity; 5 per page; hidden when none); additional info.
+- **Page** (MOVE-2593): section tabs; full basic info incl. price type; price summary; customer details; trips table (no pagination, sort by start date/time); other charges (no pagination, sort by description); payment details (invoice dates shown as "5th of the month" or a date; termination "30 days"); **price change history** table ("Contract does not have any price changes" when empty); additional info.
+- **Actions** (drawer & page): Return to listing (keeps filters) · Edit ▾ Basic Information / Price / Payment Details (status upcoming/active/ending; "edit customer contract") · Edit ▾ Group (contract in a group **and** status upcoming/active/ending **and** group active; "group customer contracts") · Join Existing Group (not in a group **and** not voided) · Download · View change history · View price change history (drawer; page shows the table inline) · Void (upcoming only).
+- **Download** (MOVE-2586): PDF, file name `[Customer Code]_[Contract Number]_[Current Month]`; tenant logo, billing company, company contact block (dummy UEN), To (company + address), Attn (PIC), contract number, From (created by), title, effective date (period), trip details / other charges / discount / surcharge rows hidden when empty, GST 9%, Total or Actual Total for 1st Full Month (by booking/price type), remarks, T&C. Permission "view customer contract".
+
+## 5. Edit – Basic Information (MOVE-2580)
+
+- Header "Edit [Contract No.] - Basic Information". Editable: **Contract Start Date** (only if not yet passed), **Contract End Date**, **Contract Remarks**, **Customer Code** (only if the contract is **not in a group**; changes company name, address, PIC options, and auto-updates the customer code on all its trips), **PIC Name** (contact & email follow). Disabled: title, booking type, price type, group, source quotation, company name, address, PIC contact/email. Trips, other charges, discount/surcharge, payment details are view-only here.
+- **Trip date clamp on save**: if any trip falls outside the new contract period → modal `Modal: update trip period` with table Trip Description · Current Trip Period · Update Trip Period. Confirm → trip start = contract start when earlier; trip end = contract end when later **or blank**; change logged on the trip by "system". Cancel → stay on page, nothing saved.
+- **Invalid clamp**: if clamping makes a trip end before its start (e.g. contract end moved to 4 Aug while trip 2 runs 6–10 Aug) → after Confirm show **"Unable to save edits due to invalid trip date."**; nothing saved; modal closes; stay on page.
+- Save → listing + `Toaster: save edits successfully`; missing required → `Toaster: unable to save edits`.
+- How to change trips instead: edit a trip via the contract page trip row; cancel a trip via Edit – Price; add a trip only via a **new quotation**.
+
+## 6. Edit – Price (MOVE-2581) and price change history (MOVE-2590)
+
+- Header "Edit [Contract No.] - Price". Editable: trip prices or sub-total, other charges (description, quantity, unit price, remarks; amount read-only), discount/surcharge and reasons. Summary fields recalculate live.
+  - **Trip Price column** editable (sticky right) for: term + per month / per trip; ad-hoc + per trip.
+  - **Sub-total (Trips)** editable instead for: term + per day; ad-hoc + per day / lump sum.
+- Trip row actions: View (new tab); **Cancel** only when today < trip start **and** trip status upcoming → trip status Cancelled (stays on contract, excluded from invoice). Removing an other-charge item = set its price to $0; adding = new "Others" quotation.
+- Save opens a modal: **Edit Effective Date** (required; ≥ contract start and ≥ today, whichever later; ≤ contract end; default today) + **Reason for Price Change** (required, ≤120). Confirm → listing, toaster, row(s) in price change history, **pro-rated** invoice from the effective date. Cancel modal → stay on edit page.
+- Price change history: one row per edit type per effective date — Edit Effective Date · Edit Type (Trips / Other charges / Discount / Surcharge) · Edit Made ("[$100.00] One-way from Sentosa to Airport T2", "[$1,000.00] Sub-total (Trips)", "[1 qty * $50.00] Packet Drinks", "[$100.00] Contract Renewal Discount", "[$80.00] Fuel surcharge"; missing reason "-") · Reason (merged per save) · Added By (name + date/time). Sort by effective date desc, then added time desc; no manual sort.
+
+## 7. Edit – Payment Details (MOVE-2938)
+
+Modal; all fields required. Billing Company and Account Payable disabled (from customer). Invoice Generation Date, Invoice Date, Payment Terms editable **only if not in a group** (else disabled with tooltip; the group owns them). Termination Notice editable. New values apply **from the next invoice**: e.g. generation day 5 → 15 changed on 2 Apr = April invoice on 15 Apr; changed on 6 Apr (April already generated on 5 Apr) = next invoice 15 May. Save keeps you on drawer/page with toaster; change history row.
+
+## 8. Contract groups (MOVE-2582, 2583, 2584, 3085, 2585, 2944)
+
+Purpose: one merged invoice for several contracts of the same customer. Contracts stay individual (view, edit, download separately).
+
+**Invoice generation schedule** of a contract: recurring monthly = term (any price type) or "-" per month; once-off = ad-hoc (any) or "-" once-off.
+
+### 8.1 Create group (listing → "Group contracts" mode)
+
+- Checkboxes appear; filter button hidden; Group / Cancel. No permission → `Toaster: no permission to group contracts`.
+- Selection must pass (else error toaster, modal does not open): **same customer code** · **same invoice generation schedule** · **no voided contract** · **no contract already in a group** (a contract can belong to one group only).
+- Modal: Group Name (required, ≤50) · Effective Month (month/year; required; **hidden for once-off**; first month included in the group invoice) · Invoice Generation Date · Invoice Date · Payment Terms (types follow the schedule; once-off dates must be after the latest contract end date or today, whichever later).
+- Recurring: first invoice generation date (effective month + day) must not be in the past → `Toaster: first invoice generation date is past date` (e.g. today 27 Apr 2026, Apr 2026 + day 20 = 20 Apr → rejected).
+- Success → modal closes, toaster, group status Active, members' group/invoice dates/payment terms overwritten. A member that has not started yet still joins (its amount is $0 until it starts).
+
+### 8.2 Edit group
+
+Only if the contract is in a group, group active, contract status upcoming/active/ending. Header "Edit [Group Name]". Group name (≤50), customer code and schedule read-only, invoice generation date / invoice date / payment terms (from next invoice), members table (Contract no., title, period, status, effective month [hidden for once-off], View / **Remove** → removed from next invoice; its own payment details stay as they were), removed table (… + Ungrouped date).
+
+### 8.3 Join existing group
+
+From drawer/page "Join Existing Group" (contract not in a group, not voided). Dropdown "Existing Groups" filtered to the same customer code, same schedule, **active groups only**. Read-only invoice details and current members.
+- Recurring: if this month's group invoice date has **passed** → info panel, joins **next month** (click Save twice); if in the future → joins **this month**.
+- Once-off: only if contract end date < group invoice generation date, else `Toaster: unable to join group` + field error.
+- Nothing selected → `Toaster: unable to join group` + "did not select group" error.
+
+### 8.4 Group inactive (backend, MOVE-3085)
+
+Recurring: all members Ended and on/after the last invoice date → Inactive. Once-off: on/after invoice generation date → Inactive. Not shown in UI; blocks Edit Group and Join.
+
+### 8.5 After the Invoices module (MOVE-2585 / 2944, not built)
+
+Existing individual invoices for the effective month: Draft/Open/Overdue → warning, voided and replaced by the group invoice (save twice); **Paid/Partially paid → creating a group is blocked**; when joining, a paid invoice means the contract joins from **next month**. Until then the system assumes no existing invoices.
+
+## 9. Void contract (MOVE-2587)
+
+Only status **Upcoming**. Modal with required reason (≤120). Confirm → status Voided, Voided On/By/Reason shown, contract read-only, toaster; **all its trips → Cancelled and unassigned** (and any linked sub-con contract auto-voided); cancelled unassigned trips disappear from the daily schedule. Cancel/X/outside click → still Upcoming. Permission "void customer contract".
+
+## 10. Change history (MOVE-2592 / 3990)
+
+Non-price edits only (prices live in price change history). Rows: Create (updated by "system", time = quotation confirmation) · Edit [field] (one row per field; grouping actions log Contract Group, Invoice Generation Date, Invoice Date, Payment Terms) · Void Contract (contract status). Search previous/new input; filters user, edit type, field edited, date range.
+
+## 11. Permissions
+
+view customer contract(s) (base) · edit customer contract (basic, price, payment, create group, join group per some tickets) · group customer contracts (edit group / join per drawer table) · void customer contract. Master & Junior System Admin: all. Note the tickets disagree on which permission covers grouping ("edit customer contract" in MOVE-2582/2584 vs "group customer contracts" in the drawer/page action tables) — flag it.
+
+## 12. Negative cases and edge cases (test checklist)
+
+| # | Case | Expected |
+|---|---|---|
+| C-N1 | Edit an Ended or Voided contract | Edit options disabled with tooltip |
+| C-N2 | Change contract start date after it passed | Field disabled |
+| C-N3 | Change customer code of a grouped contract | Field disabled |
+| C-N4 | Contract end moved before a trip's start | Clamp produces end < start → "Unable to save edits due to invalid trip date." nothing saved |
+| C-N5 | Contract end shortened; trip has no end date | Trip end set to contract end (after confirm) |
+| C-N6 | Cancel on the trip-clamp modal | Stay on page; nothing saved |
+| C-N7 | Edit price: trip price column on ad-hoc lump-sum | Not shown; edit Sub-total (Trips) instead |
+| C-N8 | Cancel a trip that already started / not upcoming | Cancel action hidden/disabled |
+| C-N9 | Price edit effective date in the past or after contract end | Not selectable |
+| C-N10 | Price edit without reason / reason 121 chars | Cannot save / blocked |
+| C-N11 | Other charge quantity 0 | Rejected (unit price 0 allowed) |
+| C-N12 | Payment details invoice fields on grouped contract | Disabled with tooltip |
+| C-N13 | Termination notice 0 | Rejected |
+| C-N14 | Group contracts with different customer codes | `Toaster: unable to group contracts - different customer code` |
+| C-N15 | Group a term contract with an ad-hoc contract | Different schedule toaster |
+| C-N16 | Group including a voided contract | `…contract voided` toaster |
+| C-N17 | Group including a contract already grouped | `…contract in existing group` toaster |
+| C-N18 | Group name empty / 51 chars | Required / blocked at 50 |
+| C-N19 | Recurring group whose first invoice date is past | `Toaster: first invoice generation date is past date` |
+| C-N20 | Once-off group invoice date before latest member end | Not selectable |
+| C-N21 | Join group with different customer code / schedule / inactive group | Group not listed |
+| C-N22 | Join once-off group when contract ends after group invoice date | `Toaster: unable to join group` |
+| C-N23 | Join with no group selected | `Toaster: unable to join group` + field error |
+| C-N24 | Join recurring group after this month's invoice date | Info panel; joins next month after second Save |
+| C-N25 | Edit group of an inactive group / contract not in a group | Edit Group disabled |
+| C-N26 | Void an Active contract | Void disabled (upcoming only) |
+| C-N27 | Void without reason | `Toaster: unable to void contract` |
+| C-N28 | Confirm quotation whose trip route is not Approved | Confirm disabled |
+| C-N29 | Ad-hoc quotation without contract end / trip end | Cannot confirm |
+| C-N30 | User without grouping permission clicks "Group contracts" | `Toaster: no permission to group contracts` |
+| C-N31 | (Future) group when a member's month invoice is Paid | Blocked (MOVE-2585) |
+
+## 13. Open questions
+
+1. Which permission governs grouping / joining ("edit customer contract" vs "group customer contracts").
+2. Payment-details example in MOVE-2938/2583 shows "next invoice on 15 May … invoice date 20 Apr" — probably a typo for 20 May.
+3. Effective month vs contracts that start after it (allowed, amount $0 until start) — confirm that invoices show a $0 line.

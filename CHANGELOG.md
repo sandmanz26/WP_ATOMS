@@ -58,21 +58,30 @@ minor).
 - 24 Dec 2026: Theme, group "Title row": where the header buttons stand (5), how they look (6) and where the status chips stand (3), for every drawer and details page (`detailmix/acts.tsx`).
 - 24 Dec 2026: Theme, Header: the row below the header can have a color of its own ("Row color", 11 colors) and "Row fill" (was "Row color") has five more: Strong, Fade down, Two colors, Every other box, Each box another. All modules.
 - 24 Dec 2026: Customer Contract: the number of items below the header (0 to 4), which data they show, and extra chips beside the status; the rest shows in Basic Information (`contracts/conmix/headstore.ts`, `under=` and `chips=` in the address).
-- 24 Dec 2026: Customer Contract drawer: trip looks By trip type, Cards and One line each removed. The details page keeps them and has its own trips choice. Not committed.
-- 24 Dec 2026: Details pages of Trips, Incidents and Customer Contract: a bento map, only while a bento is chosen. Boxes are dragged to their place, edges set the width, boxes fill the row or keep the height of their content (`detailmix/bentomap.tsx`, `bento=` in the address). Not committed.
-- 24 Dec 2026: Theme, group "Spacing": five new rows in px for every drawer and page: between sections, inside a section, below a title, between items, label to value (`SPACE` in `detailmix/parts.ts`, `detailmix/spacing.css`). Not committed.
-- 24 Dec 2026: Trip drawer: notes can stay in Trip Details in a box of their own, five looks (`NOTE_BOXES`). Not committed.
-- 24 Dec 2026: Drawers of Trips, Incidents and Customer Contract: the sections can be put in any order, by dragging or with arrows (`OrderDef` in `detailmix/sections.ts`, `order=` in the address). Not committed.
-- 24 Dec 2026: Trip drawer: "Notes layout" now works when the notes have their own section (it only worked for notes as plain fields), and new part "Notes width" 50% or 100% (`noteWidth`). Both rows stand below "Notes for the driver" and only show when they change something. `defineMix` has `onSet`, `idle` and `after`. Not committed.
-- 24 Dec 2026: Trip drawer: the option rows Route and Coming up are gone from the panel at the user's request. The sections stay, always as Stop list and Columns; the details page keeps its own Route option. Not committed.
-- 24 Dec 2026: Trip drawer: 14 Schedule options removed at the user's request: Driver rows, Day blocks, Avatar dots, Cycle grid, This week, Next runs, Today and next, Next run 1 to 4, Day ranges, Week bar, Driver table. The details page keeps them, and a Schedule picked there is now for the page only. Default shows Schedule card instead of Cycle grid. Stored choices and links that name a removed option get the suggested one and keep the rest (`removed` in `defineMix`). Not committed.
-- 24 Dec 2026: Theme, "Bottom sections" (`bottom`, last in `THEME_PARTS`): the short sections at the end of a drawer as the layout, 2 columns or 1 column, in Trips, Incidents and Customer Contract. User: "saya mau bisa membuat terpisah untuk bottom area berikan option apakah mau 2 column atau 1 column". Not committed.
-- 24 Dec 2026: Customer Contract page: the amounts keep one look, a row of columns with lines. A price in the header or below it stays there when a Bento is on; Bento 1, 5 and 6 use the same row in Price Summary; Bento 2, 3 and 4 keep a list, their column is too narrow. User: "untuk angka harusnya tetap menggunakan ss 1". Not committed.
-- 24 Dec 2026: Customer Contract, Trips: 5 table looks (`TABLES` in `contracts/conmix/tripviews.tsx`), among them "Numbers and table". "Table" can now be picked in the Side by side layout too, where it was turned off. The Default design still starts with rows (`fit` in `detailmix/engine.ts`). User: "bagian ini saya rasa tambahkan opsi untuk table ya". Not committed.
-- 24 Dec 2026: One table look for every module. The look mixed on the Trips listing (Sky, Soft card, Inset, or a mix) now styles the tables of all modules, with the "Table style" panel on every page that has a table and `table=` in every such address. Trips keeps its own Columns and Status options; status chips elsewhere are unchanged. User: "untuk table itu apply ke semua ya jadi tidak hanya table trip tapi semuanya". New `common/LookTable.tsx`. Not committed.
-- 24 Dec 2026: Customer Contract, "Price below header": 10 looks (`below`, last in `content=`) that put price and period in the row below the header, so the header keeps number, title, status and buttons as in other modules. User: "saya suka ini tapi kalau kita taruh di header nanti bisa jadi tidak konsisten, km harus siapkan beberapa variasi untuk yang di taruh di under header itu". New `contracts/conmix/belowprice.tsx`. Not committed.
+- 24 Dec 2026: Customer Contract drawer: trip looks By trip type, Cards and One line each removed. The details page keeps them and has its own trips choice.
+- 24 Dec 2026: Details pages of Trips, Incidents and Customer Contract: a bento map, only while a bento is chosen. Boxes are dragged to their place, edges set the width, boxes fill the row or keep the height of their content (`detailmix/bentomap.tsx`, `bento=` in the address).
+- 24 Dec 2026: Theme, group "Spacing": five new rows in px for every drawer and page: between sections, inside a section, below a title, between items, label to value (`SPACE` in `detailmix/parts.ts`, `detailmix/spacing.css`).
+- 24 Dec 2026: Trip drawer: notes can stay in Trip Details in a box of their own, five looks (`NOTE_BOXES`).
+- 24 Dec 2026: Drawers of Trips, Incidents and Customer Contract: the sections can be put in any order, by dragging or with arrows (`OrderDef` in `detailmix/sections.ts`, `order=` in the address).
+- 24 Dec 2026: Trip drawer: "Notes layout" now works when the notes have their own section (it only worked for notes as plain fields), and new part "Notes width" 50% or 100% (`noteWidth`). Both rows stand below "Notes for the driver" and only show when they change something. `defineMix` has `onSet`, `idle` and `after`.
+- 24 Dec 2026: Trip drawer: the option rows Route and Coming up are gone from the panel at the user's request. The sections stay, always as Stop list and Columns; the details page keeps its own Route option.
+- 24 Dec 2026: Trip drawer: 14 Schedule options removed at the user's request: Driver rows, Day blocks, Avatar dots, Cycle grid, This week, Next runs, Today and next, Next run 1 to 4, Day ranges, Week bar, Driver table. The details page keeps them, and a Schedule picked there is now for the page only. Default shows Schedule card instead of Cycle grid. Stored choices and links that name a removed option get the suggested one and keep the rest (`removed` in `defineMix`).
+- 24 Dec 2026: Theme, "Bottom sections" (`bottom`, last in `THEME_PARTS`): the short sections at the end of a drawer as the layout, 2 columns or 1 column, in Trips, Incidents and Customer Contract. User: "saya mau bisa membuat terpisah untuk bottom area berikan option apakah mau 2 column atau 1 column".
+- 24 Dec 2026: Customer Contract page: the amounts keep one look, a row of columns with lines. A price in the header or below it stays there when a Bento is on; Bento 1, 5 and 6 use the same row in Price Summary; Bento 2, 3 and 4 keep a list, their column is too narrow. User: "untuk angka harusnya tetap menggunakan ss 1".
+- 24 Dec 2026: Customer Contract, Trips: 5 table looks (`TABLES` in `contracts/conmix/tripviews.tsx`), among them "Numbers and table". "Table" can now be picked in the Side by side layout too, where it was turned off. The Default design still starts with rows (`fit` in `detailmix/engine.ts`). User: "bagian ini saya rasa tambahkan opsi untuk table ya".
+- 24 Dec 2026: One table look for every module. The look mixed on the Trips listing (Sky, Soft card, Inset, or a mix) now styles the tables of all modules, with the "Table style" panel on every page that has a table and `table=` in every such address. Trips keeps its own Columns and Status options; status chips elsewhere are unchanged. User: "untuk table itu apply ke semua ya jadi tidak hanya table trip tapi semuanya". New `common/LookTable.tsx`.
+- 24 Dec 2026: Customer Contract, "Price below header": 10 looks (`below`, last in `content=`) that put price and period in the row below the header, so the header keeps number, title, status and buttons as in other modules. User: "saya suka ini tapi kalau kita taruh di header nanti bisa jadi tidak konsisten, km harus siapkan beberapa variasi untuk yang di taruh di under header itu". New `contracts/conmix/belowprice.tsx`.
 
-## 24 Dec 2026 — New default design, sections on and off, more schedules, Row color (not committed)
+## 2026-12-27 — Trips, Incidents, Customer Contracts knowledge for agents without Jira
+
+User asked for detailed, Jira-based knowledge with sample data and negative cases so other agents without Jira access can work on these modules.
+- Jira snapshots added: MOVE-129 Trips (36), MOVE-137 Incidents (40), MOVE-2397 Customer Contracts (56); `tools/jira-snapshot.py` now accepts both result shapes.
+- New `TRIPS_JIRA_RULES.md` (full Jira KB; `TRIPS_KNOWLEDGE.md` keeps the Figma/code notes pushed from local) (statuses, create/edit, ADR, blackout, assignments, sales trips, listing, history, PH logic, 34 negative cases).
+- New `INCIDENTS_KNOWLEDGE.md` (lifecycle, create fields, taxi claims, highlights, 24 negative cases) and `CUSTOMER_CONTRACTS_KNOWLEDGE.md` (quotation→contract→trips, edits, groups, void, 31 negative cases; quotation rules from MOVE-2399/2404).
+- New `OPS_SALES_SAMPLE_DATA.md`: one consistent fictional dataset across the three modules plus 33 negative-case fixtures.
+- Open items recorded in each KB §Open questions (Trips ending 14 vs 30 days; incident page "Revert" wording; grouping permission name; MOVE-5106 linked route required; MOVE-3562 auto-end).
+
+## 24 Dec 2026 — New default design, sections on and off, more schedules, Row color
 
 - **Trips details page:** Route Details has UAT's columns (Route Code, Customer Code, Bus Label, Route Overview, Actions); the stops open in a dialog. Why: the user pointed out ours showed other fields than UAT.
 - User pasted a configuration: "jadikan ini sebagai default". It is now what opens when nothing was chosen, in Trips, Incidents, Customer Contract and Assign Driver, and what the **Default** button returns to (the button also clears every customization). The UAT original has its own button, **UAT**. Address: `style=default` is the new default, `style=uat` the original. The new default replaces an older stored choice once (user: "tadi saya sudah kirim configuration nya kok tidak muncul"); the old one is kept in the browser under `before.`, and a link opened in a new tab keeps its own style.
@@ -94,7 +103,7 @@ minor).
 - "Try with" has 2 schedules, 3 schedules (current, upcoming, passed), 1 driver and Two drivers on one day.
 - Fixed on the way: on page v6 the title card was half empty when the facts are below the header; an empty block in the Customer Contract header; the price build-up ran over itself in a narrow column; "Show more" was too light (4.1:1).
 
-## 23 Dec 2026 — Tabs on details pages, cases that combine, alerts that can be turned off, calmer sentence (not committed)
+## 23 Dec 2026 — Tabs on details pages, cases that combine, alerts that can be turned off, calmer sentence
 
 - User: "tipografi sini juga tidak rapi" (header model Sentence). Too much of it was bold, at a size of its own, and dates broke in the middle. Now body size, one or two bold parts (what, the time, the price), dates and times stay whole, "Not applicable" is left out, and a trip that starts and ends at the same stop says so once. Trips, Incidents, Customer Contract.
 - User: "di detail trip dulu ada tab sekarang tidak ada, harusnya itu masuk di customize". Under Customize, details page only: **Tabs** (No tabs, Underline, Pills, Folders, Full width, On the left) for all three modules, and for Trips **Current, Upcoming, Passed** (Below each other, or three tab looks). Tabs show their number; Schedule and Driver follow the period. Drawers stay without tabs (product team). Default of both: as it was, no tabs.
@@ -102,7 +111,7 @@ minor).
 - User: "harusnya ada opsi disable alert". Theme, Problems: **Can be closed** (until the record is opened again, "Show n alerts" brings them back) and **Off**. Customize: a checkbox per kind of alert for Trips and Incidents (address `mute=`).
 - Without the alert, an open day only shows in the schedule. The panel's audit marks that as slower.
 
-## 23 Dec 2026 — Freeze on scroll, equal boxes below the header, content color and typography (not committed)
+## 23 Dec 2026 — Freeze on scroll, equal boxes below the header, content color and typography
 
 - User: "saya mau freeze nya jika itu di scroll saja ke samping". On the Trips table, Status and Last Updated On now lie at their own place at the end and pin to the right only once the table is scrolled sideways, with the shadow. In every column layout that has them last. Start Time was already like that. At rest Status is therefore off screen when the table is wider than the page.
 - User: "12 hr nya tidak dibawah dong, tinggi box nya nanti jadi beda". In the row below the header a note never has its own line: up to 12 characters it sits beside the value, a longer one beside the label. Only a long value itself (a company name) can take two lines; the boxes then still share one height.
@@ -110,21 +119,21 @@ minor).
 - A "Rounded" font was tried and left out: Chrome has none that comes with the computer.
 - Fixed: weekday names above the schedule were too light to read well (3.4:1).
 
-## 23 Dec 2026 — Row below the header, tables inside, and extreme sample data (not committed)
+## 23 Dec 2026 — Row below the header, tables inside, and extreme sample data
 
 - User: the product team's drawer has a section below the header; add it to the mix as theme, 8 to 10 variations. New theme part **Below header**: Grey strip, White strip, Color strip, Cards, Floating card, With icons, Centered, Value first, One line, First one bigger. Facts in the row are not repeated elsewhere; a header model that already tells everything is turned back to the plain title.
 - User: variations for tables in the drawer, also theme, only where a table exists. New theme part **Tables inside**, ten looks, one of them "Same as main table", which follows the Trips listing.
 - User: "data yang kamu beri masih terlalu sedikit, kita butuh data yang lebih extreme ... harus ada di variasi juga". The panel has **Try with**: Trips (14 drivers, 12 schedules, long names, 32 stops, almost empty, everything at once), Incidents and Customer Contract (many, long names, almost empty, everything at once). Address: `data=`. It replaces the open record on screen only; listing, counts, edit form and stored data stay. All sample people are fictional.
 - Fixed with that data: many stops drawn on top of each other in "line"; dates of coming schedules squeezed under the avatars; the claims table wider than its section; duplicate keys for equal attachments; long remarks filling a whole column. Long lists start with 6 to 10 items and "Show n more" (days without a driver and the last stop always show), long text shows 2 to 4 lines and "Show more". Default and Product are unchanged.
 
-## 23 Dec 2026 — Details section: eight looks, and fields can be hidden (not committed)
+## 23 Dec 2026 — Details section: eight looks, and fields can be hidden
 
 - User: the two-column details concept is used in many places, so give it variants, and let us remove values that are not important through the switcher.
 - New theme part **Detail look**, for Trips, Incidents and Customer Contract: Lines (as it was), No lines, Label on the left, Line in the middle, Soft cells, Table cells, Value first, Three columns. Picking one also turns on key facts "Details section". Wide pages use more columns, as before.
 - **Customize** has a checkbox per field, what to do with empty fields (as "-", in one line below, hide) and where to hide (drawer and page, or drawer only). Per module, in the address as `hide=`. The last field cannot be unticked. Default and Product always show every field.
 - Fixed: "Starts in 5 days" stood under End Date; it is now under Start Date.
 
-## 23 Dec 2026 — More header models and key facts, title colour, Product next to Default (not committed)
+## 23 Dec 2026 — More header models and key facts, title colour, Product next to Default
 
 - User: "variasi header tambah lebih banyak lagi, tambahkan juga variasi title color". Eight new **header models** for all modules: Initials, Three boxes, Three columns, One box, Text lines, Two calendar tiles, Rows with icons, Line above (15 in all). Drawn once in `detailmix/blocks.tsx` (`Model`), filled by `modelOf` in each module.
 - **Title color**: Black, As the header (dark version of the header colour), Blue, Navy, Teal, Green, Purple, Plum, Brown, Slate. **Color on**: Main title, or section titles too. Also in Assign Driver. Lowest contrast on any header colour 5.7:1. Status chips are unchanged; no red.
@@ -132,14 +141,14 @@ minor).
 - User: put the product team's design next to Default, "agar saya mudah compare". The Trips panel has a **Product** button beside Default, for drawer and page (`style=product`). It is the design from the product team's own references of 22 Dec, which went out with the earlier designs and is back from the backup, unchanged. Its labels are the product team's. Incidents, Customer Contract and Assign Driver have no product team design, so they show Default then.
 - Judgment call: a ticket-shaped header was made and dropped again, because Ticket is on the removed list. The theme style Soft uses Initials.
 
-## 23 Dec 2026 — More colours for the header (not committed)
+## 23 Dec 2026 — More colours for the header
 
 - User: "tambahkan lebih banyak untuk header untuk warna". New theme part **Color** with 11 light tones (Blue, Sky, Teal, Green, Lime, Sand, Peach, Lilac, Indigo, Stone, Grey), and three more backgrounds (Deeper, Fade right, Two colors) beside Light, Fade down and Inset card. 66 combinations, for all modules and Assign Driver.
 - "Blue tint" and "Blue fade" are now Light and Fade down in Blue; "Grey" became a colour. Older links still open. Fade down is a little stronger than Blue fade was.
 - Judgment calls: no red (reads as an error, and the user rejected the red box) and no dark header (removed from the tables). Text on every tone is at least 4.5:1; "8 days left" is darker on the deeper fills.
 - Fixed: Inset card on page v3 no longer shows an empty strip of colour.
 
-## 23 Dec 2026 — Theme for all modules, Customize per module (not committed)
+## 23 Dec 2026 — Theme for all modules, Customize per module
 
 - User: a theme ("misalnya header modelnya") must apply to every module once applied; content is customized per module. The design panel now has two sides: **Theme, all modules** and **Customize <module>**.
 - Theme: header model, background, key facts, problems, layout, sections, titles, radius, spacing, outer padding, and on pages the version, header layout and page layout. One store for Trips, Incidents, Customer Contract and Assign Driver. "Default" also goes for all of them.
@@ -149,7 +158,7 @@ minor).
 - Changed looks: Trips Inset has the Calendar tile like the other modules (was Next run); the Assign Driver header takes the theme's background.
 - Addresses: `style=` and `v=` carry the theme on every module's page, `content=` and `parts=` the module's own content. Older links still open.
 
-## 23 Dec 2026 — Classic style, schedule without a calendar, route code only, missing data; earlier designs removed (not committed)
+## 23 Dec 2026 — Classic style, schedule without a calendar, route code only, missing data; earlier designs removed
 
 - User: the product team is happy with the current Trip Details concept, so it is an option in every module: key facts "Details section" (label above value, two columns, a line per row, empty fields as "-") and a 17th style, **Classic**, in Trips, Incidents, Customer Contract and Assign Driver.
 - User: the schedule leaned too much on calendar shapes. New schedule looks: Schedule card, Driver cards, Driver lines, In words (`trips/drawermix/roster.tsx`). Used by Classic, Tiles, Ticket, Airy and Lean.
@@ -158,27 +167,27 @@ minor).
 - Removed on request: the "Earlier designs" list in the Trips panel with its designs (Figma F2 to F6, Product, Ticket, Split, Drawer A to C, D, E, C, A, O and P drawers). 26 files deleted, shared parts and tables kept. Old links show the Default.
 - Assign Driver: the style switcher now shows on the Create and Edit Trip page before the dialog is open; picking a style opens the dialog.
 
-## 23 Dec 2026 — Trips table: Sky is the start, frozen Status and Last Updated On (not committed)
+## 23 Dec 2026 — Trips table: Sky is the start, frozen Status and Last Updated On
 
 - User feedback: the Sky mix is what mixing starts from (`START` in `trips/tables/mix.ts`), used when no style was picked before. "Default" still returns to the original (UAT) table.
 - New part Freeze: "Status and Last Updated On" (two columns) or "Both in one column" (58 px narrower, both still sortable). New ready-made style "Sky, frozen". Shuffle keeps the freeze choice.
 - Only for the Original and Clean columns; the row is hidden for the others, most of which already freeze their status column.
 - Fixed: a sorted frozen column was see-through in Clean.
 
-## 23 Dec 2026 — Mix and match based on the UX audit (not committed)
+## 23 Dec 2026 — Mix and match based on the UX audit
 
 - User feedback: "option mix and match itu harus didasarkan ux audit juga". The Default designs of Trips, Incidents, Customer Contract and Assign Driver were audited; every option was then measured against the same user questions.
 - The Design panel lists the audit problems and how the mix on screen answers each; an orange mark means slower than with another option.
 - Removed, failed the audit. Trips: headlines Big time and Day bar; schedules Timeline, Day list, Day letters, Coverage, Periods; problems By the schedule; 1 column. All modules: key facts Icon strip and Icon cards; header Corner glow. Incident: the Category part.
 - Fixed. Trips: driver names always readable (Sky cards showed initials only), a public holiday says so in the week, "No Driver Assigned" said once. Incident: what happened stands under the title in every style (was 324 to 624 px down). Contract: charges on one line in Calm, Numbers, Grouped, Ticket; history table newest first. Assign Driver: a taken day shows the name, open days are always named, the dropdown notes busy drivers.
 
-## 23 Dec 2026 — Same 16 styles in Trips, Incidents, Customer Contract and Assign Driver; UX audit, part 1 (not committed)
+## 23 Dec 2026 — Same 16 styles in Trips, Incidents, Customer Contract and Assign Driver; UX audit, part 1
 
 - User feedback: a style such as Calm must exist in every module and look the same. The names and finish now come from one list, `detailmix/styles.ts`; TypeScript fails when a module misses one. Old style links for the three drawers still open.
 - Assign Driver: new mix and match (`trips/assign/`), 16 styles, the current dialog stays as Default. Rules live once in `useAssignDriver`. The open dialog and style are in the address (`drivers=1&assign=calm`). Esc closes an open picker first, not the dialog.
 - Audit fixes: facts always in the header, short sections in two columns, one footer wording, text links reachable by keyboard, readable blue and amber text, no repeated two-stop route.
 
-## 23 Dec 2026 — The new Trip headers also in Customer Contract and Incident (not committed)
+## 23 Dec 2026 — The new Trip headers also in Customer Contract and Incident
 - User: "pastikan update drawer header di trip itu juga update ke customer contract dan 2 modul lain". Drawer and details page. Modules on the shared mix are Customer Contract and Incident; Service & Maintenance has no details drawer, so nothing was changed there (second module to be confirmed by the user).
 - Customer Contract, 6 new Headline options: Slim, Who and when, Two boxes (Price and Contract Period; on the page Customer Code, because the total stands in Price Summary), Date progress, Calendar tile (the date that matters: start or end), Customer first.
 - Incident, 6 new: Slim, When and who, Two boxes, Incident to report, Calendar tile, Liable Party first. An empty Liable Party reads "Not filled in yet".
@@ -187,13 +196,13 @@ minor).
 - Choosing a Category look in Incident only resets the headline when the headline hides the category.
 - Checked with worst-case data (long and unbroken names, no price, no end date, Ending, Upcoming, Voided, no Liable Party) at 1440 and 1280.
 
-## 23 Dec 2026 — Eight more Trip headers (not committed)
+## 23 Dec 2026 — Eight more Trip headers
 - User feedback on the Trips drawer header: "saya tidak suka, coba berikan lebih banyak varian". New Headline options in the mix, for drawer and details page: Slim, When and who, Two boxes, Start to end, Day bar, Date progress, Calendar tile, Customer first. Reasons and trade-offs: TRIPS_KNOWLEDGE "Header variants".
 - Long titles (user: "harus memikirkan worstcase juga"): chips follow the last word, the title runs around the drawer's buttons, a time never breaks, buttons are never pushed out. Fixed in all Trips designs, also the earlier ones; before, a long word without spaces pushed Edit out of the drawer. New design-revamp rule 13.
 - "Booking Type: Not applicable" shows its label in the looks without labels. The 16 ready styles keep their headline; "Big time" is not removed yet.
 - Checked: 8 headers in 4 styles, drawer and 5 page versions, 3 trips at 1440 or 1280 (768 screens): no overlap, no overflow, no console errors.
 
-## 23 Dec 2026 — Trips use the UAT data and title (not committed)
+## 23 Dec 2026 — Trips use the UAT data and title
 - User request: "datanya samakan saja dengan UAT, cek secara detail". The 14 Figma sample trips are replaced by the 122 trips read from UAT (`src/components/trips/uatTrips.ts`), with real dates instead of dates relative to today.
 - Title in the drawer and on the page is UAT's: route code and start time, "WP1 (6:00 PM)"; without a route "(4:00 AM)". The small line above the title (route code and type) is gone: it was our own addition and confused the user. Customer Code now has its own label.
 - Booking types are Term, Ad-hoc, Not applicable; trip types Internal Ops, Fixed, Shuttle, Disposal, One-day; statuses Active, Upcoming, Inactive ("Ending" is now a note and the Trips Ending card, not a status). An open end reads "Ongoing". Blackout Days show their reason.
@@ -203,11 +212,11 @@ minor).
 - The Unassigned card now counts as UAT does in those screenshots: Upcoming trips without a driver on duty, no Active trips. It shows 25; UAT 27, and up to 2 of the missing trips are Upcoming. The "No Driver Assigned" notes still cover Active trips.
 - Not complete: 4 of UAT's 126 trips are missing (3 that UAT itself cannot open, 1 missed by its paging); schedules of 24 Upcoming and 59 Inactive trips could not be read (UAT returned 0 records in every module checked, also after a new sign-in), so they are empty here.
 
-## 23 Dec 2026 — Outer padding option for drawer and details page (not committed)
+## 23 Dec 2026 — Outer padding option for drawer and details page
 - User feedback on the Trips drawer: the outer container padding is too big. New Style part "Outer padding" (8, 12, 16, 24, 32) in Trips, Incident and Customer Contract, shared by drawer and page like the other style parts.
 - Default is now 16 px in every style: the drawer had 32, the page already had 16. Header and content use the same value, so they stay in line. The UAT and earlier designs are unchanged.
 
-## 23 Dec 2026 — Every screen has its own address (not committed)
+## 23 Dec 2026 — Every screen has its own address
 - User request: "URL tolong dipisahkan, saya susah kalau mau buka 2 browser dan lihat 2 sample". Until now every screen was `localhost:5173/` and all tabs shared one design choice.
 - The address names the page, the open record and the design: `#/trips/t1?design=mix&style=calm&v=2`, `#/incident?open=INC-…&style=headline`, `#/customer-contract/1?style=ledger&v=3`, `#/fleet/v1?design=b`, `#/trips?table=soft-card`. A hand-made mix is in the address too, so a copied link shows the same screen.
 - Each tab keeps its own style (session storage first, then the last one used anywhere). Refresh stays on the screen; Back and Forward work, and keep the current style.
@@ -217,7 +226,7 @@ minor).
 - Checked headless: 26 modules open by address; records open, survive a refresh and go Back; wrong ids; two tabs with different styles; 9 create pages; Trips and Fleet save.
 - Not in the address: filters, search, page number, dialogs, unsaved form values, Live Tracking's selected stop, detail drawers in Leave and Personal Dashboard. Records created in the app are still gone after a refresh.
 
-## 23 Dec 2026 — Drawer and details page share one style, page versions v1 to v6 (not committed)
+## 23 Dec 2026 — Drawer and details page share one style, page versions v1 to v6
 - User request: drawer and page were not in sync; the drawer is the reference ("drawer calm, nanti di detail ada calm v1, calm v2"). Done for Trips, Incident and Customer Contract.
 - The style is stored once (the drawer's). The page stores only a version and its own parts. A style part changed on the page changes the drawer too. Replaces the separate page presets and "Same as drawer" (`linkPage` in `detailmix/engine.ts`, `PagePanel` in `detailmix/MixPanel.tsx`).
 - Page header layouts (user: "perlu lebih banyak variasi lagi"): facts below, on the edge, beside, floating, two cards, one line; Trips also "With next run". New header band "Corner glow", facts "Icon strip" and "Icon cards".
@@ -226,14 +235,14 @@ minor).
 - Checked headless at 1440 and 1280 px in the three modules: all styles and versions plus shuffles, style equality of drawer and page, Default; no overflow, no console errors. Every style and width was run on at least one record, not every record.
 - Not checked: widths under 1280 px, screen reader.
 
-## 23 Dec 2026 — Incident and Customer Contract: drawer and page mix and match (not committed)
+## 23 Dec 2026 — Incident and Customer Contract: drawer and page mix and match
 - User request, same feedback as Trips. Opt-in: the UAT look stays the default; 8 drawer and 8 page styles each, own data rules, status chip unchanged. Code: `servicemaintenance/incmix/`, `contracts/conmix/`.
 - Sample data: INC-2026-240092549 got fictional remarks, timeline, attachments and 2 paid taxi claims, visible in the UAT look too.
 - Decided (user, 23 Dec): the details page in the new styles shows the calculated Price Summary like UAT, also when it is $ 0.00 because no trip or charge has a price. The drawer shows the contract's Price, as in UAT.
 - Kit fixes: box padding no longer depends on older section rules (titles side by side line up); the panel's shadow no longer falls on the drawer.
 - Not checked: Incident Download, contracts without any trip or charge, widths under 1280 px, screen reader.
 
-## 23 Dec 2026 — Trips drawer and details page: 8 more styles, own page mix and match (not committed)
+## 23 Dec 2026 — Trips drawer and details page: 8 more styles, own page mix and match
 - User feedback: status chips must keep the current component in every style; 8 more drawer styles; smarter decluttering; the details page was still poor and needs its own mix and match; the same for Incident and Customer Contract (done, next entry).
 - Drawer: 16 ready-made mixes. Details page: 8 mixes with their own layouts; it follows the drawer until one is picked on the page.
 - Why the page was rebuilt: it was the drawer stretched wide (half empty, start time shown 3 times, route name 4 times).
@@ -331,12 +340,12 @@ User rejected earlier options as bland. Four concepts (story + week strip, route
 
 ## 22 Dec 2026 — Trips: drawer + page options D1–D4
 - New `src/components/trips/drawerux2/` (template kit, four layouts, CSS) and a "Drawer + page v2" group in `designs/index.tsx`: D1 Key facts first, D2 Schedule first, D3 Section cards, D4 One screen. Each option has a drawer and an aligned detail page (same sections, order, labels, 2-column grid; the page adds all periods, Blackout Days, Route Details stops, Future Edits, View Change History).
-- Why: product-team feedback on round A–C (drawer = quick view of selected details, 2 columns over label-left, too much white space, no tabs, template reusable for other modules) and the user's design-revamp rules 2–4. Brief per option in `TRIPS_KNOWLEDGE.md`.
+- Why: product-team feedback on round A–C (drawer = quick view of selected details, 2 columns over label-left, too much white space, no tabs, template reusable for other modules) and the user's design-revamp rules 2–4. Brief per option in `TRIPS_JIRA_RULES.md`.
 - Open: user to pick an option or mix of template rules.
 
 ## 22 Dec 2026 — Trips listing: table variations T1–T5
 - User: "kerjakan juga untuk table component redesign … 4 - 5 variasi ambil trip sebagai contoh jadi nanti ada switcher nya"; app first, Storybook later. New `src/components/trips/tables/` (T1 Figma refined, T2 Compact, T3 Attention first, T4 Two-line, T5 Pinned + columns) sharing one data layer, row click → existing drawer; switcher on the Trips listing, choice stored in localStorage; old table kept as "Current". `TripsPage.tsx` edited only to plug it in.
-- Judgment calls: problem flags (To Review, Schedule Clashed, No Driver Assigned) derived from the data and shown in the row (the current table hides them); stop descriptions shortened to the stop name with the full text on hover. Briefs and open questions: `TRIPS_KNOWLEDGE.md` "Listing table variations T1–T5".
+- Judgment calls: problem flags (To Review, Schedule Clashed, No Driver Assigned) derived from the data and shown in the row (the current table hides them); stop descriptions shortened to the stop name with the full text on hover. Briefs and open questions: `TRIPS_JIRA_RULES.md` "Listing table variations T1–T5".
 
 ## 22 Dec 2026 — Staging work synced
 - Synced from the staging copy: Trip drawer options A–C (`src/components/trips/drawerux/`), 5 modules from Screen Compare round 2 (Operations Calendar, Daily Schedule, Staff, Employees, Role). Staging copy retired at the user's request ("kita sudah tidak butuh staging, jadi push semua ke main").
@@ -349,7 +358,7 @@ User rejected earlier options as bland. Four concepts (story + week strip, route
 - Remaining Screen Compare pages for later rounds: GPS Trip Reports `144:51`, Operations Listings `144:77` (Live Tracking, Inspection, Customer Notification), Sales Listings `144:118` (Customer Contract), Sub-contractors and Accounts `144:145`, App Management `144:179`, Tablet `137:2`, Detail Screens `164:2`.
 
 ## 22 Dec 2026 — Trips: Drawer UX options A–C (staging)
-- User: rebuild the trip drawer from the data and the Figma UX audit, three extra options, in the background. Built in `WP_ATOMS-staging` (user is presenting from WP_ATOMS): `trips/drawerux/` (A "Figma reordered", B "Grouped", C "Problems first"), registered as group "Drawer UX" (keys `da`, `db`, `dc`, page = F1). Each option answers the audit findings in `TRIPS_KNOWLEDGE.md` (Drawer UX audit). Labels kept from Figma 14343:177242. Mock data: two trips added (Pioneer Link 3 with a clash and a day without a driver; Kallang Adhoc 1 with empty optional fields). Optional `onNavigate/onChanged/onDeleted` on the drawer props so the new drawers build their own Actions (Set as Reviewed). Not yet synced to WP_ATOMS.
+- User: rebuild the trip drawer from the data and the Figma UX audit, three extra options, in the background. Built in `WP_ATOMS-staging` (user is presenting from WP_ATOMS): `trips/drawerux/` (A "Figma reordered", B "Grouped", C "Problems first"), registered as group "Drawer UX" (keys `da`, `db`, `dc`, page = F1). Each option answers the audit findings in `TRIPS_JIRA_RULES.md` (Drawer UX audit). Labels kept from Figma 14343:177242. Mock data: two trips added (Pioneer Link 3 with a clash and a day without a driver; Kallang Adhoc 1 with empty optional fields). Optional `onNavigate/onChanged/onDeleted` on the drawer props so the new drawers build their own Actions (Set as Reviewed). Not yet synced to WP_ATOMS.
 
 ## 22 Dec 2026 — Trips Figma: rollout to COMPASS done
 - User approved the pilot ("setuju tapi kerjakan di background"). 131 screens and parts built on page `16369:547557`, checked pair by pair (text, states, pixels, key audit, icons). Routines exported to `tools/figma/routines/tripsMigration.js`; state in `TRIPS_FIGMA_MIGRATION.md` §0. Open decisions are on the Review notes page.
@@ -361,7 +370,7 @@ User rejected earlier options as bland. Four concepts (story + week strip, route
 - User: merge stories whose component does the same job. 55 per-screenshot stories became 20 "Components/…" entries with module variants and "All variants"; renders unchanged. See `COMPONENT_COMPARE_STORYBOOK.md`.
 
 ## 22 Dec 2026 — Trips: Figma labels restored, six Figma-faithful versions, product version
-- User: labels must stay Figma's; asked for six versions that keep Figma but are cleaner, page and drawer both. Product team's page and drawer design added as "Product". Product team's Fleet details wireframe added as option "K Product" (`fleet/redesign/product.tsx`). `trips/figmaclean/` (P1, F1–F6); eight earlier designs relabelled. See `TRIPS_KNOWLEDGE.md` §3.A.
+- User: labels must stay Figma's; asked for six versions that keep Figma but are cleaner, page and drawer both. Product team's page and drawer design added as "Product". Product team's Fleet details wireframe added as option "K Product" (`fleet/redesign/product.tsx`). `trips/figmaclean/` (P1, F1–F6); eight earlier designs relabelled. See `TRIPS_JIRA_RULES.md` §3.A.
 
 ## 22 Dec 2026 — Five modules from Screen Compare in the app
 - User: build the other module pages from Figma "Screen Compare" in parallel, five modules first. Customer, Quotation, Route Point Manager, Sub-contractor Drivers, Sub-contractor Fleet, Service & Maintenance and Incidents built, routed through `src/components/modules.tsx`, menu entries under Operations and Sales Module. Reference screenshots in `docs/screens/`. Notes: `CUSTOMER_CODE.md`, `QUOTATION_CODE.md`, `ROUTE_POINT_MANAGER_CODE.md`, `SUBCONTRACTORS_CODE.md`, `SERVICE_MAINTENANCE_INCIDENT_CODE.md`.
@@ -393,12 +402,12 @@ User rejected earlier options as bland. Four concepts (story + week strip, route
 - User: "tidak ada yang bagus saya mau sedikit menerapkan bento model … remove semua opsi dan buat ulang". `trips/looks/` deleted; `trips/bento/` has ten tiles in three arrangements. Fleet options unchanged. Waiting for the user's pick.
 
 ## 21 Dec 2026 — Trips completed, six trip looks, five Fleet structures
-- User: "kerjakan semuanya langsung dan lengkap", "sesuaikan dengan figma ya", "untuk trip buatkan 6 variasi UI yang ada". Trips now has create, edit with future edits, active days, drivers, blackout days, linked route, batch blackout and change history, compared with the Figma frames. Differences and assumptions: `TRIPS_KNOWLEDGE.md` §2.
+- User: "kerjakan semuanya langsung dan lengkap", "sesuaikan dengan figma ya", "untuk trip buatkan 6 variasi UI yang ada". Trips now has create, edit with future edits, active days, drivers, blackout days, linked route, batch blackout and change history, compared with the Figma frames. Differences and assumptions: `TRIPS_JIRA_RULES.md` §2.
 - Trip details page has six looks next to the Figma version; Fleet details page has five content structures (F to J) next to the looks. Both use `common/DesignSwitcher.tsx`. Waiting for the user's pick.
 - Correction: "Copy" on the Trips Figma page is the wording table for repeating patterns, not a duplicate-trip feature.
 
 ## 21 Dec 2026 — Trips module in the coded app
-- User: "coba buat halaman trip … di vibe coding" with the Trips Figma page. Built the listing, drawer, details page, schedule preview, route points, CSV download and delete from "Iteration 4.0". No Jira source; assumptions are listed in `TRIPS_KNOWLEDGE.md`. Create, Edit and Change History are not built.
+- User: "coba buat halaman trip … di vibe coding" with the Trips Figma page. Built the listing, drawer, details page, schedule preview, route points, CSV download and delete from "Iteration 4.0". No Jira source; assumptions are listed in `TRIPS_JIRA_RULES.md`. Create, Edit and Change History are not built.
 
 ## 21 Dec 2026 — Fleet details page: options kept switchable
 - The options were briefly reduced to C Summary, then restored because the user still wants to compare them. The page opens on C. Uploaded files without a preview show a file icon.
