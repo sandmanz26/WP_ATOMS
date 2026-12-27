@@ -1,0 +1,18 @@
+/* Listing tables of sets P1 and P5 (22 Dec 2026). */
+.p-dim { color: #595959; font-size: 12px; }
+.p-t .ant-table-thead > tr > th { vertical-align: bottom; }
+.p-sorts { display: inline-flex; white-space: nowrap; align-items: baseline; gap: 0 6px; }
+.p-sorts-i { display: inline-flex; gap: 6px; align-items: baseline; }
+.p-sorts-i i { font-style: normal; color: #bfbfbf; }
+.p-sort { all: unset; cursor: pointer; display: inline-flex; gap: 4px; align-items: center; font-size: 12px; font-weight: 500; color: #595959; border-radius: 4px; padding: 0 2px; }
+.p-sort:hover { color: #1677ff; }
+.p-sort.on { color: #1677ff; }
+.p-sort:focus-visible { outline: 2px solid #1677ff; }
+.p-nosort { font-size: 12px; color: #595959; font-weight: 500; }
+.p-ph { font-size: 12px; }
+.p-route { gap: 4px; }
+.p-route .ot-pt.m-a::after { height: 20px; top: 15px; }
+.p-ficon { display: inline-flex; font-size: 14px; }
+.p-ficon.error { color: #cf1322; } .p-ficon.warning { color: #d46b08; }
+.ot-inline-col { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.p-gap { gap: 6px; }

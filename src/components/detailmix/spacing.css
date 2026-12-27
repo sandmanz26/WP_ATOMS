@@ -1,0 +1,81 @@
+/* Space per element (user, 24 Dec 2026: "tambahkan option spacing per element berlaku global"). Theme parts sec, pad, head,
+   rows and label; `data-sp` names the ones that are set, the variables carry the value. Not set = as "Spacing" says. */
+
+/* Between sections. The page sets its own --gap on the body. */
+.dm.dm.dm.dm[data-sp~='sec'], .dm.dm.dm.dm[data-sp~='sec'] .dm-body { --gap: var(--s-sec); }
+/* Inside a section box */
+.dm.dm.dm.dm[data-sp~='pad'] { --pad: var(--s-pad); }
+/* Title to content; titles on the left have no content below them */
+.dm.dm.dm.dm[data-sp~='head']:not([data-layout='rail'], [data-layout='sheet']) .dm-sec > .dz-sec-head { margin-bottom: var(--s-head); }
+
+/* Between items: fields, drivers, notes, rows of a list. With a line between them the space is split over both sides. */
+.dm.dm.dm.dm[data-sp~='rows'] .dm-body { --half: calc(var(--s-rows) / 2); }
+.dm.dm.dm.dm[data-sp~='rows'] .dm-body :is(.dm-grid, .dm-crew:not(.contact), .dm-next, .dm-notes, .dm-edits, .dm-roster.cards, .tv-cards, .tv-two, .tv-names, .im-files) { row-gap: var(--s-rows); }
+.dm.dm.dm.dm[data-sp~='rows'] .dm-body .dm-detail:not([data-look='lines'], [data-look='middle'], [data-look='boxed']) dl { row-gap: var(--s-rows); }
+/* Driver tiles belong together: a wide setting does not pull them apart */
+.dm.dm.dm.dm[data-sp~='rows'] .dm-body .dc { row-gap: min(var(--s-rows), 8px); }
+.dm.dm.dm.dm[data-sp~='rows'] .dm-body .dm-detail[data-look='lines'] dl { margin-top: calc(-1px - var(--half)); }
+.dm.dm.dm.dm[data-sp~='rows'] .dm-body .dm-detail[data-look='lines'] dl > div { padding-top: calc(1px + var(--half)); }
+.dm.dm.dm.dm[data-sp~='rows'] .dm-body .dm-detail[data-look='lines'] dl > div:not(:last-child) { padding-bottom: var(--half); }
+.dm.dm.dm.dm[data-sp~='rows'] .dm-body .dm-detail[data-look='middle'] dl > div { padding-block: var(--half); }
+.dm.dm.dm.dm[data-sp~='rows'] .dm-body :is(.dm-crew.contact, .sc-rows, .sc-weeks ul, .dm-roster:not(.cards), .cmx-rows, .tv-line, .tv-seats, .im-claims, .dm-periods, .wl-share, .dm-oth .rows) > li:not(:first-child) { padding-top: var(--half); }
+.dm.dm.dm.dm[data-sp~='rows'] .dm-body :is(.dm-crew.contact, .sc-rows, .sc-weeks ul, .dm-roster:not(.cards), .cmx-rows, .tv-line, .tv-seats, .im-claims, .dm-periods, .wl-share, .dm-oth .rows) > li:not(:last-child) { padding-bottom: var(--half); }
+
+/* Label to value, where the value stands below its label */
+.dm.dm.dm.dm[data-sp~='label'] .dm-body .dm-detail:not([data-look='side']) dl > div { gap: var(--s-label); }
+.dm.dm.dm.dm[data-sp~='label'] .dm-body .dm-grid:not(.left) > div { display: grid; align-content: start; row-gap: var(--s-label); }
+.dm.dm.dm.dm[data-sp~='label'] .dm-body :is(.dm-next.columns li, .dm-notes:not(.l-left, .quote) li > div:has(> .dm-lab)) { display: grid; align-content: start; row-gap: var(--s-label); }
+
+/* Notes for the driver inside the details section, in a box of their own */
+.dm-inbox { margin-top: 16px; } .dm-inbox > h3 { margin: 0 0 8px; font-size: 14px; line-height: 22px; font-weight: 600; }
+.dm-inbox:is(.box, .frame, .tint, .bar) { padding: 12px 16px; border-radius: max(calc(var(--r) - 4px), 0px); }
+.dm-inbox.box { background: var(--g1, #f5f5f5); } .dm[data-surface='soft'] .dm-inbox.box { background: #fff; }
+.dm-inbox:is(.frame, .bar) { border: 1px solid #d9d9d9; }
+.dm-inbox.tint { background: var(--t1); } .dm.dm .dm-inbox.tint .dm-lab { color: #434343 !important; }
+.dm-inbox.bar { padding: 0; overflow: hidden; } .dm-inbox.bar > h3 { margin: 0; padding: 8px 16px; border-bottom: 1px solid #d9d9d9; background: var(--g1, #f5f5f5); } .dm-inbox.bar > .dm-notes { padding: 12px 16px; }
+.dm.dm .dm-inbox.pair > .dm-notes { gap: 8px; align-items: stretch; } .dm-inbox.pair > .dm-notes > li { padding: 12px 16px; border-radius: max(calc(var(--r) - 4px), 0px); background: var(--g1, #f5f5f5); } .dm[data-surface='soft'] .dm-inbox.pair > .dm-notes > li { background: #fff; }
+
+/* The order of the sections, in the design panel */
+.dmx-order ol { display: grid; gap: 4px; margin: 4px 0 8px; padding: 0; list-style: none; }
+.dmx-order li { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 4px 0 8px; border: 1px solid #d9d9d9; border-radius: 6px; background: #fff; font-size: 13px; line-height: 20px; cursor: grab; }
+.dmx-order li > span:nth-of-type(2) { flex: 1; min-width: 0; } .dmx-order li > .anticon { color: #8c8c8c; } .dmx-order li.over { border-color: #1677ff; background: #e6f4ff; } .dmx-order li.held { opacity: .5; }
+
+/* The user's own bento (./bentomap.tsx): rows from .tb in drawermix.css; `fill` makes the boxes of a row equally high */
+.tb.fill .tb-row { align-items: stretch; }
+/* A side that stays in view (./stick.ts) */
+[data-stick] { position: sticky; top: var(--stick); align-self: start; }
+/* A section is as high as its content, on every drawer and page */
+:is(.dm-bento, .cmx-bento), .tb:not(.fill) .tb-row, .dm:not([data-layout='group']) .dm-body .dm-duo { align-items: start; }
+
+/* The map in the design panel */
+.dmx-map .map { padding: 4px; border: 1px solid #d9d9d9; border-radius: 8px; background: #f5f5f5; }
+.dmx-map .row { display: flex; gap: 6px; } .dmx-map .cell { position: relative; flex: 1 1 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.dmx-map .cell > button { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; min-height: 36px; padding: 4px 10px; border: 1px solid #d9d9d9; border-radius: 6px; background: #fff; color: rgba(0, 0, 0, .88); font: inherit; font-size: 13px; line-height: 18px; text-align: start; cursor: grab; }
+.dmx-map .cell > button > span { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; } .dmx-map .cell small { flex: none; font-size: 12px; color: #595959; }
+.dmx-map .cell > button:hover { border-color: #91caff; } .dmx-map .cell > button[aria-pressed='true'] { border-color: #1677ff; background: #e6f4ff; } .dmx-map .cell > button:focus-visible { outline: 2px solid #1677ff; outline-offset: 1px; } .dmx-map .cell > button.held { opacity: .4; }
+.dmx-map [data-drop='left'] { box-shadow: -4px 0 0 #1677ff; } .dmx-map [data-drop='right'] { box-shadow: 4px 0 0 #1677ff; } .dmx-map [data-drop='up'] { box-shadow: 0 -4px 0 #1677ff; } .dmx-map [data-drop='down'] { box-shadow: 0 4px 0 #1677ff; }
+.dmx-map .gap { height: 6px; border-radius: 3px; } .dmx-map .dragging .gap { height: 12px; } .dmx-map .gap.on { background: #1677ff; }
+.dmx-map .grip { position: absolute; z-index: 1; top: 0; bottom: 0; right: -8px; width: 10px; cursor: col-resize; touch-action: none; } .dmx-map .grip::after { content: ''; position: absolute; top: 50%; left: 4px; width: 2px; height: 16px; margin-top: -8px; border-radius: 1px; background: #8c8c8c; } .dmx-map .grip:hover::after { background: #1677ff; }
+.dmx-map :is(.tools, .fit) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 24px; margin-top: 8px; font-size: 13px; line-height: 20px; } .dmx-map .tools > span { flex: 1; min-width: 120px; color: #595959; } .dmx-map .fit { justify-content: space-between; margin-bottom: 8px; }
+
+/* Sections without a box, with clear room between them (theme "Sections"; user, 24 Dec 2026). The room grows with
+   "Between sections". The dividers are #d9d9d9, so they do not read as one more line between fields (#f0f0f0). */
+.dm.dm.dm.dm[data-split] { --room: calc(var(--s-sec, 12px) + 24px); --side: var(--gut, 16px); --gap: var(--room); }
+.dm.dm.dm.dm[data-split] .dm-body { --gap: var(--room); }
+.dm.dm.dm.dm[data-split] .dm-body .dm-sec { position: relative; border-top: 0; padding-top: 0; margin-top: 0; }
+.dm.dm.dm.dm:is([data-split='wide'], [data-split='rule']), .dm.dm.dm.dm:is([data-split='wide'], [data-split='rule']) .dm-body { --room: calc(var(--s-sec, 12px) + 32px); }
+/* The first room is after the header, not a divider */
+.dm.dm.dm.dm.dm-drawer[data-split] .dm-body { padding-top: 24px; }
+/* The divider stands in the middle of the room, above every section but the first row */
+.dm:is([data-split='rule'], [data-split='gap']) :is(.dm-body > .dm-sec:not(:first-child), .dm-body > :not(:first-child).dm-duo > .dm-sec:first-child, .dm-body > .dm-cols:not(:first-child), .dm-col > .dm-sec:not(:first-child), .dm-cell > .dm-sec:not(:first-child), .dm-duo > .dm-sec:nth-child(n + 3), .dm-duo > .wide:not(:first-child), .dm-duo > .wide + .dm-sec)::before { content: ''; position: absolute; inset-inline: calc(-1 * var(--side)); top: calc(var(--room) / -2); height: 1px; background: #d9d9d9; }
+.dm-page[data-split] { --side: 0px !important; } .dm-page[data-split] .dm-cols { position: relative; }
+.dm-drawer[data-split='gap'], .dm-drawer[data-split='gap'] .dm-body { --strip: var(--s-sec, 12px); --room: calc(var(--strip) + 40px) !important; }
+.dm-drawer.dm.dm[data-split='gap'] .dm-body .dm-sec::before { top: calc(var(--room) / -2 - var(--strip) / 2) !important; height: var(--strip) !important; background: #f0f0f0 !important; }
+/* On a page the background is grey already: white blocks with the gap between them */
+.dm.dm.dm.dm.dm-page[data-split='gap'] .dm-body { --room: var(--s-sec, 12px); padding: 0; border: 0; border-radius: 0; background: none; }
+.dm.dm.dm.dm.dm-page[data-split='gap'] .dm-body .dm-cols { column-gap: var(--gap); }
+.dm.dm.dm.dm.dm-page[data-split='gap'] .dm-body .dm-sec { padding: 20px 24px; background: #fff; }
+.dm-page.dm.dm[data-split='gap'] :is(.dm-sec, .dm-cols)::before { display: none; }
+/* Line beside the title */
+.dm[data-split='trail'] .dm-sec > .dz-sec-head { gap: 12px; } .dm[data-split='trail'] .dm-sec > .dz-sec-head h2 { display: flex; flex: 1; align-items: center; min-width: 0; }
+.dm[data-split='trail']:not([data-layout='rail'], [data-layout='sheet']) .dm-sec > .dz-sec-head h2::after { content: ''; flex: 1; min-width: 16px; height: 1px; margin-inline-start: 12px; background: #d9d9d9; }

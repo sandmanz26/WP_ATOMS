@@ -8,7 +8,7 @@
       "element": "Side navigation",
       "component": "`Side Navbar`",
       "where": "ATOM Business Component `ZpEYnJ4POb86CDMAM3BWCG` · `425:16539`",
-      "how": "Clone from a Production frame",
+      "how": "Clone from a Production frame (no `Library` property)",
       "ref": "DS §3, Index"
     },
     {
@@ -18,7 +18,7 @@
       "element": "Page tab bar",
       "component": "`Tab/Tab Group`",
       "where": "ATOM Business Component · `424:16506`",
-      "how": "Equal-width items; code `PageTabs`",
+      "how": "Equal-width items; code `PageTabs`; set `Library=COMPASS` (default is Old)",
       "ref": "DS §3"
     },
     {
@@ -28,7 +28,7 @@
       "element": "Table toolbar (search, filters, date)",
       "component": "`FilterBar 3.0` (composable row)",
       "where": "ATOM Business Component · `21:9490`",
-      "how": "Compose the slots, see §3.2",
+      "how": "Compose the slots, see §3.2; set `Library=COMPASS` (default is Old)",
       "ref": "DS §3.2, §4.5"
     },
     {

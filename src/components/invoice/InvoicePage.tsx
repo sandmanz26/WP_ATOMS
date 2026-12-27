@@ -1,7 +1,9 @@
 import { useState, useMemo } from 'react'
+import { useUrlParam } from '@/url'
 import {
-  Typography, Table, Tag, Button, Input, Select, DatePicker, Drawer, Dropdown, Divider, Popover,
+  Typography, Tag, Button, Input, Select, DatePicker, Drawer, Dropdown, Divider, Popover,
 } from 'antd'
+import { LookTable as Table } from '../common/LookTable'
 import type { Dayjs } from 'dayjs'
 import {
   SearchOutlined, FilterOutlined, EyeOutlined, DownOutlined, FileTextOutlined,
@@ -76,7 +78,8 @@ export default function InvoicePage({ onNavigate }: Props) {
   const [filterStatus, setFilterStatus] = useState<InvoiceStatus | null>(null)
   const [filterDueDate, setFilterDueDate] = useState<[Dayjs, Dayjs] | null>(null)
   const [lastUpdatedRange, setLastUpdatedRange] = useState<[Dayjs, Dayjs] | null>(null)
-  const [drawerInvoice, setDrawerInvoice] = useState<Invoice | null>(null)
+  const [drawerInvoiceId, setDrawerInvoiceId] = useUrlParam('open')
+  const drawerInvoice = INVOICES.find((i) => i.id === drawerInvoiceId) ?? null
   const [page, setPage] = useState(1)
 
   const customerOptions = useMemo(() => {
@@ -225,7 +228,7 @@ export default function InvoicePage({ onNavigate }: Props) {
   const hasFilter = !!filterCustomer || !!filterStatus || !!filterDueDate || !!lastUpdatedRange
 
   return (
-    <div style={{ padding: 24 }}>
+    <div style={{ padding: '24px 16px' }}>
       {/* Title now lives in AppLayout's page header (pageTitle prop), so
           every page's header follows the same breadcrumb + bold title shape. */}
       {/* KPI stat cards */}
@@ -289,6 +292,7 @@ export default function InvoicePage({ onNavigate }: Props) {
         </div>
 
         <Table<Invoice>
+          className="uat-rows"
           columns={columns}
           dataSource={filtered}
           rowKey="id"
@@ -302,7 +306,7 @@ export default function InvoicePage({ onNavigate }: Props) {
             pageSizeOptions: ['10', '20', '50'],
           }}
           onRow={(rec) => ({
-            onClick: () => setDrawerInvoice(rec),
+            onClick: () => setDrawerInvoiceId(rec.id),
             style: { cursor: 'pointer' },
           })}
           rowClassName={(rec) => rec.id === drawerInvoice?.id ? 'ant-table-row-selected' : ''}
@@ -313,7 +317,7 @@ export default function InvoicePage({ onNavigate }: Props) {
       {/* Quick-view Drawer */}
       <Drawer
         open={!!drawerInvoice}
-        onClose={() => setDrawerInvoice(null)}
+        onClose={() => setDrawerInvoiceId(null)}
         width={560}
         styles={{ body: { padding: 0 }, header: { display: 'none' } }}
       >
@@ -328,7 +332,7 @@ export default function InvoicePage({ onNavigate }: Props) {
                   icon={<EyeOutlined />}
                   style={{ padding: 0, fontSize: 13 }}
                   onClick={() => {
-                    setDrawerInvoice(null)
+                    setDrawerInvoiceId(null)
                     onNavigate({ type: 'invoice-detail', invoiceId: drawerInvoice.id })
                   }}
                 >

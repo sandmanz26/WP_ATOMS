@@ -1,6 +1,6 @@
 # Incidents (WLA Operations) — knowledge base
 
-Epic **MOVE-137** "WLA: Operations - Incidents". Written for agents **without Jira access**. Source: full Jira read on 27 Dec 2026 (snapshot `MOVE137_WLA_OPERATIONS_INCIDENTS_TICKETS.md`, 40 child tickets; all main stories "Ready For QA Testing"). Sample data: `OPS_SALES_SAMPLE_DATA.md`. Related: `TRIPS_KNOWLEDGE.md` (daily schedule rows are the "related schedule"). Figma: Incident file `klLZVU6RWB07TZP3uq0n9K`.
+Epic **MOVE-137** "WLA: Operations - Incidents". Written for agents **without Jira access**. Source: full Jira read on 27 Dec 2026 (snapshot `MOVE137_WLA_OPERATIONS_INCIDENTS_TICKETS.md`, 40 child tickets; all main stories "Ready For QA Testing"). Sample data: `OPS_SALES_SAMPLE_DATA.md`. Related: `TRIPS_JIRA_RULES.md`, older code notes `INCIDENT_KNOWLEDGE.md` (daily schedule rows are the "related schedule"). Figma: Incident file `klLZVU6RWB07TZP3uq0n9K`.
 
 Copy keys (`Toaster: …`, `Tooltip: …`, `Modal: …`) live in the Lark copy master list (not reachable here).
 

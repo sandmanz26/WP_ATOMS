@@ -1,329 +1,101 @@
 import { useState } from 'react'
-import { Table, Input, Select, Button, Typography, message, Dropdown } from 'antd'
+import { Button, DatePicker, Dropdown, Input, Select, message } from 'antd'
+import { LookTable as Table } from '../../common/LookTable'
 import { MoreOutlined } from '@ant-design/icons'
-import type { ColumnsType } from 'antd/es/table'
-import EditPageLayout from './EditPageLayout'
-import { mockContracts } from '@/data/mockData'
-import type { Contract } from '@/types/contract'
-import StatusBadge from '@/components/common/StatusBadge'
+import type { AppPage } from '@/App'
+import { Card, Field } from '../../customer/pageParts'
+import ContractPage from '../ContractPage'
+import { ContractStatusTag } from '../ContractParts'
+import PaymentTerms, { termsMissing } from '../PaymentTerms'
+import { INVOICE_DAYS, parse, period, updateContracts, useContract, useContracts, type ContractRecord } from '../contractStore'
 
-const { Text } = Typography
+/** A day of the month for a recurring invoice, a full date for a once-off one. */
+const InvoiceDate = ({ term, value, onChange }: { term: boolean; value?: string; onChange: (v?: string) => void }) => (term
+  ? <Select value={value} onChange={onChange} placeholder="Select" options={INVOICE_DAYS} />
+  : <DatePicker value={value ? parse(value) : null} onChange={(d) => onChange(d?.format('D MMM YYYY'))} format="DD MMM YYYY" placeholder="Select date" style={{ width: '100%' }} />)
 
-interface Props {
-  contractId: string
-  onBack: () => void
-}
-
-const CARD: React.CSSProperties = {
-  background: '#fff',
-  border: '1px solid #e8e8e8',
-  borderRadius: 10,
-  padding: '24px',
-  marginBottom: 20,
-}
-
-const SECTION_TITLE: React.CSSProperties = {
-  fontSize: 15,
-  fontWeight: 600,
-  color: '#1a1a1a',
-  marginBottom: 20,
-  display: 'block',
-}
-
-const DISABLED_INPUT: React.CSSProperties = {
-  background: '#fafafa',
-  color: '#595959',
-}
-
-function FieldLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <div style={{ marginBottom: 4 }}>
-      <Text style={{ fontSize: 13, color: '#8c8c8c' }}>{children}</Text>
-    </div>
-  )
-}
-
-const dayOptions = [
-  ...Array.from({ length: 31 }, (_, i) => ({ label: String(i + 1), value: String(i + 1) })),
-  { label: 'Last day of month', value: 'last' },
+// Sample contracts that left the group earlier.
+const UNGROUPED = [
+  { id: 'ug1', contractNo: 'CC-2023-100000001', contractTitle: 'Legacy Service Agreement', period: '01 Jan 2023 - 31 Dec 2023', ungroupDate: '15 Dec 2023' },
+  { id: 'ug2', contractNo: 'CC-2023-100000002', contractTitle: 'Annual Freight Contract', period: '01 Mar 2023 - 28 Feb 2024', ungroupDate: '20 Jan 2024' },
+  { id: 'ug3', contractNo: 'CC-2024-100000003', contractTitle: 'Pilot Shuttle Program', period: '01 Jun 2024 - 31 May 2025', ungroupDate: '10 May 2025' },
 ]
 
-const paymentTermsOptions = [
-  { value: 'net7', label: 'Net 7 days' },
-  { value: 'net14', label: 'Net 14 days' },
-  { value: 'net30', label: 'Net 30 days' },
-  { value: 'net60', label: 'Net 60 days' },
-  { value: 'net90', label: 'Net 90 days' },
-]
+export default function EditGroupPage({ contractId, onNavigate, onBack }: { contractId: string; onNavigate: (page: AppPage) => void; onBack: () => void }) {
+  const c = useContract(contractId)
+  const members = useContracts().filter((x) => x.contractGroup && x.contractGroup === c.contractGroup)
 
-// Sample hardcoded "previously in group" contracts for Ungrouped section
-const sampleUngroupedContracts = [
-  { id: 'ug1', contractNo: 'CC-2023-100000001', contractTitle: 'Legacy Service Agreement', contractPeriodStart: '1 Jan 2023', contractPeriodEnd: '31 Dec 2023', status: 'Ended', ungroupDate: '15 Dec 2023' },
-  { id: 'ug2', contractNo: 'CC-2023-100000002', contractTitle: 'Annual Freight Contract', contractPeriodStart: '1 Mar 2023', contractPeriodEnd: '28 Feb 2024', status: 'Ended', ungroupDate: '20 Jan 2024' },
-  { id: 'ug3', contractNo: 'CC-2024-100000003', contractTitle: 'Pilot Shuttle Program', contractPeriodStart: '1 Jun 2024', contractPeriodEnd: '31 May 2025', status: 'Ended', ungroupDate: '10 May 2025' },
-]
+  const [name, setName] = useState(c.contractGroup)
+  const [genDate, setGenDate] = useState(c.invoiceGenerationDate)
+  const [invoiceDate, setInvoiceDate] = useState(c.invoiceDate)
+  const [terms, setTerms] = useState(c.paymentTerms)
+  const [removed, setRemoved] = useState<string[]>([])
 
-export default function EditGroupPage({ contractId, onBack }: Props) {
-  const contract = mockContracts.find(c => c.id === contractId)!
-  const groupName = contract.contractGroup || ''
-
-  // Find all contracts in the same group
-  const groupedContracts = mockContracts.filter(c => c.contractGroup && c.contractGroup === groupName)
-
-  const isRecurring = contract.bookingType === 'Term'
-  const invoiceSchedule = isRecurring ? 'Recurring Monthly' : 'Once-off'
-
-  // Form state
-  const [editGroupName, setEditGroupName] = useState(groupName)
-  const [invoiceGenDate, setInvoiceGenDate] = useState(contract.invoiceGenerationDate ?? '')
-  const [invoiceDate, setInvoiceDate] = useState(contract.invoiceDate ?? '')
-  const [paymentTerms, setPaymentTerms] = useState('')
-
-  // Track contracts to remove (visual state)
-  const [toRemove, setToRemove] = useState<Set<string>>(new Set())
-
-  const handleRemove = (id: string) => {
-    setToRemove(prev => {
-      const next = new Set(prev)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
-      return next
-    })
-  }
-
-  const handleSave = () => {
+  const save = () => {
+    if (!name.trim() || !genDate || !invoiceDate || termsMissing(terms)) return void message.error('Please fill in all required fields')
+    const kept = members.filter((m) => !removed.includes(m.id)).map((m) => m.id)
+    updateContracts(kept, { contractGroup: name.trim(), invoiceGenerationDate: genDate, invoiceDate, paymentTerms: terms })
+    if (removed.length) updateContracts(removed, { contractGroup: '' })
     message.success('Group saved successfully')
     onBack()
   }
 
-  // Grouped contracts table columns
-  const groupedCols: ColumnsType<Contract> = [
-    {
-      title: 'Contract No',
-      dataIndex: 'contractNo',
-      key: 'cn',
-      width: 160,
-      render: (v: string, record) => (
-        <Text style={{ fontSize: 13, color: toRemove.has(record.id) ? '#bfbfbf' : '#1677ff', textDecoration: toRemove.has(record.id) ? 'line-through' : 'none' }}>
-          {v}
-        </Text>
-      ),
-    },
-    {
-      title: 'Contract Title',
-      dataIndex: 'contractTitle',
-      key: 'ct',
-      render: (v: string, record) => (
-        <Text style={{ fontSize: 13, color: toRemove.has(record.id) ? '#bfbfbf' : undefined, textDecoration: toRemove.has(record.id) ? 'line-through' : 'none' }}>
-          {v}
-        </Text>
-      ),
-    },
-    {
-      title: 'Contract Period',
-      key: 'cp',
-      width: 200,
-      render: (_: unknown, record) => (
-        <Text style={{ fontSize: 13, color: toRemove.has(record.id) ? '#bfbfbf' : undefined }}>
-          {record.contractPeriodStart} – {record.contractPeriodEnd ?? 'no end date'}
-        </Text>
-      ),
-    },
-    {
-      title: 'Status',
-      dataIndex: 'status',
-      key: 'status',
-      width: 100,
-      render: (v: string, record) => toRemove.has(record.id) ? (
-        <Text style={{ fontSize: 12, color: '#bfbfbf', fontStyle: 'italic' }}>to be removed</Text>
-      ) : (
-        <StatusBadge status={v as Contract['status']} />
-      ),
-    },
-    {
-      title: 'Effective Month',
-      key: 'em',
-      width: 130,
-      render: (_: unknown, record) => (
-        <Text style={{ fontSize: 13, color: toRemove.has(record.id) ? '#bfbfbf' : undefined }}>
-          {record.effectiveMonth ?? '—'}
-        </Text>
-      ),
-    },
-    {
-      title: 'Action',
-      key: 'action',
-      width: 60,
-      render: (_: unknown, record) => (
-        <Dropdown
-          menu={{
-            items: [
-              { key: 'view', label: 'View' },
-              {
-                key: 'remove',
-                label: toRemove.has(record.id)
-                  ? <span style={{ color: '#1677ff' }}>Undo Remove</span>
-                  : <span style={{ color: '#ff4d4f' }}>Remove</span>,
-              },
-            ],
-            onClick: ({ key }) => {
-              if (key === 'remove') handleRemove(record.id)
-            },
-          }}
-          trigger={['click']}
-        >
-          <Button type="text" icon={<MoreOutlined />} size="small" />
-        </Dropdown>
-      ),
-    },
-  ]
-
-  // Ungrouped (sample) contracts table columns
-  const ungroupedCols: ColumnsType<typeof sampleUngroupedContracts[0]> = [
-    {
-      title: 'Contract No',
-      dataIndex: 'contractNo',
-      key: 'cn',
-      width: 160,
-      render: (v: string) => <Text style={{ fontSize: 13, color: '#1677ff' }}>{v}</Text>,
-    },
-    {
-      title: 'Contract Title',
-      dataIndex: 'contractTitle',
-      key: 'ct',
-      render: (v: string) => <Text style={{ fontSize: 13 }}>{v}</Text>,
-    },
-    {
-      title: 'Contract Period',
-      key: 'cp',
-      width: 200,
-      render: (_: unknown, r: typeof sampleUngroupedContracts[0]) => (
-        <Text style={{ fontSize: 13 }}>{r.contractPeriodStart} – {r.contractPeriodEnd}</Text>
-      ),
-    },
-    {
-      title: 'Status',
-      dataIndex: 'status',
-      key: 'status',
-      width: 100,
-      render: (v: string) => <StatusBadge status={v as Contract['status']} />,
-    },
-    {
-      title: 'Ungroup Date',
-      dataIndex: 'ungroupDate',
-      key: 'ud',
-      width: 130,
-      render: (v: string) => <Text style={{ fontSize: 13 }}>{v}</Text>,
-    },
-    {
-      title: 'Action',
-      key: 'action',
-      width: 60,
-      render: () => (
-        <Button type="text" size="small" style={{ color: '#1677ff', fontSize: 12 }}>
-          View
-        </Button>
-      ),
-    },
-  ]
-
   return (
-    <EditPageLayout
-      title={`Edit ${groupName || 'Group'}`}
-      breadcrumb="Edit Customer Contract"
-      onBack={onBack}
-      onSave={handleSave}
+    <ContractPage
+      crumb="Edit Customer Contract" title={`Edit ${c.contractGroup || 'Group'}`} onBack={onBack} onNavigate={onNavigate}
+      actions={<><Button onClick={onBack}>Cancel</Button><Button type="primary" onClick={save}>Save</Button></>}
     >
-      {/* Section 1: Basic Information */}
-      <div style={CARD}>
-        <Text style={SECTION_TITLE}>Basic Information</Text>
-
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16, marginBottom: 20 }}>
-          <div>
-            <FieldLabel>Group Name</FieldLabel>
-            <Input
-              value={editGroupName}
-              onChange={e => setEditGroupName(e.target.value)}
-              maxLength={50}
-              showCount
-              placeholder="Enter group name"
-            />
-          </div>
-          <div>
-            <FieldLabel>Customer Code</FieldLabel>
-            <Select
-              value={contract.customerCode}
-              disabled
-              style={{ width: '100%' }}
-              options={[{ label: contract.customerCode, value: contract.customerCode }]}
-            />
-          </div>
-          <div>
-            <FieldLabel>Invoice Generate Schedule</FieldLabel>
-            <Input value={invoiceSchedule} disabled style={DISABLED_INPUT} />
-          </div>
+      <Card title="Basic Information">
+        <div className="pg-grid">
+          <Field label="Group Name" required><Input value={name} onChange={(e) => setName(e.target.value)} maxLength={50} showCount status={name.trim() ? undefined : 'error'} /></Field>
+          <Field label="Customer Code"><Input value={c.customerCode} disabled /></Field>
+          <Field label="Invoice Generation Schedule"><Input value={c.bookingType === 'Term' ? 'Recurring Monthly' : 'Once-off'} disabled /></Field>
+          <Field label="Invoice Generation Date" required><InvoiceDate term={c.bookingType === 'Term'} value={genDate} onChange={setGenDate} /></Field>
+          <Field label="Invoice Date" required><InvoiceDate term={c.bookingType === 'Term'} value={invoiceDate} onChange={setInvoiceDate} /></Field>
+          <Field label="Payment Terms" required><PaymentTerms booking={c.bookingType} value={terms} onChange={setTerms} /></Field>
         </div>
+      </Card>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16 }}>
-          <div>
-            <FieldLabel>Invoice Generation Date</FieldLabel>
-            <Select
-              value={invoiceGenDate || undefined}
-              onChange={setInvoiceGenDate}
-              placeholder="Select day"
-              options={dayOptions}
-              style={{ width: '100%' }}
-            />
-          </div>
-          <div>
-            <FieldLabel>Invoice Date</FieldLabel>
-            <Select
-              value={invoiceDate || undefined}
-              onChange={setInvoiceDate}
-              placeholder="Select day"
-              options={dayOptions}
-              style={{ width: '100%' }}
-            />
-          </div>
-          <div>
-            <FieldLabel>Payment Terms</FieldLabel>
-            <Select
-              value={paymentTerms || undefined}
-              onChange={setPaymentTerms}
-              placeholder="Select payment terms"
-              options={paymentTermsOptions}
-              style={{ width: '100%' }}
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Section 2: Grouped Customer Contracts */}
-      <div style={CARD}>
-        <Text style={SECTION_TITLE}>Grouped Customer Contracts</Text>
-        <Table<Contract>
-          dataSource={groupedContracts}
-          columns={groupedCols}
-          rowKey="id"
-          size="small"
-          pagination={{ pageSize: 5, size: 'small' }}
-          scroll={{ x: 900 }}
-          rowClassName={(record) => toRemove.has(record.id) ? 'row-to-remove' : ''}
+      <Card title="Grouped Customer Contracts">
+        <Table<ContractRecord>
+          size="small" rowKey="id" dataSource={members} pagination={{ pageSize: 5, size: 'small' }} scroll={{ x: 960 }}
+          rowClassName={(r) => (removed.includes(r.id) ? 'con-out' : '')}
+          columns={[
+            { title: 'Contract No.', dataIndex: 'contractNo', width: 170 },
+            { title: 'Contract Title', dataIndex: 'contractTitle' },
+            { title: 'Contract Period', width: 210, render: (_, r) => period(r) },
+            { title: 'Status', width: 130, render: (_, r) => (removed.includes(r.id) ? 'To be removed' : <ContractStatusTag status={r.status} />) },
+            { title: 'Effective Month', dataIndex: 'effectiveMonth', width: 140, render: (v?: string) => v || '-' },
+            {
+              title: 'Action', width: 80,
+              render: (_, r) => {
+                const out = removed.includes(r.id)
+                return (
+                  <Dropdown trigger={['click']} menu={{
+                    items: [{ key: 'view', label: 'View' }, { key: 'remove', label: out ? 'Undo Remove' : 'Remove', danger: !out }],
+                    onClick: ({ key }) => (key === 'view' ? onNavigate({ type: 'detail', contractId: r.id }) : setRemoved((l) => (out ? l.filter((x) => x !== r.id) : [...l, r.id]))),
+                  }}>
+                    <Button type="text" icon={<MoreOutlined />} aria-label="Row actions" />
+                  </Dropdown>
+                )
+              },
+            },
+          ]}
         />
-      </div>
+      </Card>
 
-      {/* Section 3: Ungrouped Customer Contracts (previously in group) */}
-      <div style={CARD}>
-        <Text style={SECTION_TITLE}>Ungrouped Customer Contracts</Text>
+      <Card title="Ungrouped Customer Contracts">
         <Table
-          dataSource={sampleUngroupedContracts}
-          columns={ungroupedCols}
-          rowKey="id"
-          size="small"
-          pagination={false}
-          scroll={{ x: 800 }}
+          size="small" rowKey="id" dataSource={UNGROUPED} pagination={false} scroll={{ x: 880 }}
+          columns={[
+            { title: 'Contract No.', dataIndex: 'contractNo', width: 170 },
+            { title: 'Contract Title', dataIndex: 'contractTitle' },
+            { title: 'Contract Period', dataIndex: 'period', width: 210 },
+            { title: 'Status', width: 130, render: () => <ContractStatusTag status="Ended" /> },
+            { title: 'Ungroup Date', dataIndex: 'ungroupDate', width: 140 },
+          ]}
         />
-      </div>
-    </EditPageLayout>
+      </Card>
+    </ContractPage>
   )
 }

@@ -1,23 +1,22 @@
 import { useState } from 'react'
 import { Modal, Select, Typography, message } from 'antd'
-import { mockContracts } from '@/data/mockData'
+import { useContracts } from './contractStore'
 
 const { Text } = Typography
 
 interface JoinGroupModalProps {
   open: boolean
   onClose: () => void
+  onJoin: (group: string) => void
 }
 
-const groupOptions = Array.from(
-  new Set(mockContracts.map(c => c.contractGroup).filter((g): g is string => Boolean(g?.trim())))
-).map(g => ({ label: g, value: g }))
-
-export default function JoinGroupModal({ open, onClose }: JoinGroupModalProps) {
+export default function JoinGroupModal({ open, onClose, onJoin }: JoinGroupModalProps) {
+  const groups = new Set(useContracts().map(c => c.contractGroup).filter(g => g?.trim()))
   const [selectedGroup, setSelectedGroup] = useState<string | undefined>()
 
   const handleConfirm = () => {
     if (!selectedGroup) return
+    onJoin(selectedGroup)
     message.success(`Successfully joined group: ${selectedGroup}`)
     setSelectedGroup(undefined)
     onClose()
@@ -41,7 +40,7 @@ export default function JoinGroupModal({ open, onClose }: JoinGroupModalProps) {
       centered
     >
       <div style={{ marginTop: 16, marginBottom: 8 }}>
-        <Text style={{ fontSize: 13, color: '#8c8c8c', display: 'block', marginBottom: 6 }}>
+        <Text style={{ display: 'block', marginBottom: 8 }}>
           <span style={{ color: '#ff4d4f', marginRight: 3 }}>*</span>
           Select Group
         </Text>
@@ -51,7 +50,7 @@ export default function JoinGroupModal({ open, onClose }: JoinGroupModalProps) {
           placeholder="Search or select a group"
           style={{ width: '100%' }}
           showSearch
-          options={groupOptions}
+          options={[...groups].map(g => ({ label: g, value: g }))}
         />
       </div>
     </Modal>

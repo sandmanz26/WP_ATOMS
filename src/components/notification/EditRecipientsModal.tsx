@@ -19,7 +19,7 @@ const SUGGESTED_PHONE_NUMBERS = [
 
 const SUGGESTED_EMAILS = [
   'daniel.tan@infra.com.sg', 'sales.tan@infra.com.sg', 'marco.antoni@infra.com.sg', 'romadio.tonio@infra.id',
-  'rifaldo@gmail.com', 'rifaldo66@gmail.com', 'rifaldo991@gmail.com',
+  'recipient1@example.com', 'recipient2@example.com', 'recipient3@example.com',
   'ops@sembawanglogistics.com.sg', 'admin@glp.com.sg',
 ].map((v) => ({ value: v, label: v }))
 

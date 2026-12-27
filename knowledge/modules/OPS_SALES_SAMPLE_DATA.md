@@ -1,6 +1,6 @@
 # Sample data — Trips, Incidents, Customer Contracts
 
-Shared, internally consistent sample data for agents without Jira access. Built from the rules in `TRIPS_KNOWLEDGE.md`, `INCIDENTS_KNOWLEDGE.md` and `CUSTOMER_CONTRACTS_KNOWLEDGE.md` (Jira read 27 Dec 2026). **All names, numbers and companies are fictional** except the tenant name "Westpoint" and the billing-company / account-payable option lists, which are hard-coded in the tickets.
+Shared, internally consistent sample data for agents without Jira access. Built from the rules in `TRIPS_JIRA_RULES.md`, `INCIDENTS_KNOWLEDGE.md` and `CUSTOMER_CONTRACTS_KNOWLEDGE.md` (Jira read 27 Dec 2026). **All names, numbers and companies are fictional** except the tenant name "Westpoint" and the billing-company / account-payable option lists, which are hard-coded in the tickets.
 
 "Today" for every example below = **Mon 28 Dec 2026** (term "Ending" = end date ≤ 11 Jan 2027).
 

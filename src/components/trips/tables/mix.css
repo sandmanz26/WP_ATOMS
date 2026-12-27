@@ -1,0 +1,134 @@
+/* Mix-and-match table style (mix.ts). One data attribute per part on .tm; an attribute that is
+   missing leaves the table's own look alone. Works on the AntD tables and on X1's grid (.tx).
+   !important beats DataTable's inline frame and the layouts' own rules. */
+.tm { --page: #f5f5f5; --card: #fff; --hh: 44px; --r: 8px; }
+
+/* ── Header: colours ── */
+.tm[data-head] { --hc: #595959; --hl: #f0f0f0; --hs: #bfbfbf; --ha: #1677ff; --split: transparent; }
+.tm[data-head='white'] { --hb: #fff; }
+.tm[data-head='grey'] { --hb: #f7f8fa; --hl: #ebedf0; }
+.tm[data-head='tint'] { --hb: #eef5ff; --hc: #33507f; --hl: #d9e7fd; --hs: #9db7de; }
+.tm[data-head='brand'] { --hb: #1668dc; --hc: #fff; --hl: #1668dc; --hs: rgba(255, 255, 255, .5); --ha: #fff; }
+.tm[data-head='navy'] { --hb: #27324d; --hc: #e9ecf3; --hl: #27324d; --hs: rgba(255, 255, 255, .4); --ha: #fff; }
+.tm[data-head='line'] { --hb: #fff; --hc: #1f1f1f; --hl: #262626; }
+.tm[data-head='inset'] { --hb: #f3f4f6; --hl: transparent; }
+.tm[data-head='open'] { --hb: var(--page); --hl: transparent; }
+.tm[data-head] .ant-table-thead > tr > th, .tm[data-head] .tx-head, .tm[data-head] .tx-head > * { background: var(--hb) !important; color: var(--hc) !important; }
+.tm[data-head] .ant-table-thead > tr > th, .tm[data-head] .tx-head { height: var(--hh); padding-block: 0 !important; border-bottom: 1px solid var(--hl) !important; vertical-align: middle; }
+.tm[data-head] .ant-table-thead > tr > th::after { background: var(--split) !important; }
+.tm[data-head] .ant-table-thead > tr > th::before { display: none !important; }
+.tm[data-head] :is(.p-sort, .p-nosort, .tx-sort) { color: inherit; }
+.tm[data-head] :is(.p-sort.on, .p-sort:hover, .tx-sort.on, .tx-sort:hover) { color: var(--ha); }
+.tm[data-head] .ant-table-column-sorter, .tm[data-head] .tx-caret { color: var(--hs); }
+.tm[data-head] .ant-table-column-sorter .active, .tm[data-head] .tx-caret .on { color: var(--ha); }
+
+/* ── Header: text ── (size stays 12 px so merged labels keep to one line) */
+.tm[data-text] .ant-table-thead > tr > th, .tm[data-text] .tx-head, .tm[data-text] :is(.p-sort, .p-nosort) { font-size: 12px !important; letter-spacing: 0; text-transform: none; }
+.tm[data-text='quiet'] .ant-table-thead > tr > th, .tm[data-text='quiet'] .tx-head, .tm[data-text='quiet'] :is(.p-sort, .p-nosort) { font-weight: 400 !important; }
+.tm[data-text='medium'] .ant-table-thead > tr > th, .tm[data-text='medium'] .tx-head, .tm[data-text='medium'] :is(.p-sort, .p-nosort) { font-weight: 500 !important; }
+.tm[data-text='bold'] .ant-table-thead > tr > th, .tm[data-text='bold'] .tx-head, .tm[data-text='bold'] :is(.p-sort, .p-nosort) { font-weight: 600 !important; }
+.tm[data-text='bold']:is([data-head='white'], [data-head='grey'], [data-head='inset'], [data-head='open'], :not([data-head])) { --hc: #1f1f1f; }
+
+/* ── Sort icon: the sorted column always shows it; the others on hover or keyboard focus ── */
+.tm[data-sort='hover'] :is(.ant-table-column-sorter, .tx-caret) { opacity: 0; transition: opacity .12s; }
+.tm[data-sort='hover'] :is(th:hover, th:focus-visible, .ant-table-column-sort) .ant-table-column-sorter, .tm[data-sort='hover'] :is(.tx-sort:hover, .tx-sort:focus-visible, .tx-sort.on) .tx-caret { opacity: 1; }
+
+/* ── Radius ── */
+.tm[data-radius='0'] { --r: 0px; } .tm[data-radius='4'] { --r: 4px; } .tm[data-radius='8'] { --r: 8px; } .tm[data-radius='12'] { --r: 12px; } .tm[data-radius='16'] { --r: 16px; }
+.tm[data-radius] > div:not(.ant-table-wrapper), .tm[data-radius] > .ant-table-wrapper > * > * > .ant-table { border-radius: var(--r) !important; overflow: hidden; }
+.tm[data-radius] .ant-table-thead > tr > th { border-radius: 0 !important; }
+
+/* ── Frame ── */
+.tm[data-frame] > div:not(.ant-table-wrapper), .tm[data-frame] > .ant-table-wrapper > * > * > .ant-table { background: var(--card) !important; }
+.tm[data-frame='border'] > div:not(.ant-table-wrapper), .tm[data-frame='border'] > .ant-table-wrapper > * > * > .ant-table { border: 1px solid #e8eaed !important; box-shadow: none !important; }
+.tm[data-frame='shadow'] > div:not(.ant-table-wrapper), .tm[data-frame='shadow'] > .ant-table-wrapper > * > * > .ant-table { border: 0 !important; box-shadow: 0 0 0 1px rgba(16, 24, 40, .04), 0 1px 2px rgba(16, 24, 40, .05), 0 6px 20px rgba(16, 24, 40, .07) !important; }
+.tm[data-frame='none'] > div:not(.ant-table-wrapper), .tm[data-frame='none'] > .ant-table-wrapper > * > * > .ant-table { border: 0 !important; box-shadow: none !important; }
+/* Grey plate: the header sits on the plate, the rows on a white sheet inside it */
+.tm[data-frame='plate'] { --plate: #eceef1; }
+.tm[data-frame='plate'] > div:not(.ant-table-wrapper), .tm[data-frame='plate'] > .ant-table-wrapper > * > * > .ant-table { background: var(--plate) !important; border: 0 !important; box-shadow: none !important; padding: 0 4px 4px; }
+.tm[data-frame='plate'] .ant-table { background: transparent !important; }
+.tm[data-frame='plate'] .ant-table-tbody > tr.ant-table-row > td { background: #fff; }
+.tm[data-frame='plate']:is(:not([data-head]), [data-head='open'], [data-head='inset'], [data-head='white'], [data-head='grey']) :is(.ant-table-thead > tr > th, .tx-head, .tx-head > *) { background: var(--plate) !important; border-bottom-color: transparent !important; }
+.tm[data-frame='plate']:not([data-head]) .ant-table-thead > tr > th { color: #434343; height: var(--hh); padding-block: 0 !important; }
+.tm[data-frame='plate'] .ant-table-thead > tr > th::after { background: transparent !important; }
+
+/* Rounded corners for a header or sheet that lives inside the scrolling table */
+.tm:is([data-frame='plate'], [data-head='inset']) .ant-table-container { position: relative; }
+.tm:is([data-frame='plate'], [data-head='inset']) .ant-table-container::before, .tm:is([data-frame='plate'], [data-head='inset']) .ant-table-container::after { content: ''; position: absolute; z-index: 4; width: 8px; height: 8px; box-shadow: none !important; pointer-events: none; transition: none; }
+/* plate: the sheet's top corners, painted in the plate's grey */
+.tm[data-frame='plate'] .ant-table-container::before { inset: var(--hh) auto auto 0; background: radial-gradient(circle at 100% 100%, transparent 7.5px, var(--plate) 8px); }
+.tm[data-frame='plate'] .ant-table-container::after { inset: var(--hh) 0 auto auto; background: radial-gradient(circle at 0 100%, transparent 7.5px, var(--plate) 8px); }
+.tm[data-frame='plate'] :is(.ant-table-content, .tx-scroll) { border-radius: 0 0 max(4px, calc(var(--r) - 4px)) max(4px, calc(var(--r) - 4px)); }
+/* inset bar: header as a rounded bar with air around it */
+.tm[data-head='inset']:not([data-frame='plate']) > div:not(.ant-table-wrapper), .tm[data-head='inset']:not([data-frame='plate']) > .ant-table-wrapper > * > * > .ant-table { padding: 8px 8px 0; background: var(--card); }
+.tm[data-head='inset']:not([data-frame='plate']) { --hh: 36px; }
+.tm[data-head='inset']:not([data-frame='plate']) :is(.ant-table-content, .tx-scroll) { border-radius: 8px 8px 0 0; }
+.tm[data-head='inset']:not([data-frame='plate']) .ant-table-container::before { inset: calc(var(--hh) - 8px) auto auto 0; background: radial-gradient(circle at 100% 0, transparent 7.5px, var(--card) 8px); }
+.tm[data-head='inset']:not([data-frame='plate']) .ant-table-container::after { inset: calc(var(--hh) - 8px) 0 auto auto; background: radial-gradient(circle at 0 0, transparent 7.5px, var(--card) 8px); }
+
+/* ── Rows ── */
+.tm[data-lines] { --rl: 0 solid transparent; }
+.tm[data-lines='rows'], .tm[data-lines='grid'] { --rl: 1px solid #eceef1; }
+.tm[data-lines='dotted'] { --rl: 1px dashed #dfe2e6; }
+.tm[data-lines] .ant-table-tbody > tr.ant-table-row > td, .tm[data-lines] .tx-row { border-bottom: var(--rl) !important; }
+.tm[data-lines]:not([data-lines='cards']) :is(.ant-table-tbody > tr.ant-table-row:last-child > td, .tx-row:last-child) { border-bottom: 0 !important; }
+.tm[data-lines='grid'] :is(.ant-table-thead > tr > th + th, .ant-table-tbody > tr > td + td, .tx-head > * + *, .tx-row > * + *) { border-inline-start: 1px solid #eceef1 !important; }
+.tm[data-lines='grid']:is([data-head='navy'], [data-head='brand']) :is(.ant-table-thead > tr > th + th, .tx-head > * + *) { border-inline-start-color: rgba(255, 255, 255, .18) !important; }
+.tm[data-lines='grid'] .ant-table-thead > tr > th::after { display: none !important; }
+.tm[data-lines='grid'] .tx-row > * { align-self: stretch; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+.tm[data-lines='grid'] .tx-row > * > * { max-width: 100%; }
+.tm[data-lines='zebra'] :is(.ant-table-tbody > tr:nth-child(even of .ant-table-row) > td, .tx-row:nth-child(odd)) { background: #f7f8fa !important; }
+/* Cards: each row a white card on the page */
+.tm[data-lines='cards'] > div:not(.ant-table-wrapper), .tm[data-lines='cards'] > .ant-table-wrapper > * > * > .ant-table { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+.tm[data-lines='cards'] .ant-table { background: transparent !important; }
+.tm[data-lines='cards'] .ant-table-content > table { border-spacing: 0 8px !important; margin-block: -8px; }
+.tm[data-lines='cards'] .ant-table-tbody > tr.ant-table-row > td { background: #fff; border-block: 1px solid #eceef1 !important; }
+.tm[data-lines='cards'] .ant-table-tbody > tr.ant-table-row > td:first-child { border-inline-start: 1px solid #eceef1 !important; border-radius: var(--r) 0 0 var(--r) !important; }
+.tm[data-lines='cards'] .ant-table-tbody > tr.ant-table-row > td:last-child { border-inline-end: 1px solid #eceef1 !important; border-radius: 0 var(--r) var(--r) 0 !important; }
+.tm[data-lines='cards'] .tx-row { margin-top: 8px; border: 1px solid #eceef1 !important; border-radius: var(--r); }
+.tm[data-lines='cards'] .tx-row > .c-time { border-radius: var(--r) 0 0 var(--r); } .tm[data-lines='cards'] .tx-row > .c-upd { border-radius: 0 var(--r) var(--r) 0; }
+.tm[data-lines='cards']:not([data-head]) .ant-table-thead > tr > th { background: var(--page) !important; border-bottom: 0 !important; }
+
+/* AntD's hidden measuring row adds one more 8 px gap under the header */
+.tm[data-lines='cards'] .ant-table-thead > tr > th { height: 36px !important; }
+
+/* ── Row height ── */
+.tm[data-density='compact'] { --pad: 4px; --hh: 36px; } .tm[data-density='medium'] { --pad: 10px; } .tm[data-density='roomy'] { --pad: 18px; --hh: 48px; }
+.tm[data-density] .ant-table-tbody > tr.ant-table-row > td { padding-block: var(--pad) !important; }
+.tm[data-density] .tx-row { height: calc(40px + 2 * var(--pad)) !important; }
+
+/* Rows of the other modules have a fixed height (UAT); the chosen height takes its place */
+.tm-all[data-density] .ant-table-tbody > tr.ant-table-row > td { height: auto !important; }
+.tm-all[data-density] .ant-table-tbody > tr.ant-table-row > td:first-child { height: calc(24px + 2 * var(--pad)) !important; }
+/* A details page with its own Design panel has the table looks there */
+body:has(.dmx-page) .tt-all, body:has(.tt-float:not(.tt-all)) .tt-all { display: none; }
+
+/* ── Row hover ── */
+.tm[data-hover] :is(.ant-table-tbody > tr.ant-table-row > td, .tx-row) { transition: background-color .12s, box-shadow .12s; }
+.tm[data-hover='grey'] { --hv: #f3f4f6; } .tm[data-hover='blue'] { --hv: #e8f1ff; } .tm[data-hover='bar'] { --hv: #f7faff; }
+.tm[data-hover] :is(.ant-table-tbody > tr.ant-table-row:hover > td, .tx-row:hover) { background: var(--hv) !important; }
+.tm[data-hover='bar'] :is(.ant-table-tbody > tr.ant-table-row:hover > td:first-child, .tx-row:hover > :first-child) { box-shadow: inset 3px 0 0 #1677ff; }
+
+/* ── Status ── */
+.sc-pill.dot, .sc-pill.text { background: none; padding: 0; color: #1f1f1f; font-size: 14px; font-weight: 400; }
+.sc-pill.dot::before { width: 8px; height: 8px; background: var(--st); }
+.sc-pill.text { color: var(--st); font-weight: 500; } .sc-pill.text::before { display: none; }
+.sc-pill.solid { background: var(--st); color: #fff; padding: 0 10px; } .sc-pill.solid::before { display: none; }
+.sc-pill.green { --st: #2f7d12; } .sc-pill.blue { --st: #0958d9; } .sc-pill.orange { --st: #ad4e00; } .sc-pill.grey { --st: #595959; }
+
+/* ── Frozen columns ── a sorted column is see-through by default, so the scrolled cells would show behind it */
+.ts .ant-table-tbody > tr > td.ant-table-column-sort:is(.ant-table-cell-fix-left, .ant-table-cell-fix-right) { background: #fff; }
+/* Only once the table is scrolled sideways (user, 23 Dec 2026): until then the columns lie at their own place at the end. */
+.tm:is(:not(.tm-all), [data-freeze]) .ant-table:not(.ant-table-ping-left) .ant-table-cell-fix-right { position: relative !important; inset: auto !important; z-index: auto !important; } .tm:is(:not(.tm-all), [data-freeze]) .ant-table:not(.ant-table-ping-left) .ant-table-cell-fix-right-first::after { box-shadow: none !important; }
+.tm .ant-table-ping-left.ant-table-ping-right .ant-table-cell-fix-right-first::after { box-shadow: inset -8px 0 8px -8px rgba(16, 24, 40, .16) !important; }
+.tm .tx-x1 .tx-scroll:not([data-moved]) :is(.c-status, .c-upd) { position: relative; right: auto; box-shadow: none; }
+/* AntD copies the header into a hidden measuring row: its buttons must not take keyboard focus */
+.tm .ant-table-measure-row button { visibility: hidden; }
+.tm-su { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; justify-items: start; }
+
+/* ── The panel (prototype UI): bottom centre until dragged; below the AntD drawer (1000). Rows: ../mixui.css ── */
+.tt-float { position: fixed; z-index: 900; width: max-content; max-width: calc(100vw - 16px); background: #fff; border-radius: 12px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .06), 0 8px 28px rgba(0, 0, 0, .18); }
+.tt-float.is-home { bottom: 16px; left: 50%; transform: translateX(-50%); }
+.tt-sw { width: 12px; height: 12px; border-radius: 3px; border: 1px solid #d9d9d9; background: #fff; }
+.tt-sw.grey, .tt-sw.inset { background: #e9ebef; } .tt-sw.tint { background: #d9e7fd; } .tt-sw.brand { background: #1668dc; border-color: #1668dc; } .tt-sw.navy { background: #27324d; border-color: #27324d; } .tt-sw.line { border-width: 0 0 2px; border-color: #262626; border-radius: 0; } .tt-sw.inset { height: 6px; border: 0; } .tt-sw.open { border-style: dashed; }
+.tt-corner { width: 10px; height: 10px; border: solid #595959; border-width: 1.5px 0 0 1.5px; }

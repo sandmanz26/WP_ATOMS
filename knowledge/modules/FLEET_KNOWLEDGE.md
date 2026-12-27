@@ -410,3 +410,45 @@ Order: CI-13 → CI-02 → CI-03 → CI-05. Fixes go into the `Fleet/…` main c
 - Done: Fleet/Field Cell, Fleet/Expiry Field, Fleet/Upload Field, Fleet/Permit Block, Fleet/Form Section, Fleet/Vehicle Form (0 ATOM tags left). Labels checked (none reset).
 - **In progress: Fleet/Vehicle Details Drawer** `12022:593745`: 92 ATOM tags left of 138 (state 2 Dec, after a timed-out batch that fully applied). Next: continue with the routine, then sweep the 199 🟢 frames for directly placed or overridden ATOM tags, then screenshot one drawer frame.
 - Not started: CI-02, CI-03, CI-05.
+
+## Coded version (21 Dec 2026)
+
+`src/components/fleet/` in the React app, built from the user's production screenshots; reached from Operations > Fleet. `fleetData.ts` holds mock data and rules (highlights, allowed actions), `VehicleFields.tsx` the sections shared by drawer and page, `VehicleActions.tsx` the Actions menu.
+
+- **Production vs tickets:** production shows column order Plate, Fleet Owners, Capacity, Driver, Remarks, Vehicle Status, Approval Status, Last Updated; MOVE-797 lists Driver before Capacity and adds Updated By. The code follows production.
+- "Unassigned" counts own vehicles only, and no highlight counts deactivated vehicles (MOVE-607). That explains why production's counts look lower than the table.
+- **Create and Edit** (`VehicleFormPage.tsx`, `sectionNav.tsx`): layout from production screenshots, the rest from Figma section `Updated` `12055:348724`. Create-flow and approve-flow required fields differ; the `strict` ref switches the rules. Demo vehicles for Edit: PC3310M approved, PC6630H inactive driver, PC4415R expired road tax, PA3959AB rejected.
+- **Open question:** are Log Card and Inspection Certificate required on Create for own vehicles (MOVE-600 table) or only on Send for Approval (Figma, current code)?
+- Not built: change history, actions in the drawer. Vehicle Make / Model options are samples.
+
+## Details page redesign: UX analysis and 5 options (21 Dec 2026)
+
+User: "lakukan analisa secara UX coba buatkan 5 opsi redesign, work as head of product juga". Heuristic review of the production screenshots and the tickets; no user research or usage data behind it.
+
+**Who comes here and for what:** Ops staff (can this vehicle take a trip, and what blocks it), approver (is the evidence complete and correct), anyone looking up one fact.
+
+**Findings on the current page**
+1. No answer to "can we use it?": two status tags sit among 18 equal fields.
+2. Cause is far from effect: Deactivated is at the top, its reason and date at the very bottom.
+3. Mostly empty: QATESTG01 shows 26 fields in the first two sections, 14 are "-" and 5 are "Pending".
+4. Expiry dates that suspend a vehicle (MOVE-792) are spread over up to four sections.
+5. Next step hidden in a generic Actions menu.
+6. Approver has to switch tabs to compare documents with data; the empty documents tab says nothing.
+7. "See full details" from the drawer repeats the drawer.
+
+**Round 1 rejected** (user: "masih kurang puas … lebih baik lebih rapi, clean asumsikan datanya lengkap semua"). What was wrong: boxes in boxes, big tinted banners, the same data shown twice, fields still grouped by form step.
+
+**Round 2 changed the flow** (Approve / Reject and new buttons outside the Actions menu, other tabs). User: "saya mau flow tetap sama. cuman fokus pada detail page saja".
+
+**Round 3, current** (`src/components/fleet/redesign/`): the flow is locked to production: two tabs, same sections in the same order, the index that scrolls, every action inside the Actions menu, Return to Listing. Only the look differs: A Clean list, B Cards, C Summary (strip with statuses, next expiry, driver, owner; index as a row), D Profile (photo and contacts above the index), E One sheet (three columns, no index because all sections show at once). Images & Documents shows previews in all five.
+- "Assigned Carpark X" is shortened to "Carpark X"; Basic Information gets two sub-headings; On / By / ago are one field. A tag shows only on a date that is expired or within 30 days.
+
+**Sample data:** `sampleData.ts` fills every gap in the mock vehicles, so the listing's Unassigned card shows 0 instead of 2.
+
+**Content structures F to J** (user, 21 Dec: "bermain main dengan content structure … buatkan 5 opsi lagi"), `redesign/structures.tsx`. Same tabs, Actions menu and index; the index follows the new groups. F Questions (Can it go on the road? Who uses it? …), G Timeline (bought, registered, in service, next renewals, history), H Teams (operations, compliance, workshop, finance), I Priority (every day, when needed, rarely; the last one is closed with a hint of what is inside), J Renewals (number, expiry date and time left in one table). Shorter labels keep production's label in `data-fact`; a fact no group claims lands in "Other". Checked: all 522 facts of the 15 vehicles appear in every structure.
+
+**Status:** waiting for the user's pick. The page opens on F. Recommended: look C, structure F; J if renewals are the main job. The user's "bebas" was wrongly read as "you choose": the options were removed, the user asked where they were, and they were restored. Keep all options and `DesignSwitcher` until the user names one.
+
+## Product option "K Product" (22 Dec 2026)
+Product team's wireframe for the vehicle details page (reference in the session scratchpad `product-ref/fleet-wireframe.jpg`), built as `fleet/redesign/product.tsx`, first in the switcher ("Product" group) and the option the page opens on. Header with status tag, Actions and Edit; four summary cards (Approval Status, Driver, Fleet Owner, Next to Expire); left: Basic Information, Certificates & Permits (table incl. Road Tax, COE, VPC, permits with expiry tags), Financial Data, Images & Documents; right: In-Vehicle Equipment (check rows), Specifications, Additional Information (Created, Last Updated, Approved / Rejected / Suspended / Deactivated with reasons). Production labels kept; every fact of "Now" present (checked on 5 vehicles at 1440 and 1920).
+Departs from production: no tabs or section index (documents are a section, as the wireframe shows); Edit shows as a button and still also in the Actions menu.

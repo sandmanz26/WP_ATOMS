@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
-import { Typography, Button, Select, Table, Dropdown, Divider, Tooltip } from 'antd'
+import { Typography, Button, Select, Dropdown, Divider, Tooltip } from 'antd'
+import { LookTable as Table } from '../common/LookTable'
 import {
   DownOutlined, LinkOutlined, EyeOutlined, ExclamationCircleOutlined, CheckCircleFilled,
   FileTextOutlined, PlusOutlined, PaperClipOutlined, DownloadOutlined,

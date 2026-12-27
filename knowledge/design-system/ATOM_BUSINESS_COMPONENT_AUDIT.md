@@ -286,3 +286,44 @@ Read-only check of the 32 sets that have `Library` = Old / COMPASS on `💎 Busi
 | GPS Tracking | `136:5461` | counters, basic information, additional time |
 
 Fix: for each COMPASS variant, set `componentPropertyReferences` on the matching layers as in the Old twin, verify per set, then the user publishes. Content Cell sub-line text (`Text#1233:72`) is also unconnected on COMPASS.
+
+## Re-audit of COMPASS variants (21 Dec 2026, user: "apakah untuk variant yang compas masih ada yang nyangkut dan memakai DS lama?")
+Read-only. Scope: all 32 sets on `💎 Business Components` with `Library=COMPASS` variants (the user's link `443:73986` is the Frontend Only App section). Method: walk every COMPASS variant at all depths (hidden layers included); a remote instance is OK when its set/component key is a COMPASS key (`migration-catalog.json` → `compass`, 977 keys, kept in `figma.clientStorage` `compass8`); local instances are walked into and flagged if `Library≠COMPASS`. COMPASS private parts not in the catalog were proven native: `_Select Input` 66e4bb8d and `_DatePicker Input / Outlined` 042b54b9 (inside Form Item Vertical), `_Breadcrumb Link` ebf42c32 / `Separator` ec9e7391 (Breadcrumb), `_Form Label Horizontal` 38eb9ff1 (Form Item Horizontal), `_Dropdown Menu Item` 09d8cc94 / `Divider` e8aede0c (proven in the SCC migration). Routine `figma.clientStorage` `atomAudit` (args START, COUNT).
+
+**Clean (21):** Content Cell, BusCom-HeaderWrapper, Tab/Tab Item ×2, Tab/Tab Group ×2, Detail Drawer Status, Content Type, Title Detail Pages, Group Content Cell, BusCom-Header Text, BusCom-Details Button 2.0, BusCom-Details Action Button 2.0, Filter Selected 3.0, Table Header Buttons, BusCom-Detail Header Content, Filter Bar 3.0, Table Filter Dropdown 2.0 `424:16538`, Table Filter with Buttons 2.0, GPS Tracking, GPS Tracking/Bottom Panel.
+
+**Still old (11), same as the 30 Nov open items; nothing new:**
+| Set | Old parts (visible; hidden in brackets) |
+|---|---|
+| Frontend Only App `497:108924` | Anchor 6fd7598b ×1 (COMPASS Anchor b6f2d0f2), Trip Form ×1 |
+| Table Filter Dropdown 2.0 `44:15720` | Table Filter Group ×1 |
+| Sales/Row Content `240:14372` | Content Cell (remote, old) ×5 [3], Schedule Item 2.0 [2] |
+| Date Selector `293:12713` | Activity Table DatePicker ×6 (open-menu variants) |
+| Content Detail Pages `27:99317` | Table cell 2.0, Table cell, R/Table Header Route, R/Table Header Future, R/Table Cell Content Future, RT-Details Content, Driver Card, R - Section Anchor, CarOutlined 1789f6ea, Schedule Item 2.0 |
+| Detail Page Template 2.0 `240:14948` | RT-Details Content ×14 visible; the rest hidden (Driver Card, Section Anchor, Table Header Route, Table cells, CarOutlined, Schedule Item) |
+| Detail Pages Template - Old `496:43340` | same set as Content Detail Pages |
+| Drawers Template `496:46301` | Button Close a04688f1 (COMPASS 964bded1), ExpandAltOutlined 26c41637 (COMPASS c26d188c), RT-Section Header, RT-Details Content Row ×5 [1] |
+| Inspection Item `114:4957` | Document Upload Input ×8, Switch be7285d9 ×8 |
+| Feedback `117:4961` | Table cell 2.0 ×36, R/Table Header Route ×18, R - Section Anchor ×2, [_Table Dropdown Trigger ×12] |
+| GPS Tracking/Map `497:108426` | Slot / Icon 9d23d94f ×4 (COMPASS bed47573) |
+Direct 1:1 swaps possible: Anchor, CarOutlined, Button Close, ExpandAlt, Slot / Icon. The rest need the user's decisions in "Needs user confirmation" above.
+
+### 1:1 swaps done (21 Dec 2026, user: "Ya, swap yang 1:1") — NOT published
+Restore points "Before COMPASS 1:1 swaps (21 Dec 2026)" / "COMPASS 1:1 swaps done (21 Dec 2026)". Imports worked in this file (`importComponentByKeyAsync`, no hang). Only nodes that sit directly in a COMPASS variant were swapped; the same icons inside old parents (Driver Card, RT-Details Content, Section Anchor…) stay until those parents are replaced.
+- Frontend Only App `497:108840` Anchor 6fd7598b → COMPASS Anchor `Direction=Horizontal` 52eecbc0: items 1–3 get the old text and State, items 4–6 hidden, items `layoutGrow 1`, item alignment centre, container itemSpacing 0 (old look: 3 equal tabs of 365 px, centred text, active underline). Counter badges were off in the old one. Screenshot matches.
+- Content Detail Pages `496:32054` CarOutlined 1789f6ea → COMPASS 254002c2 (flows into Detail Page Template 2.0 and Detail Pages Template - Old through their local instances). Blue fill and its variable kept.
+- Drawers Template `496:46282` Button Close → COMPASS Button Close `State=Default, Background=Light` 179074d2; `496:46291` ExpandAltOutlined → COMPASS c26d188c.
+- GPS Tracking/Map Slot / Icon ×4 (`497:108072/075/077/079`) → COMPASS Slot / Icon bed47573, inner icons set via `Icon#1233:136` to COMPASS BackwardFilled 454387b7, CaretRightOutlined 91b4314a, PauseOutlined be4a9a88, ForwardFilled 3b35805f.
+Re-audit after: **22 of 32 sets clean** (GPS Tracking/Map now clean; HeaderWrapper and the Details buttons only hold hidden COMPASS private parts). **10 left**, all needing a user decision: Frontend Only App (Trip Form), Table Filter Dropdown 2.0 `44:15720` (Table Filter Group), Sales/Row Content (old Content Cell, Schedule Item), Date Selector (Activity Table DatePicker), Content Detail Pages, Detail Page Template 2.0, Detail Pages Template - Old, Drawers Template (RT-Section Header, RT-Details Content Row), Inspection Item (Document Upload, Switch), Feedback (Table cell 2.0, R/Table Header Route, Section Anchor). The user must publish the library for consumers to get the swaps.
+
+## Unified page: audit, naming, similarity (21 Dec 2026) — NOT published
+Page `⛑️ Unified Business Component` `509:95956`: RPM `509:96196` (11 components), SC `515:2392` (5), SCD `518:7193` (17); 33 components, 102 variants / components in total. Restore points "Before unified pattern cleanup (21 Dec 2026)" / "Unified pattern cleanup done (21 Dec 2026)". Routine: `figma.clientStorage` `uniAudit`.
+
+**Empty frames in the SC table** (user's finding): 48 empty cell frames in the filtered variants and 3 empty tag rows removed, 331 one-child wrapper frames removed so columns hold COMPASS cells directly. Renders identical, except 2 Person-in-charge cells in the 1-tag variant that were 281 wide in a 164 column (now 164, missing divider restored).
+**Old parts fixed (all in RPM, plus SC checkboxes):** Filter Bar 3.0, Group Content Cell, Header Text → `Library=COMPASS`; detached Details Button block → ATOM Details Button 2.0 COMPASS; RT-Section Header → Title Level 4; Detail Label → Form Label Vertical; pagination pieces → COMPASS Pagination (page 2 now has no border); ExclamationCircleFilled; typed "⤢" → ExpandAltOutlined; hand-drawn SC checkboxes → COMPASS Checkbox. Small visual differences: section title about 5 px wider, actions menu 170 instead of 190 wide.
+**Left:** 2 old Upload Picture cards in SC/Sub-contractor Form (accepted earlier); blank first column in SC/Listing Table, with stray lines in the filtered variants (legacy look, needs a decision); modals and highlight cards are COMPASS parts in hand-made frames (COMPASS Modal / Information holds two buttons only); hidden hand-built Uploaded File row in RPM/Point Image Upload; RPM drawer header stays a frame (actions above title, ATOM header has no such layout); SCD section titles are plain text.
+
+**Renames:** SC/Table Module → SC/Listing Table; `SCD/Field · X` → `SCD/Field/X`; SCD/Confirm Modal with Overlay → SCD/Confirm Modal; SCD/Toast (COMPASS Message) → SCD/Toast; SCD/Filter Dropdown (ATOM BC …) → SCD/Filter Dropdown. Properties: RPM Tags → Filter Tags, Linked → Linked Routes, Actions → Actions Menu, Landmark → Landmark Type; SCD Kind → Type; numbered states ("Filled 2", "Two rows 6") → Rows / State / Example / Add Button Label. RPM states Has routes, Result → Filled; No data → Empty. All 33 have descriptions. Names in the source module files are unchanged, so they now differ. `SCD/Field/Driving Licence` Filled A and B are identical (one can go).
+The "⚠️ ATOM #1 #7 #8 #11" note moved to page `520:127022` (Review notes).
+
+**Merge proposals** (section `520:127023`, nothing merged): 1 tables 4→1 partly · 2 highlight cards merge · 3 confirm modals 3→1 + linked routes modal · 4 drawers share the ATOM Drawers Template · 5 toolbar + tags 2→1 · 6 filter dropdown → ATOM · 7 repeatable records 3→1 · 8 single fields 7→2 · 9 listing header → ATOM HeaderWrapper · 10 full forms separate · 11 singles separate, SCD/Toast → COMPASS Message. 33 → about 18.

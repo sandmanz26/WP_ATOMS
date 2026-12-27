@@ -1,0 +1,25 @@
+/* Create, edit and detail pages: sizes from knowledge/modules/UAT_SPEC.md ("Form page"). */
+.fp { padding: 16px 16px 24px; color: rgba(37, 42, 49, 0.88); }
+.fp.full { height: calc(100vh - var(--shell-top, 105px)); padding-bottom: 0; display: flex; flex-direction: column; }
+.fp-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 38px; margin-bottom: 16px; }
+.fp-head > div { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.fp-head > div:last-child { flex: none; gap: 4px; }
+.fp-head h1 { margin: 0; font-size: 30px; line-height: 38px; font-weight: 700; letter-spacing: 1.5px; }
+
+.fp-card { padding: 24px; background: #fff; border: 1px solid #f0f0f0; border-radius: 8px; scroll-margin-top: calc(var(--shell-top, 105px) + 16px); }
+.fp-card + .fp-card { margin-top: 32px; }
+.fp-card > h2 { margin: 0 0 24px; font-size: 20px; line-height: 28px; font-weight: 600; }
+.fp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 12px; }
+.fp-card > .fp-grid:last-child { margin-bottom: -16px; }
+.fp-form .ant-form-item { margin-bottom: 16px; }
+.fp-form .ant-form-item-label > label { line-height: 24px; }
+
+.fp-body { display: flex; gap: 28px; }
+.fp-body > div { flex: 1; min-width: 0; }
+.fp-body .u-section { margin-bottom: 32px; padding: 24px; background: #fff; border: 1px solid #f0f0f0; border-radius: 8px; scroll-margin-top: calc(var(--shell-top, 105px) + 16px); }
+.fp-body .u-section:last-child { margin-bottom: 0; }
+.fp-body .u-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fp-body .u-grid > div:nth-child(3):not([style]) { padding-top: 0; }
+.fp-index { flex: none; align-self: flex-start; position: sticky; top: calc(var(--shell-top, 105px) + 16px); width: 164px; display: grid; gap: 8px; border-left: 1px solid rgba(5, 5, 5, 0.06); }
+.fp-index button { margin-left: -1px; padding: 0 0 0 16px; border: 0; border-left: 2px solid transparent; background: none; font: inherit; font-size: 14px; line-height: 22px; text-align: left; color: inherit; cursor: pointer; }
+.fp-index button[aria-current='true'] { border-left-color: #1677ff; color: #1677ff; }

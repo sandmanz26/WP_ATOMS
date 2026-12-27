@@ -4,6 +4,35 @@ The user, 5 Nov 2026: *"jadikan setiap proses itu sebuah pembelajaran, ambil apa
 
 **Rule:** at the end of every task, add what was learned to this file in the same commit, newest first. A lesson is something that changes how the next session works: a reviewer's preference, a design rule, a tool gotcha, a mistake not to repeat. Topic-specific detail still goes into the topic file (`*_KNOWLEDGE.md`, `FIGMA_*`). Here, keep the one-line takeaway and a pointer to that detail.
 
+## Shared drawer/page kit (23 Dec 2026)
+- **Mix-and-match work gets a light check (user, 24 Dec 2026).** Sweeps over hundreds of combinations were slow and wasteful for design options. Type check, each new option once, a few screenshots; wide sweeps only when the user asks. Work that saves data or ships keeps the normal checks. Rule in `CLAUDE.md`, Verification.
+- **Test the case between one and many (user, 24 Dec 2026).** Samples had 1 and 12 schedules, so nobody saw that two or three had no design of their own. Give every list a sample with 1, 2 or 3, and many.
+- **One small card in a wide row looks broken (user, 24 Dec 2026).** Check every look with a single item at page width; `auto-fill` leaves the row empty, `auto-fit` fills it.
+- **When sections can be hidden, test subsets, not only all.** Each one alone and each one missing found an empty column, an empty card and a build-up that ran over itself.
+- **What "default" means can change.** Tests and links that used `style=default` for the original broke silently; give the original its own name (`uat`).
+- **Test with extreme data, and let the user see it too (user, 23 Dec 2026).** Two drivers and two stops hid five layout faults that 14 drivers, 12 schedules and 32 stops showed at once. Offer the extreme records in the switcher, not only in a test script.
+- **A shared CSS variable name clashes silently.** Table looks and the title colour both used `--tc`, so a table look recoloured the title. Give each part's variables their own prefix.
+- **Say where long work stands.** The user asked why it took so long: name what is finished before starting a long test run.
+- **More choice: split one mixed option list into two parts.** "Blue tint, Blue fade, Grey" became fill and colour: 17 options now give 66 looks. Compute contrast for every tone before showing it.
+- **Split theme from content (user, 23 Dec 2026).** Theme applies to every module at once; content belongs to one module and a theme change may not overwrite what the user customized. Ask of each new option: does it name this module's data? Then it is content.
+- **Design for data that is not there yet (user, 23 Dec 2026).** Count how often each field is empty in the real list before drawing a section for it, offer a variant without that section, and test every style on a nearly empty record.
+- **A set of options may not lean on one shape (user, 23 Dec 2026).** Most schedule looks were calendars; include a card and a minimal one.
+- **A switcher must show where the user starts, not only inside the dialog it changes.** Hidden behind a click it reads as missing.
+- **A frozen table cell needs its own solid background in every state** (sorted, hover, zebra); a transparent one shows the scrolled cells behind it. Test frozen columns while scrolled and sorted.
+- **Options come from the UX audit, not from looks (user, 23 Dec 2026).** Audit the current design first, list its problems, measure each option against the user's questions, remove what fails, and show in the panel which problem the mix answers.
+- **A test where every row is the same proves nothing.** An option check changed a second copy of a module and passed 60 identical rows; make the script fail when nothing changes on screen.
+- **A style name means the same look in every module (user, 23 Dec 2026).** Names and finish come from `detailmix/styles.ts`; a module only fills in its content. Compare the modules side by side before showing a style.
+- A drawer's outer padding of 32 px felt too big to the user; start at 16 px (part `gutter`), the same as the page.
+- The user compares samples side by side in two browsers or tabs. Every sample (screen, record, style, version) needs its own address, and a choice in one tab may not change another.
+- Two surfaces of one record need one stored style. Separate preset lists for drawer and page drifted apart at once and the user saw it as "tidak sync". Store the style once; let the second surface add only its arrangement.
+- A panel that swaps the whole page when a style is picked must store its open state, or it closes itself on the first click.
+- In tests, a long AntD Select renders only the visible options: scroll the list before clicking, and assert that the choice was applied.
+
+- A details page that reuses the drawer body looks like a stretched drawer. Give it its own layout and count how often each fact appears before calling it done.
+- Check a style on the most complex record too (4-week cycle, 3 drivers), not only the simple one: empty weeks and tall cells only showed there.
+- When two css files style the same scope, let one `@import` the other. Separate imports change order with the first screen that loads them.
+- A floating prototype panel must not cover the page's own buttons; test a click on Actions with the panel open.
+
 ## Review preferences (Daniel / PM, from Figma comments)
 
 - **Don't repeat what other UI already says.** Examples:
@@ -27,6 +56,7 @@ The user, 5 Nov 2026: *"jadikan setiap proses itu sebuah pembelajaran, ambil apa
 
 ## Working with the user
 
+- **Any difference from a reference image must be asked about before it is kept (user, 18 Dec 2026).** Title, field, order, copy, component, state, layout: if what you build differs from the reference in any way, even when it seems equivalent or automatic, stop and ask the user first. Origin: Quotation screen 1 was built as **Add Trip** while Denise's reference shows **Edit Trip**.
 - **Comments can be stale or made on the wrong file.** Never apply a comment blind: check the current frame and the current ticket first, and report the ones that were already done (user, 9 Nov).
 - **Updates are marked green for product (user, 10 Nov):** a 🟢 prefix on every updated frame name plus a green note under it.
 - **Change notes are the default on every revision round (user, 9 Nov, repeated 10 Nov).** Put a yellow `📝 Change note` frame under each changed frame with the date, ticket, what changed and why, and update the frame's flow label. The user should never have to diff frames by eye.
@@ -49,6 +79,32 @@ The user, 5 Nov 2026: *"jadikan setiap proses itu sebuah pembelajaran, ambil apa
 
 | Date | Task | Lesson |
 |---|---|---|
+| 24 Dec 2026 | Themed headers, sticky bars | A test that sets the theme through `import()` must use the exact URL the page loaded (`performance` entries, with its `?t=`), or it changes a second copy and every screenshot shows the default. A bar that stays while scrolling goes in a slot without height, so nothing moves when it appears. |
+| 22 Dec 2026 | Screen Compare modules round 3 | Mixed capture scales are common (listing at 100%, detail round at ~93%; sidebar 273 vs 256px): build at true 100% CSS sizes and take comparison shots at 1440/0.93 × 921/0.93, then scale down. Global `src/index.css` forces `nowrap` on table headers: production two-line headers need a scoped `white-space: normal` on `th`, `.ant-table-column-title`, `.ant-table-column-sorters`. `form.setFieldValue` inside a Select onChange while the field shows an error logs "circular references": derive the value with `Form.useWatch` instead. A modal `Form` reset while the modal is unmounted logs "useForm not connected": `forceRender`. Two console warnings (key spread in `LiveTrackingTesting2Page` DhRev03Card, Select `dropdownStyle`) fire on the start page before any module opens: log errors per step. |
+| 22 Dec 2026 | Screen Compare modules round 2 | Scaffold first, then parallelise: wire module keys, menu entries and a stub `index.tsx` per folder in the shared files yourself, then give each builder agent one folder only; no shared-file conflicts with five agents plus the Trips agent. Export Figma screenshot rectangles with `exportAsync` + `base64Encode` several per call (5 × 1440×921 PNG ≈ 2.5 MB result, saved to a tool-result file) and decode locally. Several Screen Compare captures are at ~93% browser zoom (OPC-01 and DSC-01 differ in scale from their siblings): measure sizes on the majority of the set, not one image. Captions can describe production bugs (DSC-04): build the intended behaviour and note it. |
+| 19 Dec 2026 | Route Template rollout | Pilots covered 8 screen types but the rollout still hit new cases (anchor tabs with badges, open select menus inside Form Items, text + tag cells, cells with buttons, AutoComplete With Button): run the full parity + icon + key audit right after the first rollout pass and fix by category with routines, not screen by screen. Same-name COMPASS variants can be wrong in content (\"Text +Tag\" is checkbox + text). A screenshot sample caught what text parity missed (link colour, disabled grey, date picker vs select). Keep orchestrator budgets ≤ 60 s; a timed-out call keeps running inside Figma. |
+| 19 Dec 2026 | Service & Maintenance pilot | A legacy "Anchor" can be a full-width tab bar: COMPASS Anchor (left-packed links) is not its equivalent; the user chose COMPASS `Tabs / Basic`. Compare screenshots of every pilot, not only parity: parity was clean while the anchor, empty tag boxes and an empty dropdown frame looked wrong. |
+| 18 Dec 2026 | Service & Maintenance inventory | Module files can keep their own local composites (checklist, tyre/battery cards) built from old parts on a Component page: count them separately and ask how to migrate them before the pilot. A section-level walk of ~36 screens took 13 s. Import big sets (COMPASS Button, 960 variants) last: it hung right after a plugin reopen and blocked the whole queue. Swapping to ATOM BC `Library=COMPASS` variants changes the text count, so deepMigrate leaves the library's sample copy (ASL Shipyard, Anchor item); restore legacy copy by layer-name role and hide extras. `figma_capture_screenshot` has no fileKey: it waits behind any long call in the active file. |
+| 18 Dec 2026 | Sub-Con Contract & Payment pilot | Routines proven in another file can be read from that file's root plugin data through the bridge (read-only, small call) and stored in the new file: saves hours. ATOM BC COMPASS variants can have a different tree from the legacy variant (extra Statuses / Frame 578 / collapse icon) and a legacy instance can point at a variant that no longer exists (`View Type3`): sync by layer name, not index. Component properties such as `Action Area` may not take effect: hide the children. One hung import blocks later imports even after many minutes; nested harvesting from imported sets recovered 30 icons. |
+| 18 Dec 2026 | Sub-Con Contract & Payment inventory | Production pages can mix the designed flows with years of older scratch work; find the section that carries the Big Titles / Flow Labels (here `Iteration 1.0`) and ask before treating the rest as scope. A full-depth-to-instance walk over 92 screens took 48 s: keep it to one call per section on bigger files. A first COMPASS import that hangs blocks the next probe too. |
+| 18 Dec 2026 | ATOM BC COMPASS variants | Every ATOM BC set (32/32) has a `Library=COMPASS` twin, but the default is `Old`, and create/swap lands on Old. Always `setProperties({Library:'COMPASS'})` after create/swap and count `Library=Old` as a leftover. Inventory in `ATOM_BC_SAFE_MIGRATION.md`. |
+| 18 Dec 2026 | Route Template table text | DS-native typography differences (COMPASS Table cell 12 px vs legacy 14 px) are still a difference from legacy: show it and ask; the user chose COMPASS 12 px. |
+| 18 Dec 2026 | Quotation arrows + status chips | Flow arrows must start at the element that triggers the step (the Submit button, the exact menu item) and end where the reference ends them (the trip row, the Save as Draft button), not frame edge to frame edge. Measure element bounds in section coordinates first, then draw. Status columns use `Tag / Status` chips, never plain text. |
+| 18 Dec 2026 | Quotation screens, third correction | Copy the reference's **content too**, not only its layout: the reference table had one row, so the built table must have one row with the same values. Match each field's component to the reference (multi-line textarea with resize handle and counter, not a single-line input) and use component properties (`Mark=None`) instead of hiding inner layers. Before saying done, compare every field and every table row against the reference image one by one. |
+| 18 Dec 2026 | Quotation Edit Trip, second correction | "Don't assemble it yourself" covers single fields too: a library item switched to another variant still counts as self-built when a finished screen in the provided source has that field. Clone the field from the source screen. Cloning a node from a far-away frame can time out when batched: one clone per call. |
+| 18 Dec 2026 | Quotation Active Days block | When the user points at a source section ("ambil dari section trip"), find it on the **same page first** (here `Iteration 4.0` pasted on Quotation Production) and clone the whole finished block from a real screen; never assemble a lookalike from a bare component plus a hand-made label. Detaching is fine when the user allows it. |
+| 18 Dec 2026 | Route Template pilot | Same-named legacy and ATOM BC sets are not always equivalent: RT-Details Button / Action Button 2.0 (form Cancel / Save as / Send) were swapped to BusCom detail-header groups and changed the copy; check the copy of every swap, not just the key map. Text diff alone missed visual regressions: input Size, disabled fills, single-line truncation of wrapping cells and detached frames shrinking to the main's width were only seen on screenshots; add size / fill / width checks per pair. |
+| 18 Dec 2026 | Quotation Edit Trip from the Trips page | When the reference needs a field layout the local drawer component cannot give (two time pickers instead of a range, a schedule card), compose a frame from the real components (library form items switched to the right variant, `Schedule Item 2.0` from the module that owns it) and lay it over the instance; do not detach. Hiding a nested absolute child can shrink its hug parent: never hide, cover. `figma.skipInvisibleInstanceChildren` persists between calls and makes hidden nested ids return null. |
+| 18 Dec 2026 | Route Template imports | A hung library import blocks every later import until the plugin is reopened; reopening cleared it at once. Queue imports in plugin data, stop at the first timeout, ask for a plugin reopen. Parts borrowed from nested instances of imported sets must be key-checked against the catalog: 4 icons inside COMPASS / ATOM BC sets were still old-library. |
+| 18 Dec 2026 | Working across sessions | Save state after every batch (KB + HANDOFF §0.1 + restore point): the session can end any time when tokens run out (user). A first library import can take 15–30 s: retry with a long timeout before asking the user. The plugin cannot copy nodes between files; the user can copy `IMPORT · …` instances from a migrated file and paste them into the next one. |
+| 18 Dec 2026 | Route Template import check | Check that COMPASS and ATOM BC are enabled in the target file before working (user): a test import of one key with a 30–45 s race is the check; a timeout = not enabled, ask the user at once. The variable-library list does not show COMPASS even when enabled. |
+| 18 Dec 2026 | Quotation route screens, answer applied | "Match the reference" means match it **with the components the Figma file already has**: switch variants, edit texts, hide rows, but never detach or redraw a pattern to copy a coded screen (design and code differ on purpose). Load fonts as `{family, style}`; a fontName with `variationSettings` hung the bridge. Another session can switch the active bridge file: pass `fileKey` and `figma_navigate` with lock. |
+| 18 Dec 2026 | Route Template inventory | A one-pass walk that stops at instance boundaries lists ~60 old sets across 174 screens in under 3 s; do it first, it also exposes stray screens outside every flow title (ask the user about them). |
+| 18 Dec 2026 | Sub-contractors finishing pass | A key is not "old" just because the legacy catalog owns it: COMPASS / ATOM BC masters use some old-catalog parts natively. Define a leftover structurally (differs from the node at the same path in the outer main) and by key (seen in the legacy clones, not a target set). Swapping an old part can drop content it carried (the old Tag / Status held the row Actions menu): diff text after every swap pass. A desktop import timeout is not proof the library is missing: the user had COMPASS enabled, and a retry with a long guard (130 s) worked. Retry once before asking the user. Take keys from `migration-catalog.json`. After swapping a nested instance, copy the root's fills / strokes / padding from the new main: the old slot's overrides stay. Never `resetOverrides()` a swapped nested instance, because it undoes the swap. Check a scroll-offset fix with parity before keeping it. `figma_capture_screenshot` only sees the active file: use `exportAsync` + base64 for another file. |
+| 18 Dec 2026 | Quotation link / create route screens re-check | The 17 Dec build "looked like" the reference but was not it (Add Trip instead of Edit Trip, an extra Duplicate confirmation screen, guessed route codes). Diff the reference screen by screen into a table (screen, element, reference, built) before building, and ask about every difference before keeping it (new rule, user). |
+| 17 Dec 2026 | Sub-contractors form fix | When an instance looks wrong after a swap, inspect the node before blaming the variant: grey values were a leftover text fill override (opacity 0.25), not the Input state. Swap nested instances one at a time and look them up again after each swap. When the user names an example file (\"seperti RPM\"), treat it as the quality bar for the current task, not a new task; ask before starting work in it. |
+| 17 Dec 2026 | Sub-contractors rollout | A pilot only proves the screen types it covers: the rollout hit Autocomplete fields, open filter popovers and filtered tables the pilots never had. Audit nested instances too (the top-level key audit missed old Inputs inside COMPASS Form Items). Never run a blanket nested `swapComponent`: it drops every override below it; if a pass breaks screens, rebuild them from legacy rather than patching. Imported library components without an instance disappear from the file: park one instance per imported set. |
+| 17 Dec 2026 | Quotation trips route screens (from a product image) | Build product mock-ups from the file's own Production frames (clone + change), not from scratch: only the one new modal was built. Create Quotation frames are horizontal auto layout; make the content absolute to show a scrolled state. In this file `Modal / Confirmation` primary buttons carry a red fill override: copy fills from a clean primary button. Do not call `loadFontAsync(node.fontName)` per node: a script hung for minutes and blocked the bridge; preload the fonts once. `vectorNetwork =` fails in dynamic-page mode: use `setVectorNetworkAsync`. |
 | 17 Dec 2026 | Sub-contractors pilot (deep swap) | A file without COMPASS / ATOM BC enabled can still import them by key through the official Figma MCP. Swap legacy parts in a detached clone by key, never by name, and always check ATOM BC `Library` (defaults to Old). Rebuild a pilot from scratch after changing the routine instead of re-running on a half-migrated frame: a second pass would detach the already-swapped COMPASS parts. Run text/state/height/icon parity on every pilot before showing it. |
 | 16 Dec 2026 | SCD legacy-parity fixes | A text diff is not enough: also diff control states (disabled/error), rendered height, on-screen text (clip-aware, losses only) and icon instances. Each new check found real regressions (51 disabled buttons, missing modal ×, carets, cut forms). `figma.skipInvisibleInstanceChildren` persists between calls: set it explicitly. Inside an instance you cannot insert nodes; `createFrame` + failed `insertChild` leaves a stray frame on the current page, remove it. ATOM BC cells ignore property text: write the layer. |
 | 16 Dec 2026 | Legacy-alignment audit (Sub-con Driver, RPM) | A key audit (0 old components) does not prove the new page matches legacy. Pair every new screen with its legacy clone (`src` plugin data) and diff the visible-text multiset: it found lost rows in background tables, lost open menus, empty states turned into filled ones and changed sample dates that screenshots of a few screens had missed. Keep a `src` link on every rebuilt frame (RPM lacks it, so its diff needs the side-by-side page). |
@@ -244,3 +300,161 @@ The user, 5 Nov 2026: *"jadikan setiap proses itu sebuah pembelajaran, ambil apa
 
 - **Moving a frame out of a flow row (15 Dec 2026).** Note boxes and captions are separate nodes under the frame; move them with the frame, shift the rest of the row (frames and notes) to close the gap, and check the next row's title is not caught by a "below the frame" search.
 - **Agents without Jira (27 Dec 2026):** when a user needs module knowledge for other agents, write a full KB per module (rules, field tables, statuses, permissions, negative cases with expected copy, open questions) plus one shared, internally consistent sample-data file; snapshot the epics too. Mark copy-master keys as placeholders.
+
+- **Key audit: "inside a library component" is not "library-owned" (20 Dec 2026).** The S&M audit first reported 0 old parts because every old part under any remote instance (e.g. a COMPASS Modal / Basic holding a legacy local component) was counted as library-owned; 10 screens still used 5 legacy local masters. Rule: count an old part as library-owned only when the owner's main component itself contains that key; also list local (non-remote) components on NEW frames whose master is outside the migration page.
+
+- **Desktop Bridge: one screen per call for heavy chains (20 Dec 2026).** In Sub-Con Contract & Payment a call that built two screens hung on the second (3 times); single-screen calls never hung. Split long rollouts into one unit per `figma_execute`, keep the state in root plugin data, and on a hang delete the half-built frame before rerunning.
+
+- **Text parity is not enough (20 Dec 2026).** A full re-check found real differences that text parity passed: hidden/shown children of library parts (Filter Bar 3.0 date picker, search, Download button), a stray header collapse icon, filled inputs drawn in placeholder grey, cells cut to one line. Add to every migration audit: (1) visible icon count per screen OLD vs NEW, clip-aware; (2) multi-line text in legacy that is single-line in NEW; (3) for swapped library parts, copy direct-child visibility from legacy when the child order matches; (4) screenshots of every screen type.
+
+## 21 Dec 2026 — Incident pilot (Figma migration)
+- **Swapping a screen's local instance to its rebuilt twin loses that instance's overrides** (labels, empty fields, hidden parts). After the swap, copy texts and visibility from OLD to NEW by path inside those instances, matching layer names; copying by index into swapped library parts hides the wrong layers (it hid all table headers once).
+- **Never use `indexOf` on instance sublayers** to build a path: the node objects are not the same references; use `findIndex(c => c.id === x.id)`.
+- **A routine that compares OLD and NEW by name must skip the root** ("OLD · …" vs "NEW · …"), or it silently does nothing.
+- **"Plugin reopened" can mean another file.** Check the file's `connectedAt` in `figma_list_open_files` before retrying imports; a stale time means the bridge in that file was not reopened.
+- **A hung import may land later**: after a timeout, look for the component inside already-imported sets (harvest) before asking the user.
+- **A blanket "default off" fix must look at legacy first.** Turning off COMPASS label tooltips everywhere also removed the ones legacy shows; drive every such fix from the OLD node at the same path.
+- **Check icon counts after a rollout even when parity is clean**: icon-only cells (Text + Icon with hidden text) and prefix tabs changed silently; text parity cannot see them.
+
+## 21 Dec 2026 — Side-by-side layout (user preference)
+- **The user dislikes long vertical strips and very wide rows.** Lay side-by-side pages out near-square: pairs in a grid (3–4 per row), sections shelf-packed. Dry-run a few column counts and pick the most square result.
+- **Lay out by render bounds, not frame size.** Screens and variants often render past their frame (overflow content); fixed row pitches (1800) then overlap. Also make auto-layout component sets hug, or variants spill out of the set.
+- **Finish every layout with a collision check** at page level, inside each section, and inside each component set.
+
+## 21 Dec 2026 — Plain wording with the user
+- **Don't use shorthand or invented labels with the user** (e.g. "dup Production", "worksheet RPM"). Describe what the thing is and where it is: "a copy of the original design section (the one on the module's main page) with every screen replaced by its new version, same layout and notes". Name the file/page/section the user knows. The user asked for clearer terms (21 Dec).
+
+## 21 Dec 2026 — Applying pattern components at scale (Sub-contractors)
+- **Compare whole screens at the end, not only each swapped block.** Block checks passed while 4 screens held a duplicate instance; clone the reference to the same canvas position so the PNG bytes are comparable.
+- **After a bridge timeout, wait until the first run has ended before starting another**; overlapping runs insert twice.
+- **Load fonts once at the start of a routine**, never per text: a repeated `loadFontAsync` can hang the whole run, including `setTimeout` guards.
+
+## 21 Dec 2026 — Editing library masters (ATOM unified page)
+- **Never change only the opacity of a fill that is bound to a colour variable.** The master looks right, but fresh instances resolve the variable and show the old colour. Copy a fill bound to the right token (placeholder, secondary) and test with a new instance.
+- **Switching an ATOM instance to `Library=COMPASS` can drop texts and toggles** (unconnected properties). Record visible texts first, reapply, compare.
+- **Do not `await setTimeout` in a plugin script**: it hung the call until timeout.
+
+## Redesign options in code (21 Dec 2026)
+- The user wants redesigns clean and shown with complete, realistic data. Fill the mock data first; a page of "-" makes every design look bad.
+- Avoid boxes in boxes, large tinted banners and repeated data. Regroup fields by what the reader wants to know, not by form step.
+- A redesign request means the look of that page. Keep the existing flow (tabs, sections, where actions live) unless the user asks to change it.
+- Moving the same label and value rows around is not a new design: six trip looks were rejected for that. Give each question its own tile, size it by importance, and draw the answer (progress, grid, line) where that reads faster.
+- Options must differ in layout and visual style, not only in order. Check each with a full, a partly filled and an empty record: voids show up only in the last two.
+- "Not tidy" was about discipline, not layout ideas: too many text sizes, weights, colours and uneven blocks. Fix the type scale, one accent and one shared label column first, then vary the layout. Share one body between a page and its drawer.
+- When options keep being rejected, change how the page explains the thing (journey, checklist, calendar, sentences, timeline), not where the same sections sit.
+- Redesigns start from the data, not the layout: follow `.claude/skills/design-revamp/SKILL.md` (inventory, users and tasks, problems, priority map, agree with the user, then design). User, 22 Dec 2026: earlier rounds were "hanya merender dan do random design".
+- Storybook is for components only; whole screens live in the app (user, 22 Dec 2026). A component story shows the component whole, never a cropped copy of a screenshot.
+- Never remove design options until the user names the one to keep. A vague answer such as "bebas" is not a pick.
+
+## Building a screen from Figma in code (21 Dec 2026)
+- Read font sizes, colours, paddings and radii off the frames first, then write the components. Matching afterwards costs a second round.
+- Compare with an image: `exportAsync` with `fileKey` works without switching the active Figma file. Put the frame and the app screenshot side by side.
+- Open a frame before naming a feature after its title: "Copy" on the Trips page meant wording, not duplicate.
+- Prove "nothing is missing" with a script that collects every fact of the current page and looks for it in each option.
+
+## Trips Figma pilot (22 Dec 2026)
+- A clean text and state audit is not proof: nested variant overrides (selected days) were lost and nothing reported it. Compare legacy and new pixel by pixel as well.
+- When an import hangs, first look for the part inside sets that already arrived, then retry after ten minutes before asking for a plugin restart.
+
+## Trips Figma rollout (22 Dec 2026)
+- In the rollout, a "skip if the texts match" shortcut left hidden bullets and hidden toast icons visible, and matching children by name failed where the new part renamed a child ("Table Filter with Buttons" → "… 2.0") or had two children with the same name. Compare visible layer counts (ellipses, icons, all shown layers) as well as text, pair children by index when the counts are equal, and look at the contact images: the text audit had passed on all of these screens.
+
+## Drawer UX options (22 Dec 2026)
+- A "key facts strip" with icons only (labels as tooltips) dropped Figma labels from view; the label check caught it. Keep the label visible, smaller, instead of replacing it with an icon.
+- Listing a schedule day by day repeats the same driver on every row; merge consecutive pattern days that share the same drivers.
+- Test data for options must include the problem states (clash, day without a driver, empty optional fields, To Review); add mock records for them before building, not after.
+- (D1–D4) Build drawer options as layouts of one template (slots + a small layout config) and generate the page from the same sections: alignment between drawer and page then cannot drift, and options differ in order/container/density by design, not by accident.
+- Measure "less white space" instead of eyeballing it: log each drawer's content height per test trip. The first D4 ("dense") was 1213 px, barely shorter than D1; only changing the pair layout (label beside value inside two columns) brought it to ~940 px.
+- A Playwright flow that clicks Set as Reviewed must not test the page afterwards in the same flow (the listing refreshes and the drawer closes); test the page in its own flow. Another agent's HMR error can fail unrelated flows; rerun just those before reporting.
+
+## Listing table variations (22 Dec 2026)
+- Measure before redesigning a table: the Trips table was 2,400 px in a 1,124 px area and rows were 77–113 px tall because of two address columns. Numbers like these are the evidence for each option.
+- A problem flag must not repeat in two columns of the same row (Driver "No Driver Assigned" + the Status flag): pick one place.
+- A switcher added to a toolbar row can push the primary button to a second line; check the row still fits at 1,440 and use a compact Select instead of a segmented control.
+- "Kaku" tables are usually a hierarchy problem, not a style problem: restyling frame and header (S1–S6 first pass) changed nothing while every cell kept one weight and raw strings wrapped. Split data into main (14 px dark) and qualifier (12 px grey), one line each with a tooltip, before touching borders.
+- Hover quick actions placed over a cell must hide that cell's text, not float over it.
+- Two values stacked in a column need room for the header's sort icon too; a 9 % column cut "Last Updated On" and overlapped the icon.
+
+- 2026-12-22 Typography = UAT: body/AntD fontFamily now `"Helvetica Neue", Helvetica, Arial, sans-serif` (src/theme.ts, src/index.css; Storybook shares theme.ts). Quotation title 32->30px. Measured 1440x1024: titles 30px x266 y111 on Staff/Customer/Fleet/Trips/Quotation/Leave; rows Staff 78, Customer 72, Fleet 78, Trips 77 (was 93), Quotation 70, Leave 75 (UAT 71 — content-driven, not forced). Open: tables inside padded cards on Staff/Customer/Fleet/Trips/Leave sit at x282 w1126 vs UAT x266 w1158 (per-module layout, not changed). Smoke 29 modules 0 errors.
+
+## Routes / Account Management build (22 Dec 2026)
+- UAT table text is 12px Helvetica Neue, not 13px: measure a long cell's text width against canvas `measureText` before choosing a font size (13px wrapped "Ardmore-Jurong-Kranji-River Valley").
+- Seed timestamps without a timezone offset: "+08:00" ISO strings shifted displayed times by the machine's zone (10:41 pm showed 9:41 pm).
+- Exporting many Figma screenshots: batch ~7 per figma_execute (JPG base64); the oversized result is saved to a file and can be decoded from there; >8 MB is refused.
+
+- **22 Dec 2026, Trips drawer v3:** "Not bland" = visuals that carry real data (week strip, route line, period bar, tiles, chips), never decoration; keep Figma labels in the grid and add derived chips on top. Python edit scripts: never reuse `p` as both file path and loop variable (it silently wrote a stray file named after a string).
+
+- 22 Dec 2026 (Trips schedule): when a visual (cycle grid) states the pattern, delete the text that states it again; curate by the 3 questions the section answers and move detail (plate, owner, passed periods) to hover/page. Avoid CSS text-transform on Figma labels — innerText checks then fail.
+
+- 22 Dec 2026 (Trips table explorations X1–X5): when the user says "don't stick to the components", build rows as CSS grid and reuse the drawer's data visuals (week dots, avatars, route line) so listing and drawer read as one family. Look at every screenshot: a horizontal mini route in a ~200 px cell truncates stop names to nothing — stack first/last stop on two lines instead. Don't repeat a problem in two cells ("No driver" + "No Driver Assigned"). A row of empty day cells says nothing: replace it with one spanning note ("Starts Mon, 28 Dec"). Rationale tips stay until closed (no timer).
+- 22 Dec 2026 (Trips drawer compact): a drawer is a quick view; measure its height (target ≤ ~920 px at 1440×1024) and remove every fact shown twice (chip vs grid vs title). Hiding a later-period problem to save space is a regression: keep a header chip for it.
+
+- 22 Dec 2026 (Trips drawer v5): the user dislikes tinted callout boxes with a thick coloured (red) left border ("saya tidak suka konsep merah border begitu"). Express problems quietly with atoms: Badge status text, a Badge dot on the day/avatar, Timeline dot colour, icon + text + link inline. Also: prototype floating switchers must not cover page content; collapse them by default.
+- 22 Dec 2026 (Trips sets O6–O10): #8c8c8c meta text is only 3.3:1 on white, which fails AA for small text. Use #595959 for labels and meta that must be read. In AntD tables, a grid cell stretches its children (pills go full width), so set justify-items:start. A flex row with an AntD icon stretches the icon span too, so exclude .anticon from flex:1.
+
+## Design sets O1–O5 (22 Dec 2026)
+- Verify "no data removed" mechanically: compare each new table row against the Current table's cell texts token by token (split on commas, brackets, phone and year boundaries) instead of eyeballing.
+- Pinned right columns at 1440 px hide the right edge of the last scrolling column; any merged cell there needs an always-on tooltip.
+- Reused sections (ScheduleSection) bring 12 px values; when a round sets a ≥14 px rule, override them in the set's CSS and check with computed styles.
+- Shared registries edited by two agents: re-read right before each edit; the other agent rebuilt `DESIGNS` and dropped O1–O5 once — check the final array after both finish.
+- (22 Dec 2026, P6–P10) Drawer height must be measured to the body's bottom, not `scrollHeight` (a `min-height:100%` drawer always reports the viewport). The drawer bar already has "See full details"; a second link with the same text breaks tests and confuses users — name the bottom link differently ("Open details page").
+- (22 Dec 2026, P1–P5) Design keys must be unique across the whole switcher: `p1` was already Product, so the P sets use `sp1`–`sp5` with display names "P1 — …". Merged headers and meta rows: put a separator *after* a label (or use flex gap), never before, and set `nowrap` on merged table headers; otherwise a wrapped line starts with "·". A merged column with several sortable data needs one sort button per label (AntD gives one sorter per column).
+
+## 23 Dec 2026 — Copying a live site
+- Measure first, with one script that walks every page and prints positions, column widths and computed styles; write the numbers to a spec; then run the same measurement on our app. Comparing screenshots by eye missed 1px-13px text and the columns cut off at the right edge.
+- Click through links inside the page instead of reloading; a script in the browser pane stops after 45 s, so start long walks in the page and read the result later. Save structure and labels only, never the people's data on screen.
+- Put measured sizes in one shared kit and convert one module fully before spreading it.
+- The browser pane's login is separate from the user's Chrome; ask them to sign in inside the pane.
+- Wait for a popover's opening animation (about 1 s) before measuring; during it every size reads about 80%.
+- Several browser test suites at once can make the local dev server time out on first load; run two at a time.
+- Before calling a screen different from the live site, use it once (search, open a row). An empty start screen was wrongly noted as a map and list.
+- Reading many pages from a live site: check for empty results after the first few. UAT went empty partway and most details pages came back blank before it was noticed. Then read the server's answer before blaming the login: it said "success" with 0 records, so signing in again did not help.
+- Do not add a line to a header that the live site does not have; the user takes it for real data and looks for its source. A value that is not known is left out, never shown as 0.
+- Before asking for a live login again, look in Figma Screen Compare: it holds dated screenshots of the real app, including history, filters and counts that reveal rules (the Unassigned card).
+- A header needs one subject: don't repeat the title's value in a second bold line, and give a value like "Not applicable" its label.
+- Test layouts with the worst data first (design-revamp rule 13). To inject it, change the module the page loads (`page.route` on the data file); data changed through `import()` in the test may sit in another copy and never show.
+- When a background agent edits shared files, ask it to keep the app loadable after every step: an import written before its file breaks the user's screen.
+
+- **23 Dec 2026, one header change goes to every module on the shared mix.** Put the look in `detailmix/blocks.tsx` and let each module fill it with its own facts; leave out looks its data cannot fill. A class name used twice (`.dm-pair`: page columns and header boxes) let a body rule shift a header box; scope it to the header.
+
+- **23 Dec 2026, a design that came from the product team is not one of ours.** "Remove the earlier designs" also took out the product team's Product design, and the user wanted it back next to Default to compare. When a list to remove holds something another team made, name it and ask first; keep a backup of uncommitted files.
+
+- **23 Dec 2026, a note goes with the value it is about.** "Starts in 5 days" under End Date read as if the end was near. In a label and value grid, put each note under its own field.
+
+- **23 Dec 2026, boxes in a row keep one height.** An extra line in one box ("12 hr" under the time) makes the row look broken. Put a short note beside the value and a longer one beside the label, and measure the lines with real data in every module.
+
+- **23 Dec 2026, a frozen column shows itself only when it is needed.** The user wants columns to pin once the table is scrolled sideways, not at rest.
+
+- **23 Dec 2026, variations mean colour and type too.** Layout options alone are not enough: offer colour of the content, type scale and weight, and font as theme parts as well.
+
+- **23 Dec 2026, a sentence with everything bold has no emphasis.** Bold one or two parts, use the body size, keep dates and times on one line.
+
+- **23 Dec 2026, a thing the old design had becomes an option, not a removal.** Tabs were dropped from the trip page on UX grounds and the user missed them. When a redesign drops a known pattern, offer it under Customize.
+
+- **23 Dec 2026, test cases must combine.** One-at-a-time samples hide problems that come from two extremes together. Build each case as one change that stacks.
+
+- **24 Dec 2026, a new default must reach a browser that already has a choice.** Tested only with a clean browser, the user's default never showed for the user. `takeOver` in `detailmix/theme.ts` replaces the stored choice once; test a new default with an old choice stored.
+
+- **24 Dec 2026, a cap on the whole list must not empty a group.** With drivers capped before grouping by week, Week 2 looked as if nobody drove. Group first, then cap each group.
+
+- **24 Dec 2026, a look applies to every item of its kind.** New Schedule looks were given to the current schedule only and the ones below kept the old row; the user called it odd. When adding a look, check where the same kind of item appears again on the screen.
+
+- **24 Dec 2026, say what a compact look leaves out.** A one-line or numbers-first look drops fields such as the active days. Write in the report which ones, so the user can judge the look.
+
+- **24 Dec 2026, compare a new look with the real page first.** The user asked "sudah cek di real nya kan?". Before a round of options, open `style=uat` of the same screen and list which fields the real one has; say which fields in the options are not on it.
+
+- **24 Dec 2026, the header stays the same in every module.** The user liked the price with its progress line but not in the header, because other modules have no price. Module content that needs room goes in the row below the header; the header keeps number or name, status, subtitle and buttons.
+
+- **24 Dec 2026, an option that is off looks like an option that is missing.** "Table" was greyed out in the default layout and the user asked for it. Only turn an option off when it really cannot work; adjust suggestions with `fit`, not choices with `tidy`.
+
+- **24 Dec 2026, a layout option moves things, it does not restyle them.** Picking a Bento also changed how the amounts looked, and the user wanted them back. Keep the look of a block the user approved when the layout around it changes.
+
+- **24 Dec 2026, an option must do something in every state it is offered.** "Notes layout" stayed in the panel after new ways to show notes were added, but none of them read it. When adding a look, check which existing options still apply to it: make them work or leave the row out (`idle` in `defineMix`).
+
+- **One setting, one place (24 Dec 2026).** An option name must not promise something another option can overrule ("White strip" turned blue through Row fill). Shape, color and fill are separate rows, and each color a user can expect, white included, is in the color row.
+
+- 24 Dec 2026: Several agents on one screen: first build the shared frame (option list, props, one stub component per part, wired in the page, original look proven the same), then give each agent only its own files. No conflicts, and tsc stays clean during the work.
+
+- 24 Dec 2026: Keeping the suggested values of two defaults apart is not enough: what the user changes must be stored per design too, or it shows in the other one. A new store for a drawer choice uses `designStore`.
+
+- 28 Dec 2026: Before committing sample data rebuilt from production or UAT, compare its names, emails and phone numbers with what is already on GitHub and make the new ones up. Screenshots of real screens hold the same data.

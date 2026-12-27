@@ -69,7 +69,7 @@ export default function SendSMSModal({ open, onClose, selectedTrip, defaultPhone
       footer={null}
       width={560}
       centered
-      destroyOnClose
+      destroyOnHidden
     >
       <div style={{ background: '#fafafa', border: '1px solid #f0f0f0', borderRadius: 8, padding: 20, marginBottom: 20 }}>
         <Text style={{ fontSize: 14, fontWeight: 700, display: 'block', marginBottom: 16 }}>SMS Information</Text>

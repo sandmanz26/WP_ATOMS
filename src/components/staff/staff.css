@@ -1,0 +1,18 @@
+/* Staff module: only what the UAT kit (../uat) and the theme do not give. Scoped by the stf- prefix. */
+.stf-staff { display: flex; align-items: center; gap: 16px; }
+.stf-staff > div { min-width: 0; }
+.stf-staff > div > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stf-avatar.ant-avatar { background: #bfbfbf; color: #fff; font-size: 14px; flex: none; border: 1px solid #fff; box-shadow: 0 0 0 1px #d9d9d9; }
+.stf-staff .u-sub { display: block; font-size: 11px; }
+.stf-empty-card { background: #fff; min-height: 640px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 500; }
+
+/* Create new staff modal: fields 64 high, 16 apart */
+.stf-modal .ant-form-item { margin-bottom: 16px; }
+.stf-modal .ant-form-item-label > label { height: 24px; }
+.stf-name-row { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; }
+.stf-phone { display: flex; }
+.stf-phone .ant-select-single .ant-select-selector { border-start-end-radius: 0; border-end-end-radius: 0; }
+.stf-phone .ant-input-affix-wrapper { border-start-start-radius: 0; border-end-start-radius: 0; margin-left: -1px; }
+.stf-phone .ant-input-prefix { font-size: 15px; margin-inline-end: 6px; }
+.stf-flag-sg { display: inline-block; width: 30px; height: 12px; margin-right: 8px; vertical-align: -1px; border: 1px solid #e0e0e0; border-top-color: #ef3340; background: linear-gradient(#ef3340 50%, #fff 50%); }
+.stf-roles-dropdown .ant-select-item-option-active:not(.ant-select-item-option-disabled) { background: #e6f4ff; }

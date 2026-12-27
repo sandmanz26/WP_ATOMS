@@ -4,20 +4,17 @@
 //
 // The actions-dropdown + confirm-modal shape follows the HR Leave drawer
 // (`leave/LeaveApplicationDrawers.tsx`), which is what MOVE-3801's action
-// table links to (MOVE-3779 / MOVE-3893). The details layout is the
-// Basic/Additional Information two-column pattern from the Figma "Drawers
-// Template" (FIGMA_DESIGN_SYSTEM.md §4.1-4.3), not the older one-column
-// ReadRow list — MOVE-3801 asks for a "2 column layout for remarks", which
-// only makes sense on that two-column grid.
+// table links to (MOVE-3779 / MOVE-3893). The details layout is the kit's
+// two-column DetailGrid (UAT_SPEC.md "Drawer").
 
 import { useEffect, useState } from 'react'
 import {
-  Button, DatePicker, Divider, Drawer, Dropdown, Form, Input, InputNumber, Modal, Select, Space, Tag, TimePicker,
-  Tooltip, Typography, Upload, message,
+  Button, DatePicker, Drawer, Form, Input, InputNumber, Modal, Select, Space, Tag, TimePicker,
+  Tooltip, Typography, Upload, message as antdMessage,
 } from 'antd'
 import type { UploadFile } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
-import { DownOutlined, PaperClipOutlined, UploadOutlined } from '@ant-design/icons'
+import { PaperClipOutlined, UploadOutlined } from '@ant-design/icons'
 import {
   CURRENT_USER,
   HR_CLAIMS,
@@ -40,6 +37,7 @@ import {
   type HrClaimType,
   type LeaveEmployee,
 } from './hrClaimsData'
+import { DetailDrawer, DetailGrid, DetailSection, TwoLine } from '../uat'
 import { CLAIM_BUS_FLEET } from '../claims/claimsData'
 import { claimApproverOf, disabledReceiptTime, isSelectableReceiptDate } from '../claims/claimsLogic'
 
@@ -63,40 +61,6 @@ export function HrClaimStatusTag({ status }: { status: HrClaimStatus }) {
 const fmtDateTime = (iso?: string) => (iso ? dayjs(iso).format('D MMM YYYY, h:mm A') : '-')
 const fmtDate = (iso?: string) => (iso ? dayjs(iso).format('D MMM YYYY') : '-')
 const fmtTime = (hhmm?: string) => (hhmm ? dayjs(hhmm, 'HH:mm').format('h:mm A') : '-')
-
-// ---------------------------------------------------------------------------
-// Detail layout — Basic/Additional Information pattern
-// ---------------------------------------------------------------------------
-
-const SECTION_TITLE: React.CSSProperties = { fontSize: 15, fontWeight: 600, color: '#1a1a1a', marginBottom: 16, display: 'block' }
-const LBL: React.CSSProperties = { fontSize: 12, color: '#8c8c8c', display: 'block', marginBottom: 3 }
-const VAL: React.CSSProperties = { fontSize: 13, display: 'block', fontWeight: 600, color: '#1a1a1a' }
-const SUB: React.CSSProperties = { fontSize: 12, display: 'block', color: '#8c8c8c', marginTop: 2 }
-
-type DetailCell = { label: string; value: React.ReactNode; sub?: React.ReactNode; full?: boolean }
-
-/** 1 or 2 cells per row; `full` spans both columns (Remarks, the Reason rows). */
-function DetailRow({ cells, last }: { cells: DetailCell[]; last?: boolean }) {
-  return (
-    <>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0 40px', padding: '0 0 16px' }}>
-        {cells.map((c) => (
-          <div key={c.label} style={c.full ? { gridColumn: '1 / -1' } : undefined}>
-            <Text style={LBL}>{c.label}</Text>
-            <Text style={VAL}>{c.value}</Text>
-            {c.sub !== undefined && <Text style={SUB}>{c.sub}</Text>}
-          </div>
-        ))}
-      </div>
-      {!last && <Divider style={{ margin: '0 0 16px' }} />}
-    </>
-  )
-}
-
-function rows(list: (DetailCell[] | false)[]) {
-  const kept = list.filter((r): r is DetailCell[] => !!r)
-  return kept.map((cells, i) => <DetailRow key={cells[0].label} cells={cells} last={i === kept.length - 1} />)
-}
 
 // ---------------------------------------------------------------------------
 // MOVE-3799 — Submit Claim
@@ -137,6 +101,7 @@ export function SubmitHrClaimDrawer({
   onSubmitted: (msg: string) => void
 }) {
   const [form] = Form.useForm<SubmitValues>()
+  const [message, messageHolder] = antdMessage.useMessage()
   const [files, setFiles] = useState<UploadFile[]>([])
   const [filesTouched, setFilesTouched] = useState(false)
 
@@ -146,7 +111,8 @@ export function SubmitHrClaimDrawer({
   const showTrip = requiresTrip(type)
 
   useEffect(() => {
-    if (!open) {
+    if (!open) return
+    return () => {
       // Biz req 3 — cancelling (or closing) saves nothing.
       form.resetFields()
       setFiles([])
@@ -211,7 +177,7 @@ export function SubmitHrClaimDrawer({
       title="Submit Claim"
       open={open}
       onClose={onClose}
-      width={520}
+      width={600}
       extra={
         <Space>
           <Button onClick={onClose}>Cancel</Button>
@@ -219,6 +185,7 @@ export function SubmitHrClaimDrawer({
         </Space>
       }
     >
+      {messageHolder}
       <Form form={form} layout="vertical" requiredMark initialValues={{ amount: 0 }}>
         {!selfEmployee && (
           <Form.Item name="employeeId" label="Employee" rules={[{ required: true, message: 'Select an employee.' }]}>
@@ -435,6 +402,7 @@ export function HrClaimDetailsDrawer({
   const [action, setAction] = useState<ClaimAction | null>(null)
   const [reason, setReason] = useState('')
   const [payForm] = Form.useForm<{ paymentDate: Dayjs; paymentRefNo: string }>()
+  const [message, messageHolder] = antdMessage.useMessage()
 
   if (!claim) return null
   const c = claim
@@ -446,7 +414,7 @@ export function HrClaimDetailsDrawer({
   const closeModal = () => {
     setAction(null)
     setReason('')
-    payForm.resetFields()
+    if (action === 'paid') payForm.resetFields()
   }
 
   const confirm = (a: 'approve' | 'reject' | 'cancel') => {
@@ -531,110 +499,77 @@ export function HrClaimDetailsDrawer({
 
   return (
     <>
-      <Drawer
+      {messageHolder}
+      {/* Biz req 2 — no primary CTA. Claims module / approver: actions under
+          the dropdown. Own claim (Personal Dashboard): a Cancel secondary CTA. */}
+      <DetailDrawer
         open
         onClose={onClose}
-        width={560}
-        title={
-          <Space>
-            <span>{c.claimNo}</span>
-            <HrClaimStatusTag status={c.status} />
-          </Space>
-        }
-        // Biz req 2 — no primary CTA. Claims module / approver: actions under
-        // the dropdown. Own claim (Personal Dashboard): a Cancel secondary CTA.
-        extra={
-          variant === 'own' ? (
-            isPendingApproval ? (
-              <Button onClick={() => { setAction('cancel'); setReason('') }}>Cancel</Button>
-            ) : (
-              <Tooltip title={cancelWhy} placement="bottomRight"><Button disabled>Cancel</Button></Tooltip>
-            )
+        title={c.claimNo}
+        status={<HrClaimStatusTag status={c.status} />}
+        actions={variant === 'own' ? undefined : { items: menuItems, onClick: ({ key }) => { setAction(key as ClaimAction); setReason('') } }}
+        extra={variant === 'own' && (
+          isPendingApproval ? (
+            <Button onClick={() => { setAction('cancel'); setReason('') }}>Cancel</Button>
           ) : (
-          <Dropdown
-            trigger={['click']}
-            menu={{ items: menuItems, onClick: ({ key }) => { setAction(key as ClaimAction); setReason('') } }}
-          >
-            <Button>
-              Actions <DownOutlined />
-            </Button>
-          </Dropdown>
+            <Tooltip title={cancelWhy} placement="bottomRight"><Button disabled>Cancel</Button></Tooltip>
           )
-        }
+        )}
       >
-        <Text style={SECTION_TITLE}>Basic Information</Text>
-        {rows([
-          // MOVE-3964 1.1 — the employee field is not shown on one's own claim.
-          variant === 'own'
-            ? [{ label: 'Claim Type', value: hrClaimTypeLabel(c) }]
-            : [
-                { label: 'Employee', value: employeeName(c.employeeId), sub: employeeDepartment(c.employeeId) },
-                { label: 'Claim Type', value: hrClaimTypeLabel(c) },
-              ],
-          [
+        <DetailSection title="Basic Information">
+          <DetailGrid items={[
+            // MOVE-3964 1.1 — the employee field is not shown on one's own claim.
+            ...(variant === 'own' ? [] : [{ label: 'Employee', value: <TwoLine main={employeeName(c.employeeId)} sub={employeeDepartment(c.employeeId)} /> }]),
+            { label: 'Claim Type', value: hrClaimTypeLabel(c), span: variant === 'own' ? 2 as const : 1 as const },
             { label: 'Submission Date', value: fmtDate(c.createdOn) },
-            { label: 'Receipt Date & Time', value: fmtDate(c.receiptDate), sub: fmtTime(c.receiptTime) },
-          ],
-          [
+            { label: 'Receipt Date & Time', value: <TwoLine main={fmtDate(c.receiptDate)} sub={fmtTime(c.receiptTime)} /> },
             { label: 'Amount', value: formatClaimAmount(c.amount) },
             { label: 'Attachments', value: <AttachmentLinks items={c.attachments} /> },
-          ],
-          [
             { label: 'Vehicle Licence Plate', value: c.vehiclePlate ?? '-' },
             { label: 'Trip', value: c.trip ?? '-' },
-          ],
-          [
-            {
-              // MOVE-3801 "2 column layout for remarks field" = Remarks spans both
-              // columns of the drawer's 2-column grid. One line, parts joined by " | "
-              // (the user's Figma fix) — FIGMA_DESIGN_SYSTEM.md §4.8.
-              label: 'Remarks',
-              full: true,
-              value: lines.length ? lines.join(' | ') : '-',
-            },
-          ],
-        ])}
+            // MOVE-3801 "2 column layout for remarks field" = Remarks spans both
+            // columns of the drawer's 2-column grid. One line, parts joined by " | "
+            // (the user's Figma fix) — FIGMA_DESIGN_SYSTEM.md §4.8.
+            { label: 'Remarks', value: lines.length ? lines.join(' | ') : '-', span: 2 },
+          ]} />
+        </DetailSection>
 
         {/* Biz req 1 — Payment Information shows only once the claim is paid. */}
         {c.status === 'Paid' && (
-          <>
-            <Text style={{ ...SECTION_TITLE, marginTop: 24 }}>Payment Information</Text>
-            {rows([
-              [
-                { label: 'Payment Date', value: fmtDate(c.paymentDate) },
-                { label: 'Payment Reference No.', value: c.paymentRefNo ?? '-' },
-              ],
-            ])}
-          </>
+          <DetailSection title="Payment Information">
+            <DetailGrid items={[
+              { label: 'Payment Date', value: fmtDate(c.paymentDate) },
+              { label: 'Payment Reference No.', value: c.paymentRefNo ?? '-' },
+            ]} />
+          </DetailSection>
         )}
 
-        <Text style={{ ...SECTION_TITLE, marginTop: 24 }}>Additional Information</Text>
-        {rows([
-          [
+        <DetailSection title="Additional Information">
+          <DetailGrid items={[
             { label: 'Created On', value: fmtDateTime(c.createdOn) },
             { label: 'Created By', value: c.createdBy },
-          ],
-          wasApproved && [
-            { label: 'Approved On', value: fmtDateTime(c.approvedOn) },
-            { label: 'Approved By', value: c.approvedBy ?? '-' },
-          ],
-          // MOVE-3801 (7 Oct 2026 edit) — paid claims also show who marked them paid, and when.
-          c.status === 'Paid' && [
-            { label: 'Mark as Paid On', value: fmtDateTime(c.markedPaidOn) },
-            { label: 'Mark as Paid By', value: c.markedPaidBy ?? '-' },
-          ],
-          c.status === 'Rejected' && [
-            { label: 'Rejected On', value: fmtDateTime(c.rejectedOn) },
-            { label: 'Rejected By', value: c.rejectedBy ?? '-' },
-          ],
-          c.status === 'Rejected' && [{ label: 'Reason for Rejection', value: c.rejectionReason || '-', full: true }],
-          c.status === 'Cancelled' && [
-            { label: 'Cancelled On', value: fmtDateTime(c.cancelledOn) },
-            { label: 'Cancelled By', value: c.cancelledBy ?? '-' },
-          ],
-          c.status === 'Cancelled' && [{ label: 'Reason for Cancellation', value: c.cancellationReason || '-', full: true }],
-        ])}
-      </Drawer>
+            ...(wasApproved ? [
+              { label: 'Approved On', value: fmtDateTime(c.approvedOn) },
+              { label: 'Approved By', value: c.approvedBy ?? '-' },
+            ] : []),
+            // MOVE-3801 (7 Oct 2026 edit) — paid claims also show who marked them paid, and when.
+            ...(c.status === 'Paid' ? [
+              { label: 'Mark as Paid On', value: fmtDateTime(c.markedPaidOn) },
+              { label: 'Mark as Paid By', value: c.markedPaidBy ?? '-' },
+            ] : []),
+            ...(c.status === 'Rejected' ? [
+              { label: 'Rejected On', value: fmtDateTime(c.rejectedOn) },
+              { label: 'Rejected By', value: c.rejectedBy ?? '-' },
+              { label: 'Reason for Rejection', value: c.rejectionReason || '-', span: 2 as const },
+            ] : []),
+            ...(c.status === 'Cancelled' ? [
+              { label: 'Cancelled On', value: fmtDateTime(c.cancelledOn) },
+              { label: 'Cancelled By', value: c.cancelledBy ?? '-' },
+              { label: 'Reason for Cancellation', value: c.cancellationReason || '-', span: 2 as const },
+            ] : []),
+          ]} />
+        </DetailSection>
+      </DetailDrawer>
 
       {/* MOVE-3920 approve/reject, MOVE-3731 cancel. Cancel / X / outside
           click all just close the modal and leave the status untouched. */}
@@ -651,7 +586,7 @@ export function HrClaimDetailsDrawer({
         }}
         onOk={() => confirmAction && confirm(confirmAction)}
       >
-        <Text style={{ fontSize: 13 }}>{confirmAction ? CONFIRM_COPY[confirmAction].body : ''}</Text>
+        <Text>{confirmAction ? CONFIRM_COPY[confirmAction].body : ''}</Text>
         {needsReason && (
           <div style={{ marginTop: 14 }}>
             <Text style={{ fontSize: 12, color: '#8c8c8c', display: 'block', marginBottom: 6 }}>

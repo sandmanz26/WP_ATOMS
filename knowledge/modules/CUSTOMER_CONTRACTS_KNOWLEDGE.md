@@ -1,6 +1,6 @@
 # Customer Contracts (WLA Sales) — knowledge base
 
-Epic **MOVE-2397** "WLA: Sales - Customer Contracts". Written for agents **without Jira access**. Source: full Jira read on 27 Dec 2026 (snapshot `MOVE2397_WLA_SALES_CUSTOMER_CONTRACTS_TICKETS.md`, 56 child tickets) plus the two Quotation tickets it depends on (MOVE-2399 create quotation overview, MOVE-2404 confirm quotation; epic MOVE-2396 "WLA: Sales - Quotations", not snapshotted). Sample data: `OPS_SALES_SAMPLE_DATA.md`. Related: `TRIPS_KNOWLEDGE.md`. Figma: Contract (Sales Module) `DI6Y8jTq9WLobiR3dBhQhn`.
+Epic **MOVE-2397** "WLA: Sales - Customer Contracts". Written for agents **without Jira access**. Source: full Jira read on 27 Dec 2026 (snapshot `MOVE2397_WLA_SALES_CUSTOMER_CONTRACTS_TICKETS.md`, 56 child tickets) plus the two Quotation tickets it depends on (MOVE-2399 create quotation overview, MOVE-2404 confirm quotation; epic MOVE-2396 "WLA: Sales - Quotations", not snapshotted). Sample data: `OPS_SALES_SAMPLE_DATA.md`. Related: `TRIPS_JIRA_RULES.md`. Figma: Contract (Sales Module) `DI6Y8jTq9WLobiR3dBhQhn`.
 
 Copy keys (`Toaster: …`, `Tooltip: …`, `Modal: …`, `Info panel: …`) live in the Lark copy master list (not reachable here).
 

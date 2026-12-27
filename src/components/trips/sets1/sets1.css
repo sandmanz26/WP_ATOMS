@@ -1,0 +1,151 @@
+/* Design sets O1–O5 (22 Dec 2026). Values 14px, meta 12px, labels 12/13px, 4/8 grid. No tinted callouts. */
+
+/* ── Drawer / page shell ── */
+.o { --ink: rgba(0,0,0,.88); --meta: #595959; --soft: #8c8c8c; --line: #f0f0f0; color: var(--ink); font-size: 14px; line-height: 22px; }
+.o-drawer { display: flex; flex-direction: column; min-height: 100%; }
+.o-head { padding: 16px 32px 16px; border-bottom: 1px solid var(--line); background: #fff; }
+.o-drawer .o-head { position: sticky; top: 0; z-index: 3; }
+.o-title { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-top: 8px; }
+.o-name { min-width: 0; }
+.o-eyebrow { display: block; font-size: 12px; line-height: 20px; color: var(--meta); letter-spacing: .01em; }
+.o-h1 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.o-h1 h1 { margin: 0; font-size: 22px; line-height: 30px; font-weight: 600; }
+.o-head-sub { margin-top: 12px; }
+.o-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.o-chips .ant-tag { font-size: 13px; line-height: 24px; padding: 0 8px; margin: 0; }
+.o-body { padding: 8px 32px 32px; display: flex; flex-direction: column; }
+.o-page { max-width: 1040px; margin: 0 auto; background: #fff; border-radius: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 0 0 1px #f0f0f0; }
+.o-page .o-head { padding: 24px 32px; border-radius: 12px 12px 0 0; }
+.o-page .o-h1 h1 { font-size: 24px; line-height: 32px; }
+
+.o-sec { padding: 20px 0; border-bottom: 1px solid var(--line); }
+.o-sec:last-child { border-bottom: 0; }
+.o-sec-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+.o-sec-h h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
+.o-label { display: block; font-size: 12px; line-height: 20px; color: var(--meta); margin-bottom: 4px; }
+.o-meta, .o-meta-inline { font-size: 12px; line-height: 20px; color: var(--meta); }
+.o-meta { display: block; }
+.o-num { font-variant-numeric: tabular-nums; }
+.o-ell { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.o-warn { color: #ad4e00; }
+.o-err-i { color: #cf1322; } .o-warn-i { color: #d46b08; }
+.o-updated { margin: 16px 0 0; font-size: 12px; color: var(--meta); }
+
+/* Facts (Descriptions) */
+.o-facts .ant-descriptions-item { padding-bottom: 12px !important; }
+.o-facts .ant-descriptions-item-label { font-size: 12px !important; line-height: 20px !important; color: var(--meta) !important; padding-bottom: 2px !important; }
+.o-facts .ant-descriptions-item-content { font-size: 14px !important; line-height: 22px !important; color: var(--ink) !important; }
+.o-facts .ant-descriptions-item-container { padding-right: 16px; }
+.o-route-v { display: flex; flex-direction: column; min-width: 0; max-width: 100%; }
+
+/* Notes */
+.o-notes { margin: 4px 0 0; display: grid; gap: 12px; }
+.o-notes dt { font-size: 12px; color: var(--meta); line-height: 20px; }
+.o-notes dd { margin: 0; max-width: 64ch; }
+.o-clamp { margin: 0 !important; font-size: 14px; line-height: 22px; }
+.o-drawer .o-notes { padding: 0 0 20px; border-bottom: 1px solid var(--line); }
+
+/* Crew */
+.o-crew { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px 24px; }
+.o-crew.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.o-crew li { display: flex; gap: 12px; align-items: center; min-width: 0; }
+.o-crew-t { display: flex; flex-direction: column; min-width: 0; }
+.o-crew-t b { font-weight: 500; }
+
+/* Issues */
+.o-issues { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.o-issues li { display: grid; grid-template-columns: 16px 1fr auto; gap: 8px; align-items: baseline; }
+.o-issues b { font-weight: 500; }
+.o-issues a { font-size: 14px; white-space: nowrap; }
+.o-ok .ant-badge-status-text { font-size: 14px; }
+.o-next { display: flex; flex-direction: column; }
+
+/* Journey */
+.o-journey { list-style: none; margin: 0; padding: 0; position: relative; }
+.o-journey li { display: grid; grid-template-columns: 72px 16px minmax(0, 1fr); gap: 0 12px; position: relative; padding-bottom: 16px; }
+.o-journey li:last-child { padding-bottom: 0; }
+.o-j-time { font-size: 14px; color: var(--ink); font-weight: 500; text-align: right; }
+.o-j-dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #1677ff; background: #fff; margin: 6px auto 0; position: relative; z-index: 1; }
+.o-journey li.b .o-j-dot { background: #1677ff; }
+.o-journey li.m .o-j-dot { width: 8px; height: 8px; border-color: #bfbfbf; margin-top: 7px; }
+.o-journey li:not(:last-child)::after { content: ''; position: absolute; left: 91px; top: 18px; bottom: -4px; width: 2px; background: #e6f0ff; }
+.o-j-t { min-width: 0; display: flex; flex-direction: column; }
+.o-j-t b { font-weight: 500; }
+.o-j-via { grid-column: 3; font-size: 12px; color: var(--soft); margin-top: 6px; }
+
+/* Schedule section reuse */
+.o-schedule .dz-sec { padding: 20px 0; border-bottom: 1px solid var(--line); margin: 0; background: none; box-shadow: none; }
+.o-schedule .dz-sec-head h2 { font-size: 16px; font-weight: 600; }
+.o-stops .dz-stops { width: 100%; }
+
+/* O2 tiles */
+.o-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.o-tiles > div { padding: 0 16px; border-left: 1px solid var(--line); min-width: 0; }
+.o-tiles > div:first-child { padding-left: 0; border-left: 0; }
+.o-tiles .o-issues { margin: 0; }
+.o-tiles .o-issues li { grid-template-columns: 16px 1fr; }
+.o-tiles .o-issues li a { grid-column: 2; }
+.o-tiles .o-issues .o-meta-inline { display: none; }
+
+/* O3 editorial */
+.o-lead { margin: 0; font-size: 16px; line-height: 26px; max-width: 60ch; color: #262626; }
+.o-lead b { font-weight: 600; color: var(--ink); }
+.o-o3 .o-head-sub { margin-top: 16px; }
+.o-o3.o-drawer .o-head { position: static; }
+.o-o3 .o-sec-h h2 { font-size: 14px; letter-spacing: .01em; color: #434343; font-weight: 600; }
+
+/* O5 split */
+.o-split { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 0 32px; border-bottom: 1px solid var(--line); }
+.o-split > .o-sec { border-bottom: 0; }
+.o-page .o-split { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+
+/* ── Tables ── */
+.ot { background: #fff; border-radius: 12px; box-shadow: 0 0 0 1px #f0f0f0; overflow: hidden; }
+.ot .ant-table { font-size: 14px; }
+.ot .ant-table-thead > tr > th { background: #fff !important; font-size: 12px; font-weight: 500; color: #595959; padding: 12px 16px !important; border-bottom: 1px solid #f0f0f0 !important; }
+.ot .ant-table-thead > tr > th::before { display: none; }
+.ot .ant-table-tbody > tr > td { padding: 14px 16px !important; border-bottom: 1px solid #f5f5f5 !important; vertical-align: top; transition: background .12s; }
+.ot .ant-table-tbody > tr:last-child > td { border-bottom: 0 !important; }
+.ot .ant-table-tbody > tr { cursor: pointer; }
+.ot .ant-table-tbody > tr:focus-visible { outline: 2px solid #1677ff; outline-offset: -2px; }
+.ot .ant-table-tbody > tr.ot-active > td { background: #f0f6ff !important; }
+.ot .ant-table-tbody > tr.ot-active > td:first-child { box-shadow: inset 3px 0 0 #1677ff; }
+.ot-main { font-size: 14px; line-height: 22px; color: rgba(0,0,0,.88); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+.ot-main.strong { font-weight: 500; }
+.ot-sub { font-size: 12px; line-height: 20px; color: #595959; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+.ot-lab { color: #8c8c8c; }
+.ot-two { display: flex; flex-direction: column; min-width: 0; }
+.ot-inline { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ot-num { font-variant-numeric: tabular-nums; }
+.ot-time { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ot-time.big { font-size: 16px; line-height: 24px; }
+.ot-danger { font-size: 12px; color: #cf1322; }
+.ot-kind { display: inline-block; font-size: 12px; line-height: 18px; padding: 0 6px; margin-right: 6px; border-radius: 4px; background: #f5f5f5; color: #595959; }
+.ot-route { display: flex; flex-direction: column; gap: 6px; position: relative; }
+.ot-pt { display: flex; gap: 10px; min-width: 0; }
+.ot-pt-t { display: flex; flex-direction: column; min-width: 0; }
+.ot-pt-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; border: 2px solid #1677ff; margin-top: 7px; background: #fff; }
+.ot-pt.m-b .ot-pt-dot { background: #1677ff; }
+.ot-route .ot-pt.m-a::after { content: ''; position: absolute; left: 4px; top: 17px; height: 30px; width: 1px; background: #d6e4ff; }
+.ot-crew { display: flex; gap: 10px; min-width: 0; }
+.ot-avas { display: inline-flex; flex: none; margin-top: 1px; }
+.ot-avas > * + * { margin-left: -6px; box-shadow: 0 0 0 2px #fff; }
+.ot-nod { color: #ad4e00; font-size: 14px; }
+.ot-flags { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.ot-flag { display: inline-flex; gap: 4px; align-items: center; font-size: 12px; line-height: 20px; }
+.ot-flag.error { color: #cf1322; } .ot-flag.warning { color: #ad4e00; }
+
+/* per-set density */
+.ot-o2 .ant-table-tbody > tr > td { padding: 10px 12px !important; }
+.ot-o2 .ant-table-thead > tr > th { padding: 10px 12px !important; background: #fafafa !important; }
+/* Reading pass: the reused schedule section at 14px for values, AA meta colour */
+.o-schedule .sx-person, .o-schedule .sx-issue, .o-schedule .sx-issue .dz-link, .o-schedule .sx-pat, .o-schedule .sx-prow-who, .o-schedule .sx-boline, .o-schedule .sx-bo, .o-schedule .sx-more { font-size: 14px; line-height: 22px; }
+.o-schedule .sx-meta, .o-schedule .sx-label, .o-schedule .sx-row.head > span, .o-schedule .sx-wk { color: #595959; }
+.o-schedule .sx-issue { background: none; padding: 4px 0; }
+/* Iteration 1 (screenshots): tighter label → value, one divider under notes, no duplicate driver legend on pages that have a Drivers section */
+.o-facts .ant-descriptions-row > th { padding-bottom: 2px !important; }
+.o-facts .ant-descriptions-row > td { padding-bottom: 16px !important; }
+.o-sec .o-notes, .o-split + .o-sec + .o-notes { border-bottom: 0; }
+.o-sec .o-notes { padding: 0; margin-top: 0; }
+.o-page.o-o1 .sx-legend, .o-page.o-o3 .sx-legend, .o-page.o-o5 .sx-legend { display: none; }
+.ot-two > .sc-pill, .ot-inline > .sc-pill { align-self: flex-start; width: auto; }

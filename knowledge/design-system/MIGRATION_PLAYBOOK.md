@@ -14,7 +14,7 @@ The goal of a migration is **zero old-library components** on the migrated page.
    - list every visible top-level instance (do not descend into instances);
    - check each set key against `migration-catalog.json` / `tools/find-component.py`.
 
-   Anything that is not COMPASS, ATOM BC (`Library=COMPASS`) or a local pattern built from them is a leftover.
+   Anything that is not COMPASS, ATOM BC (`Library=COMPASS`) or a local pattern built from them is a leftover. **An ATOM BC instance with `Library=Old` counts as a leftover** (user, 18 Dec 2026): read `instance.componentProperties.Library.value` for every ATOM BC instance.
 3. **"No equivalent" needs proof.** Search the catalog (`find-component.py "<name>"`) in COMPASS **and** ATOM BC before keeping an old part. The Sub-con Driver side navbar was wrongly kept: COMPASS `Side Navbar` exists.
 4. **Every report includes the audit table** (component → library → count) and the count of leftovers. If leftovers are above 0, the report says so first, in the first line.
 
@@ -35,10 +35,12 @@ Always: restore point before bulk edits, a note on the canvas for what changed a
 
 ## 2. Day-one checklist (about 10 minutes)
 1. `figma_list_open_files`. The user opens the Desktop Bridge plugin in the target file. The server is shared by all sessions: **always pass `fileKey`**.
+2. **Check before any other work (user, 18 Dec 2026):** in the target file, import one small COMPASS key (e.g. `Icon / CloseOutlined` `bf9c6d12…`) and one ATOM BC set with a 30–45 s race. A timeout means the library is not enabled in that file: ask the user to enable COMPASS and ATOM BC (Assets → Libraries) **first**, before inventory or page work. `teamLibrary.getAvailableLibraryVariableCollectionsAsync` is not proof: COMPASS was enabled and still not listed. Origin: Route Template, where the pilot stalled after the page was built.
 2. Is ATOM Business Component **published**, and are it and COMPASS **enabled** in the target file? (`getPublishStatusAsync` in the library; official MCP `get_libraries` for the file.) Enabling a library does not publish its changes.
 3. Look up keys: `python3 -I tools/find-component.py "<name>" --variants`, old parts with `--old`.
 4. Bring components in through the **official Figma MCP** `use_figma` (section 3). Do not import through the desktop plugin: it hangs.
-5. Inventory the legacy composites and their used variants (`scdInvCode.js`): that list is the pattern list.
+5. **ATOM BC → `Library=COMPASS` (18 Dec 2026):** every ATOM BC set defaults to `Library=Old`. After each create or swap, `instance.setProperties({Library:'COMPASS'})` and check it. Inventory: `ATOM_BC_SAFE_MIGRATION.md`, "Library=COMPASS inventory".
+6. Inventory the legacy composites and their used variants (`scdInvCode.js`): that list is the pattern list.
 
 ## 3. Importing components (the fast way)
 `create_session` first; load the `figma-use` and `figma-generate-design` skills; then in `use_figma`:

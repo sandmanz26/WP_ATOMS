@@ -32,10 +32,10 @@ import {
   LeftOutlined,
   RightOutlined,
   CalendarOutlined,
-  SettingOutlined,
   EditOutlined,
   CloseOutlined,
 } from '@ant-design/icons'
+import { StatCards } from '../uat'
 import {
   LEAVES,
   OPERATIONS_EMPLOYEES,
@@ -192,7 +192,7 @@ export default function Roster4Page() {
   return (
     <>
     <ConfigProvider theme={themeToken ? { token: themeToken } : undefined}>
-    <div style={{ padding: 24 }}>
+    <div style={{ padding: '0 16px 16px' }}>
       {/* Feedback 2 — the "Operations department — month grid…" subtitle is
           gone; the sidebar and breadcrumb already say where you are. The title
           itself now lives in AppLayout's page header (pageTitle prop) as
@@ -202,33 +202,36 @@ export default function Roster4Page() {
 
       {/* Highlights sit under the title as stat cards, on their own row above
           the calendar. They are still clickable filters. */}
-      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
-        {/* Feedback 5 — copy corrected against the spec table: "unassigned
-            standby" counts days with nobody on standby, "unassigned shift"
-            counts days with no AM or PM assigned. The earlier wording had these
-            inverted, which is the open item this closes. */}
-        <HighlightCard
-          count={highlights.noStandbyDays}
-          label="unassigned standby"
-          windowDays={highlights.windowDays}
-          active={highlightFilter === 'noStandby'}
-          onClick={() => setHighlightFilter((f) => (f === 'noStandby' ? 'none' : 'noStandby'))}
-        />
-        <HighlightCard
-          count={highlights.noShiftDays}
-          label="unassigned shift"
-          windowDays={highlights.windowDays}
-          active={highlightFilter === 'noShift'}
-          onClick={() => setHighlightFilter((f) => (f === 'noShift' ? 'none' : 'noShift'))}
-        />
-      </div>
+      {/* Feedback 5 — copy corrected against the spec table: "unassigned
+          standby" counts days with nobody on standby, "unassigned shift"
+          counts days with no AM or PM assigned. The earlier wording had these
+          inverted, which is the open item this closes. */}
+      <StatCards
+        items={([
+          ['noStandby', 'unassigned standby', highlights.noStandbyDays],
+          ['noShift', 'unassigned shift', highlights.noShiftDays],
+        ] as const).map(([key, label, count]) => {
+          const active = highlightFilter === key
+          return {
+            value: count,
+            active,
+            // Nothing to filter at zero, but an active filter can still be cleared.
+            onClick: count || active ? () => setHighlightFilter(active ? 'none' : key) : undefined,
+            label: (
+              <Tooltip title={active ? 'Click to clear the filter' : count ? 'Click to filter the calendar to these days' : 'Nothing to filter'}>
+                <span style={{ font: 'inherit' }}>{label} (in next {highlights.windowDays} days)</span>
+              </Tooltip>
+            ),
+          }
+        })}
+      />
 
-      <div style={{ border: '1px solid #f0f0f0', borderRadius: 10, background: '#fff', padding: 16 }}>
+      <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, background: '#fff', padding: 16 }}>
         {/* Toolbar */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
           <Button icon={<LeftOutlined />} onClick={() => setMonth((m) => m.subtract(1, 'month'))} />
           <Button icon={<RightOutlined />} disabled={!canGoNext} onClick={() => canGoNext && setMonth((m) => m.add(1, 'month'))} />
-          <Text strong style={{ fontSize: 15, minWidth: 140 }}>{month.format('MMMM YYYY')}</Text>
+          <Text strong style={{ fontSize: 16, minWidth: 140 }}>{month.format('MMMM YYYY')}</Text>
           <Button icon={<CalendarOutlined />} onClick={() => setMonth(today.startOf('month'))}>
             Today
           </Button>
@@ -237,7 +240,7 @@ export default function Roster4Page() {
 
           {/* MOVE-3608 §3 — Manage Shift Patterns is the only calendar CTA now.
               Editing is reached by opening a day and pressing Edit there. */}
-          <Button icon={<SettingOutlined />} onClick={() => setManageOpen(true)}>Manage Shift Patterns</Button>
+          <Button style={{ width: 161.5 }} onClick={() => setManageOpen(true)}>Manage Shift Patterns</Button>
         </div>
 
         {/* Feedback 2 removed the legend row. The two earlier behaviours stay
@@ -268,7 +271,7 @@ export default function Roster4Page() {
             borderBottom: '1px solid #f0f0f0',
             background: '#fff',
             ...(variants.freezeDayNames
-              ? { position: 'sticky' as const, top: 0, zIndex: 20 }
+              ? { position: 'sticky' as const, top: 'var(--shell-top, 105px)', zIndex: 9 }
               : {}),
           }}
         >
@@ -317,12 +320,15 @@ export default function Roster4Page() {
         />
       )}
 
-      <ManageRosterDrawer
-        open={manageOpen}
-        cardStyle={variants.patternCardStyle}
-        onClose={() => setManageOpen(false)}
-        onRulesChanged={() => setRevision((r) => r + 1)}
-      />
+      {/* UAT opens this drawer at 740; the shared drawer is 640 for the older variants. */}
+      <ConfigProvider drawer={{ styles: { wrapper: { width: 740 } } }}>
+        <ManageRosterDrawer
+          open={manageOpen}
+          cardStyle={variants.patternCardStyle}
+          onClose={() => setManageOpen(false)}
+          onRulesChanged={() => setRevision((r) => r + 1)}
+        />
+      </ConfigProvider>
 
     </div>
     </ConfigProvider>
@@ -337,55 +343,6 @@ export default function Roster4Page() {
 
 /** Stable empty set so DayCell's props don't change identity every render. */
 const EMPTY_HIDDEN: Set<DayGroupKey> = new Set()
-
-/**
- * One highlight as a stat card: the count reads large, with what it counts
- * underneath. Replaces the old inline pill (17 Aug design).
- *
- * The count appears once, as the number — the design mock repeated it inside
- * the label too, which would have shown two different figures on one card.
- *
- * Still a filter: clicking narrows the calendar to the affected days, and the
- * active card carries a blue border so the filtered state is visible.
- */
-function HighlightCard({
-  count,
-  label,
-  windowDays,
-  active,
-  onClick,
-}: {
-  count: number
-  label: string
-  windowDays: number
-  active: boolean
-  onClick: () => void
-}) {
-  const clear = count === 0
-  return (
-    <Tooltip title={clear ? 'Nothing to filter' : active ? 'Click to clear the filter' : 'Click to filter the calendar to these days'}>
-      <div
-        onClick={() => !clear && onClick()}
-        style={{
-          minWidth: 230,
-          padding: '14px 18px',
-          borderRadius: 10,
-          background: '#fff',
-          border: `1px solid ${active ? '#1677ff' : '#f0f0f0'}`,
-          boxShadow: active ? '0 0 0 2px #1677ff26' : undefined,
-          cursor: clear ? 'default' : 'pointer',
-          transition: 'border-color 0.12s ease, box-shadow 0.12s ease',
-        }}
-      >
-        <div style={{ fontSize: 26, fontWeight: 700, lineHeight: 1.2, color: '#1a1a1a' }}>{count}</div>
-        <div style={{ marginTop: 2, fontSize: 12, whiteSpace: 'nowrap' }}>
-          <span style={{ fontWeight: 600, color: '#595959' }}>{label}</span>{' '}
-          <Text type="secondary" style={{ fontSize: 12 }}>(in next {windowDays} days)</Text>
-        </div>
-      </div>
-    </Tooltip>
-  )
-}
 
 function DayCell({
   date,

@@ -1,0 +1,10 @@
+/* Customer form (CUS-06…CUS-17). Scoped by the cus- prefix; cards and fields come from page.css. */
+.cus-split { display: grid; column-gap: 12px; }
+.cus-hint { margin-top: 8px; font-size: 12px; line-height: 16px; color: #697d95; }
+.pg-form .ant-form-item-has-error .cus-phone .ant-input-prefix { color: #ff4d4f; }
+.cus-pic-table { margin-bottom: 24px; }
+.cus-pic-head, .cus-pic-row { display: grid; grid-template-columns: 120px 1fr 233px 115px 1fr 64px; column-gap: 12px; align-items: center; padding: 0 4px; }
+.cus-pic-head { margin-bottom: 8px; font-weight: 600; }
+.cus-pic-row { height: 40px; border-radius: 6px; background: #f5f7f9; }
+.cus-pic-row + .cus-pic-row { margin-top: 4px; }
+.cus-flag-sg { display: inline-block; width: 20px; height: 13px; margin-right: 4px; vertical-align: -2px; border: 1px solid #bdbdbd; border-top-color: #ef3340; background: linear-gradient(#ef3340 50%, #fff 50%); }

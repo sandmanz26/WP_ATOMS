@@ -6,3 +6,6 @@ dist/
 .env.*
 !.env.example
 .claude/settings.local.json
+
+# Screenshots of production and UAT: contain names and phone numbers, keep local
+docs/screens/

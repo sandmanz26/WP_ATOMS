@@ -1,0 +1,8 @@
+/* Customer Contract: price summary. Everything else comes from uat.css and customer/page.css. */
+.con-sum { margin: 0; }
+.con-sum > div { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; }
+.con-sum > div + div { border-top: 1px solid #f0f0f0; }
+.con-sum dd { margin: 0; font-weight: 700; white-space: nowrap; }
+.con-sum > div:last-child { align-items: baseline; padding-bottom: 0; font-weight: 700; }
+.con-sum > div:last-child dd { font-size: 18px; }
+.con-out td { color: rgba(37, 42, 49, 0.35); text-decoration: line-through; }

@@ -136,6 +136,9 @@ There is no test suite and no lint config, and `tsconfig.json` disables
 3. Sweep for dead imports by hand after deleting code; the type-checker will not
    catch them.
 
+**Mix-and-match design work: light check only (user, 24 Dec 2026: "khusus untuk permainan mix and match ini tidak butuh sebanyak itu, terlalu boros").**
+For the theme and Customize options (`detailmix/`, `drawermix/`, `incmix/`, `conmix/`), run `npx tsc --noEmit`, open each new option once where it belongs (no browser error, not blank, nothing cut off) and look at a few screenshots, including one item and many. No combination sweeps and no old regression scripts unless the user asks; the user tests the rest and reports faults. Work that saves data or ships keeps the normal checks above.
+
 ## Roster module
 
 Three calendar variants exist side by side. As of the 11 Aug 2026 rewrite of

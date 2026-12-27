@@ -1,0 +1,118 @@
+/* Drawer + page options D1–D4 (22 Dec 2026). Type scale 20 (page h1 30 from Figma) /16/14/12,
+   8px grid, 2 columns, no row dividers, no tinted banners. Drawer body ends with its content. */
+.dz { background: #fff; color: rgba(0, 0, 0, 0.88); font-size: 14px; line-height: 22px; }
+.dz-drawer { min-height: 100%; }
+.dz-drawer .dx-head { padding: 16px 32px 16px; }
+.dz-drawer .dx-title h1 { font-size: 20px; line-height: 28px; margin-block-end: 6px; }
+.dz-body { display: grid; gap: 24px; align-content: start; padding: 20px 32px 24px; }
+.dz-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-block-end: 12px; }
+.dz-sec-head h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
+.dz-sec + .dz-sec { padding-block-start: 24px; border-block-start: 1px solid #f0f0f0; }
+.dz-muted { color: rgba(0, 0, 0, 0.45); }
+.dz-sub { display: block; font-size: 12px; line-height: 20px; }
+.dz-bad { display: block; color: #cf1322; font-size: 12px; }
+.dz-ellipsis { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ant-btn.dz-link { padding: 0; height: auto; font-weight: 600; }
+.ant-btn.dz-more { padding: 0; height: auto; margin-block-start: 8px; font-size: 12px; font-weight: 700; }
+.dz-rule { height: 1px; background: #f0f0f0; margin-block: 16px; }
+
+/* Fields: label over value, 2 columns */
+.dz-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; }
+.dz-pair { min-width: 0; overflow-wrap: anywhere; }
+.dz-pair.wide { grid-column: 1 / -1; }
+.dz-pair > span { display: block; font-size: 12px; line-height: 20px; color: rgba(0, 0, 0, 0.55); }
+.dz-pair > div { font-weight: 600; }
+.dz-pair small { display: block; font-size: 12px; line-height: 20px; font-weight: 400; color: rgba(0, 0, 0, 0.45); }
+.dz-pair small.dz-next { color: #d46b08; }
+.dz-pair.empty > div { font-weight: 400; color: rgba(0, 0, 0, 0.45); }
+.dz-empties { display: flex; flex-wrap: wrap; gap: 0 20px; margin-block-start: 10px; font-size: 12px; line-height: 20px; color: rgba(0, 0, 0, 0.45); }
+.dz-empties b { font-weight: 400; margin-inline-start: 2px; }
+.dz .dx-route { display: inline-flex; flex-direction: column; align-items: flex-start; }
+.dz .dx-stops { font-weight: 400; }
+.dz .dx-link { font-weight: 600; }
+
+/* Problem area: one line per problem */
+.dz-problems { display: grid; margin-block-end: 12px; }
+.dz-problem { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding-block: 6px; }
+.dz-problem > .anticon { margin-block-start: 4px; }
+.dz-problem b { display: block; font-weight: 600; }
+.dz-problem div > span { display: block; font-size: 12px; line-height: 20px; color: rgba(0, 0, 0, 0.65); }
+.dz-problem.bad > .anticon, .dz-flag.bad { color: #cf1322; }
+.dz-problem.warn > .anticon, .dz-flag.warn { color: #d46b08; }
+.dz-top-problems .dz-problems { margin: 0; }
+
+/* Schedule */
+.dz-period { display: grid; gap: 6px; justify-items: start; }
+.dz-period-head { display: flex; align-items: center; gap: 8px; }
+.dz-chip { display: inline-block; max-width: 100%; padding: 0 10px; border: 1px solid #d9d9d9; border-radius: 24px; font-size: 12px; line-height: 22px; color: rgba(0, 0, 0, 0.65); }
+.dz-meta { font-size: 12px; line-height: 20px; color: rgba(0, 0, 0, 0.55); }
+.dz-days { width: 100%; display: grid; margin-block-start: 4px; }
+.dz-day { display: grid; grid-template-columns: minmax(120px, 34%) minmax(0, 1fr); gap: 16px; padding-block: 6px; border-block-start: 1px solid #f5f5f5; }
+.dz-day .day { color: rgba(0, 0, 0, 0.65); }
+.dz-day .who { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
+.dz-day .who.row { flex-direction: row; gap: 12px; align-items: baseline; }
+.dz-day.bad .driver > b { color: #cf1322; }
+.dz-flag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 20px; font-weight: 600; white-space: nowrap; }
+.dz-flag .dz-link { font-size: 12px; margin-inline-start: 6px; }
+.dz-lines { display: grid; margin-block-start: 12px; }
+.dz-line { display: flex; align-items: center; gap: 8px; padding-block: 6px; border-block-start: 1px solid #f5f5f5; }
+.dz-line > b { white-space: nowrap; }
+.dz-blackouts { margin-block-start: 12px; }
+.dz-bo { display: flex; gap: 8px; align-items: center; }
+.dz-periods { display: grid; gap: 20px; }
+
+/* Page: same sections, same 2-column grid, more depth */
+.dz-page { padding: 8px 32px 96px; background: transparent; }
+.dz-page > .dz-body, .dz-page-head { max-width: 960px; }
+.dz-page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-block-end: 16px; }
+.dz-page-head .tr-title { margin-block-end: 4px; }
+.dz-page > .dz-body { padding: 24px 32px; background: #fff; border-radius: 8px; }
+.dz-page .dz-grid { gap: 16px 32px; }
+.dz-stops { width: 100%; margin-block-start: 16px; border-collapse: collapse; }
+.dz-stops th { text-align: start; font-size: 12px; font-weight: 600; color: rgba(0, 0, 0, 0.55); padding: 6px 0; border-block-end: 1px solid #f0f0f0; }
+.dz-stops td { padding: 8px 16px 8px 0; border-block-end: 1px solid #f5f5f5; vertical-align: top; }
+.dz-stops td:first-child { display: flex; gap: 12px; }
+.dz-stops th:nth-child(n+2), .dz-stops td:nth-child(n+2) { width: 96px; }
+.dz-stops .n { width: 22px; height: 22px; border-radius: 50%; background: #1677ff; color: #fff; display: grid; place-items: center; font-size: 12px; flex-shrink: 0; }
+
+/* D2: key facts block without heading above the schedule */
+.dz-d2 .dz-keys { padding-block-end: 4px; }
+
+/* D3: section cards on a grey body (drawer and page) */
+.dz-cards.dz-drawer { background: #f5f5f5; }
+.dz-cards .dx-head { background: #fff; }
+.dz-cards .dz-body { gap: 12px; padding: 12px 16px 16px; }
+.dz-cards .dz-sec { background: #fff; border: 1px solid #f0f0f0; border-radius: 8px; padding: 16px; }
+.dz-cards .dz-sec + .dz-sec { border-block-start: 1px solid #f0f0f0; padding-block-start: 16px; }
+.dz-cards .dz-top-problems { padding-block: 8px; border-color: #ffccc7; }
+.dz-page.dz-cards > .dz-body { background: transparent; padding: 0; gap: 16px; }
+.dz-page.dz-cards .dz-sec { padding: 20px 24px; }
+
+/* D4: one screen, dense */
+.dz-d4 .dz-body { gap: 16px; padding: 12px 32px 16px; }
+.dz-d4 .dz-sec + .dz-sec { padding-block-start: 16px; }
+.dz-d4 .dz-sec-head { margin-block-end: 8px; }
+.dz-d4 .dz-sec-head h2 { font-size: 14px; line-height: 22px; }
+.dz-d4 .dz-grid { gap: 6px 24px; }
+.dz-d4 .dz-rule { margin-block: 10px; }
+.dz-d4.dz-drawer .dz-pair > div { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.dz-d4.dz-drawer .dz-pair > div:has(.dx-route) { display: block; }
+.dz-d4 .dz-day, .dz-d4 .dz-line { padding-block: 3px; }
+.dz-d4 .dz-problem { padding-block: 2px; }
+.dz-d4 .dz-ref .dz-pair > div { font-weight: 400; font-size: 12px; line-height: 20px; }
+.dz-d4 .dz-ref .dz-pair small { display: inline; margin-inline-start: 6px; color: rgba(0, 0, 0, 0.45); }
+.dz-d4 .dz-top-problems + .dz-sec { padding-block-start: 12px; }
+.dz-d4.dz-page .dz-grid { gap: 12px 32px; }
+
+/* D4 drawer: compact pairs, label beside value inside each of the two columns */
+.dz-d4.dz-drawer .dx-head { padding-block: 12px; }
+.dz-d4.dz-drawer .dz-grid { gap: 4px 24px; }
+.dz-d4.dz-drawer .dz-pair { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 8px; align-items: baseline; }
+.dz-d4.dz-drawer .dz-pair.wide { grid-template-columns: 104px minmax(0, 1fr); }
+.dz-d4.dz-drawer .dz-pair > span { line-height: 22px; }
+.dz-d4.dz-drawer .dx-stops { display: none; }
+.dz-d4.dz-drawer .dz-blackouts .dz-pair > div { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.dz-d4.dz-drawer .dz-chip { line-height: 20px; }
+.dz-d4.dz-drawer .dz-period { gap: 4px; }
+.dz-d4.dz-drawer .dz-ref .dz-pair small { display: none; }
+.dz-d4.dz-drawer .dz-pair small.dz-next { display: inline; margin-inline-start: 6px; }

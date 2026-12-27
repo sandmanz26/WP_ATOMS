@@ -84,3 +84,65 @@ Run with `(new Function('root','figma','return (async()=>{'+figma.root.getPlugin
 17. **Pure-local composites are the fast case** (no imports): clone variants, `setProperties({Library:'COMPASS'})` on each local instance, `atomRestoreLib2`, screenshot. Do these first; leave composites that need old remote parts (Filter Bar, Detail Pages, Operations) for when imports work.
 18. The restore routine pairs nested instances by node order; when the structure differs (`mism` > 0 in its result) check that instance by eye and fix the few differences by name (colour, visibility).
 19. **Imports can stay stuck for the whole session** (an icon import still timed out hours later). Do not retry in a loop: do the import-free part, record the COMPASS key and node id in the audit, and finish the swap in a session where the plugin was just reconnected (first call of the session: import all needed keys one by one, then swap).
+
+## Library=COMPASS inventory and standing rule (18 Dec 2026)
+
+**Rule (user, 18 Dec 2026):** every ATOM Business Component instance we place must use its COMPASS variant: `Library=COMPASS`. The default variant of every set is still `Library=Old`, so a fresh `createInstance()` or a `swapComponent()` lands on Old. After every create or swap run `instance.setProperties({Library: 'COMPASS'})` and read `instance.componentProperties.Library.value` back. In audits, an ATOM BC instance with `Library=Old` is a leftover (`MIGRATION_PLAYBOOK.md` §0).
+
+**Source:** file `ZpEYnJ4POb86CDMAM3BWCG`, page `💎 Business Components`, scanned read-only 18 Dec 2026. The node the user pointed at, `484:40914`, is the variant `Type=Detail, State=Default, Status=Sender, Version=Default, Library=COMPASS` of `BusCom-HeaderWrapper` (`143:5467`), in section `🟡 Composite · Header, Filter Dropdown, Sales Row (Old + COMPASS, open items)`.
+
+**Coverage:** 32 component sets, all 32 have a `Library` variant property (`Old` | `COMPASS`, default `Old`), and every combination of the other variant properties has a `Library=COMPASS` twin. No set lacks a COMPASS variant. No set in the file is without `Library`.
+
+| Set | Node id | Set key | Variants | Other variant props |
+|---|---|---|---|---|
+| Frontend Only App | `497:108924` | `731438197de6ee56c63c422075367306c98d4bc8` | 2 | — |
+| Content Cell | `240:14314` | `09202586a9fe7fa231f1808143d542a27a0a3efd` | 16 | Property 1, Line |
+| BusCom-HeaderWrapper | `143:5467` | `ab0c3af22788905d1feb217fabc8fba61620ffff` | 10 | Type, State, Status, Version |
+| Table Filter Dropdown 2.0 (a) | `44:15720` | `15dce08020e1515dc615a2a9431a8aca86064926` | 6 | Type |
+| Table Filter Dropdown 2.0 (b) | `424:16538` | `5622be030fbc0b425394ddc44eafd0982dd3e957` | 2 | Property 1 |
+| Sales/Row Content | `240:14372` | `64740d49ad02cda1d572b2852480a335a1830f8d` | 20 | Property 1 |
+| Tab/Tab Item (a) | `240:15025` | `f635d4747693def14de9c29ec647feed2fa283e8` | 4 | State |
+| Tab/Tab Item (b) | `424:16514` | `58aa534263817c6027a49f7dd20ed9c52134f77b` | 4 | State |
+| Tab/Tab Group (a) | `240:15032` | `cf9cf2522d8f82453cc926990b1dd139b9d7c495` | 2 | Property 1 |
+| Tab/Tab Group (b) | `424:16506` | `f9dcb40ab9a4287e495fb7840183fd9de50e0aac` | 2 | Property 1 |
+| Detail Drawer Status | `42:12620` | `99a30402a416a2751028f52ff61885d710150620` | 8 | Property 1 |
+| Content Type | `68:22361` | `ce4d0e1ea5c1b6f992bf5d6651e72b768cb4851c` | 4 | Property 1 |
+| Title Detail Pages | `31:25533` | `360e78843f6d17fa1ad5916d580ff9414408408b` | 6 | Style |
+| Group Content Cell | `240:14278` | `4e4f3c9ee280f209d611ee069794316324bbdade` | 14 | Item, Column |
+| BusCom-Header Text | `1:5560` | `45364ad1cbbba31a555e417975c783a5e6b89abd` | 6 | View Type |
+| BusCom-Details Button 2.0 | `1:5676` | `59944652a0408228eee4ea3e10961dbd5b8c570e` | 2 | Property 1 |
+| BusCom-Details Action Button 2.0 | `1:5656` | `6930a763e4a46ce5b2955ce1d80cd0d5e1a1447f` | 6 | Property 1 |
+| Filter Selected 3.0 | `40:15976` | `a8c93ef1617d87326d30ac691709eb2d396eff52` | 2 | Property 1 |
+| Table Header Buttons | `44:28754` | `a83601fa273d48c8373e8cfb2e15f7c6486295d8` | 24 | Type, State, Version, Active |
+| BusCom-Detail Header Content | `1:5587` | `67621848a7563f125fb9e4f8fa6c90cb311f13fe` | 4 | View Type |
+| Filter Bar 3.0 | `21:9490` | `68a47412f8bed4c42e0e3f0a099230869809f36a` | 4 | Version |
+| Table Filter with Buttons 2.0 | `44:15777` | `0f3913fd98629b3dab39f4afc6fd5cc2ee5b3608` | 8 | Version, Active |
+| Date Selector | `293:12713` | `73979e893a114ca570ea8be3d9ffd336decb45f4` | 20 | Type, State, Status, Version, Menu Opened, Table, Sub-Module, Module |
+| Content Detail Pages | `27:99317` | `096633df20e8f7d04e72e591019e1cbc628679b0` | 16 | Type |
+| Detail Page Template 2.0 | `240:14948` | `f62e22510763b4b112e6159a0b866a47b4f701d8` | 6 | Property 1 |
+| Detail Pages Template - Old | `496:43340` | `f1c80cda0ca8f3255b6c244259683f530e4dfdbe` | 2 | — |
+| Drawers Template | `496:46301` | `8c76aa3bac22e7f1c354fa924bfbe71f4cf01504` | 2 | — |
+| Inspection Item | `114:4957` | `39459d322f09d6fc776e5d5537dfef61ab898835` | 32 | Property 1, Type |
+| Feedback | `117:4961` | `a8a38d051594b3588663b79e5203afef2eddd16b` | 12 | Property 1, User |
+| GPS Tracking | `136:5461` | `ed0840cb57336871a56ff19cb97db1c5bf10e303` | 4 | Property 1 |
+| GPS Tracking/Bottom Panel | `497:107765` | `bb10df08618b70bcf4bdd5f41a2745c0cefe6a81` | 2 | — |
+| GPS Tracking/Map | `497:108426` | `57a1e00a3a7ddfb25d62b8d9c4a626fd7f4a690e` | 2 | — |
+
+Duplicates (same name, different set): Tab/Tab Item, Tab/Tab Group, Table Filter Dropdown 2.0. Pick by key, not by name. Nested local BCs inside COMPASS variants already point at `Library=COMPASS`.
+
+**COMPASS variants that still nest old parts (listed only, not fixed).** Nested remote keys were checked against the `oldKey` column of `migration-catalog.json` → `legacyToNew`. Keys missing from the catalog were not classified, so this list is a lower bound:
+
+- Frontend Only App: Anchor, Badge / Basic, Trip Form.
+- BusCom-HeaderWrapper: `_Breadcrumb / Breadcrumb Link`, Icon / HomeOutlined (old copies next to the COMPASS ones).
+- Table Filter Dropdown 2.0 (a) `44:15720`: Table Filter Group, Form Item / Label, Select, Select Input, Select Menu, Input, Icon / UserOutlined, Tag / Status.
+- Table Filter Dropdown 2.0 (b) `424:16538`: Form Label Vertical, Button, Icon / Search, Icon / Right.
+- Table Filter with Buttons 2.0: Form Label Vertical, Select Menu, Tag / Status.
+- Sales/Row Content: Schedule Item 2.0, Tag / Status, Content Cell (old), Text, Button, icons.
+- Date Selector: Activity Table DatePicker, Dropdown Menu Item / Divider, Button, icons.
+- Content Detail Pages, Detail Page Template 2.0, Detail Pages Template - Old: Table cell / Table cell 2.0, R/Table Header Route / Future, R - Section Anchor, Anchor, Avatar, Badge, Driver Card, Schedule Item 2.0, RT-Details Content, Button, Text, icons.
+- Drawers Template: Button Close, RT-Section Header, RT-Details Content Row, Title, Text, icons.
+- Inspection Item: Document Upload Input, Form Item / Label, Input, Select, Select Menu, Switch, Radio, Button, icons.
+- Feedback: Table cell 2.0, Table Dropdown Trigger, R/Table Header Route, R - Section Anchor, Anchor, Avatar, Badge.
+- GPS Tracking/Map: Slot / Icon.
+
+No old part found by catalog key in: Content Cell, Tab Items, Tab Groups, Detail Drawer Status, Content Type, Title Detail Pages, Group Content Cell, BusCom-Header Text, Details Button 2.0, Details Action Button 2.0, Filter Selected 3.0, Table Header Buttons, Detail Header Content, Filter Bar 3.0, GPS Tracking, GPS Tracking/Bottom Panel. The section name itself says "open items": treat the list above as the library's backlog; in screen audits these nested parts belong to the library (ask the user before fixing them in the library).

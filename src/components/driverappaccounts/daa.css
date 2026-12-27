@@ -1,0 +1,2 @@
+/* Create / edit drawer (DAA-06): the title sits inside the drawer body, without the page gutter. */
+.daa-drawer .shell-title.ant-typography { padding: 0 0 24px; }

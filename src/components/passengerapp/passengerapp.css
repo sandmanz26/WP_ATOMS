@@ -1,0 +1,8 @@
+/* Passenger App Settings modals and change history. Pages use uat.css and customer/page.css. */
+.pua-trips .ant-table-tbody > tr > td + td { border-left: 1px solid #f0f0f0; }
+
+/* Change history timeline. */
+.pua-history { display: grid; grid-template-columns: 1fr 20px minmax(0, 270px); column-gap: 12px; min-height: 74px; }
+
+.pua-error { display: block; line-height: 22px; color: #ff4d4f; }
+.pua-flag { display: inline-block; width: 18px; height: 12px; border: 1px solid #eee; background: linear-gradient(#ef3340 50%, #fff 50%); margin-right: 8px; vertical-align: -1px; }
