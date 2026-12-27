@@ -12,6 +12,16 @@ minor).
 
 ---
 
+
+## 2026-12-27 — Trips, Incidents, Customer Contracts knowledge for agents without Jira
+
+User asked for detailed, Jira-based knowledge with sample data and negative cases so other agents without Jira access can work on these modules.
+- Jira snapshots added: MOVE-129 Trips (36), MOVE-137 Incidents (40), MOVE-2397 Customer Contracts (56); `tools/jira-snapshot.py` now accepts both result shapes.
+- `TRIPS_KNOWLEDGE.md` rewritten as a full KB (statuses, create/edit, ADR, blackout, assignments, sales trips, listing, history, PH logic, 34 negative cases).
+- New `INCIDENTS_KNOWLEDGE.md` (lifecycle, create fields, taxi claims, highlights, 24 negative cases) and `CUSTOMER_CONTRACTS_KNOWLEDGE.md` (quotation→contract→trips, edits, groups, void, 31 negative cases; quotation rules from MOVE-2399/2404).
+- New `OPS_SALES_SAMPLE_DATA.md`: one consistent fictional dataset across the three modules plus 33 negative-case fixtures.
+- Open items recorded in each KB §Open questions (Trips ending 14 vs 30 days; incident page "Revert" wording; grouping permission name; MOVE-5106 linked route required; MOVE-3562 auto-end).
+
 ## 16–17 Dec 2026 — Legacy-parity rule, SCD parity fixes, Sub-contractors side-by-side + pilot
 
 - **Rule (user, 16 Dec):** legacy pages are never edited; the new pages must keep every flow identical and change only the design system. Ticket-backed differences stay but are marked 🎫 + memo (user, 16 Dec). Recorded in `MIGRATION_PLAYBOOK.md` and `HANDOFF.md` §0.1 G.
