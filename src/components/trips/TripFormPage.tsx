@@ -42,6 +42,10 @@ type Dialog =
   | { type: 'route' }
   | { type: 'discard' }
 
+type TimeField = 'startTime' | 'endTime'
+/** A time moved by the length of the route. */
+const shift = (time: string, minutes: number) => dayjs(`2026-01-01T${time}`).add(minutes, 'minute').format('HH:mm')
+
 const byStart = <T extends Range>(list: T[]) => [...list].sort((a, b) => a.start.localeCompare(b.start))
 
 export default function TripFormPage({ tripId, onNavigate }: { tripId?: string; onNavigate: (page: AppPage) => void }) {
@@ -57,6 +61,8 @@ export default function TripFormPage({ tripId, onNavigate }: { tripId?: string; 
   /** Goes up with every Save that was refused. */
   const [attempt, setAttempt] = useState(0)
   const { on, mix } = TRIP_FORM.use()
+  /** The time that was filled in from the route, until the user changes it. */
+  const [auto, setAuto] = useState<TimeField>()
   const [dialog, setDialog] = useState<Dialog | null>(null)
   /** Assign Driver is open for this schedule (1 = the earliest). In the address, so a link opens the dialog. */
   const [assigning, setAssigning] = useUrlParam('drivers')
@@ -101,9 +107,24 @@ export default function TripFormPage({ tripId, onNavigate }: { tripId?: string; 
     patch({ start, schedules: first && start && start <= first.end ? [{ ...first, start }, ...rest] : schedules })
   }
 
+  /** With a linked route, changing one time moves the other by the route's duration (MOVE-1055). UAT's look does not
+   *  do this. */
+  const change = (field: EditableField, value: string | number | undefined) => {
+    // The time picker reports the same time again when it closes.
+    if (value === draft[field]) return
+    const p: Partial<Draft> = { [field]: value }
+    if (field === 'startTime' || field === 'endTime') {
+      const other: TimeField = field === 'startTime' ? 'endTime' : 'startTime'
+      const follows = on && !!draft.route && typeof value === 'string'
+      if (follows) p[other] = shift(value, field === 'startTime' ? routeMinutes(draft.route!) : -routeMinutes(draft.route!))
+      setAuto(follows && p[other] !== draft[other] ? other : undefined)
+    }
+    patch(p)
+  }
+
   const control = (field: EditableField, id?: string): ReactNode => {
     const value = draft[field]
-    if (!editing) return <FieldInput id={id} field={field} value={value} onChange={(v) => patch({ [field]: v })} />
+    if (!editing) return <FieldInput id={id} field={field} value={value} onChange={(v) => change(field, v)} />
     const open = () => setDialog({ type: 'field', field })
     const props = {
       id, 'aria-label': FIELD_LABEL[field], readOnly: true, value: value === undefined ? '' : fieldText(field, value), onClick: open, style: { cursor: 'pointer' },
@@ -120,7 +141,7 @@ export default function TripFormPage({ tripId, onNavigate }: { tripId?: string; 
       // One future edit per field: a new one takes the place of the old.
       patch({ futureEdits: [...draft.futureEdits.filter((e) => e.field !== field), edit].sort((a, b) => a.effectiveOn.localeCompare(b.effectiveOn)) })
       message.success(`Future edit to ${FIELD_LABEL[field]} has been added`)
-    } else patch({ [field]: value })
+    } else change(field, value)
     close()
   }
 
@@ -153,8 +174,14 @@ export default function TripFormPage({ tripId, onNavigate }: { tripId?: string; 
 
   const linkRoute = (route: Route) => {
     if (draft.startTime) {
-      patch({ route, endTime: dayjs(`2026-01-01T${draft.startTime}`).add(routeMinutes(route), 'minute').format('HH:mm') })
+      const endTime = shift(draft.startTime, routeMinutes(route))
+      patch({ route, endTime })
+      setAuto(endTime === draft.endTime ? undefined : 'endTime')
       message.success('End Time has been updated based on duration of linked route')
+    } else if (on && draft.endTime) {
+      patch({ route, startTime: shift(draft.endTime, -routeMinutes(route)) })
+      setAuto('startTime')
+      message.success('Start Time has been updated based on duration of linked route')
     } else patch({ route })
     close()
   }
@@ -330,7 +357,7 @@ export default function TripFormPage({ tripId, onNavigate }: { tripId?: string; 
     <TripForm
       mix={mix}
       f={{
-        title: trip ? tripTitle(trip) : 'Create Trip', editing, running, draft, patch, setStart, tried, attempt, problems, clashes, schedules, period, setPeriod, control, controls,
+        title: trip ? tripTitle(trip) : 'Create Trip', editing, running, draft, patch, auto: draft.route ? auto : undefined, setStart, tried, attempt, problems, clashes, schedules, period, setPeriod, control, controls,
         // UAT only says this one in the message.
         wrong: { ...wrong, endTime: wrong.endTime ?? (tried && draft.startTime && draft.startTime === draft.endTime ? SAME_TIME : undefined) },
         onAddDays: addDays, onAddBlackout: addBlackout, onEditBlackout: (b) => setDialog({ type: 'blackout', range: b }), onDeleteBlackout: dropBlackout, onLinkRoute: openRoutes, onCancel: cancel, onSave: save,

@@ -810,6 +810,6 @@ User: "Halaman add edit trip juga butuh variasi mix and match." UAT is unchanged
 - Blackout days take the shape of the active days. Rows for periods and planned changes show only when editing.
 - One floating bar at a time: Assign Driver opens from the Trip form panel (Customize) or Manage Driver, and brings its own bar. `?drivers=1` still opens it.
 - `TripModals`: `ThemeSize` lets the theme's Input size decide in the themed form; `FieldInput` takes an `id` for the error links.
-- **Open:** End Time is set when a route is linked, but does not follow when Start Time changes later (same in UAT). MOVE-1055 asks for at least one active-days rule; the form saves without one (same in UAT).
+- **Start Time and End Time (user, 28 Dec 2026: "Ya, ikuti tiket", MOVE-1055):** in the new designs, with a linked route, changing one time moves the other by the route's duration; linking a route with only End Time filled in sets Start Time. The field that moved is in warning state with "Updated from the duration of the linked route" (our wording, the copy list was not available). UAT's look is unchanged. Open: a future edit of one time does not add one for the other; the ticket does not say. MOVE-1055 asks for at least one active-days rule; the form saves without one (same in UAT).
 
 **Decided (user, 28 Dec 2026: "Biarkan seperti UAT"):** a trip can be saved without active days, as in UAT, although MOVE-1055 asks for at least one. Do not block Save for it.

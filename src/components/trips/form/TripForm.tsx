@@ -22,6 +22,8 @@ type Wrong = Partial<Record<'capacity' | 'startTime' | 'endTime' | 'start' | 'en
 export interface TripFormProps {
   title: string; editing: boolean; /** The trip has started: its Start Date is closed. */ running: boolean
   draft: Draft; patch: (p: Partial<Draft>) => void; setStart: (d?: string) => void
+  /** The time that was just filled in from the linked route. */
+  auto?: 'startTime' | 'endTime'
   /** Errors by field, shown at the field. */
   wrong: Wrong; tried: boolean; attempt: number
   /** What is wrong with the schedule as a whole, and per driver. */
@@ -50,9 +52,10 @@ function Basic({ f, m }: { f: TripFormProps; m: TripFormMix }) {
   const item = (label: string, id: string, node: ReactNode, o: { required?: boolean; error?: string; tip?: string; field?: EditableField; className?: string } = {}) => {
     const planned = o.field && m.future === 'field' ? d.futureEdits.filter((e) => e.field === o.field) : []
     const tip = o.tip ? hint(m, o.tip) : {}
+    const followed = !!o.field && o.field === f.auto
     const note = planned.map((e) => <span key={e.id} className="tf-later">From {fmtDate(e.effectiveOn)}: {fieldText(e.field, e.value)}</span>)
     return (
-      <Form.Item key={id} label={label} htmlFor={id} required={o.required} validateStatus={o.error ? 'error' : undefined} help={o.error} className={o.className} {...tip} extra={'extra' in tip || note.length ? <>{'extra' in tip && tip.extra}{note}</> : undefined}>{node}</Form.Item>
+      <Form.Item key={id} label={label} htmlFor={id} required={o.required} validateStatus={o.error ? 'error' : followed ? 'warning' : undefined} help={o.error ?? (followed ? 'Updated from the duration of the linked route' : undefined)} className={o.className} {...tip} extra={'extra' in tip || note.length ? <>{'extra' in tip && tip.extra}{note}</> : undefined}>{node}</Form.Item>
     )
   }
   const own = (field: EditableField, o: Parameters<typeof item>[3] = {}) => item(FIELD_LABEL[field], FIELD_ID[field], f.control(field, FIELD_ID[field]), { ...o, field, error: field in wrong ? wrong[field as keyof Wrong] : undefined })
@@ -68,7 +71,7 @@ function Basic({ f, m }: { f: TripFormProps; m: TripFormMix }) {
     !line && shut('Trip Type', type, 'Trips made here are always internal operations'),
     own('customerCode', { tip: 'Needed before a route can be linked' }), own('capacity', { required: true }),
   ]
-  const times = [own('startTime', { required: true }), own('endTime', { required: true, tip: 'Linking a route sets it from the route’s duration' })]
+  const times = [own('startTime', { required: true }), own('endTime', { required: true, tip: 'With a linked route, changing one time updates the other' })]
   const dates = [
     item('Start Date', FIELD_ID.start, <DatePicker id={FIELD_ID.start} aria-label="Start Date" format={DATE_FORMAT} placeholder="" style={{ width: '100%' }} disabled={f.running} value={dayOf(d.start)} disabledDate={(x) => x.isBefore(dayjs(), 'day')} onChange={(x) => f.setStart(x ? x.format('YYYY-MM-DD') : undefined)} />, { required: true, error: wrong.start, tip: f.running ? 'Closed, the trip has already started' : undefined }),
     item('End Date', FIELD_ID.end, <DatePicker id={FIELD_ID.end} aria-label="End Date" format={DATE_FORMAT} placeholder="" style={{ width: '100%' }} value={dayOf(d.end)} disabledDate={(x) => x.isBefore(dayjs(), 'day') || (!!d.start && !x.isAfter(dayjs(d.start), 'day'))} onChange={(x) => f.patch({ end: x ? x.format('YYYY-MM-DD') : OPEN })} />, { error: wrong.end, tip: 'Empty means no end date' }),

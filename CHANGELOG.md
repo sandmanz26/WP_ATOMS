@@ -12,6 +12,7 @@ minor).
 
 ---
 
+- 28 Dec 2026: Trip form, new designs: Start Time and End Time follow each other by the duration of the linked route, with a warning state on the one that moved (MOVE-1055; user chose the ticket over UAT). UAT's look unchanged.
 - 28 Dec 2026: Mix and match for create and edit forms (user request): shared `formmix/`, theme parts Input fields and Input size, Trip form, Sub-contractor form, Contract price dialogs (MOVE-2570 wording). UAT keeps its forms; its Trip page now shows the Trip form bar in the place of the closed Assign Driver bar.
 - 28 Dec 2026: Trip drawer, eight points from the user: opens with everything at once, eight more notes looks, clearer "In words", Driver section now shows what is picked, ten options and "Show more" removed (TRIPS_KNOWLEDGE, last section).
 - 28 Dec 2026: Names and phone numbers in sample data that followed production are now made up (15 data files), before the push. All screenshots in `docs/screens` stay local (in `.gitignore`): they show names and phone numbers from production and UAT. Trips notes from Jira (MOVE-1055, 1059, 1060) merged in from GitHub.
