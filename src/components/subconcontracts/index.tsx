@@ -13,14 +13,17 @@ import type { AppPage } from '@/App'
 import type { ModuleKey } from '@/components/modules'
 import { DetailBody, FormHead, useLast, type Facts } from '../fleet/formPage'
 import { FilterTitle, ReturnButton, inRange } from '../subcontractors/ui'
-import { ago, fmtDate, money } from '../subconpayments/paymentsData'
+import { ago, fmtDate } from '../subconpayments/paymentsData'
 import { SelectFilter, TripLines, uniq } from '../subconpayments/ui'
 import { DetailDrawer, DetailGrid, DetailSection, FilterButton, FilterField, ListPage, ListTable, ListToolbar, StatCards, TwoLine, type DateRange } from '../uat'
 import {
-  CONTRACT_STATUSES, HIGHLIGHTS, NOW, SEED_CONTRACTS,
+  CONTRACT_STATUSES, HIGHLIGHTS, NOW, SEED_CONTRACTS, mergeOf, mergeProblem, priceText,
   type ContractStatus, type ContractType, type PriceStatus, type SubconContract,
 } from './contractsData'
-import PriceModal, { type Price } from './PriceModal'
+import PriceModal from './PriceModal'
+import { PriceSwitch } from './PriceStyled'
+import { PRICE } from './priceMix'
+import type { Price, PriceDialog, PriceKind } from './usePrice'
 
 interface Filters { subcon?: string; customer?: string; status?: ContractStatus; type?: ContractType; start?: Dayjs; end?: Dayjs }
 
@@ -29,7 +32,6 @@ const COLOR: Record<PriceStatus | ContractStatus, string | undefined> = {
   Upcoming: 'processing', Active: 'success', Ending: 'warning', Ended: undefined,
 }
 const Status = ({ s }: { s: PriceStatus | ContractStatus }) => <Tag color={COLOR[s]} style={{ marginInlineEnd: 0 }}>{s}</Tag>
-const priceText = (c: SubconContract) => (c.price === undefined ? '-' : `${money(c.price)} / ${c.priceType === 'Per Month' ? 'Month' : 'Trip'}`)
 const updated = (c: SubconContract) => <TwoLine main={fmtDate(c.updatedOn)} sub={ago(c.updatedOn, NOW)} />
 
 const COLUMNS: ColumnsType<SubconContract> = [
@@ -79,9 +81,11 @@ export default function ModuleRoot({ module, onNavigate }: { module: ModuleKey; 
   const [filters, setFilters] = useState<Filters>({})
   const [openId, setOpenId] = useUrlParam('open')
   const [details, setDetails] = useUrlFlag('details')
+  /** The open dialog, part of the address: `price=add|edit` for the open contract, `price=merge` with `ids`. */
+  const [pricing, setPricing] = useUrlParam<PriceKind>('price')
+  const [ids, setIds] = useUrlParam('ids')
   /** Ticked contracts while merging; null outside merge mode. */
-  const [picked, setPicked] = useState<string[] | null>(null)
-  const [pricing, setPricing] = useState<'price' | 'merge' | null>(null)
+  const [picked, setPicked] = useState<string[] | null>(ids ? ids.split(',') : null)
 
   const patch = (p: Partial<Filters>) => setFilters((f) => ({ ...f, ...p }))
   const rows = useMemo(() => {
@@ -105,49 +109,64 @@ export default function ModuleRoot({ module, onNavigate }: { module: ModuleKey; 
   const stamp = { updatedOn: NOW, updatedBy: 'Daniel Roy' }
   const setPrice = (p: Price, confirm: boolean) => ({ ...p, priceStatus: confirm ? 'Confirmed' as const : 'Saved' as const, ...stamp })
 
+  const mergeList = pricing === 'merge' ? contracts.filter((c) => ids?.split(',').includes(c.id)) : []
+  const now: PriceDialog | null = pricing === 'merge'
+    ? (mergeProblem(mergeList) ? null : { kind: 'merge', list: mergeList })
+    : pricing && open ? { kind: open.price === undefined ? 'add' : 'edit', list: [open] } : null
+  // Kept while the dialog closes, so its title does not change on the way out.
+  const dialog = useLast(now)
+  const openMerge = (list: string[]) => { setIds(list.join(',')); setPricing('merge') }
+  const closePrice = () => { setPricing(null); setIds(null) }
+
   const startMerge = () => {
     const list = contracts.filter((c) => picked?.includes(c.id))
-    const same = (f: (c: SubconContract) => string) => new Set(list.map(f)).size === 1
-    if (list.length < 2) msg.error('Please select at least 2 contracts to merge.')
-    else if (!same((c) => c.subcon) || !same((c) => c.customerCode) || !same((c) => c.contractType)) msg.error('Only contracts with the same sub-contractor, customer code and contract type can be merged.')
-    else setPricing('merge')
+    const problem = mergeProblem(list)
+    if (problem) msg.error(problem)
+    else openMerge(list.map((c) => c.id))
   }
 
   const save = (p: Price, confirm: boolean) => {
-    if (pricing === 'merge' && picked) {
-      const list = contracts.filter((c) => picked.includes(c.id))
-      const merged: SubconContract = {
-        ...list[0], ...setPrice(p, confirm),
-        startDate: list.map((c) => c.startDate).sort()[0],
-        endDate: list.map((c) => c.endDate).sort()[list.length - 1],
-        trips: list.flatMap((c) => c.trips).sort(),
-      }
-      setContracts((l) => l.filter((c) => c.id === merged.id || !picked.includes(c.id)).map((c) => (c.id === merged.id ? merged : c)))
+    if (now?.kind === 'merge') {
+      const merged = { ...mergeOf(now.list), ...setPrice(p, confirm) }
+      const gone = now.list.map((c) => c.id)
+      setContracts((l) => l.filter((c) => c.id === merged.id || !gone.includes(c.id)).map((c) => (c.id === merged.id ? merged : c)))
       setPicked(null)
-      msg.success(`${list.length} contracts merged into ${merged.contractId}`)
+      msg.success(`${gone.length} contracts merged into ${merged.contractId}`)
     } else if (open) {
       setContracts((l) => l.map((c) => (c.id === open.id ? { ...c, ...setPrice(p, confirm) } : c)))
       msg.success(confirm ? 'Contract price confirmed' : 'Contract price saved')
     }
-    setPricing(null)
+    closePrice()
   }
+
+  /* The design panel opens each dialog with a contract that fits; the open one when it does. */
+  const fitting: Record<PriceKind, SubconContract[] | undefined> = useMemo(() => {
+    const one = (priced: boolean) => { const c = [...(open ? [open] : []), ...contracts].find((x) => (x.price !== undefined) === priced); return c && [c] }
+    const twins = (c: SubconContract) => contracts.filter((x) => !mergeProblem([c, x]))
+    const first = contracts.find((c) => twins(c).length > 1)
+    return { add: one(false), edit: one(true), merge: first && twins(first).slice(0, 3) }
+  }, [contracts, open])
+  const show = (kind: PriceKind) => {
+    const list = fitting[kind]
+    if (!list) return
+    if (kind === 'merge') { setDetails(false); setOpenId(null); setPicked(list.map((c) => c.id)); openMerge(list.map((c) => c.id)) } else { setPicked(null); setIds(null); setOpenId(list[0].id); setPricing(kind) }
+  }
+  const panel = (at: 'page' | 'drawer' | 'dialog') => (
+    <PriceSwitch at={at} kind={at === 'dialog' ? dialog?.kind : undefined} can={(k) => !!fitting[k]} onShow={show}
+      // A pick opens a dialog to look at; the UAT button only goes back.
+      onPick={at === 'dialog' ? undefined : () => { if (PRICE.get().on) show(open?.price === undefined ? 'add' : 'edit') }} />
+  )
 
   const priceLabel = shown?.price === undefined ? 'Add Price' : 'Edit Price'
   const actions: MenuProps = {
     items: [{ key: 'price', label: priceLabel }, ...(shown?.priceStatus === 'Saved' ? [{ key: 'confirm', label: 'Confirm Price' }] : [])],
     onClick: ({ key }) => {
-      if (key === 'price') { setPricing('price'); return }
+      if (key === 'price') { setPricing(shown?.price === undefined ? 'add' : 'edit'); return }
       setContracts((l) => l.map((c) => (c.id === openId ? { ...c, priceStatus: 'Confirmed', ...stamp } : c)))
       msg.success('Contract price confirmed')
     },
   }
-  const priceModal = (
-    <PriceModal
-      open={!!pricing} title={pricing === 'merge' ? 'Merge Contract' : priceLabel} suffix={pricing === 'merge' ? ' and Merge' : ''}
-      initial={pricing === 'price' ? { price: shown?.price, priceType: shown?.priceType } : undefined}
-      onCancel={() => setPricing(null)} onSave={save}
-    />
-  )
+  const priceModal = <PriceModal open={!!now} dialog={dialog} onCancel={closePrice} onSave={save} />
   const title = shown && `[${shown.contractId}] ${shown.subcon}`
 
   if (details && shown) {
@@ -162,6 +181,7 @@ export default function ModuleRoot({ module, onNavigate }: { module: ModuleKey; 
           <DetailBody sections={facts(shown)} />
         </div>
         {priceModal}
+        {panel(now ? 'dialog' : 'page')}
       </AppLayout>
     )
   }
@@ -202,11 +222,12 @@ export default function ModuleRoot({ module, onNavigate }: { module: ModuleKey; 
       </ListPage>
       <DetailDrawer
         open={!!open} onClose={() => setOpenId(null)} onFull={() => { setDetails(true); window.scrollTo?.(0, 0) }}
-        title={title} status={shown && <Status s={shown.status} />} actions={actions}
+        title={title} status={shown && <Status s={shown.status} />} actions={actions} dock={now ? undefined : panel('drawer')}
       >
         {shown && facts(shown).map((s) => <DetailSection key={s.key} title={s.title}><DetailGrid items={s.items} /></DetailSection>)}
       </DetailDrawer>
       {priceModal}
+      {now ? panel('dialog') : !open && panel('page')}
     </AppLayout>
   )
 }

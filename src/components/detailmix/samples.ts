@@ -1,7 +1,8 @@
 // Made-up data to judge a design with (user, 23 Dec 2026: "data yang kamu beri masih terlalu sedikit, kita butuh data yang
 // lebih extreme … itu harus ada di variasi juga"). Cases can be combined (user: "harusnya ini bisa di mix and match untuk
 // case nya"). They stand in for the open record on screen only: the listing, its counts and the record itself stay as they
-// are. In the address as `data=drivers,stops`; a link that does not name it shows the real record. All people are fictional.
+// are. In the address as `data=drivers,stops`; `data=none` is the real record. A link
+// that does not name it shows the module's `start`, or the real record without one. All people are fictional.
 import { useMemo, useSyncExternalStore } from 'react'
 import { styleChanged, styleParam } from '@/url'
 
@@ -26,10 +27,11 @@ export interface SamplesDef {
   pick: (cases: string[]) => void
 }
 
-export function defineSamples<T>({ url, cases, sets }: { url: RegExp; cases: Record<string, Case<T>>; sets: Record<string, CaseSet> }) {
+export function defineSamples<T>({ url, cases, sets, start }: { /** The set a record opens with; without it the real record. */ start?: string;  url: RegExp; cases: Record<string, Case<T>>; sets: Record<string, CaseSet> }) {
   const all = Object.keys(cases)
   const clash = (a: string, b: string) => !!cases[a].not?.includes(b) || !!cases[b].not?.includes(a)
-  let now: string[] = []
+  const first = start ? all.filter((k) => sets[start].cases.includes(k)) : []
+  let now: string[] = first
   const listeners = new Set<() => void>()
   const pick = (keys: string[]) => {
     now = all.filter((k) => keys.includes(k))
@@ -37,7 +39,7 @@ export function defineSamples<T>({ url, cases, sets }: { url: RegExp; cases: Rec
     styleChanged()
   }
   styleParam({
-    name: 'data', on: url, get: () => (now.length ? now.join(',') : null), missing: () => pick([]),
+    name: 'data', on: url, get: () => (now.join() === first.join() ? null : now.join(',') || 'none'), missing: () => pick(first),
     set: (v) => pick(v.split(',').flatMap((k) => (k in cases ? [k] : sets[k]?.cases ?? [])).filter((k, i, l) => !l.slice(0, i).some((x) => clash(x, k)))),
   })
   const use = () => useSyncExternalStore((l) => { listeners.add(l); return () => { listeners.delete(l) } }, () => now)
@@ -59,6 +61,7 @@ export const LONG = {
   person: 'Muhammad Firdaus Iskandar Zulkarnain bin Abdul Rahman Shah',
   place: '(Outside gate) Poh Wah Machinery and Trading International Headquarters Building, 60 Jurong West Central 3 #05-1234, Singapore 640060',
   /** Fills the 120 characters UAT allows in Instructions to Driver, Customer Requests and the reasons on a contract. */
+  request: 'Front seats for two elderly passengers. Keep the air-conditioning on while waiting. Hand over lost items at the end.',
   note: 'Wait at the second gate, not at the main lobby. Call the site manager 15 minutes before arrival and when parked.',
   /** Fills the 50 characters of Contract Remarks. */
   remark: 'Invoice at month end, copy to the finance manager.',

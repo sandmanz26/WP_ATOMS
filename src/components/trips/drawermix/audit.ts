@@ -11,20 +11,19 @@ const WHO: Record<ScheduleName, [how: string, slow?: boolean]> = {
   dots: ['Initials per day, names beside them', true], grid: ['Initials per day, names in the list', true], bar: ['Coloured bar per day, names in the list', true],
   week: ['This week by date, days in the driver list'], runs: ['Next five runs with their driver'], now: ['Today and next run, days in the driver list'],
   n1: ['Next run with driver and phone, days in the driver list'], n2: ['Who takes over from whom, and when'], n3: ['Next run in one sentence, days in the driver list'], n4: ['Next four runs with their driver'],
-  text: ['Days in the driver list only', true],
-  plain: ['Drivers below the dates'], slip: ['Drivers under the dates, in short'], card: ['Drivers in the card'], s2: ['Drivers under the dates'], s3: ['Drivers beside the dates'], s4: ['Per week, driver with their days'], s5: ['Behind one click', true], s6: ['Drivers under the days covered'],
+  plain: ['Drivers below the dates'], slip: ['Drivers under the dates, in short'], card: ['Drivers in the card'], s2: ['Drivers under the dates'], s3: ['Drivers beside the dates'], s4: ['Per week, driver with their days'], s5: ['Behind one click', true],
 }
 const INSIDE_WHO: Record<InsideLook, [how: string, slow?: boolean]> = {
-  rows: ['a row per driver with their days'], lines: ['a line per driver with their days'], words: ['one sentence per driver'], cards: ['a card per driver with their days'],
-  d2: ['days first, driver below'], d3: ['a card per driver, days per week'], d4: ['a card per driver with days and phone'], d5: ['vehicle first, then driver and days'], d6: ['a card per driver, days at the bottom'], d7: ['name and days in a small card'],
+  rows: ['a row per driver with their days'], lines: ['a line per driver with their days'], words: ['a sentence per driver, open days marked'], cards: ['a card per driver with their days'],
+  d3: ['a card per driver, days per week'], d5: ['vehicle first, then driver and days'], d7: ['name and days in a small card'],
   k1: ['a short line per driver, the rest on click'], k2: ['one driver at a time, tap a face'], k3: ['a line per week with its drivers'], k4: ['small tiles, the rest on click'], k5: ['days without a driver first', true], k6: ['counted, names on click', true],
 }
 
 const OTHERS: Record<DrawerMix['others'], string> = { rows: 'Next three below the current one, the rest on click', cards: 'Next four as cards, the rest on click', same: 'All in the same look, passed ones on click', count: 'Counted below the current one, open on click', page: 'Only on the details page' }
 const IN_BOX = 'In a box of their own, below the other fields'
 const notes = (n: DrawerMix['notes']): Check => ({
-  need: 'Instructions are one field among many', slow: n === 'in' || n === 'dialog',
-  how: { in: 'Still with the other fields', own: 'In their own section', driver: 'Below the driver they are for', quote: 'Set apart as a quote', short: 'One line each, the rest on click', steps: 'One step per sentence', icons: 'A row each, with an icon', dialog: 'First line, in full in a dialog', box: IN_BOX, frame: IN_BOX, tint: IN_BOX, bar: IN_BOX, pair: IN_BOX }[n],
+  need: 'Instructions are one field among many', slow: n === 'in' || n === 'dialog' || n === 'fold',
+  how: { in: 'Still with the other fields', own: 'In their own section', driver: 'Below the driver they are for', quote: 'Set apart as a quote', short: 'One line each, the rest on click', steps: 'One step per sentence', icons: 'A row each, with an icon', dialog: 'First line, in full in a dialog', lead: 'First sentence large, the rest below', bullets: 'One point per sentence', message: 'As messages to the driver', paper: 'On note paper, apart from the facts', banner: 'In one coloured banner', titled: 'A card each, named on top', divided: 'In their own section, a line between', fold: 'First words, the rest on click', box: IN_BOX, frame: IN_BOX, tint: IN_BOX, bar: IN_BOX, pair: IN_BOX }[n],
 })
 
 const SEVERAL: Record<PageMix['periods'], string> = {
@@ -48,7 +47,7 @@ const items = (): Check[] => { const { n } = HEAD_DATA.get(); return THEME.get()
 
 export const drawerAudit = (m: DrawerMix): Check[] => [
   open(m.problems), who(m),
-  { need: 'Next run is missing', how: TELLS_NEXT.includes(m.headline) ? 'In the header' : m.order === 'next' ? 'First section' : 'Under Coming up' },
+  { need: 'Next run is missing', how: TELLS_NEXT.includes(m.headline) ? 'In the header' : 'Under Coming up' },
   { need: 'Stops are one click away', how: TELLS_ROUTE.includes(m.headline) || m.headline === 'sentence' ? 'First and last stop in the header' : 'Stops as a list with times' },
   { need: 'Upcoming and Passed are hidden in tabs', how: OTHERS[m.others], slow: m.others === 'page' || m.others === 'count' }, notes(m.notes),
   fields('drawer', m.facts, 'left out'), ...items(),

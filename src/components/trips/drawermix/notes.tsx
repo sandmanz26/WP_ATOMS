@@ -2,7 +2,7 @@
 // and a long one opens on click. A note that is not filled in takes no space.
 import { useState, type ReactNode } from 'react'
 import { Button, Modal, Typography } from 'antd'
-import { MessageOutlined, UserOutlined } from '@ant-design/icons'
+import { DownOutlined, InfoCircleFilled, MessageOutlined, UserOutlined } from '@ant-design/icons'
 import type { Trip } from '../tripsData'
 import { NOTE_BOXES } from './mix'
 import { Act, Long } from '../../detailmix/blocks'
@@ -26,6 +26,23 @@ function Steps({ text }: { text: string }) {
   return <><ol>{some.map((s, i) => <li key={i}>{s}</li>)}</ol>{all.length > 5 && <Button type="link" className="dm-cap-more" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Show less' : `Show ${all.length - 4} more`}</Button>}</>
 }
 
+/** The first sentence says what to do; the rest explains. */
+function Lead({ text }: { text: string }) {
+  const [first, ...rest] = stepsOf(text)
+  return <><p className="first">{first}</p>{rest.length > 0 && <div className="rest"><Long rows={3}>{rest.join(' ')}</Long></div>}</>
+}
+
+/** A row per note; its first words are readable without opening it. */
+function Fold({ list }: { list: Note[] }) {
+  const [open, setOpen] = useState<string[]>([])
+  return (
+    <ul className="dm-notes fold">{list.map((n) => {
+      const on = open.includes(n.label)
+      return <li key={n.label}><button type="button" aria-expanded={on} onClick={() => setOpen(on ? open.filter((x) => x !== n.label) : [...open, n.label])}><span className="dm-lab">{n.label}</span><span className={on ? 'txt' : 'one'}>{n.text}</span><DownOutlined className="chev" aria-hidden /></button></li>
+    })}</ul>
+  )
+}
+
 function InDialog({ list }: { list: Note[] }) {
   const [open, setOpen] = useState(false)
   return (
@@ -43,9 +60,11 @@ function InDialog({ list }: { list: Note[] }) {
  *  `layout`: the drawer's part "Notes layout"; without it the space decides. */
 export function Notes({ list, look, layout, bare }: { list: Note[]; look: string; layout?: string; bare?: boolean }) {
   if (look === 'dialog') return <InDialog list={list} />
+  if (look === 'fold') return <Fold list={list} />
   const kind = look === 'driver' || look === 'in' || look in NOTE_BOXES ? 'own' : look
   const cls = `${kind} n${list.length}${layout ? ` l-${layout}` : ''}`
-  const body = (n: Note) => (kind === 'short' ? <Short text={n.text} /> : kind === 'steps' ? <Steps text={n.text} /> : <Long rows={3}>{n.text}</Long>)
+  const body = (n: Note) => (kind === 'short' ? <Short text={n.text} /> : kind === 'steps' || kind === 'bullets' ? <Steps text={n.text} /> : kind === 'lead' ? <Lead text={n.text} /> : <Long rows={3}>{n.text}</Long>)
   if (kind === 'quote') return <div className={`dm-notes ${cls}`}>{list.map((n) => <figure key={n.label}><span className="mark" aria-hidden>“</span><blockquote>{body(n)}</blockquote>{!bare && <figcaption className="dm-sub">{n.label}</figcaption>}</figure>)}</div>
-  return <ul className={`dm-notes ${cls}`}>{list.map((n) => <li key={n.label}>{kind === 'icons' && <i aria-hidden>{n.icon}</i>}<div>{!bare && <span className="dm-lab">{n.label}</span>}<div className="txt">{body(n)}</div></div></li>)}</ul>
+  if (kind === 'banner') return <div className="dm-notebanner"><InfoCircleFilled aria-hidden /><ul className={`dm-notes ${cls}`}>{list.map((n) => <li key={n.label}><div>{!bare && <span className="dm-lab">{n.label}</span>}<div className="txt">{body(n)}</div></div></li>)}</ul></div>
+  return <ul className={`dm-notes ${cls}`}>{list.map((n) => <li key={n.label}>{(kind === 'icons' || kind === 'message') && <i aria-hidden>{n.icon}</i>}<div>{!bare && <span className="dm-lab">{n.label}</span>}<div className="txt">{body(n)}</div></div></li>)}</ul>
 }

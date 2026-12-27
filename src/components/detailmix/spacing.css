@@ -10,7 +10,7 @@
 
 /* Between items: fields, drivers, notes, rows of a list. With a line between them the space is split over both sides. */
 .dm.dm.dm.dm[data-sp~='rows'] .dm-body { --half: calc(var(--s-rows) / 2); }
-.dm.dm.dm.dm[data-sp~='rows'] .dm-body :is(.dm-grid, .dm-crew:not(.contact), .dm-next, .dm-notes, .dm-edits, .dm-roster.cards, .tv-cards, .tv-two, .tv-names, .im-files) { row-gap: var(--s-rows); }
+.dm.dm.dm.dm[data-sp~='rows'] .dm-body :is(.dm-grid, .dm-crew:not(.contact), .dm-next, .dm-notes:not(.fold), .dm-edits, .dm-roster.cards, .tv-cards, .tv-two, .tv-names, .im-files) { row-gap: var(--s-rows); }
 .dm.dm.dm.dm[data-sp~='rows'] .dm-body .dm-detail:not([data-look='lines'], [data-look='middle'], [data-look='boxed']) dl { row-gap: var(--s-rows); }
 /* Driver tiles belong together: a wide setting does not pull them apart */
 .dm.dm.dm.dm[data-sp~='rows'] .dm-body .dc { row-gap: min(var(--s-rows), 8px); }

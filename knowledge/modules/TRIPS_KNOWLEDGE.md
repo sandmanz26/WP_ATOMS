@@ -789,3 +789,25 @@ Epic **MOVE-129** "WLA: Operations - Trips"; not in the 26 Nov Jira snapshot.
 - **Drivers:** each active days rule can have **one or more** fleet owner / vehicle / driver assignments (split by days, e.g. Mon–Fri vs Sat, or by period); assignments must not overlap in both active days and period; **more than one driver card can be active at once**.
 - Still open: what the drawer shows when no rule is active today.
 - **Open for the user (28 Dec 2026):** our trip drawer also shows Other schedules, while MOVE-1059 asks for the active schedule only.
+
+## Drawer options, round of 28 Dec 2026 (user, eight points)
+
+- **Data:** a trip opens with "Everything at once" (12 schedules, 14 drivers, 32 stops, 8 future edits, 9 blackout periods, long notes, 99 pax, needs review), without long names and without the one long word. `start: 'all'` in `trips/samples.ts`. The real record is "This record", in the address `data=none`. Forms and the listing keep the real record.
+- **Removed:** "Show more" at the end of the drawer; headlines From and to, Next run; orders Route first, Coming up first; Schedule card 6, Text; Driver cards 2, 4, 6. Drawer and page. The other cards keep their number. Links and stored choices that name one fall back to what the design suggests.
+- **Last line** (was Extra details): What the page adds, or None. Default has None; Last Updated is in the section Additional Information.
+- **Driver section:** had no effect because the schedule already names the drivers. Now every look but "None, in the schedule" adds a Driver section below the schedule (vehicle, phone). The Driver tick under Sections is gone for the drawer, one control is enough. The part `crew` has no row: it marks choices made since this date, so older ones keep their look.
+- **Notes for the driver, eight more:** First sentence large, Bullet points, Messages, Note paper, One banner, Cards with title, Divided by a line, Rows that open. "With the driver" needs a Driver section.
+- **In words:** first how many drivers cover how many days, then days without a driver, then a sentence per driver with face and marked days.
+
+## Create and Edit Trip form, mix and match (28 Dec 2026)
+
+User: "Halaman add edit trip juga butuh variasi mix and match." UAT is unchanged (`style=uat`). The themed form is in `trips/form/`: `mix.ts` (parts, suggestions per style, `tripAudit`), `TripForm.tsx`, `schedule.tsx`, `route.tsx`, `form.css`. State, rules, messages and dialogs stay in `TripFormPage.tsx` for both. Address part: `form`.
+
+- **Audit, and the option that answers it:** one long list of fields, overnight trip not noticed (Basic Information: pairs, topics); disabled fields look unfinished (as text, in one line); days without a driver not named (rows, drivers in rows, cards, table); two add buttons away from their lists (beside or below each list); Start Date and Customer Code only asked for after a click (what is needed first, box); stops behind a click (all or key stops); schedules hidden in another period tab (tabs with numbers, one list); a field does not say it will change later (planned value below the field).
+- Default keeps the two columns and the blocks of UAT. Default 2: summary on the right, time and dates in pairs, cards.
+- Blackout days take the shape of the active days. Rows for periods and planned changes show only when editing.
+- One floating bar at a time: Assign Driver opens from the Trip form panel (Customize) or Manage Driver, and brings its own bar. `?drivers=1` still opens it.
+- `TripModals`: `ThemeSize` lets the theme's Input size decide in the themed form; `FieldInput` takes an `id` for the error links.
+- **Open:** End Time is set when a route is linked, but does not follow when Start Time changes later (same in UAT). MOVE-1055 asks for at least one active-days rule; the form saves without one (same in UAT).
+
+**Decided (user, 28 Dec 2026: "Biarkan seperti UAT"):** a trip can be saved without active days, as in UAT, although MOVE-1055 asks for at least one. Do not block Save for it.

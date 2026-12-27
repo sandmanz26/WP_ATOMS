@@ -3,14 +3,14 @@
 // not theme; it lives in that module's own mix (./engine).
 import { useSyncExternalStore } from 'react'
 import { readStore, slug, styleChanged, styleParam, writeStore } from '@/url'
-import { BAND, BOTTOM, DETAIL, DRAWER_LAYOUT, FACTS, HEAD, PAGE_LAYOUT, PAGE_STICK, PAGE_TOP, PROBLEMS, ACTS_AS, ACTS_AT, CHIPS_AT, KEEP, NAV, OLD_TONES, ROW_HUE, ROW_TONE, SPACE, STYLE, TABLE, TELLS_ALL, UNDER, type MixOf } from './parts'
+import { BAND, BOTTOM, DETAIL, DRAWER_LAYOUT, FACTS, FIELD, FIELD_SIZE, HEAD, PAGE_LAYOUT, PAGE_STICK, PAGE_TOP, PROBLEMS, ACTS_AS, ACTS_AT, CHIPS_AT, KEEP, NAV, OLD_TONES, ROW_HUE, ROW_TONE, SPACE, STYLE, TABLE, TELLS_ALL, UNDER, type MixOf } from './parts'
 import { LOOKS, OLD_NAMES, STYLE_NAMES, type StyleName } from './styles'
 
 const { paint, type, font, ...STYLE_FIRST } = STYLE
 /** The order is the order in the address: new parts go last, and `MIN_PARTS` stays. */
 export const THEME_PARTS = { layout: DRAWER_LAYOUT, head: HEAD, band: BAND, facts: FACTS, problems: PROBLEMS, ...STYLE_FIRST, detail: DETAIL, under: UNDER, table: TABLE, paint, type, font, rowtone: ROW_TONE, bottom: BOTTOM,
   spSec: SPACE.sec, spPad: SPACE.pad, spHead: SPACE.head, spRows: SPACE.rows, spLabel: SPACE.label, rowhue: ROW_HUE,
-  actsAt: ACTS_AT, actsAs: ACTS_AS, chipsAt: CHIPS_AT, nav: NAV, keep: KEEP } as const
+  actsAt: ACTS_AT, actsAs: ACTS_AS, chipsAt: CHIPS_AT, nav: NAV, keep: KEEP, field: FIELD, fieldSize: FIELD_SIZE } as const
 const AS_SPACING = { spSec: 'auto', spPad: 'auto', spHead: 'auto', spRows: 'auto', spLabel: 'auto' } as const
 /** Space per element as attributes for the frame; ./spacing.css reads them. */
 export const spaceOf = (m: ThemeMix) => {
@@ -139,13 +139,13 @@ interface State {
   saved: Record<string, Saved>
 }
 type Saved = Pick<State, 'style' | 'mix' | 'version' | 'page'>
-export const lookOf = (style: StyleName): ThemeMix => ({ gutter: '16', tone: 'blue', ink: 'black', inkat: 'head', detail: 'lines', under: 'none', table: 'lines', paint: 'plain', type: 'standard', font: 'helvetica', rowtone: 'light', rowhue: 'white', actsAt: 'beside', actsAs: 'all', chipsAt: 'after', nav: 'bar', keep: 'none', bottom: 'auto', ...AS_SPACING, ...LOOKS[style] })
+export const lookOf = (style: StyleName): ThemeMix => ({ gutter: '16', tone: 'blue', ink: 'black', inkat: 'head', detail: 'lines', under: 'none', table: 'lines', paint: 'plain', type: 'standard', font: 'helvetica', rowtone: 'light', rowhue: 'white', actsAt: 'beside', actsAs: 'all', chipsAt: 'after', nav: 'bar', keep: 'none', field: 'outline', fieldSize: 'middle', bottom: 'auto', ...AS_SPACING, ...LOOKS[style] })
 /** The design every module starts with (user, 24 Dec 2026: "jadikan ini sebagai default"), and what the Default button
  *  brings back. Each module shows the content suggested for this style, which for Trips is what the user chose. */
 const DEFAULT_STYLE: StyleName = 'Sky cards'
 export const DEFAULT_MIX: ThemeMix = {
   layout: 'bento', head: 'title', band: 'fade', facts: 'details', problems: 'none', surface: 'cards', titles: 'bold', radius: '16', density: 'medium', gutter: '24',
-  tone: 'geekblue', ink: 'match', inkat: 'all', detail: 'lines', under: 'strip', table: 'soft', paint: 'fills', type: 'small', font: 'helvetica', rowtone: 'light', rowhue: 'white', actsAt: 'beside', actsAs: 'join', chipsAt: 'after', nav: 'bar', keep: 'none', bottom: 'auto',
+  tone: 'geekblue', ink: 'match', inkat: 'all', detail: 'lines', under: 'strip', table: 'soft', paint: 'fills', type: 'small', font: 'helvetica', rowtone: 'light', rowhue: 'white', actsAt: 'beside', actsAs: 'join', chipsAt: 'after', nav: 'bar', keep: 'none', field: 'outline', fieldSize: 'middle', bottom: 'auto',
   spSec: 'x12', spPad: 'x16', spHead: 'x12', spRows: 'x24', spLabel: 'auto',
 }
 const DEFAULT: State = { on: true, product: false, style: DEFAULT_STYLE, mix: DEFAULT_MIX, version: 0, page: {}, slot: 'default', saved: {} }
@@ -153,7 +153,7 @@ const DEFAULT: State = { on: true, product: false, style: DEFAULT_STYLE, mix: DE
  *  suggested for Tiles; for Trips that is what the user sent. */
 const DEFAULT_2: State = { ...DEFAULT, slot: 'default-2', style: 'Tiles', mix: {
   layout: 'bento', head: 'title', band: 'white', facts: 'strip', problems: 'list', surface: 'gap', titles: 'icon', radius: '8', density: 'compact', gutter: '16',
-  tone: 'blue', ink: 'black', inkat: 'head', detail: 'lines', under: 'none', table: 'inset', paint: 'plain', type: 'small', font: 'helvetica', rowtone: 'light', rowhue: 'white', actsAt: 'beside', actsAs: 'small', chipsAt: 'after', nav: 'bar', keep: 'none', bottom: 'one',
+  tone: 'blue', ink: 'black', inkat: 'head', detail: 'lines', under: 'none', table: 'inset', paint: 'plain', type: 'small', font: 'helvetica', rowtone: 'light', rowhue: 'white', actsAt: 'beside', actsAs: 'small', chipsAt: 'after', nav: 'bar', keep: 'none', field: 'outline', fieldSize: 'middle', bottom: 'one',
   spSec: 'x8', spPad: 'auto', spHead: 'x8', spRows: 'auto', spLabel: 'auto',
 } }
 /** The Default buttons, in order. The slug is the word in the address (`style=default-2`). */
@@ -228,7 +228,7 @@ export const THEME = {
 }
 
 /** Pages with a themed screen: the address carries the theme there. */
-const THEMED = /^(trips|incident$|customer-contract)/
+const THEMED = /^(trips|incident$|customer-contract|subcontractors$|subcon-contracts$)/
 export const styleOf = (v: string) => STYLE_NAMES.find((n) => slug(n) === v) ?? STYLE_NAMES.find((n) => slug(n) === OLD_NAMES[v])
 styleParam({
   name: 'style', on: THEMED,

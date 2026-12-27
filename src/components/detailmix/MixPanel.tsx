@@ -140,7 +140,9 @@ function AlertRows({ def, off, onShow, note, name }: { def: AlertsDef; /** The t
 
 type Any = Record<string, string>
 const TITLE_ROW = ['actsAt', 'actsAs', 'chipsAt', 'nav', 'keep']
-const where = 'Trips, Incidents, Customer Contract and Assign Driver'
+/** Theme rows a form has besides the finish. */
+const FORM_ROWS = ['nav', 'keep', 'field', 'fieldSize']
+const where = 'Trips, Incidents, Customer Contract, Assign Driver and the forms'
 
 /** What stands under Customize below the rows of options, one line per group, down to the last one and also when nothing
  *  was changed (user, 24 Dec 2026: "klo saya mau copy trips ya harus sampe bawah bawahnya dong"). */
@@ -202,10 +204,10 @@ export function DesignPanel<D extends Parts, P extends Parts = D>({ def, link, a
       key={k} label={part.label} name={`${store}-${k}`} value={t.on ? value : undefined} options={options} onChange={(v) => { if (v !== undefined) did(() => set(v))() }}
       // What this module would turn back at once: it does not go with the rest of the mix.
       mark={k === 'tone' ? (v) => <i className="dmx-tone" data-tone={v} aria-hidden /> : k === 'rowhue' ? (v) => <i className="dmx-tone" data-tone={v === 'same' ? t.mix.tone : v} aria-hidden /> : k === 'ink' ? (v) => <i className="dmx-tone ink" data-tone={t.mix.tone} data-ink={v} aria-hidden /> : undefined}
-      barred={k === 'spPad' ? (noBox ? () => true : undefined) : ((k === 'rowtone' || k === 'rowhue') && noRow) || (k === 'rowtone' && t.mix.rowhue === 'white') ? () => true : k === 'head' && t.on && t.mix.under !== 'none' ? (v) => TELLS_ALL.includes(v) : k === 'head' || k === 'under' || k === 'table' || k === 'detail' || k === 'rowtone' || k === 'rowhue' || k === 'bottom' || TITLE_ROW.includes(k) || (k.startsWith('sp') && k !== 'spPad') || !t.on ? undefined : (v) => (side.pick ?? side.tidy)({ ...mix, [k]: v }, mix)[k] !== v}
+      barred={k === 'spPad' ? (noBox ? () => true : undefined) : ((k === 'rowtone' || k === 'rowhue') && noRow) || (k === 'rowtone' && t.mix.rowhue === 'white') ? () => true : k === 'head' && t.on && t.mix.under !== 'none' ? (v) => TELLS_ALL.includes(v) : k === 'head' || k === 'under' || k === 'table' || k === 'detail' || k === 'rowtone' || k === 'rowhue' || k === 'bottom' || k === 'field' || k === 'fieldSize' || TITLE_ROW.includes(k) || (k.startsWith('sp') && k !== 'spPad') || !t.on ? undefined : (v) => (side.pick ?? side.tidy)({ ...mix, [k]: v }, mix)[k] !== v}
     />
   )
-  const has = (k: string) => side.theme.includes(k) || ((k === 'detail' || k === 'under' || k === 'rowtone' || k === 'rowhue' || k === 'table' || k === 'bottom' || TITLE_ROW.includes(k) || k.startsWith('sp')) && !!def.fields) || (k === 'head' && 'headline' in side.parts)
+  const has = (k: string) => (!!def.form && ((FORM_ROWS.includes(k) && !(def.form === 'dialog' && (k === 'nav' || k === 'keep'))) || k.startsWith('sp'))) || side.theme.includes(k) || ((k === 'detail' || k === 'under' || k === 'rowtone' || k === 'rowhue' || k === 'table' || k === 'bottom' || TITLE_ROW.includes(k) || k.startsWith('sp')) && !!def.fields) || (k === 'head' && 'headline' in side.parts)
   // Nothing on screen takes the colour.
   const noTone = mix.band === 'white' && mix.paint === 'plain' && (noRow || !rowTakesTone(t.mix)) && !['tone', 'bar'].includes(t.mix.table)
   const look = (title: string, keys: ThemeKey[], more?: ReactNode, note?: ReactNode) => (
@@ -213,7 +215,7 @@ export function DesignPanel<D extends Parts, P extends Parts = D>({ def, link, a
       <h4>{title}</h4>
       {more}
       {note}
-      {keys.filter(has).map((k) => row(k, THEME_PARTS[k], k === 'head' || k === 'under' || k === 'table' || k === 'bottom' || TITLE_ROW.includes(k) || k.startsWith('sp') ? t.mix[k] : k === 'rowtone' || k === 'rowhue' ? (noRow || (k === 'rowtone' && t.mix.rowhue === 'white') ? '' : t.mix[k]) : k === 'detail' ? (mix.facts === 'details' ? t.mix.detail : '') : k === 'tone' && noTone ? '' : mix[k],
+      {keys.filter(has).map((k) => row(k, THEME_PARTS[k], k === 'head' || k === 'under' || k === 'table' || k === 'bottom' || k === 'field' || k === 'fieldSize' || TITLE_ROW.includes(k) || k.startsWith('sp') ? t.mix[k] : k === 'rowtone' || k === 'rowhue' ? (noRow || (k === 'rowtone' && t.mix.rowhue === 'white') ? '' : t.mix[k]) : k === 'detail' ? (mix.facts === 'details' ? t.mix.detail : '') : k === 'tone' && noTone ? '' : mix[k],
         // A colour on a white header would show nothing, and a detail look needs the details section.
         (v) => THEME.set({ [k]: v, ...(k === 'detail' && { facts: 'details' as const }), ...(k === 'tone' && noTone && { band: 'tint' }) })))}
     </div>
@@ -270,10 +272,11 @@ export function DesignPanel<D extends Parts, P extends Parts = D>({ def, link, a
                 </div>
               )}
               {look('Header', ['head', 'band', 'tone', 'ink', 'inkat', 'under', 'rowhue', 'rowtone', 'facts', 'detail', 'problems'], pageRow('top'), t.on && t.mix.under !== 'none' && has('under') && <p className="dmx-note">Greyed header models already show the facts that are now below the header.</p>)}
-              {look('Title row', ['actsAt', 'actsAs', 'chipsAt'], undefined, link && ['bar', 'foot', 'wide'].includes(t.mix.actsAt) && <p className="dmx-note">The details page has no {t.mix.actsAt === 'bar' ? 'top bar' : t.mix.actsAt === 'foot' ? 'bottom bar' : 'full width row'}: here the buttons stand {t.mix.actsAt === 'wide' ? 'below' : 'beside'} the title.</p>)}
-              {link && look('Breadcrumb', ['nav'])}
-              {look('While scrolling', ['keep'], undefined, <p className="dmx-note">Scroll the {link ? 'page' : 'drawer'} to see it.</p>)}
+              {!def.form && look('Title row', ['actsAt', 'actsAs', 'chipsAt'], undefined, link && ['bar', 'foot', 'wide'].includes(t.mix.actsAt) && <p className="dmx-note">The details page has no {t.mix.actsAt === 'bar' ? 'top bar' : t.mix.actsAt === 'foot' ? 'bottom bar' : 'full width row'}: here the buttons stand {t.mix.actsAt === 'wide' ? 'below' : 'beside'} the title.</p>)}
+              {(link || def.form === 'page') && look('Breadcrumb', ['nav'])}
+              {def.form !== 'dialog' && look('While scrolling', ['keep'], undefined, <p className="dmx-note">Scroll the {link || def.form ? 'page' : 'drawer'} to see it.</p>)}
               {stickRow}
+              {def.form && look('Input fields', ['field', 'fieldSize'])}
               {look('Style', [...(link ? [] : ['layout' as const, 'bottom' as const]), 'surface', 'titles', 'radius', 'table'], pageRow('layout'), inBento && <p className="dmx-note">Move the boxes of the bento yourself: <Button type="link" size="small" onClick={() => setTab('custom')}>Open the bento map</Button></p>)}
               {look('Spacing', ['density', 'gutter', 'spSec', 'spPad', 'spHead', 'spRows', 'spLabel'], undefined, <p className="dmx-note">In px. "As Spacing" follows the first row.</p>)}
               {look('Color and type', ['paint', 'type', 'font'], undefined, <p className="dmx-note">Content color uses the header's color, also when the header itself is white.</p>)}

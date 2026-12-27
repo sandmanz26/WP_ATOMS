@@ -3,7 +3,7 @@
 // 13506:1383558, 13768:143071; route 13506:1392532; blackout 13650:146364,
 // 15850:184173; field edits 13650:162748.
 
-import { useMemo, useState, type ReactNode } from 'react'
+import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
 import { Alert, Button, Collapse, ConfigProvider, DatePicker, Form, Input, InputNumber, Modal, Radio, Select, Tag, TimePicker, Tooltip, Typography, message } from 'antd'
 import { LookTable as Table } from '../common/LookTable'
 import dayjs, { type Dayjs } from 'dayjs'
@@ -24,8 +24,10 @@ export const isoOf = (d: Dayjs) => d.format('YYYY-MM-DD')
 export const dayOf = (iso?: string) => (iso && iso !== OPEN ? dayjs(iso) : null)
 const outside = (d: Dayjs, r: Partial<Range>) => (!!r.start && d.isBefore(dayjs(r.start), 'day')) || d.isAfter(dayjs(r.end ?? OPEN), 'day')
 
+/** In the themed form the theme's "Input size" decides, see ./form. */
+export const ThemeSize = createContext(false)
 /** 40px controls with 14px text, as the design's form fields. */
-export const Tall = ({ children }: { children: ReactNode }) => <ConfigProvider componentSize="large" theme={{ token: { fontSizeLG: 14 } }}>{children}</ConfigProvider>
+export const Tall = ({ children }: { children: ReactNode }) => useContext(ThemeSize) ? <>{children}</> : <ConfigProvider componentSize="large" theme={{ token: { fontSizeLG: 14 } }}>{children}</ConfigProvider>
 
 /** Label above a control, with the form's required mark and error text. */
 export function Item({ label, required, error, children }: { label: string; required?: boolean; error?: string; children: ReactNode }) {
@@ -362,12 +364,12 @@ export function LinkRouteModal({ onClose, onPick }: { onClose: () => void; onPic
 /* ── One field, now or later ── */
 
 /** The control for a field, shared by the create form and the edit dialog. */
-export function FieldInput({ field, value, onChange }: { field: EditableField; value?: string | number; onChange: (v: string | number | undefined) => void }) {
+export function FieldInput({ field, value, onChange, id }: { id?: string; field: EditableField; value?: string | number; onChange: (v: string | number | undefined) => void }) {
   const label = FIELD_LABEL[field]
-  if (field === 'customerCode') return <Select aria-label={label} showSearch allowClear value={value} onChange={onChange} options={CUSTOMERS.map((c) => ({ value: c, label: c }))} />
-  if (field === 'capacity') return <InputNumber aria-label={label} min={1} max={99} precision={0} style={{ width: '100%' }} value={value as number | undefined} onChange={(v) => onChange(v ?? undefined)} />
-  if (field === 'instructions') return <Input.TextArea aria-label={label} rows={2} maxLength={120} showCount={{ formatter: ({ count: n, maxLength }) => `${n} / ${maxLength}` }} value={value} onChange={(e) => onChange(e.target.value || undefined)} />
-  return <TimePicker aria-label={label} use12Hours format="h:mm A" placeholder="" needConfirm={false} style={{ width: '100%' }} value={value ? dayjs(`2026-01-01T${value}`) : null} onChange={(d) => onChange(d ? d.format('HH:mm') : undefined)} />
+  if (field === 'customerCode') return <Select id={id} aria-label={label} showSearch allowClear value={value} onChange={onChange} options={CUSTOMERS.map((c) => ({ value: c, label: c }))} />
+  if (field === 'capacity') return <InputNumber id={id} aria-label={label} min={1} max={99} precision={0} style={{ width: '100%' }} value={value as number | undefined} onChange={(v) => onChange(v ?? undefined)} />
+  if (field === 'instructions') return <Input.TextArea id={id} aria-label={label} rows={2} maxLength={120} showCount={{ formatter: ({ count: n, maxLength }) => `${n} / ${maxLength}` }} value={value} onChange={(e) => onChange(e.target.value || undefined)} />
+  return <TimePicker id={id} aria-label={label} use12Hours format="h:mm A" placeholder="" needConfirm={false} style={{ width: '100%' }} value={value ? dayjs(`2026-01-01T${value}`) : null} onChange={(d) => onChange(d ? d.format('HH:mm') : undefined)} />
 }
 
 export function EditFieldModal({ field, value, trip, planned, onClose, onSave }: {

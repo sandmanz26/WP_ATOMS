@@ -15,7 +15,9 @@ import { Flag } from '../fleet/VehicleFields'
 import { ReturnButton, StatusDialog, type StatusAction } from '../subcontractors/ui'
 import { DetailDrawer, DetailGrid, DetailSection, TwoLine } from '../uat'
 import SubconListing, { StatusTag } from './SubconListing'
-import SubconForm, { type SubconFormValues } from './SubconForm'
+import SubconForm from './SubconForm'
+import { SUBCON_FORM } from './formMix'
+import type { SubconFormValues } from './useSubconForm'
 import { NOW, ago, fmtDate, picName, seedCompanies, type SubconCompany } from './subconCompaniesData'
 import './subconcompanies.css'
 
@@ -75,6 +77,7 @@ export default function ModuleRoot({ module, onNavigate }: { module: ModuleKey; 
 
   const go = (p: Page) => { setPage(p); setDrawerId(null); window.scrollTo?.(0, 0) }
   const toList = () => go({ type: 'list' })
+  const styled = SUBCON_FORM.use().on
   const [drawerId, setDrawerId] = useUrlParam('open')
   const [dialog, setDialog] = useState<StatusAction | null>(null)
   const shown = useLast(rows.find((r) => r.id === (page.type === 'details' ? page.id : drawerId)))
@@ -102,7 +105,7 @@ export default function ModuleRoot({ module, onNavigate }: { module: ModuleKey; 
       <AppLayout
         activeKey={module}
         breadcrumbItems={['Sub-contractors', editing ? 'Edit Sub-contractors' : 'Create Sub-contractors']}
-        topBarRight={<ReturnButton onClick={toList} />}
+        {...(styled ? { back: { label: 'Return to Listing', onClick: toList, inHead: true } } : { topBarRight: <ReturnButton onClick={toList} /> })}
         onNavigate={onNavigate}
       >
         {msgHolder}

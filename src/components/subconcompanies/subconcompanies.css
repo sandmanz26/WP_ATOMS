@@ -9,3 +9,26 @@
 }
 .ant-segmented-item-selected .sco-badge { background: rgba(255, 255, 255, 0.45); }
 .sco-split { display: flex; gap: 12px; min-width: 0; }
+
+/* ── Form as mixed (SubconFormMix.tsx) ── */
+.sco-sub { margin: 0; font-size: 14px; line-height: 22px; font-weight: 600; } .fx-grid > .sco-sub { margin-bottom: -8px; } .fx-grid > .sco-sub:not(:first-child) { margin-top: 8px; }
+.fx .sco-mark { margin-inline-start: 6px; font-size: 12px; font-weight: 400; color: #0958d9; } .sco-mark ~ .fx-opt { display: none; }
+.sco-left { align-self: center; color: var(--mut); }
+/* Address: one row that breaks where it gets narrow, or the columns of the other fields. */
+.sco-addr { display: flex; flex-wrap: wrap; gap: var(--s-rows, 16px) 16px; min-width: 0; }
+.sco-addr > * { min-width: 0; } .sco-addr > .sco-sub { flex: 0 0 100%; grid-column: 1 / -1; }
+.sco-addr > .postal { flex: 0 0 208px; } .sco-addr > .postal:has(.ant-form-item-extra) { flex-basis: 280px; } .sco-addr > .street { flex: 2 1 220px; } .sco-addr > .unit { flex: 0 0 112px; } .sco-addr > .unit:has(.fx-opt) { flex-basis: 148px; } .sco-addr > .building { flex: 1 1 160px; }
+.sco-addr[data-look='grid'], .fx [data-labels='left'] .sco-addr { display: grid; grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr)); }
+.fx .sco-addr[data-look='block'] { padding: 16px; border-radius: 8px; background: #fafafa; }
+.fx [data-labels='left'] .sco-addr > .ant-form-item > .ant-form-item-row { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 0 12px; align-items: start; }
+.fx [data-labels='left'] .sco-addr > .ant-form-item .ant-form-item-label { padding: 5px 0; white-space: normal; overflow: visible; }
+.sco-street { display: block; min-height: 32px; padding: 5px 0; line-height: 22px; overflow-wrap: anywhere; } .sco-street.none { color: #8c8c8c; }
+/* A checkbox has no label to stand beside. */
+.fx [data-labels='left'] .fx-grid > .sco-check > .ant-form-item-row { display: block; }
+/* Three per row: Remarks fills the row beside Email address. */
+@media (min-width: 1101px) { .fx [data-cols='three'] .fx-grid > .sco-rest { grid-column: span 2; } }
+.sco-line { margin: 0; overflow-wrap: anywhere; }
+.fx [data-labels='top'] .sco-check.on-top { padding-top: 30px; } /* level with the control beside it */
+.sco-list { display: flex; flex-wrap: wrap; gap: 6px 20px; padding: 12px 16px; border: 1px solid #f0f0f0; border-radius: max(var(--r), 0px); background: #fff; } .sco-list > b { font-weight: 600; }
+.sco-list ul { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 0; padding: 0; list-style: none; } .sco-list li { display: flex; align-items: center; gap: 6px; } .sco-list li.done { color: #595959; } .sco-list .anticon { color: #389e0d; }
+.sco-list i { width: 14px; height: 14px; border: 1px solid #8c8c8c; border-radius: 50%; } .sco-list button { padding: 0; border: 0; background: none; font: inherit; color: #0958d9; cursor: pointer; } .sco-list button:hover { text-decoration: underline; }

@@ -50,7 +50,8 @@ const renamed = (t: Trip): Schedule[] => {
 }
 
 export const TRIP_SAMPLES = defineSamples<Trip>({
-  url: TRIP_PAGES,
+  // User, 28 Dec 2026: a trip always opens with everything at once, without long names and the one long word.
+  url: TRIP_PAGES, start: 'all',
   cases: {
     // The usual cases (user, 24 Dec 2026: "case multi schedule"): the current one and what follows, then one of each period.
     two: { label: '2 schedules', group: 'many', not: ['three', 'schedules'], make: (t) => ({ ...t, start: day(-60), end: day(180), schedules: usual().slice(1) }) },
@@ -70,7 +71,7 @@ export const TRIP_SAMPLES = defineSamples<Trip>({
     },
     word: { label: 'One word without spaces', group: 'long', make: (t) => ({ ...t, route: route(t, { code: LONG.oneWord, busLabel: LONG.oneWord }) }) },
     short: { label: 'Short notes', group: 'also', not: ['notes', 'noNotes'], make: (t) => ({ ...t, instructions: t.instructions || SHORT.note, customerRequests: t.customerRequests || SHORT.request }) },
-    notes: { label: 'Notes', group: 'long', off: 'short', make: (t) => ({ ...t, instructions: LONG.note, customerRequests: LONG.note }) },
+    notes: { label: 'Notes', group: 'long', off: 'short', make: (t) => ({ ...t, instructions: LONG.note, customerRequests: LONG.request }) },
     big: { label: '99 pax', group: 'also', make: (t) => ({ ...t, capacity: 99 }) },
     review: { label: 'Needs review', group: 'also', make: (t) => ({ ...t, needsReview: true }) },
     clash: {
@@ -87,6 +88,6 @@ export const TRIP_SAMPLES = defineSamples<Trip>({
   },
   sets: {
     empty: { label: 'Almost empty', cases: ['noCustomer', 'noContract', 'noRoute', 'noSchedule', 'noNotes', 'noEdits'] },
-    all: { label: 'Everything at once', cases: ['schedules', 'drivers', 'stops', 'edits', 'blackouts', 'names', 'word', 'notes', 'big', 'review'] },
+    all: { label: 'Everything at once', cases: ['schedules', 'drivers', 'stops', 'edits', 'blackouts', 'notes', 'big', 'review'] },
   },
 })

@@ -27,3 +27,14 @@ Code: `src/components/subconcontracts/` (`index.tsx` ModuleRoot with the whole l
 - Why is the table empty while the cards show 22 / 2 (default filter, permissions, bug)?
 - Full column list after "Tri…", the row-click drawer / detail, the filter fields, and what Merge Contract opens.
 - Do the cards filter the table?
+
+## Price dialogs, mix and match (28 Dec 2026)
+There is no create or edit page: contracts come from the trips. What a user fills in is one dialog: Add Price, Edit Price, Merge Contract.
+- Files: `usePrice.ts` (rules, errors, save; shared), `PriceModal.tsx` (UAT dialog, `style=uat`, or the styled one), `PriceStyled.tsx` + `price.css` (themed dialog and `PriceSwitch`, the design panel), `priceMix.ts` (`PRICE`, address key `form`, and `priceAudit`), `contractsData.ts` (`mergeProblem`, `mergeOf`, `priceText`).
+- Address: `price=add|edit&open=<id>`, `price=merge&ids=<id>,<id>`. A merge that is not allowed opens nothing.
+- Audit of the UAT dialog: it does not name the contract; the amount has no unit while typing; the old price is gone once you type; merge shows neither the contracts nor the result; Save and Confirm are not explained. Each own part answers one line.
+- Rules kept: Price Type has no default (MOVE-2570), price above 0. Confirming creates the monthly payment voucher (MOVE-2570), which is what the explanation says. Saving a new price on a confirmed contract sets it back to Saved; the dialog says so.
+- "As a choice" starts on Save Price, the one that is easy to correct.
+- Of the shared form parts only Labels, Required fields (star, count) and Errors (field, list) are used: two fields, one section.
+- Default = `Sky cards`: the UAT dialog plus contract line, unit, current price, merge list and explanation. Default 2 = `Tiles`.
+- Typed values survive a change of design; another dialog starts empty.

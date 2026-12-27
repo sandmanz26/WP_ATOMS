@@ -1,0 +1,47 @@
+/* Create and edit forms in the shared theme, see FormFrame.tsx. Variables (--r, --gap, --line, --mut, --a1) come from .dm. */
+.fx-body, .fx-col { display: grid; gap: var(--gap); min-width: 0; align-content: start; } .fx [hidden] { display: none !important; }
+.fx.dm-page { padding-bottom: 112px; } .fx.dm-page:has(.fx-bar) { padding-bottom: 0; } .fx .fx-sec { scroll-margin-top: calc(var(--shell-top, 105px) + 16px); min-width: 0; }
+.dm.fx[data-surface='lines'] .fx-col > .fx-sec + .fx-sec { border-top: 1px solid var(--line); padding-top: var(--gap); }
+.fx-acts { display: flex; flex-wrap: wrap; gap: 8px; } .fx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.fx button:focus-visible { outline: 2px solid #1677ff; outline-offset: 2px; }
+
+/* ── Fields ── */
+.fx-grid { display: grid; grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr)); gap: var(--s-rows, 16px) 16px; } .fx-grid > .wide { grid-column: 1 / -1; }
+[data-cols='two'] { --cols: 2; } [data-cols='three'] { --cols: 3; }
+.fx-split > .narrow { --cols: 1; container-type: inline-size; }
+.dm.fx .ant-form-item { margin-bottom: 0; } .fx .ant-form-item-label > label { color: var(--mut); height: auto; min-height: 22px; }
+.fx-opt { margin-inline-start: 6px; font-size: 12px; color: var(--mut); font-weight: 400; } .fx .ant-form-item-extra { font-size: 13px; line-height: 20px; color: #595959; }
+.fx [data-labels='left'] .fx-grid > .ant-form-item > .ant-form-item-row, .fx [data-labels='left'] .fx-grid > .wide > .ant-form-item > .ant-form-item-row { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 0 12px; align-items: start; }
+.fx [data-labels='left'] .fx-grid > .ant-form-item .ant-form-item-label, .fx [data-labels='left'] .fx-grid > .wide > .ant-form-item .ant-form-item-label { padding: 5px 0; white-space: normal; overflow: visible; }
+
+/* One field per row: a field as wide as the page reads badly. */
+.fx-body[data-cols='one'] .fx-grid { max-width: 720px; }
+.fx-errbox { outline: none; }
+
+/* ── Layouts ── */
+.fx-split { display: grid; grid-template-columns: minmax(280px, 360px) minmax(0, 1fr); gap: var(--gap); align-items: start; }
+.fx-indexed { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; align-items: start; } .fx-review { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--gap); align-items: start; }
+.fx-indexed > nav, .fx-review > aside { position: sticky; top: calc(var(--shell-top, 105px) + 16px); max-height: calc(100vh - var(--shell-top, 105px) - 32px); overflow-y: auto; }
+.fx-indexed > nav { display: grid; gap: 2px; padding: 2px; } .fx-indexed > nav button { display: grid; padding: 8px 12px; border: 0; border-radius: 8px; background: none; font: inherit; color: inherit; text-align: start; cursor: pointer; } .fx-indexed > nav button:hover { background: rgba(0, 0, 0, .04); } .fx-indexed > nav button[aria-current] { background: var(--a1, #e6f4ff); color: var(--ac, #002c8c); font-weight: 600; }
+.fx-review > aside h2 { margin: 0 0 8px; font-size: 16px; line-height: 24px; font-weight: 600; } .fx-review > aside > div { padding-block: 12px; border-top: 1px solid var(--line); } .fx-review > aside > div > button { padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: #0958d9; cursor: pointer; }
+.fx-review > aside dl { display: grid; gap: 6px; margin: 6px 0 0; } .fx-review > aside dl > div { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 8px; } .fx-review > aside dt { color: var(--mut); } .fx-review > aside dd { margin: 0; overflow-wrap: anywhere; } .fx-review > aside .none { color: #8c8c8c; }
+.fx-review > aside:not(.x) { background: #fff; padding: var(--pad); border-radius: max(var(--r), 0px); }
+
+/* ── Steps and folds ── */
+.fx-steps { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.fx-steps button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 8px 12px; border: 1px solid #d9d9d9; border-radius: max(var(--r), 0px); background: #fff; font: inherit; color: inherit; text-align: start; cursor: pointer; } .fx-steps button[aria-current] { border-color: #1677ff; font-weight: 600; }
+.fx-steps i { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #f0f0f0; font-style: normal; font-size: 13px; } .fx-steps [aria-current] i { background: #1677ff; color: #fff; } .fx-steps .past i { background: #e6f4ff; color: #0958d9; }
+.fx-move { display: flex; justify-content: space-between; gap: 8px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+.fx [data-flow='folds'] h2 { flex: 1; min-width: 0; } .fx [data-flow='folds'] h2 > button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: start; cursor: pointer; } .fx h2 > button > .anticon-down { font-size: 12px; transition: transform .15s; } .fx h2 > button[aria-expanded='false'] > .anticon-down { transform: rotate(-90deg); }
+.fx [data-flow='folds'] .fx-sec:has(> .dm-sec-body[hidden]) > .dz-sec-head { margin-bottom: 0 !important; }
+
+/* ── What is left, what is wrong, Save ── */
+.fx-count { margin-inline-start: 8px; font-size: 13px; line-height: 20px; font-weight: 400; color: var(--mut); } .fx-indexed > nav .fx-count { margin: 0; }
+.fx-bad { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-inline-start: 8px; padding: 0 6px; border-radius: 10px; background: #cf1322; color: #fff; font-size: 12px; line-height: 20px; font-weight: 600; }
+.fx-total { display: flex; align-items: center; gap: 12px; margin: 0; } .fx-total > span { flex: 0 1 200px; height: 6px; border-radius: 3px; background: #d9d9d9; overflow: hidden; } .fx-total i { display: block; height: 100%; border-radius: 3px; background: #1677ff; transition: width .2s; }
+.fx-errors ul { margin: 0; padding: 0; list-style: none; columns: 2 260px; } .fx-errors li button { padding: 2px 0; border: 0; background: none; font: inherit; color: #0958d9; text-align: start; cursor: pointer; } .fx-errors li button:hover { text-decoration: underline; }
+/* Buttons on the left: the design panel floats on the right. */
+.fx-bar { position: sticky; bottom: 0; z-index: 5; margin-inline: calc(var(--gut, 16px) * -1); padding: 12px var(--gut, 16px); border-top: 1px solid #d9d9d9; background: #fff; }
+
+@media (max-width: 1100px) { .fx-split, .fx-indexed, .fx-review { grid-template-columns: minmax(0, 1fr); } .fx-indexed > nav, .fx-review > aside { position: static; max-height: none; } .fx-indexed > nav { grid-auto-flow: column; overflow-x: auto; } [data-cols='three'] { --cols: 2; } .fx-split > .narrow { --cols: 2; } }
+@media (max-width: 760px) { .fx-body { --cols: 1 !important; } .fx-split > .narrow { --cols: 1; } .fx-steps { grid-template-columns: minmax(0, 1fr); } }

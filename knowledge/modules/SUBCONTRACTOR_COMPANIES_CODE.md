@@ -29,6 +29,22 @@ Code: `src/components/subconcompanies/` (`index.tsx` ModuleRoot + page switch + 
 - Validation: Create needs Company Name, Given name, Family name, Contact No. Send for Approval also needs UEN No. ("UEN No. is required for approval") and Email address ("Email address is required for approval"). Failure toasts "Some required fields are missing or invalid. Please check the form and try again." (via `message.useMessage`).
 - Success: Create adds the row as Pending Information, Send for Approval as Pending Approval, both Active; back to the listing with a success toast.
 
+## Form mix (28 Dec 2026)
+Create and Edit can be mixed like the other screens; panel "Sub-contractor form", only on the form page. UAT (`style=uat`) stays as built. Files: `useSubconForm.ts` (values, rules, both saves, shared by both looks), `SubconForm.tsx` (UAT look and the switch), `SubconFormMix.tsx` (in `formmix/FormFrame`), `formMix.ts` (parts, suggestion per style, audit), `formControls.tsx`. Address: `#/subcontractors?page=create&style=…&form=…`.
+| Part | Problem in the UAT form | Options |
+|---|---|---|
+| Basic Information | ten fields without a break | all together, small titles, address as its own section |
+| Address | Street Address looks like a field but only Search fills it | one row, same width as other fields, street as text, grey block |
+| Same as office | asked after the four fields it fills | checkbox below, checkbox on top, choice that hides the fields and shows the address as one line |
+| Needed for approval | the extra needs of Send for Approval show only after pressing | after pressing, marked at the fields, checklist on top, count at the buttons |
+| Save and send | two equal blue buttons | both blue, send stands out, save stands out, send in a menu |
+| GST Registered | cannot be emptied after a wrong click | radio, buttons, with "Not set", dropdown with a cross |
+
+- Two columns: Basic Information is the narrow left column, so the reading order stays.
+- Phone fields have no option: the code is shown twice (SG and +65), which is small and not a task problem.
+- In the mix a ticked "Same As Office Address" follows later changes of the office address. UAT copies once, when it is ticked (kept as built, see Open questions).
+- Hidden billing fields stay mounted: antd saves only fields that are in the form.
+
 ## Assumptions (not visible in the screenshots)
 - No detail screen exists in the screenshots (the only row click shown fails), so a working row opens the same form as "Edit <company name>" with Save / Send for Approval, breadcrumb "Sub-contractors / Edit Sub-contractors". Edit keeps the approval status on Save and sets Pending Approval on Send.
 - Tabs change only on click (no scroll-spy). Production shows Person-in-Charge selected with the page at the top, which only fits a clicked tab followed by scrolling up.
@@ -47,3 +63,4 @@ Code: `src/components/subconcompanies/` (`index.tsx` ModuleRoot + page switch + 
 - Should the Approval Status filter include Rejected?
 - Do the tabs follow scroll position (scroll-spy) or only clicks?
 - Success toast texts, postal-code lookup source and its not-found message, and what "Same As Office Address" does to the billing fields.
+- Should a ticked "Same As Office Address" follow a later change of the office address? The mix does, the UAT look does not.

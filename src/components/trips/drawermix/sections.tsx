@@ -40,7 +40,7 @@ export const Chips = ({ trip }: { trip: Trip }) => <><TripTag status={tripStatus
 export function factsOf(trip: Trip, headline: DrawerMix['headline'], route?: boolean): Fact[] {
   const all5 = ['customer', 'time', 'pax', 'booking', 'dates']
   const said: Record<DrawerMix['headline'], string[]> = {
-    name: [], route: ['time'], next: ['time'], sentence: ['time', 'pax', 'dates', 'booking'],
+    name: [], sentence: ['time', 'pax', 'dates', 'booking'],
     slim: all5, duo: all5, pair: ['time', 'dates'], track: ['time'], dates: ['dates'], leaf: ['time'], customer: ['customer'],
     three: ['time', 'dates', 'customer'], trio: ['time', 'dates', 'customer'], rows: ['time', 'dates', 'customer'], banner: ['time', 'dates'],
     text: ['time', 'dates', 'customer'], tiles: ['dates'], above: ['customer', 'time', 'dates'],
@@ -139,21 +139,6 @@ export function headOf(trip: Trip, look: DrawerMix['headline']): { kicker?: Reac
 export function Headline({ trip, look }: { trip: Trip; look: DrawerMix['headline'] }) {
   if (isModel(look)) return <Model look={look} f={modelOf(trip)} />
   const pts = hasStops(trip) ? trip.route!.points : undefined
-  if (look === 'route') {
-    if (!pts) return <p className="dm-headline">{timeWindow(trip)}</p>
-    const end = (i: number) => <span><b>{pointTime(trip.startTime, pts[i])}</b><Tooltip title={pts[i].description}><span>{place(pts[i]).name}</span></Tooltip></span>
-    return <div className="dm-fromto">{end(0)}<ArrowRightOutlined aria-label="to" />{end(pts.length - 1)}</div>
-  }
-  if (look === 'next') {
-    const up = upNext(trip)
-    if (!up) { const { date, text } = leafOf(trip); return <div className="dm-up"><div><span className="dm-lab">{text}</span><b>{date.format('ddd, DD MMM')}, {timeWindow(trip)}</b></div></div> }
-    return (
-      <div className="dm-up">
-        <div><span className="dm-lab">Next run{up.when !== 'Today' && up.when !== 'Tomorrow' && `, ${up.when.toLowerCase()}`}</span><b>{up.when === 'Today' || up.when === 'Tomorrow' ? up.when : up.date.format('ddd, DD MMM')}, {timeWindow(trip)}</b></div>
-        <div className="who"><span className="dm-lab">{up.drivers.length > 1 ? 'Drivers' : 'Driver'}</span><b>{up.drivers.map((d) => d.name).join(', ') || 'No driver'}</b></div>
-      </div>
-    )
-  }
   if (look === 'slim') {
     return <Slim list={factsOf(trip, 'name')} />
   }
@@ -228,7 +213,6 @@ export function ScheduleLook({ trip, look, inside, page, onFix, caption, told, h
       {look === 'table' && <DriverTable s={s} />}
       {look === 'grid' && <CycleGrid s={s} />}
       {look === 'dots' && <DotGrid trip={trip} s={s} size={page ? 28 : 24} />}
-      {look === 'text' && <p className="dm-text">{daysText(s, s.pattern.slots)}</p>}
     </>
   )
 }

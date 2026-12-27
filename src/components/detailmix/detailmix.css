@@ -37,7 +37,7 @@
 .dm[data-band='card'] .dm-hero { padding: 14px 16px; border-radius: max(var(--r), 8px); background: var(--t1); }
 .dm[data-band='card'] .dm-head { border-bottom-color: transparent; padding-bottom: 4px; } .dm[data-band='card'] .dm-facts.tiles > div { background: #fff; }
 .dm-headline { font-size: 18px; line-height: 26px; font-weight: 600; } .dm-headline + .dm-sub { margin-top: -8px; }
-.dm-up { display: flex; justify-content: space-between; align-items: end; gap: 16px; } .dm-up > div { display: grid; min-width: 0; } .dm-up b { font-size: 24px; line-height: 32px; font-variant-numeric: tabular-nums; } .dm-up .who { text-align: end; } .dm-up .who b { font-size: 16px; line-height: 24px; }
+
 
 /* ── Key facts ── */
 .dm-now { margin-inline-start: 6px; color: #ad4e00; } .dm-facts small.now { color: #ad4e00; }

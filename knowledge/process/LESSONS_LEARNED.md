@@ -457,3 +457,7 @@ The user, 5 Nov 2026: *"jadikan setiap proses itu sebuah pembelajaran, ambil apa
 - 24 Dec 2026: Keeping the suggested values of two defaults apart is not enough: what the user changes must be stored per design too, or it shows in the other one. A new store for a drawer choice uses `designStore`.
 
 - 28 Dec 2026: Before committing sample data rebuilt from production or UAT, compare its names, emails and phone numbers with what is already on GitHub and make the new ones up. Screenshots of real screens hold the same data.
+
+- 28 Dec 2026: An option that changes nothing with the current mix confuses the user ("saya tidak melihat ini impact dimana"). Let every option show something, grey it out, or leave its row out (`idle`).
+
+- 28 Dec 2026, form mix and match: a new form uses `src/components/formmix/`: `FormTheme` around the antd `Form` around `FormFrame`, parts from `FORM` and `FORM_LOOKS`, and `defineMix({ form: 'page' or 'dialog', as: 'form' })`. Rules, state and save stay in one place for UAT and the new look. `ToField` links to a field, also in a closed step or section. Testing the frame with a throwaway page before three agents used it caught its faults once instead of three times.

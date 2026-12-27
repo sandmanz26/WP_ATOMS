@@ -99,5 +99,8 @@ export const HEAD = { label: 'Header model', options: { title: 'Title', sentence
 /** How title and key facts sit in the page header (23 Dec 2026: "perlu lebih banyak variasi lagi"). */
 /** Where sections stand side by side, see ./stick. */
 export const PAGE_STICK = { label: 'Side stays', options: { none: 'Nothing', left: 'Left side', right: 'Right side', both: 'Both sides' } } as const
+/** Input fields of every create and edit form and dialog in the theme (28 Dec 2026), see ../formmix. */
+export const FIELD = { label: 'Input fields', options: { outline: 'Outline', filled: 'Filled', underlined: 'Underline' } } as const
+export const FIELD_SIZE = { label: 'Input size', options: { small: 'Small', middle: 'Medium', large: 'Large' } } as const
 export const PAGE_TOP = { label: 'Header layout', options: { below: 'Facts below', docked: 'Facts on the edge', beside: 'Facts beside', overlap: 'Floating facts', cards: 'Two cards', slim: 'One line' } } as const
 export const EXTRAS = { label: 'Extra details', options: { page: 'On the page', expand: 'Show more' } } as const

@@ -41,6 +41,7 @@ Why this exists: several redesign rounds of the Trip details page and drawer wer
    **Kept table looks:** Soft card, Inset, Sky (Trips, `tables/mix.ts`), plus the original table as Default. New table work starts from these three.
 
    **Removed:**
+   - Trips drawer and page, 28 Dec 2026: headlines From and to, Next run; orders Route first, Coming up first; Schedule card 6 and Text; Driver cards 2, 4 and 6; "Show more" at the end of the drawer.
    - Trip drawer options Route (Journey, Stop line, First and last, One line, Code only) and Coming up (Rows, One line), 24 Dec 2026. The drawer keeps Stop list and Columns, without a choice.
    - Trip drawer schedules (24 Dec 2026): Driver rows, Day blocks, Avatar dots, Cycle grid, This week, Next runs, Today and next, Next run 1 to 4, Day ranges, Week bar, Driver table. Removed from the drawer only; the Trip details page still has them.
    - Failed the UX audit (23 Dec 2026): Trips headlines Big time and Day bar; Trips schedules Timeline, Day list, Day letters, Coverage, Periods; problems By the schedule; key facts Icon strip and Icon cards; header Corner glow. Reasons: TRIPS_KNOWLEDGE "UX audit".

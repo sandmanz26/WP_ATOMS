@@ -15,17 +15,17 @@ import { defineMix, linkPage } from '../../detailmix/engine'
 import { defineAlerts } from '../../detailmix/alerts'
 import { defineFields } from '../../detailmix/fields'
 import { defineSections } from '../../detailmix/sections'
-import { BAND, DRAWER_LAYOUT, EXTRAS, FACTS, MODELS, PAGE_LAYOUT, PAGE_TOP, PROBLEMS, STYLE, TABS, flat, type MixOf } from '../../detailmix/parts'
+import { BAND, DRAWER_LAYOUT, FACTS, MODELS, PAGE_LAYOUT, PAGE_TOP, PROBLEMS, STYLE, TABS, flat, type MixOf } from '../../detailmix/parts'
 import { THEME } from '../../detailmix/theme'
 import { WIDE } from './widelooks'
 
 // The last eight, 23 Dec 2026: "header saya tidak suka, coba berikan lebih banyak varian". One subject each; the
 // key facts then show only what the header has not said.
-const HEADLINE = { label: 'Headline', options: { name: 'Name', route: 'From and to', next: 'Next run', sentence: 'Sentence',
+const HEADLINE = { label: 'Headline', options: { name: 'Name', sentence: 'Sentence',
   slim: 'Slim', duo: 'When and who', pair: 'Two boxes', track: 'Start to end', dates: 'Date progress', leaf: 'Calendar tile', customer: 'Customer first', ...MODELS } } as const
 /** Headlines that already show the next run, or the first and last stop. */
-export const TELLS_NEXT: string[] = ['next', 'leaf']
-export const TELLS_ROUTE: string[] = ['route', 'track']
+export const TELLS_NEXT: string[] = ['leaf']
+export const TELLS_ROUTE: string[] = ['track']
 /** On the details page only. Taken out of the drawer by the user, 24 Dec 2026 ("remove option … di drawer option trip"). */
 const PAGE_SCHEDULE = { matrix: 'Driver rows', blocks: 'Day blocks', dots: 'Avatar dots', grid: 'Cycle grid', week: 'This week',
   runs: 'Next runs', now: 'Today and next',
@@ -34,7 +34,7 @@ const PAGE_SCHEDULE = { matrix: 'Driver rows', blocks: 'Day blocks', dots: 'Avat
 const SCHEDULE = {
   // The card around the drivers; what stands in it is the part `inside`, see ./inside.
   plain: 'No card', slip: 'Compact card', card: 'Schedule card', ...SCARDS } as const
-export type ScheduleName = keyof typeof PAGE_SCHEDULE | keyof typeof SCHEDULE | 'text'
+export type ScheduleName = keyof typeof PAGE_SCHEDULE | keyof typeof SCHEDULE
 /** Looks with the drivers inside, so no Driver section is needed. */
 export const ROSTER: string[] = Object.keys(SCHEDULE)
 /** These have the drivers per week themselves. */
@@ -47,8 +47,14 @@ const split = <T extends Record<string, string>>(c: T): T => {
   if (!was || c.inside || !(was in INSIDE)) return c
   return { ...c, schedule: was in COMPACT ? 'slip' : 'plain', inside: was }
 }
+/** Until 28 Dec 2026 most Driver section looks showed nothing when the schedule named the drivers. Older links and stored
+ *  choices keep what they showed. */
+const older = <T extends Record<string, string>>(raw: T): T => {
+  const c = split(raw)
+  return !c.drivers || c.crew || c.drivers === 'contact' || c.inside === 'words' ? c : { ...c, drivers: 'none' }
+}
 /** Looks that do not say who drives which day; the drivers stay visible next to them. */
-export const NAMELESS: string[] = ['text', 'runs', 'now', 'n1', 'n2', 'n3', 'n4']
+export const NAMELESS: string[] = ['runs', 'now', 'n1', 'n2', 'n3', 'n4']
 /** Looks that count from today: they show the next run, and have nothing to say about another period. */
 export const FROM_TODAY: string[] = ['week', 'runs', 'now', 'n1', 'n2', 'n3', 'n4']
 
@@ -59,24 +65,32 @@ export const hasStops = (t: Trip) => !!t.route?.points.length
 
 /** Instructions to Driver and Customer Requests (user, 24 Dec 2026: "berikan beberapa variasi untuk driver terkait
  *  note"), see ./notes. Shared by drawer and page. */
-const NOTES = { label: 'Notes for the driver', options: { in: 'With the trip details', own: 'Own section', driver: 'With the driver', quote: 'Quote', short: 'Short, show more', steps: 'Numbered steps', icons: 'Icon rows', dialog: 'In a dialog' } } as const
+const NOTES = { label: 'Notes for the driver', options: { in: 'With the trip details', own: 'Own section', driver: 'With the driver', quote: 'Quote', short: 'Short, show more', steps: 'Numbered steps', icons: 'Icon rows', dialog: 'In a dialog',
+  // User, 28 Dec 2026: "tambahkan lebih banyak variant untuk notes driver itu".
+  lead: 'First sentence large', bullets: 'Bullet points', message: 'Messages', paper: 'Note paper', banner: 'One banner', titled: 'Cards with title', divided: 'Divided by a line', fold: 'Rows that open' } } as const
 /** Drawer only: still in the details section, in a box of their own (user, 24 Dec 2026: "tetap mau di dalam section
  *  details tapi dibuatkan container sendiri"). */
 export const NOTE_BOXES = { box: 'In details, grey box', frame: 'In details, outlined box', tint: 'In details, color box', bar: 'In details, box with title', pair: 'In details, box per note' } as const
+
+/** Always below each other, so "Notes layout" changes nothing. */
+export const NO_LAYOUT: string[] = ['dialog', 'fold']
 
 const D = {
   layout: DRAWER_LAYOUT,
   // 23 Dec 2026, feedback from the product's users: the drawer keeps its 2 columns.
   columns: { label: 'Columns', options: { two: '2 columns' } },
   headline: HEADLINE, band: BAND, facts: FACTS, problems: PROBLEMS,
-  order: { label: 'Order', options: { schedule: 'Schedule first', route: 'Route first', next: 'Coming up first', notes: 'Notes first' } },
-  schedule: { label: 'Schedule', options: { ...SCHEDULE, text: 'Text' } },
-  drivers: { label: 'Driver section', options: { list: 'List', columns: 'Columns', contact: 'With phone', inline: 'One line', cards: 'Cards', none: 'In the schedule' } },
+  order: { label: 'Order', options: { schedule: 'Schedule first', notes: 'Notes first' } },
+  schedule: { label: 'Schedule', options: SCHEDULE },
+  /** A section of its own below the schedule; every look but the first adds it (user, 28 Dec 2026: "driver section saya
+   *  tidak melihat ini impact dimana"). */
+  drivers: { label: 'Driver section', options: { none: 'None, in the schedule', list: 'List', columns: 'Columns', contact: 'With phone', inline: 'One line', cards: 'Cards' } },
   // One look each, so the panel has no row for them (user, 24 Dec 2026: "remove ss1", "coming up option juga remove").
   route: { label: 'Route', options: { rail: 'Stop list' } },
   next: { label: 'Coming up', options: { columns: 'Columns' } },
   fields: { label: 'Notes layout', options: { columns: 'Side by side', stack: 'Stacked', left: 'Label on left' } },
-  extras: EXTRAS,
+  /** The last line of the drawer. "Show more" is gone (user, 28 Dec 2026). */
+  extras: { label: 'Last line', options: { page: 'What the page adds', none: 'None' } },
   // New parts go last, and in `since` below.
   /** User, 24 Dec 2026: 12 schedules, "tapi yang muncul cuman 1 saja". */
   others: { label: 'Other schedules', options: { same: 'Same as the current one', rows: 'Short rows', cards: 'Compact cards', count: 'Count, opens on click', page: 'On the page only' } },
@@ -87,6 +101,8 @@ const D = {
    *  show the schedules as cards, so a number above 1 brings those. */
   per: { label: 'Schedules per row', options: { '1': '1', '2': '2', '3': '3' } },
   inside: { label: 'Drivers in the schedule', options: INSIDE },
+  /** No row in the panel. Links and stored choices without it are from before 28 Dec 2026, see `split`. */
+  crew: { label: 'Driver section', options: { own: 'as chosen' } },
   ...STYLE,
 } as const
 export type DrawerMix = MixOf<typeof D>
@@ -104,16 +120,16 @@ export const ALERTS = defineAlerts({ store: 'trips.alerts', url: TRIP_PAGES,
 export const SECTIONS = defineSections({
   store: 'trips.sections', url: TRIP_PAGES, rest: { drawer: 'record', page: 'info' },
   // Part of the default drawer (user, 24 Dec 2026). The details page shows both.
-  start: { 'Sky cards': ['route', 'next'], Tiles: ['driver', 'route', 'next', 'record'] },
+  start: { 'Sky cards': ['route', 'next'], Tiles: ['route', 'next', 'record'] },
   kinds: {
-    detail: { label: 'Trip Details' }, schedule: { label: 'Schedule' }, driver: { label: 'Driver' }, route: { label: 'Route Details' }, notes: { label: 'Notes for the driver' },
+    detail: { label: 'Trip Details' }, schedule: { label: 'Schedule' }, driver: { label: 'Driver', only: 'page' }, route: { label: 'Route Details' }, notes: { label: 'Notes for the driver' },
     next: { label: 'Coming up', only: 'drawer' }, record: { label: 'Additional Information', only: 'drawer', extra: true },
     edits: { label: 'Future Edits', only: 'page' }, info: { label: 'Additional Information', only: 'page' },
   },
 })
-/** The notes have a section of their own. Below the driver they do not, unless the schedule already lists the drivers. */
-const notesApart = (m: { notes: string; facts: string; schedule: string; inside: string; drivers: string }) =>
-  m.notes === 'in' || m.notes in NOTE_BOXES ? m.facts !== 'details' : m.notes !== 'driver' || (ROSTER.includes(m.schedule) && !WORDS(m) && m.drivers !== 'contact')
+/** The notes have a section of their own. Below the driver they do not, which needs a Driver section. */
+const notesApart = (m: { notes: string; facts: string; drivers: string }) =>
+  m.notes === 'in' || m.notes in NOTE_BOXES ? m.facts !== 'details' : m.notes !== 'driver' || m.drivers === 'none'
 /** One column in the theme leaves no half; a half has no room for two notes next to each other. */
 const noteFit = (m: { layout: string; noteWidth: 'half' | 'full'; fields: 'columns' | 'stack' | 'left' }) => {
   const { bottom } = THEME.get().mix
@@ -123,31 +139,31 @@ const noteFit = (m: { layout: string; noteWidth: 'half' | 'full'; fields: 'colum
 /** Other schedules as cards: more than one fits in a row. */
 const AS_CARDS: string[] = ['same', 'cards']
 export const DRAWER = defineMix({
-  migrate: split,
-  since: ['others', 'notes', 'noteWidth', 'per', 'inside'], before: (c): Record<string, string> => (c.others === 'cards' ? { per: '2' } : {}), after: { fields: 'notes', per: 'others', inside: 'schedule' }, removed: { schedule: Object.keys(PAGE_SCHEDULE), route: ['journey', 'line', 'ends', 'inline', 'code'], next: ['rows', 'inline'] }, sections: SECTIONS,
+  migrate: older,
+  since: ['others', 'notes', 'noteWidth', 'per', 'inside', 'crew'], before: (c): Record<string, string> => (c.others === 'cards' ? { per: '2' } : {}), after: { fields: 'notes', per: 'others', inside: 'schedule' }, removed: { schedule: [...Object.keys(PAGE_SCHEDULE), 's6', 'text', 'd2', 'd4', 'd6'], inside: ['d2', 'd4', 'd6'], headline: ['route', 'next'], order: ['route', 'next'], extras: ['expand'], route: ['journey', 'line', 'ends', 'inline', 'code'], next: ['rows', 'inline'] }, sections: SECTIONS,
   more: { use: () => HEAD_DATA.isSet(HEAD_DATA.use()), reset: HEAD_DATA.reset, text: HEAD_DATA.text },
   fields: FIELDS, alerts: ALERTS, alertNote: 'Drivers can still be assigned under Edit.',
   url: TRIP_PAGES, store: 'trips.drawer.content', module: 'Trips', heads: { initials: 'customer' }, parts: D,
   suggested: {
-    Calm: { columns: 'two', order: 'schedule', headline: 'name', schedule: 's2', inside: 'rows', drivers: 'list', route: 'rail', next: 'columns', fields: 'columns', extras: 'page', others: 'rows', notes: 'in', noteWidth: 'half', per: '1' },
+    Calm: { columns: 'two', order: 'schedule', headline: 'name', schedule: 's2', inside: 'rows', drivers: 'none', route: 'rail', next: 'columns', fields: 'columns', extras: 'page', others: 'rows', notes: 'in', noteWidth: 'half', per: '1', crew: 'own' },
     // The default design as well: what the user sent as the default for the drawer (24 Dec 2026).
-    'Sky cards': { columns: 'two', order: 'notes', headline: 'name', schedule: 's5', inside: 'rows', drivers: 'list', route: 'rail', next: 'columns', fields: 'columns', extras: 'expand', others: 'count', notes: 'own', noteWidth: 'full', per: '1' },
-    Airy: { columns: 'two', order: 'next', headline: 'name', schedule: 'plain', inside: 'lines', drivers: 'none', route: 'rail', next: 'columns', fields: 'left', extras: 'page', others: 'rows', notes: 'quote', noteWidth: 'half', per: '1' },
-    Blue: { columns: 'two', order: 'route', headline: 'route', schedule: 'plain', inside: 'lines', drivers: 'inline', route: 'rail', next: 'columns', fields: 'columns', extras: 'page', others: 'count', notes: 'icons', noteWidth: 'half', per: '1' },
-    Numbers: { columns: 'two', order: 'schedule', headline: 'name', schedule: 's6', inside: 'rows', drivers: 'columns', route: 'rail', next: 'columns', fields: 'columns', extras: 'page', others: 'rows', notes: 'in', noteWidth: 'half', per: '1' },
-    'Grey top': { columns: 'two', order: 'schedule', headline: 'name', schedule: 'plain', inside: 'd5', drivers: 'columns', route: 'rail', next: 'columns', fields: 'columns', extras: 'page', others: 'cards', notes: 'own', noteWidth: 'half', per: '2' },
-    Soft: { columns: 'two', order: 'schedule', headline: 'name', schedule: 'plain', inside: 'd7', drivers: 'list', route: 'rail', next: 'columns', fields: 'columns', extras: 'page', others: 'count', notes: 'quote', noteWidth: 'half', per: '1' },
-    Story: { columns: 'two', order: 'notes', headline: 'name', schedule: 'text', inside: 'rows', drivers: 'list', route: 'rail', next: 'columns', fields: 'left', extras: 'page', others: 'rows', notes: 'steps', noteWidth: 'half', per: '1' },
-    Inset: { columns: 'two', order: 'schedule', headline: 'next', schedule: 'plain', inside: 'd4', drivers: 'none', route: 'rail', next: 'columns', fields: 'columns', extras: 'page', others: 'cards', notes: 'driver', noteWidth: 'half', per: '2' },
-    'Side titles': { columns: 'two', order: 'schedule', headline: 'name', schedule: 's3', inside: 'rows', drivers: 'none', route: 'rail', next: 'columns', fields: 'columns', extras: 'expand', others: 'rows', notes: 'short', noteWidth: 'half', per: '1' },
+    'Sky cards': { columns: 'two', order: 'notes', headline: 'name', schedule: 's5', inside: 'rows', drivers: 'none', route: 'rail', next: 'columns', fields: 'columns', extras: 'none', others: 'count', notes: 'own', noteWidth: 'full', per: '1', crew: 'own' },
+    Airy: { columns: 'two', order: 'schedule', headline: 'name', schedule: 'plain', inside: 'lines', drivers: 'none', route: 'rail', next: 'columns', fields: 'left', extras: 'page', others: 'rows', notes: 'quote', noteWidth: 'half', per: '1', crew: 'own' },
+    Blue: { columns: 'two', order: 'schedule', headline: 'name', schedule: 'plain', inside: 'lines', drivers: 'none', route: 'rail', next: 'columns', fields: 'columns', extras: 'page', others: 'count', notes: 'icons', noteWidth: 'half', per: '1', crew: 'own' },
+    Numbers: { columns: 'two', order: 'schedule', headline: 'name', schedule: 'card', inside: 'rows', drivers: 'none', route: 'rail', next: 'columns', fields: 'columns', extras: 'page', others: 'rows', notes: 'in', noteWidth: 'half', per: '1', crew: 'own' },
+    'Grey top': { columns: 'two', order: 'schedule', headline: 'name', schedule: 'plain', inside: 'd5', drivers: 'none', route: 'rail', next: 'columns', fields: 'columns', extras: 'page', others: 'cards', notes: 'own', noteWidth: 'half', per: '2', crew: 'own' },
+    Soft: { columns: 'two', order: 'schedule', headline: 'name', schedule: 'plain', inside: 'd7', drivers: 'none', route: 'rail', next: 'columns', fields: 'columns', extras: 'page', others: 'count', notes: 'quote', noteWidth: 'half', per: '1', crew: 'own' },
+    Story: { columns: 'two', order: 'notes', headline: 'name', schedule: 'plain', inside: 'words', drivers: 'none', route: 'rail', next: 'columns', fields: 'left', extras: 'page', others: 'rows', notes: 'steps', noteWidth: 'half', per: '1', crew: 'own' },
+    Inset: { columns: 'two', order: 'schedule', headline: 'name', schedule: 'plain', inside: 'd3', drivers: 'none', route: 'rail', next: 'columns', fields: 'columns', extras: 'page', others: 'cards', notes: 'driver', noteWidth: 'half', per: '2', crew: 'own' },
+    'Side titles': { columns: 'two', order: 'schedule', headline: 'name', schedule: 's3', inside: 'rows', drivers: 'none', route: 'rail', next: 'columns', fields: 'columns', extras: 'none', others: 'rows', notes: 'short', noteWidth: 'half', per: '1', crew: 'own' },
     // Default 2 as well: what the user sent (24 Dec 2026, the second time).
-    Tiles: { columns: 'two', order: 'schedule', headline: 'name', schedule: 's5', inside: 'd7', drivers: 'list', route: 'rail', next: 'columns', fields: 'stack', extras: 'page', others: 'cards', notes: 'own', noteWidth: 'half', per: '2' },
-    Grouped: { columns: 'two', order: 'schedule', headline: 'name', schedule: 's4', inside: 'rows', drivers: 'none', route: 'rail', next: 'columns', fields: 'left', extras: 'expand', others: 'rows', notes: 'icons', noteWidth: 'half', per: '1' },
-    Ticket: { columns: 'two', order: 'route', headline: 'route', schedule: 'plain', inside: 'cards', drivers: 'none', route: 'rail', next: 'columns', fields: 'columns', extras: 'page', others: 'count', notes: 'driver', noteWidth: 'half', per: '1' },
-    Outline: { columns: 'two', order: 'schedule', headline: 'name', schedule: 'plain', inside: 'd6', drivers: 'none', route: 'rail', next: 'columns', fields: 'columns', extras: 'expand', others: 'cards', notes: 'own', noteWidth: 'half', per: '2' },
-    Lean: { columns: 'two', order: 'schedule', headline: 'name', schedule: 'plain', inside: 'words', drivers: 'inline', route: 'rail', next: 'columns', fields: 'left', extras: 'expand', others: 'count', notes: 'dialog', noteWidth: 'half', per: '1' },
-    'Two up': { columns: 'two', order: 'next', headline: 'name', schedule: 'plain', inside: 'd2', drivers: 'none', route: 'rail', next: 'columns', fields: 'stack', extras: 'page', others: 'cards', notes: 'driver', noteWidth: 'half', per: '2' },
-    Classic: { columns: 'two', order: 'schedule', headline: 'name', schedule: 'card', inside: 'rows', drivers: 'none', route: 'rail', next: 'columns', fields: 'columns', extras: 'page', others: 'rows', notes: 'in', noteWidth: 'half', per: '1' },
+    Tiles: { columns: 'two', order: 'schedule', headline: 'name', schedule: 's5', inside: 'd7', drivers: 'none', route: 'rail', next: 'columns', fields: 'stack', extras: 'page', others: 'cards', notes: 'own', noteWidth: 'half', per: '2', crew: 'own' },
+    Grouped: { columns: 'two', order: 'schedule', headline: 'name', schedule: 's4', inside: 'rows', drivers: 'none', route: 'rail', next: 'columns', fields: 'left', extras: 'none', others: 'rows', notes: 'icons', noteWidth: 'half', per: '1', crew: 'own' },
+    Ticket: { columns: 'two', order: 'schedule', headline: 'name', schedule: 'plain', inside: 'cards', drivers: 'none', route: 'rail', next: 'columns', fields: 'columns', extras: 'page', others: 'count', notes: 'driver', noteWidth: 'half', per: '1', crew: 'own' },
+    Outline: { columns: 'two', order: 'schedule', headline: 'name', schedule: 'plain', inside: 'd5', drivers: 'none', route: 'rail', next: 'columns', fields: 'columns', extras: 'none', others: 'cards', notes: 'own', noteWidth: 'half', per: '2', crew: 'own' },
+    Lean: { columns: 'two', order: 'schedule', headline: 'name', schedule: 'plain', inside: 'words', drivers: 'inline', route: 'rail', next: 'columns', fields: 'left', extras: 'none', others: 'count', notes: 'dialog', noteWidth: 'half', per: '1', crew: 'own' },
+    'Two up': { columns: 'two', order: 'schedule', headline: 'name', schedule: 'plain', inside: 'd7', drivers: 'none', route: 'rail', next: 'columns', fields: 'stack', extras: 'page', others: 'cards', notes: 'driver', noteWidth: 'half', per: '2', crew: 'own' },
+    Classic: { columns: 'two', order: 'schedule', headline: 'name', schedule: 'card', inside: 'rows', drivers: 'none', route: 'rail', next: 'columns', fields: 'columns', extras: 'page', others: 'rows', notes: 'in', noteWidth: 'half', per: '1', crew: 'own' },
   },
   // Two notes next to each other need the full width, so one choice moves the other.
   onSet: (next, was) => ({
@@ -156,13 +172,14 @@ export const DRAWER = defineMix({
     ...(next.per !== was.per && next.per !== '1' && !AS_CARDS.includes(next.others) && { others: 'same' as const }),
     ...(next.others !== was.others && next.others === 'cards' && next.per === was.per && { per: '2' as const }),
   }),
-  idle: (m) => [...(ROSTER.includes(m.schedule) && m.schedule !== OWN_INSIDE ? [] : ['inside' as const]), ...(m.notes in NOTE_BOXES && !notesApart(m) ? ['noteWidth' as const] : !notesApart(m) ? ['fields' as const, 'noteWidth' as const] : m.notes === 'dialog' ? ['fields' as const] : [])],
+  idle: (m) => [...(ROSTER.includes(m.schedule) && m.schedule !== OWN_INSIDE ? [] : ['inside' as const]), ...(m.notes in NOTE_BOXES && !notesApart(m) ? ['noteWidth' as const] : !notesApart(m) ? ['fields' as const, 'noteWidth' as const] : NO_LAYOUT.includes(m.notes) ? ['fields' as const] : [])],
   tidy: (m) => ({
     ...m,
     ...(notesApart(m) && noteFit(m)),
+    // Nothing to stand below: a section of their own.
+    notes: m.notes === 'driver' && m.drivers === 'none' ? 'own' : m.notes,
     columns: 'two',
     ...(!AS_CARDS.includes(m.others) && { per: '1' as const }),
-    drivers: !ROSTER.includes(m.schedule) && m.drivers === 'none' ? 'list' : m.drivers,
     radius: m.radius === '0' && !flat(m.surface) ? '8' : m.radius,
   }),
 })
@@ -220,7 +237,7 @@ export const LINK = linkPage({
     () => ({ route: 'rail', edits: 'rows', periods: 'fold' }),
     () => ({ route: 'table', edits: 'rows', periods: 'cards' }),
     () => ({ route: 'line', edits: 'table', periods: 'dates' }),
-  ] as ((d: DrawerMix) => Partial<PageMix>)[]).map((v) => (d: DrawerMix): Partial<PageMix> => ({ ...(d.schedule !== 'text' && { schedule: d.schedule }), inside: d.inside, drivers: d.drivers === 'cards' ? 'cards' : d.drivers === 'contact' ? 'contact' : 'list', ...v(d) })),
+  ] as ((d: DrawerMix) => Partial<PageMix>)[]).map((v) => (d: DrawerMix): Partial<PageMix> => ({ schedule: d.schedule, inside: d.inside, drivers: d.drivers === 'cards' ? 'cards' : d.drivers === 'contact' ? 'contact' : 'list', ...v(d) })),
   tidy: (m) => ({
     ...m,
     // Looks made for the width of the page, and ways that open one schedule at a time, have one per row.

@@ -1,12 +1,12 @@
 // The Trip drawer built from the user's mix (./mix.ts). A quick check: ./view.ts decides what is worth showing.
 
-import { fmtDate, tripTitle, type Trip } from '../tripsData'
+import { tripTitle, type Trip } from '../tripsData'
 import type { DrawerBodyProps } from '../figmaclean/F1'
 import { DrawerActions, useRefresh } from '../drawerux/parts'
 import { StopRail, crewOf, fix } from '../sets2/kit'
-import { Act, AlsoOnPage, DetailGrid, Facts, Fields, Head, Issues, More, Shell, Stack, filled, type FieldItem, type SecDef } from '../../detailmix/blocks'
+import { Act, AlsoOnPage, DetailGrid, Facts, Fields, Head, Issues, Shell, Stack, type SecDef } from '../../detailmix/blocks'
 import { useMainTable } from '../tables/tableStore'
-import { ALERTS, FIELDS, DRAWER, NOTE_BOXES, ROSTER, SECTIONS, TELLS_NEXT, TELLS_ROUTE, WORDS, fit, hasStops, type DrawerMix } from './mix'
+import { ALERTS, FIELDS, DRAWER, NOTE_BOXES, SECTIONS, TELLS_NEXT, TELLS_ROUTE, fit, hasStops, type DrawerMix } from './mix'
 import { Chips, Crew, Headline, ICON, headOf, ScheduleLook, detailsOf, underOf, recordOf } from './sections'
 import { Notes, notesOf } from './notes'
 import { OtherSchedules } from './others'
@@ -14,8 +14,7 @@ import { Schedules } from './schedules'
 import { coming, issuesOf, onThePage } from './view'
 
 const ORDER: Record<DrawerMix['order'], string[]> = {
-  schedule: ['schedule', 'driver', 'route', 'next', 'detail', 'record'], route: ['route', 'schedule', 'driver', 'next', 'detail', 'record'],
-  next: ['next', 'schedule', 'driver', 'route', 'detail', 'record'], notes: ['detail', 'schedule', 'driver', 'route', 'next', 'record'],
+  schedule: ['schedule', 'driver', 'route', 'next', 'detail', 'record'], notes: ['detail', 'schedule', 'driver', 'route', 'next', 'record'],
 }
 
 export function MixDrawer(props: DrawerBodyProps) {
@@ -35,9 +34,7 @@ export function MixDrawer(props: DrawerBodyProps) {
   const { under, rest, top } = underOf(trip, m.headline, false)
   const left = details ? [] : rest
   const facts = <Facts look={m.facts} list={left} />
-  // These looks say who drives which day; the driver list then only adds vehicle and phone.
-  const named = ROSTER.includes(m.schedule)
-  const crew = named && !WORDS(m) && m.drivers !== 'contact' ? undefined : m.drivers === 'none' ? (named ? undefined : 'list') : m.drivers
+  const crew = m.drivers === 'none' ? undefined : m.drivers
   const next = coming(trip, !TELLS_NEXT.includes(m.headline)).filter((x) => !details || x.label !== 'Next Future Edit')
   // The notes for the driver: fields of the details section, a section of their own, or below the driver.
   const field = FIELDS.use()
@@ -45,9 +42,8 @@ export function MixDrawer(props: DrawerBodyProps) {
   const asFields = m.notes === 'in'
   // Without the details section they get a section of their own.
   const boxed = m.notes in NOTE_BOXES && details && on('detail')
-  const withDriver = m.notes === 'driver' && on('driver') && !!crew && people.length > 0
-  const extra = filled([...(details ? [] : [['Contract ID', trip.contractId], ['Trip Type', trip.tripType]]), ['Bus Label', on('route') && trip.route?.busLabel], ['Last Updated', !on('record') && `${fmtDate(trip.updated.on)} by ${trip.updated.by}`]] as FieldItem[])
-  const crewList = crew && people.length > 0 && <Crew trip={trip} look={crew} days={!named} />
+  const withDriver = m.notes === 'driver' && !!crew && people.length > 0
+  const crewList = crew && people.length > 0 && <Crew trip={trip} look={crew} days={false} />
   // Named once instead of an empty box each.
   const empty = [!trip.customerCode && 'Customer Code', !trip.route && on('route') && 'Linked Route'].filter(Boolean)
   const byKey: Record<string, SecDef> = Object.fromEntries(([
@@ -67,7 +63,7 @@ export function MixDrawer(props: DrawerBodyProps) {
       node: notes.length > 0 && !withDriver && !boxed && (asFields ? !details && <Fields look={m.fields} items={notes.map((n) => [n.label, n.text])} /> : <Notes list={notes} look={m.notes} layout={m.fields} bare={notes.length === 1} />),
     },
     { key: 'record', title: 'Additional Information', half: true, bottom: true, node: on('record') && <><Fields look="columns" items={recordOf(trip)} />{props.onNavigate && <p className="dm-end"><Act onClick={() => props.onNavigate?.({ type: 'trip-history', tripId: trip.id })}>View Change History</Act></p>}</> },
-  ] as SecDef[]).map((s) => [s.key, { ...s, node: (['schedule', 'driver', 'route', 'next'].includes(s.key) ? on(s.key) : true) && s.node, icon: ICON[s.key] ?? ICON.detail }]))
+  ] as SecDef[]).map((s) => [s.key, { ...s, node: (['schedule', 'route', 'next'].includes(s.key) ? on(s.key) : true) && s.node, icon: ICON[s.key] ?? ICON.detail }]))
   return (
     <Shell
       mix={m} under={under} pin={top} mainTable={mainTable}
@@ -81,7 +77,7 @@ export function MixDrawer(props: DrawerBodyProps) {
       <Stack layout={m.layout} two order={SECTIONS.order} list={[...(details && on('detail') ? [{ key: 'about', title: 'Trip Details', icon: ICON.detail, node: <><DetailGrid fields={FIELDS} items={detailsOf(trip, m.headline, asFields && on('notes'))} />{boxed && notes.length > 0 && <div className={`dm-inbox ${m.notes}`}>{m.notes === 'bar' && <h3>{notes.length === 1 ? notes[0].label : 'Notes for the driver'}</h3>}<Notes list={notes} look="own" layout={m.fields} bare={m.notes === 'bar' && notes.length === 1} /></div>}</> }] : []), ...(m.layout === 'bento' && m.order === 'schedule' ? ['schedule', 'driver', 'next', 'route', 'detail', 'record'] : ORDER[m.order]).flatMap((k) => byKey[k] ?? [])]} />
       <div className="dm-foot">
         {!details && empty.length > 0 && <p className="dm-sub">Not filled in: {empty.join(', ')}</p>}
-        {m.extras === 'expand' ? <More label="Show more"><Fields look="columns" items={extra} /></More> : (
+        {m.extras === 'page' && (
           <AlsoOnPage what={onThePage(trip, {
             schedules: !on('schedule') || m.others !== 'page', stops: !on('route') || TELLS_ROUTE.includes(m.headline), blackouts: !on('schedule'), edits: !on('edits'),
             details: details || !on('detail'), record: on('record') || !on('info'),

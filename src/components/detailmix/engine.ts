@@ -35,6 +35,9 @@ export interface MixDef<P extends Parts> {
   alerts?: AlertsDef; alertNote?: string
   /** The sections that can be hidden, drawer and page. */
   sections?: SectionsDef
+  /** A create or edit form: the panel adds the input fields and leaves out what only a record has. A dialog has no
+   *  breadcrumb and nothing that stays while scrolling. */
+  form?: 'page' | 'dialog'
   tidy: (m: MixOf<P>) => MixOf<P>
   /** What a pick really gives: `onSet`, then `tidy`. */
   pick: (next: MixOf<P>, was: MixOf<P>) => MixOf<P>
@@ -69,7 +72,10 @@ const isHead = (v: string) => v !== 'title' && v in HEAD.options
 const random = (parts: Parts, keys: string[]) => Object.fromEntries(keys.map((k) => { const l = Object.keys(parts[k].options); return [k, l[Math.floor(Math.random() * l.length)]] }))
 const say = (parts: Parts, keys: string[], m: Any) => keys.filter((k) => m[k] in parts[k].options).map((k) => `${parts[k].label} ${parts[k].options[m[k]]}`).join(' · ')
 
-export function defineMix<const P extends Parts>({ store: key, module, parts, theme = LOOK_KEYS as ThemeKey[], heads = {}, suggested, fit = (c) => c, tidy = (m) => m, url, param = 'style', since = [], before = () => ({}), migrate = (c) => c, removed = {}, onSet = (m) => m, idle = () => [], after = {}, fields, alerts, alertNote, sections, more }: {
+export function defineMix<const P extends Parts>({ store: key, module, parts, theme = LOOK_KEYS as ThemeKey[], heads = {}, suggested, fit = (c) => c, tidy = (m) => m, url, param = 'style', since = [], before = () => ({}), migrate = (c) => c, removed = {}, onSet = (m) => m, idle = () => [], after = {}, fields, alerts, alertNote, sections, more, form, as = 'content' }: {
+  form?: 'page' | 'dialog'
+  /** Its name in the address, for a second mix on the same page; it has no older links to read. */
+  as?: string
   /** Rewrites a choice from an older version, before anything else reads it. */
   migrate?: (c: Record<string, string>) => Record<string, string>
   /** Choices only this module has, with their own rows in the panel. */
@@ -140,12 +146,12 @@ export function defineMix<const P extends Parts>({ store: key, module, parts, th
   const presets = STYLE_NAMES.map((name) => ({ name, mix: compose({ style: name, mix: lookOf(name) }, null) }))
 
   styleParam({
-    name: 'content', on: url, get: () => { const c = own.get(); return THEME.get().on && c ? content.map((k) => c[k]).join('.') : null },
+    name: as, on: url, get: () => { const c = own.get(); return THEME.get().on && c ? content.map((k) => c[k]).join('.') : null },
     set: (v) => { const l = v.split('.'); own.put(full(Object.fromEntries(content.map((k, i) => [k, l[i]])))) },
     missing: () => own.put(null),
   })
   const old = keys.filter((k) => !['tone', 'ink', 'inkat', 'paint', 'type', 'font'].includes(k) && !since.includes(k))
-  styleParam({
+  if (as === 'content') styleParam({
     name: param, on: url, get: () => null,
     set: (v) => {
       if (param !== 'style') { const style = styleOf(v); if (v === 'default') THEME.off(); else if (style) { THEME.pick(style); own.put(null) } }
@@ -159,7 +165,7 @@ export function defineMix<const P extends Parts>({ store: key, module, parts, th
   const reset = () => { own.put(null); fields?.reset(); alerts?.reset(); sections?.reset(); sections?.order.reset(); more?.reset() }
   clears.push(reset)
   return {
-    module, parts, keys, theme: [...looks], content, headlines, presets, tidy, pick: (next, was) => tidy(onSet(next, was)), idle, rows, get, set, fields, alerts, alertNote, sections, reset,
+    module, form, parts, keys, theme: [...looks], content, headlines, presets, tidy, pick: (next, was) => tidy(onSet(next, was)), idle, rows, get, set, fields, alerts, alertNote, sections, reset,
     use: () => { const t = THEME.use(); const c = own.use(); const f = useFields(); const a = useAlerts(); const s = useSections(); const o = useOrder(); const x = useMore(); return { on: t.on, mix: compose(t, c), custom: !!c || x || a || s || !!o || !!(f && fields?.isSet(f)) } },
     shuffle: () => { own.put({ ...random(parts, content), ...(headlines.length && random({ headline: { label: '', options: Object.fromEntries(headlines.map((h) => [h, h])) } }, ['headline'])) }); THEME.on() },
     text: (m) => `${module}: ${say(parts, content, m as Any)}`, moreText: () => more?.text?.() ?? '',

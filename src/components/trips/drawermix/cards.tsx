@@ -1,19 +1,20 @@
 // More schedule cards and driver cards (user, 24 Dec 2026: "buatkan lebih banyak variasi schedule card dan driver card
 // nya"). Each one leads with another fact, they are not recolours of ./roster:
-//   s2 the period      s3 facts on the left   s4 a card per week or month   s5 one line that opens   s6 how much is covered
-//   d2 the days        d3 days per week        d4 how to reach the driver    d5 the vehicle           d6 days in a footer     d7 as small as possible
+//   s2 the period      s3 facts on the left   s4 a card per week or month   s5 one line that opens
+//   d3 days per week  d5 the vehicle  d7 as small as possible
+// Removed by the user, 28 Dec 2026: s6, d2, d4, d6. The names of the others keep their number.
 import { createContext, useContext, useState, type ReactNode } from 'react'
-import { DownOutlined, PhoneOutlined, WarningFilled } from '@ant-design/icons'
-import { ALL, describe, everyLabel } from '../pattern'
+import { DownOutlined, WarningFilled } from '@ant-design/icons'
+import { describe, everyLabel } from '../pattern'
 import { fmtDate, fmtEnd, periodOf, type Schedule } from '../tripsData'
 import { TripTag } from '../TripParts'
 import { Ava } from '../sets2/kit'
 import { useCap } from '../../detailmix/blocks'
-import { daysText, gapsOf } from '../view'
+import { daysText } from '../view'
 import { Face, Name, rowsOf, type Row } from './roster'
 
-export const SCARDS = { s2: 'Schedule card 2', s3: 'Schedule card 3', s4: 'Schedule card 4', s5: 'Schedule card 5', s6: 'Schedule card 6' } as const
-export const DCARDS = { d2: 'Driver cards 2', d3: 'Driver cards 3', d4: 'Driver cards 4', d5: 'Driver cards 5', d6: 'Driver cards 6', d7: 'Driver cards 7' } as const
+export const SCARDS = { s2: 'Schedule card 2', s3: 'Schedule card 3', s4: 'Schedule card 4', s5: 'Schedule card 5' } as const
+export const DCARDS = { d3: 'Driver cards 3', d5: 'Driver cards 5', d7: 'Driver cards 7' } as const
 export type CardLook = keyof typeof SCARDS
 export type DriverLook = keyof typeof DCARDS
 
@@ -23,7 +24,6 @@ const cycles = (s: Schedule, slots: string[]) => {
   return l.length ? l : [{ of: '', days: 'All active days' }]
 }
 const Cycles = ({ s, r }: { s: Schedule; r: Row }) => <span className="cy">{cycles(s, r.slots).map((c) => <span key={c.of + c.days}>{c.of && <i>{c.of}</i>}<b>{c.days}</b></span>)}{r.dates && <span className="dm-sub">{r.dates}</span>}</span>
-const Call = ({ r }: { r: Row }) => (r.d?.phone ? <a className="tel" href={`tel:${r.d.phone.replace(/\s/g, '')}`}><PhoneOutlined aria-hidden /> {r.d.phone}</a> : null)
 const Tag = ({ s }: { s: Schedule }) => <TripTag status={periodOf(s) === 'Current' ? 'Active' : periodOf(s)} />
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
 
@@ -97,7 +97,7 @@ export function Cards({ s, look, holiday, children }: { s: Schedule; look: CardL
   }
   const crew = [...new Map(all.filter((r) => r.d).map((r) => [r.d!.name, r.d!])).values()]
   const openDays = gaps.length > 0
-  if (look === 's5') return (
+  return (
     <div className="sc sc-fold">
       <button type="button" aria-expanded={open} onClick={(e) => toggle(e.currentTarget)}>
         <span className="txt"><span className="line"><b>{fmtDate(s.start)} – {fmtEnd(s.end)}</b><Tag s={s} /></span><span className="dm-sub">{everyLabel(s.pattern)}, {daysText(s, s.pattern.slots)}{rule}</span>{openDays && <span className="gap"><WarningFilled className="warn" /> No driver: {gaps[0].days}</span>}</span>
@@ -107,27 +107,14 @@ export function Cards({ s, look, holiday, children }: { s: Schedule; look: CardL
       {open && <div className="sc-in">{children}</div>}
     </div>
   )
-  const total = s.pattern.slots.length, left = !s.drivers.length ? total : gapsOf(s).length
-  const every = s.pattern.slots.includes(ALL)
-  const share = every ? (s.drivers.length ? 100 : 0) : Math.round(((total - left) / total) * 100)
-  const word = every ? (s.drivers.length ? 'All days have a driver' : 'No driver yet') : left ? `${total - left} of ${total} days have a driver` : `All ${total} days have a driver`
-  return (
-    <div className="sc">
-      <div className="sc-cover"><span className="line"><b>{fmtDate(s.start)} – {fmtEnd(s.end)}</b><Tag s={s} /></span><span className="dm-sub">{word}{rule}</span><span className="bar" aria-hidden><i style={{ width: `${share}%` }} /></span></div>
-      <div className="sc-in">{children}</div>
-    </div>
-  )
 }
 
 export function DriverCards({ s, look, page }: { s: Schedule; look: DriverLook; page?: boolean }) {
   const [rows, more] = useRows(s, page)
   const card = (r: Row) => {
     const cls = r.d ? undefined : 'open'
-    if (look === 'd2') return <li key={r.key} className={cls}><Cycles s={s} r={r} /><span className="row"><Face r={r} size={24} /><span className="who"><Name r={r} />{r.d && <span className="dm-sub">{r.d.vehicle}</span>}</span></span></li>
     if (look === 'd3') return <li key={r.key} className={cls}><span className="row"><Face r={r} size={32} /><span className="who"><Name r={r} />{sub(r)}</span></span><Cycles s={s} r={r} /></li>
-    if (look === 'd4') return <li key={r.key} className={cls}><Face r={r} size={48} /><span className="who"><Name r={r} />{r.d && <><span className="dm-sub">{r.d.vehicle}</span><span className="dm-sub">{r.d.owner}</span></>}</span><Cycles s={s} r={r} /><Call r={r} /></li>
     if (look === 'd5') return <li key={r.key} className={cls}><span className="top"><b className="plate">{r.d?.vehicle ?? 'No vehicle'}</b>{r.d && <span className="dm-sub">{r.d.owner}</span>}</span><span className="row"><Face r={r} size={24} /><span className="who"><Name r={r} /></span></span><Cycles s={s} r={r} /></li>
-    if (look === 'd6') return <li key={r.key} className={cls}><span className="row"><Face r={r} size={32} /><span className="who"><Name r={r} />{r.d && <><span className="dm-sub">{r.d.vehicle} · {r.d.owner}</span><Call r={r} /></>}</span></span><span className="foot"><Cycles s={s} r={r} /></span></li>
     return <li key={r.key} className={cls}><Face r={r} size={24} /><span className="who"><Name r={r} /><span className="dm-sub">{r.days}{r.dates && `, ${r.dates}`}</span></span></li>
   }
   return <><ul className={`dc ${look}${rows.length === 1 ? ' one' : ''}`}>{rows.map(card)}</ul>{more}</>

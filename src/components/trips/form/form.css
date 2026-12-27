@@ -1,0 +1,45 @@
+/* Create and Edit Trip in the shared theme, see TripForm.tsx. Variables (--r, --gap, --line, --mut) come from .dm and .fx. */
+.fx .tf-acts { display: inline-flex; flex-wrap: wrap; gap: 8px; flex: none; } .fx .tf-err { color: #cf1322; } .fx :is(.tf-open, .tf-none, .tf-line, .tf-label h3) { margin: 0; }
+.fx [id^='trip-days-']:focus { outline: 2px solid #1677ff; outline-offset: 2px; } .fx .tf-x { overflow-x: auto; }
+
+/* ── Basic information. Rows are filled: three fields of one topic, four for time and dates. ── */
+.fx .tf-closed .fx-opt { display: none; } .tf-plain { padding: 4px 0; min-height: 32px; font-weight: 500; overflow-wrap: anywhere; } .tf-line { color: var(--mut); overflow-wrap: anywhere; }
+.tf-later { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 2px; font-size: 13px; line-height: 20px; color: #0958d9; overflow-wrap: anywhere; }
+/* The counter of the text field stands at the end of the same line. */
+.tf-notes .ant-form-item-extra { padding-inline-end: 72px; }
+.tf-groups { display: grid; gap: calc(var(--gap) + 4px); } .tf-topic { min-width: 0; } .fx .tf-topic h3 { margin: 0 0 12px; font-size: 14px; line-height: 22px; font-weight: 600; }
+.tf-groups.topics > * + * { padding-top: var(--gap); border-top: 1px solid var(--line); }
+.tf-groups.boxes { gap: 12px; } .tf-groups.boxes > section { padding: 16px; border: 1px solid var(--line); border-radius: max(var(--r), 0px); background: #fafafa; } .fx[data-surface='soft'] .tf-groups.boxes > section { background: #fff; }
+.tf-groups.side > section { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 16px; } .tf-groups.side > * + * { padding-top: var(--gap); border-top: 1px solid var(--line); }
+.tf-pairs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 16px 32px; } .fx .tf-pair > .fx-grid { --cols: 2; } .tf-pair > p { margin: 6px 0 0; }
+.fx [data-cols='three'] .tf-all > .tf-notes:not(.wide) { grid-column: span 2; } .fx [data-cols='three'] :is(.tf-two, .tf-rest) { --cols: 2; }
+.fx [data-labels='top'] .fx-col:not(.narrow) .tf-trip { --cols: 3; } .fx [data-cols='one'] .tf-trip.tf-trip { --cols: 1; } .fx [data-cols='three'] .fx-col:not(.narrow) .tf-time { --cols: 4; }
+.fx .tf-rest > .tf-notes { grid-column: 1 / -1; } .fx [data-labels='left'] .tf-notes { padding-bottom: 12px; }
+
+/* ── Schedule ── */
+.tf-schedule, .tf-parts { display: grid; gap: 20px; min-width: 0; } .tf-schedule > * { min-width: 0; } .tf-schedule .tr-tabs .ant-tabs-nav { margin: 0; }
+.tf-part { display: grid; gap: 12px; min-width: 0; align-content: start; } .tf-label { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .tf-label h3 { font-size: 14px; line-height: 22px; font-weight: 600; }
+.tf-parts.empty { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+.tf-none { color: var(--mut); } .tf-box { display: grid; justify-items: center; align-content: center; gap: 4px; padding: 20px 16px; border: 1px dashed #d9d9d9; border-radius: max(var(--r), 0px); text-align: center; } .tf-box .ant-btn { margin-top: 8px; }
+.tf-inline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.tf-dates { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-variant-numeric: tabular-nums; } .tf-dates b, .tf-off b { font-weight: 600; } .tf-open { color: #ad4e00; } .tf-open .anticon { color: #faad14; }
+.fx .tf-fold.ant-btn { height: auto; padding: 0; justify-self: start; } .tf-fold .anticon { font-size: 11px; transition: transform .15s; } .tf-fold[aria-expanded='false'] .anticon { transform: rotate(-90deg); }
+.tf-rows, .tf-people, .tf-off, .tf-stops { display: grid; margin: 0; padding: 0; list-style: none; min-width: 0; }
+.tf-rows > li { display: grid; gap: 6px; padding: 12px 0; } .tf-rows > li:first-child { padding-top: 0; } .tf-rows > li + li, .tf-off:not(.boxes) > li + li { border-top: 1px solid var(--line); }
+:is(.tf-rows, .tf-card) .top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 12px; } :is(.tf-rows, .tf-card) .t { display: grid; gap: 2px; flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; }
+.tf-people li { display: flex; flex-wrap: wrap; gap: 2px 10px; padding: 8px 0; min-width: 0; } .tf-people li + li { border-top: 1px solid var(--line); } .tf-people .who { display: grid; flex: 1 1 160px; min-width: 0; overflow-wrap: anywhere; } .tf-people .who b { font-weight: 500; } .tf-people .on { display: grid; flex: 0 1 auto; max-width: 100%; }
+.tf-card { border: 1px solid #d9d9d9; border-radius: max(var(--r), 0px); background: #fff; } .tf-card > .top { padding: 12px 16px; border-bottom: 1px solid var(--line); } .tf-card > .in { padding: 6px 16px; } .tf-card > .in .tf-open { padding: 6px 0; } .tf-card > .foot { padding: 12px 16px; border-top: 1px solid var(--line); }
+.tf-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 12px; } .tf-cards > .tf-card { display: flex; flex-direction: column; } .tf-cards > .tf-card > .in { flex: 1; } .tf-card .tf-people .who { flex-basis: 140px; }
+.tf-off > li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; min-width: 0; } .tf-off .t { display: grid; min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.tf-off.boxes { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 12px; } .tf-off.boxes > li { padding: 12px 16px; border-radius: max(var(--r), 0px); background: #f5f7f9; } .tf-off[data-look='cards'] > li { border: 1px solid #d9d9d9; background: #fff; }
+
+/* ── Tables ── */
+.fx .tf-x > .dm-table { min-width: 680px; } .tf-x .dm-table td { overflow-wrap: anywhere; vertical-align: top; } .tf-x .dm-table th { white-space: nowrap; } .tf-days td:nth-child(1) { width: 140px; } .tf-days td:nth-child(2) { width: 150px; } .tf-days .tf-people li { padding: 4px 0; } 
+.tf-x .dm-table :is(th, td):last-child { width: 1%; } .tf-x .tf-acts { flex-wrap: nowrap; } .tf-edits td:nth-child(4) { white-space: nowrap; } .tf-route td:nth-child(n + 5) { white-space: nowrap; }
+
+/* ── Route ── */
+.tf-routebox { display: grid; gap: 16px; justify-items: start; } .tf-routebox > :is(.dm-grid, .tf-stops) { width: 100%; }
+.tf-stops li { display: flex; gap: 12px; align-items: baseline; padding: 8px 0; } .tf-stops li + li { border-top: 1px solid var(--line); } .tf-stops i { flex: none; min-width: 20px; font-style: normal; color: var(--mut); font-variant-numeric: tabular-nums; } .tf-stops .at { flex: 0 0 72px; font-variant-numeric: tabular-nums; } .tf-stops .p { display: grid; flex: 1; min-width: 0; overflow-wrap: anywhere; } .tf-stops .p b { font-weight: 500; }
+
+@media (max-width: 1100px) { .fx [data-cols='three'] .fx-col:not(.narrow) .tf-time { --cols: 2; } }
+@media (max-width: 760px) { .tf-groups.side > section { grid-template-columns: minmax(0, 1fr); } .fx .fx-col .fx-grid.fx-grid { --cols: 1; } .fx [data-cols='three'] .tf-all > .tf-notes { grid-column: auto; } }

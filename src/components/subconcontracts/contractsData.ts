@@ -3,6 +3,7 @@
 // contract status values are assumptions (UAT was measured, not every value was recorded).
 
 import dayjs from 'dayjs'
+import { money } from '../subconpayments/paymentsData'
 
 export type ContractType = 'Pre-assigned' | 'Replacement'
 export type PriceType = 'Per Trip' | 'Per Month'
@@ -62,3 +63,21 @@ export const HIGHLIGHTS: { key: string; label: string; match: (c: SubconContract
   { key: 'pending-price', label: 'Pending Price', match: (c) => c.priceStatus === 'Pending Price' },
   { key: 'ending', label: 'Ending', match: (c) => c.status === 'Ending' },
 ]
+
+/** "/ Month" behind an amount. */
+export const UNIT: Record<PriceType, string> = { 'Per Trip': '/ Trip', 'Per Month': '/ Month' }
+export const priceText = (c: Pick<SubconContract, 'price' | 'priceType'>) => (c.price === undefined ? '-' : `${money(c.price)} ${UNIT[c.priceType ?? 'Per Trip']}`)
+
+/** Why these contracts cannot be merged; undefined when they can. */
+export function mergeProblem(list: SubconContract[]) {
+  const same = (f: (c: SubconContract) => string) => new Set(list.map(f)).size === 1
+  if (list.length < 2) return 'Please select at least 2 contracts to merge.'
+  if (!same((c) => c.subcon) || !same((c) => c.customerCode) || !same((c) => c.contractType)) return 'Only contracts with the same sub-contractor, customer code and contract type can be merged.'
+}
+/** The first contract stays, with the dates and trips of all of them. */
+export const mergeOf = (list: SubconContract[]): SubconContract => ({
+  ...list[0],
+  startDate: list.map((c) => c.startDate).sort()[0],
+  endDate: list.map((c) => c.endDate).sort()[list.length - 1],
+  trips: list.flatMap((c) => c.trips).sort(),
+})

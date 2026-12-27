@@ -1,8 +1,8 @@
 // Schedule looks without a calendar (user, 23 Dec 2026: "kamu terlalu menonjolkan bentuk calendar, saya juga mau yang
 // bentuk card atau ada yang lebih minimalis"). They start from the driver, as the schedule in UAT does:
 //   card   one frame: dates and repeat on top, a row per driver    lines  a line per driver, days on the right
-//   cards  a card per driver, side by side                         words  one sentence
-import { Fragment, type ReactNode } from 'react'
+//   cards  a card per driver, side by side                         words  a sentence per driver
+import type { ReactNode } from 'react'
 import { Tooltip } from 'antd'
 import { ExclamationCircleFilled, WarningFilled } from '@ant-design/icons'
 import { ALL, everyLabel } from '../pattern'
@@ -39,10 +39,18 @@ export function Roster({ s, look, page, holiday, children }: { /** Other drivers
   // Days without a driver are never behind the button.
   const rows = [...some, ...all.filter((r) => !r.d)]
   if (look === 'words') {
+    // First what matters: how many drive, and whether a day is left. Then a sentence each, the days marked.
+    const total = s.pattern.slots.length, every = s.pattern.slots.includes(ALL)
+    const people = new Set(all.flatMap((r) => (r.d ? [r.d.name] : []))).size
+    const open = all.filter((r) => !r.d), left = open.reduce((n, r) => n + r.slots.length, 0)
+    const days = (r: Row) => <><mark>{r.days.replace('All active days', 'every active day')}</mark>{r.dates && `, ${r.dates}`}</>
     return (
-      <><p className="dm-sentence dm-words">
-        {rows.map((r, i) => <Fragment key={r.key}>{i > 0 && ' '}<b>{r.d?.name ?? 'No driver'}</b>{r.d && ' drives'} on {r.days.replace('All active days', 'all active days')}{r.dates && `, ${r.dates}`}{r.clash && <> <Clash /></>}.</Fragment>)}
-      </p>{more}</>
+      <div className="dm-say">
+        {people > 0 && <p className="sum"><b>{people} driver{people === 1 ? '' : 's'}</b> cover{people === 1 ? 's' : ''} {every ? 'every active day' : left ? <><b>{total - left} of {total}</b> active days</> : `all ${total} active days`}.</p>}
+        {open.map((r) => <p key={r.key} className="gap"><Face r={r} size={24} /><span><b>No driver</b> on {days(r)}</span></p>)}
+        {some.length > 0 && <ul>{some.map((r) => <li key={r.key}><Face r={r} size={24} /><span><b>{r.d!.name}</b> drives {r.slots.includes(ALL) ? '' : 'on '}{days(r)}{r.clash && <> <Clash /></>}</span></li>)}</ul>}
+        {more}
+      </div>
     )
   }
   const line = (r: Row) => (

@@ -3,6 +3,8 @@
 //
 // Creating fills the fields directly. Editing opens a dialog per field with an
 // effective date: today changes the trip, a later date becomes a future edit.
+//
+// State, rules and dialogs are here for both looks: UAT's, below, and the one the user mixes (./form).
 
 import { useMemo, useState, type ReactNode } from 'react'
 import { Alert, Button, DatePicker, Form, Input, Modal, Result, Select, Tabs, Typography, message } from 'antd'
@@ -17,16 +19,18 @@ import { fmtBlackout,
   type EditableField, type FutureEdit, type Period, type Blackout, type Range, type Route, type Schedule, type TripInput,
 } from './tripsData'
 import { ConfirmDelete, PreviewButton, RouteTable, ScheduleBlock, splitFooter } from './TripParts'
-import { ActiveDaysModal, BlackoutModal, DATE_FORMAT, EditFieldModal, FieldInput, Item, LinkRouteModal, Tall, dayOf, isoOf } from './TripModals'
-import { AssignDriver, AssignSwitch } from './assign'
+import { ActiveDaysModal, BlackoutModal, DATE_FORMAT, EditFieldModal, FieldInput, Item, LinkRouteModal, Tall, ThemeSize, dayOf, isoOf } from './TripModals'
+import { AssignDriver } from './assign'
+import { DesignPanel } from '../detailmix/MixPanel'
+import { FormTheme } from '../formmix/FormFrame'
+import { PERIODS, TripForm, type Draft } from './form/TripForm'
+import { TRIP_FORM, tripAudit } from './form/mix'
 import { useUrlParam } from '@/url'
 
 const { Text } = Typography
-const PERIODS: Period[] = ['Current', 'Upcoming', 'Passed']
+const END_FIRST = 'End Date must be later than Start Date'
+const SAME_TIME = 'End Time must be different from Start Time'
 const MISSING = 'Some required fields are missing. Please check the trip information and try again.'
-
-/** The form's working copy: the same shape as a trip, with the required fields still allowed to be empty. */
-type Draft = Omit<TripInput, 'capacity' | 'startTime' | 'endTime' | 'start'> & Partial<Pick<TripInput, 'capacity' | 'startTime' | 'endTime' | 'start'>>
 
 const EMPTY: Draft = { tripType: 'Internal Ops', end: OPEN, schedules: [], blackouts: [], futureEdits: [] }
 
@@ -50,6 +54,9 @@ export default function TripFormPage({ tripId, onNavigate }: { tripId?: string; 
   })
   const [draft, setDraft] = useState(initial)
   const [tried, setTried] = useState(false)
+  /** Goes up with every Save that was refused. */
+  const [attempt, setAttempt] = useState(0)
+  const { on, mix } = TRIP_FORM.use()
   const [dialog, setDialog] = useState<Dialog | null>(null)
   /** Assign Driver is open for this schedule (1 = the earliest). In the address, so a link opens the dialog. */
   const [assigning, setAssigning] = useUrlParam('drivers')
@@ -80,6 +87,12 @@ export default function TripFormPage({ tripId, onNavigate }: { tripId?: string; 
   const cancel = () => (JSON.stringify(draft) === JSON.stringify(initial) ? onNavigate(back) : setDialog({ type: 'discard' }))
   const need = (v: unknown, label: string) => (tried && v === undefined ? `${label} is required` : undefined)
 
+  /** Shown at the field. */
+  const wrong = {
+    capacity: need(draft.capacity, 'Capacity'), startTime: need(draft.startTime, 'Start Time'), endTime: need(draft.endTime, 'End Time'), start: need(draft.start, 'Start Date'),
+    end: draft.start && draft.end < draft.start ? END_FIRST : undefined,
+  }
+
   /* ── Basic information ── */
 
   const setStart = (start?: string) => {
@@ -88,12 +101,12 @@ export default function TripFormPage({ tripId, onNavigate }: { tripId?: string; 
     patch({ start, schedules: first && start && start <= first.end ? [{ ...first, start }, ...rest] : schedules })
   }
 
-  const control = (field: EditableField): ReactNode => {
+  const control = (field: EditableField, id?: string): ReactNode => {
     const value = draft[field]
-    if (!editing) return <FieldInput field={field} value={value} onChange={(v) => patch({ [field]: v })} />
+    if (!editing) return <FieldInput id={id} field={field} value={value} onChange={(v) => patch({ [field]: v })} />
     const open = () => setDialog({ type: 'field', field })
     const props = {
-      'aria-label': FIELD_LABEL[field], readOnly: true, value: value === undefined ? '' : fieldText(field, value), onClick: open, style: { cursor: 'pointer' },
+      id, 'aria-label': FIELD_LABEL[field], readOnly: true, value: value === undefined ? '' : fieldText(field, value), onClick: open, style: { cursor: 'pointer' },
       onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter') { e.preventDefault(); open() } },
     }
     if (field === 'instructions') return <Input.TextArea {...props} rows={2} maxLength={120} showCount={{ formatter: ({ count, maxLength }) => `${count} / ${maxLength}` }} />
@@ -148,14 +161,12 @@ export default function TripFormPage({ tripId, onNavigate }: { tripId?: string; 
 
   const save = () => {
     setTried(true)
+    const refuse = (text: string) => { setAttempt((n) => n + 1); message.error(text) }
     const { capacity, startTime, endTime, start } = draft
-    if (capacity === undefined || !startTime || !endTime || !start) { message.error(MISSING); return }
-    if (draft.end < start) { message.error('End Date must be later than Start Date'); return }
-    if (startTime === endTime) { message.error('End Time must be different from Start Time'); return }
-    if (problems.length || Object.keys(clashes).length || schedules.some((s) => s.drivers.some((d) => assignmentProblem(s, d)))) {
-      message.error('There is a problem in the schedule, please check and try again')
-      return
-    }
+    if (capacity === undefined || !startTime || !endTime || !start) return refuse(MISSING)
+    if (draft.end < start) return refuse(END_FIRST)
+    if (startTime === endTime) return refuse(SAME_TIME)
+    if (problems.length || Object.keys(clashes).length || schedules.some((s) => s.drivers.some((d) => assignmentProblem(s, d)))) return refuse('There is a problem in the schedule, please check and try again')
     const input: TripInput = { ...draft, capacity, startTime, endTime, start, schedules }
     if (trip) {
       if (updateTrip(trip, input)) message.success(`${tripName(trip)} has been saved`)
@@ -174,15 +185,19 @@ export default function TripFormPage({ tripId, onNavigate }: { tripId?: string; 
   const alert = problems.length > 0 && (
     <Alert type="error" showIcon style={{ marginBottom: 12 }} message="Please check the schedule" description={problems.map((p) => <div key={p}>{p}</div>)} />
   )
+  const controls = (s: Schedule) => ({
+    onDrivers: () => setAssigning(String(schedules.indexOf(s) + 1)), onEdit: () => setDialog({ type: 'days', schedule: s }), onDelete: () => setDialog({ type: 'delete-days', schedule: s }),
+  })
+  const addBlackout = () => { if (!needsStart()) setDialog({ type: 'blackout' }) }
+  const dropBlackout = (b: Blackout) => patch({ blackouts: draft.blackouts.filter((x) => x !== b) })
+  const openRoutes = () => { if (draft.customerCode) setDialog({ type: 'route' }); else message.error('Please add customer code first before add route') }
   const scheduleList = (
     <div className="tr-stack">
       {shown.map((s, i) => (
         <ScheduleBlock
           key={s.id} schedule={s} look={editing ? 'page' : 'form'} startOpen={i === 0} clashes={clashes}
           // What has passed stays as it was.
-          controls={editing && period === 'Passed' ? undefined : {
-            onDrivers: () => setAssigning(String(schedules.indexOf(s) + 1)), onEdit: () => setDialog({ type: 'days', schedule: s }), onDelete: () => setDialog({ type: 'delete-days', schedule: s }),
-          }}
+          controls={editing && period === 'Passed' ? undefined : controls(s)}
         />
       ))}
     </div>
@@ -195,7 +210,7 @@ export default function TripFormPage({ tripId, onNavigate }: { tripId?: string; 
           {!(editing && period === 'Passed') && (
             <span style={{ display: 'flex', gap: 8 }}>
               <Button aria-label="Edit blackout days" icon={<EditOutlined />} onClick={() => setDialog({ type: 'blackout', range: b })} />
-              <Button aria-label="Delete blackout days" icon={<DeleteOutlined />} onClick={() => patch({ blackouts: draft.blackouts.filter((x) => x !== b) })} />
+              <Button aria-label="Delete blackout days" icon={<DeleteOutlined />} onClick={() => dropBlackout(b)} />
             </span>
           )}
         </div>
@@ -207,7 +222,7 @@ export default function TripFormPage({ tripId, onNavigate }: { tripId?: string; 
   const addButtons = (
     <>
       <Button type="primary" {...big} onClick={addDays}>Add Active Days</Button>
-      <Button type="primary" {...big} onClick={() => !needsStart() && setDialog({ type: 'blackout' })}>Add Blackout Days</Button>
+      <Button type="primary" {...big} onClick={addBlackout}>Add Blackout Days</Button>
     </>
   )
   const preview = <PreviewButton plan={draft} range={range} />
@@ -216,7 +231,7 @@ export default function TripFormPage({ tripId, onNavigate }: { tripId?: string; 
     : (
       <Button
         type="primary" size="large" style={{ width: 193 }}
-        onClick={() => (draft.customerCode ? setDialog({ type: 'route' }) : message.error('Please add customer code first before add route'))}
+        onClick={openRoutes}
       >
         Link Route
       </Button>
@@ -226,91 +241,104 @@ export default function TripFormPage({ tripId, onNavigate }: { tripId?: string; 
   const picked = assigning ? schedules[Number(assigning) - 1] : undefined
   const active = picked && !(editing && periodOf(picked) === 'Passed') ? picked : undefined
 
-  // The switcher opens Assign Driver for the schedule in view, or else the first one that can still change.
+  // The design panel opens Assign Driver for the schedule in view, or else the first one that can still change.
   const open = schedules.filter((s) => !(editing && periodOf(s) === 'Passed'))
   const first = open.find((s) => periodOf(s) === period) ?? open[0]
 
-  return (
-    <AppLayout activeKey="trips" breadcrumbItems={['Trips', editing ? 'Edit Trip' : 'Create Trip']} onNavigate={onNavigate}>
-      <div style={{ padding: `8px 32px ${first ? 96 : 32}px` }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, marginBottom: 24 }}>
-          <h1 className="tr-title">{trip ? tripTitle(trip) : 'Create Trip'}</h1>
-          <div style={{ display: 'flex', gap: 4 }}>
-            <Button onClick={cancel}>Cancel</Button>
-            <Button type="primary" onClick={save}>{editing ? 'Save' : 'Create'}</Button>
-          </div>
-        </div>
-
-        <div className="tr-form">
-          <Form layout="vertical">
-            <h2 className="tr-h" style={{ marginBottom: 16 }}>Basic Information</h2>
-            <Tall>
-              <Item label="Trip Type"><Select aria-label="Trip Type" disabled value={draft.tripType} options={[{ value: draft.tripType, label: draft.tripType === 'Internal Ops' ? 'Internal Operations' : draft.tripType }]} /></Item>
-              <Item label="Customer Code">{control('customerCode')}</Item>
-              <Item label="Capacity" required error={need(draft.capacity, 'Capacity')}>{control('capacity')}</Item>
-              <Item label="Start Time" required error={need(draft.startTime, 'Start Time')}>{control('startTime')}</Item>
-              <Item label="End Time" required error={need(draft.endTime, 'End Time')}>{control('endTime')}</Item>
-              <Item label="Start Date" required error={need(draft.start, 'Start Date')}>
-                <DatePicker aria-label="Start Date" format={DATE_FORMAT} placeholder="" style={{ width: '100%' }} disabled={running} value={dayOf(draft.start)} disabledDate={(d) => d.isBefore(dayjs(), 'day')} onChange={(d) => setStart(d ? isoOf(d) : undefined)} />
-              </Item>
-              <Item label="End Date" error={draft.start && draft.end < draft.start ? 'End Date must be later than Start Date' : undefined}>
-                <DatePicker
-                  aria-label="End Date" format={DATE_FORMAT} placeholder="" style={{ width: '100%' }} value={dayOf(draft.end)}
-                  disabledDate={(d) => d.isBefore(dayjs(), 'day') || (!!draft.start && !d.isAfter(dayjs(draft.start), 'day'))} onChange={(d) => patch({ end: d ? isoOf(d) : OPEN })}
-                />
-              </Item>
-              <div style={{ marginBottom: 32 }}><Item label="Instructions to Driver">{control('instructions')}</Item></div>
-              {/* Both come from the customer's contract, so they stay closed for internal trips. */}
-              <Item label="Contract ID"><Select aria-label="Contract ID" disabled placeholder="Select" value={draft.contractId} /></Item>
-              <Item label="Booking Type"><Select aria-label="Booking Type" disabled placeholder="Select" value={draft.bookingType} /></Item>
-            </Tall>
-          </Form>
-
-          {editing ? (
-            <div style={{ minWidth: 0 }}>
-              <section className="tr-section">
-                <div className="head">
-                  <h2 className="tr-h">Schedule</h2>
-                  <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>{preview}{addButtons}</div>
-                </div>
-                {alert}
-                <Tabs className="tr-tabs" activeKey={period} onChange={(k) => setPeriod(k as Period)} items={PERIODS.map((p) => ({ key: p, label: p }))} />
-                <span className="tr-label">Active Days</span>
-                {shown.length ? scheduleList : <Text>No Active Day</Text>}
-                <span className="tr-label" style={{ marginTop: 16 }}>Blackout Days</span>
-                {blackouts.length ? blackoutList : <Text>No Blackout Day</Text>}
-              </section>
-              <section className="tr-section"><div className="head"><h2 className="tr-h">Route Details</h2></div>{route}</section>
-              {draft.futureEdits.length > 0 && (
-                <section className="tr-section">
-                  <div className="head"><h2 className="tr-h">Future Edits</h2></div>
-                  <Table<FutureEdit>
-                    rowKey="id" pagination={false} dataSource={draft.futureEdits} scroll={{ x: 700 }}
-                    columns={[
-                      { title: 'Edit Effective Date', width: 180, render: (_, e) => fmtDate(e.effectiveOn) },
-                      { title: 'Field Edited', width: 180, render: (_, e) => FIELD_LABEL[e.field] },
-                      { title: 'Edit Made', render: (_, e) => fieldText(e.field, e.value) },
-                      { title: 'Added By', width: 160, render: (_, e) => <>{e.by}<Text style={{ display: 'block', fontSize: 12, color: 'rgba(0,0,0,0.45)' }}>{fmtDate(e.on)}</Text></> },
-                      { title: 'Action', width: 80, align: 'center', fixed: 'right', render: (_, e) => <Button type="link" aria-label={`Delete future edit to ${FIELD_LABEL[e.field]}`} icon={<DeleteOutlined />} onClick={() => patch({ futureEdits: draft.futureEdits.filter((x) => x !== e) })} /> },
-                    ]}
-                  />
-                </section>
-              )}
-            </div>
-          ) : (
-            <div className="form" style={{ minWidth: 0 }}>
-              <h2 className="tr-h" style={{ marginBottom: 16 }}>Schedule</h2>
-              <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>{addButtons}<span style={{ flex: 1 }} />{!empty && preview}</div>
-              {alert}
-              {schedules.length > 0 && <><span className="tr-label">Active Days</span>{scheduleList}</>}
-              {blackouts.length > 0 && <><span className="tr-label" style={{ marginTop: 16 }}>Blackout Days</span>{blackoutList}</>}
-              <h2 className="tr-h" style={{ margin: '24px 0 16px' }}>Route Details</h2>
-              {route}
-            </div>
-          )}
+  // UAT's page.
+  const uat = (
+    <div style={{ padding: `8px 32px 96px` }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, marginBottom: 24 }}>
+        <h1 className="tr-title">{trip ? tripTitle(trip) : 'Create Trip'}</h1>
+        <div style={{ display: 'flex', gap: 4 }}>
+          <Button onClick={cancel}>Cancel</Button>
+          <Button type="primary" onClick={save}>{editing ? 'Save' : 'Create'}</Button>
         </div>
       </div>
 
+      <div className="tr-form">
+        <Form layout="vertical">
+          <h2 className="tr-h" style={{ marginBottom: 16 }}>Basic Information</h2>
+          <Tall>
+            <Item label="Trip Type"><Select aria-label="Trip Type" disabled value={draft.tripType} options={[{ value: draft.tripType, label: draft.tripType === 'Internal Ops' ? 'Internal Operations' : draft.tripType }]} /></Item>
+            <Item label="Customer Code">{control('customerCode')}</Item>
+            <Item label="Capacity" required error={wrong.capacity}>{control('capacity')}</Item>
+            <Item label="Start Time" required error={wrong.startTime}>{control('startTime')}</Item>
+            <Item label="End Time" required error={wrong.endTime}>{control('endTime')}</Item>
+            <Item label="Start Date" required error={wrong.start}>
+              <DatePicker aria-label="Start Date" format={DATE_FORMAT} placeholder="" style={{ width: '100%' }} disabled={running} value={dayOf(draft.start)} disabledDate={(d) => d.isBefore(dayjs(), 'day')} onChange={(d) => setStart(d ? isoOf(d) : undefined)} />
+            </Item>
+            <Item label="End Date" error={wrong.end}>
+              <DatePicker
+                aria-label="End Date" format={DATE_FORMAT} placeholder="" style={{ width: '100%' }} value={dayOf(draft.end)}
+                disabledDate={(d) => d.isBefore(dayjs(), 'day') || (!!draft.start && !d.isAfter(dayjs(draft.start), 'day'))} onChange={(d) => patch({ end: d ? isoOf(d) : OPEN })}
+              />
+            </Item>
+            <div style={{ marginBottom: 32 }}><Item label="Instructions to Driver">{control('instructions')}</Item></div>
+            {/* Both come from the customer's contract, so they stay closed for internal trips. */}
+            <Item label="Contract ID"><Select aria-label="Contract ID" disabled placeholder="Select" value={draft.contractId} /></Item>
+            <Item label="Booking Type"><Select aria-label="Booking Type" disabled placeholder="Select" value={draft.bookingType} /></Item>
+          </Tall>
+        </Form>
+
+        {editing ? (
+          <div style={{ minWidth: 0 }}>
+            <section className="tr-section">
+              <div className="head">
+                <h2 className="tr-h">Schedule</h2>
+                <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>{preview}{addButtons}</div>
+              </div>
+              {alert}
+              <Tabs className="tr-tabs" activeKey={period} onChange={(k) => setPeriod(k as Period)} items={PERIODS.map((p) => ({ key: p, label: p }))} />
+              <span className="tr-label">Active Days</span>
+              {shown.length ? scheduleList : <Text>No Active Day</Text>}
+              <span className="tr-label" style={{ marginTop: 16 }}>Blackout Days</span>
+              {blackouts.length ? blackoutList : <Text>No Blackout Day</Text>}
+            </section>
+            <section className="tr-section"><div className="head"><h2 className="tr-h">Route Details</h2></div>{route}</section>
+            {draft.futureEdits.length > 0 && (
+              <section className="tr-section">
+                <div className="head"><h2 className="tr-h">Future Edits</h2></div>
+                <Table<FutureEdit>
+                  rowKey="id" pagination={false} dataSource={draft.futureEdits} scroll={{ x: 700 }}
+                  columns={[
+                    { title: 'Edit Effective Date', width: 180, render: (_, e) => fmtDate(e.effectiveOn) },
+                    { title: 'Field Edited', width: 180, render: (_, e) => FIELD_LABEL[e.field] },
+                    { title: 'Edit Made', render: (_, e) => fieldText(e.field, e.value) },
+                    { title: 'Added By', width: 160, render: (_, e) => <>{e.by}<Text style={{ display: 'block', fontSize: 12, color: 'rgba(0,0,0,0.45)' }}>{fmtDate(e.on)}</Text></> },
+                    { title: 'Action', width: 80, align: 'center', fixed: 'right', render: (_, e) => <Button type="link" aria-label={`Delete future edit to ${FIELD_LABEL[e.field]}`} icon={<DeleteOutlined />} onClick={() => patch({ futureEdits: draft.futureEdits.filter((x) => x !== e) })} /> },
+                  ]}
+                />
+              </section>
+            )}
+          </div>
+        ) : (
+          <div className="form" style={{ minWidth: 0 }}>
+            <h2 className="tr-h" style={{ marginBottom: 16 }}>Schedule</h2>
+            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>{addButtons}<span style={{ flex: 1 }} />{!empty && preview}</div>
+            {alert}
+            {schedules.length > 0 && <><span className="tr-label">Active Days</span>{scheduleList}</>}
+            {blackouts.length > 0 && <><span className="tr-label" style={{ marginTop: 16 }}>Blackout Days</span>{blackoutList}</>}
+            <h2 className="tr-h" style={{ margin: '24px 0 16px' }}>Route Details</h2>
+            {route}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+  const themed = () => (
+    <TripForm
+      mix={mix}
+      f={{
+        title: trip ? tripTitle(trip) : 'Create Trip', editing, running, draft, patch, setStart, tried, attempt, problems, clashes, schedules, period, setPeriod, control, controls,
+        // UAT only says this one in the message.
+        wrong: { ...wrong, endTime: wrong.endTime ?? (tried && draft.startTime && draft.startTime === draft.endTime ? SAME_TIME : undefined) },
+        onAddDays: addDays, onAddBlackout: addBlackout, onEditBlackout: (b) => setDialog({ type: 'blackout', range: b }), onDeleteBlackout: dropBlackout, onLinkRoute: openRoutes, onCancel: cancel, onSave: save,
+      }}
+    />
+  )
+  const dialogs = (
+    <>
       {dialog?.type === 'field' && range && (
         <EditFieldModal
           field={dialog.field} value={draft[dialog.field]} trip={range} planned={draft.futureEdits.find((e) => e.field === dialog.field)}
@@ -329,13 +357,6 @@ export default function TripFormPage({ tripId, onNavigate }: { tripId?: string; 
       >
         This schedule will be permanently deleted and your assignment will be reverted. Are you sure you want to continue?
       </ConfirmDelete>
-      {!active && first && <AssignSwitch onPick={() => setAssigning(String(schedules.indexOf(first) + 1))} />}
-      {active && (
-        <AssignDriver
-          key={active.id} schedule={active} tripId={tripId} times={draft} plan={draft} onClose={() => setAssigning(null)}
-          onChange={(drivers) => patch({ schedules: schedules.map((s) => (s.id === active.id ? { ...s, drivers } : s)) })}
-        />
-      )}
       {dialog?.type === 'blackout' && (
         <BlackoutModal
           initial={dialog.range} trip={{ start: editing && draft.start! < today ? today : draft.start, end: draft.end }} existing={draft.blackouts.filter((b) => b !== dialog.range)}
@@ -349,6 +370,27 @@ export default function TripFormPage({ tripId, onNavigate }: { tripId?: string; 
       >
         {trip ? `Changes to ${tripName(trip)} will not be saved.` : 'The details you entered will not be saved.'}
       </Modal>
+    </>
+  )
+
+  return (
+    <AppLayout activeKey="trips" breadcrumbItems={['Trips', editing ? 'Edit Trip' : 'Create Trip']} back={on ? { label: 'Back', onClick: cancel, inHead: true } : undefined} onNavigate={onNavigate}>
+      {on ? themed() : uat}
+      {/* The dialogs do not say which of their fields are required, so "Mark the optional ones" stays out of them. */}
+      {on ? <ThemeSize.Provider value><FormTheme mix={{ need: 'star' }}>{dialogs}</FormTheme></ThemeSize.Provider> : dialogs}
+      {active && (
+        <AssignDriver
+          key={active.id} schedule={active} tripId={tripId} times={draft} plan={draft} onClose={() => setAssigning(null)}
+          onChange={(drivers) => patch({ schedules: schedules.map((s) => (s.id === active.id ? { ...s, drivers } : s)) })}
+        />
+      )}
+      {/* One bar at a time: Assign Driver brings its own when it is open. */}
+      {!active && (
+        <DesignPanel
+          def={TRIP_FORM} floating what="Trip form" audit={tripAudit(mix)} store="trips.form.panel"
+          top={<p className="dmx-note"><Button size="small" disabled={!first} onClick={() => first && setAssigning(String(schedules.indexOf(first) + 1))}>Open Assign Driver</Button> {first ? 'It has its own design panel.' : 'Add active days first.'}</p>}
+        />
+      )}
     </AppLayout>
   )
 }

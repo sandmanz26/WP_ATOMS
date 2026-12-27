@@ -14,7 +14,7 @@ import { ScheduleLook } from './sections'
 import { uniqBy } from '../sets2/kit'
 
 /** Looks that carry dates and status themselves. */
-const DATED: string[] = ['slip', 'card', 's2', 's3', 's5', 's6']
+const DATED: string[] = ['slip', 'card', 's2', 's3', 's5']
 /** Looks with initials only: the names go below. */
 const INITIALS: string[] = ['dots', 'grid', 'blocks', 'bar', ...NAMELESS]
 
