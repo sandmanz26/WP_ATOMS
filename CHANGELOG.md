@@ -73,6 +73,15 @@ minor).
 - 24 Dec 2026: One table look for every module. The look mixed on the Trips listing (Sky, Soft card, Inset, or a mix) now styles the tables of all modules, with the "Table style" panel on every page that has a table and `table=` in every such address. Trips keeps its own Columns and Status options; status chips elsewhere are unchanged. User: "untuk table itu apply ke semua ya jadi tidak hanya table trip tapi semuanya". New `common/LookTable.tsx`.
 - 24 Dec 2026: Customer Contract, "Price below header": 10 looks (`below`, last in `content=`) that put price and period in the row below the header, so the header keeps number, title, status and buttons as in other modules. User: "saya suka ini tapi kalau kita taruh di header nanti bisa jadi tidak konsisten, km harus siapkan beberapa variasi untuk yang di taruh di under header itu". New `contracts/conmix/belowprice.tsx`.
 
+
+## 2026-12-28 — Fleet, Route Point Manager and Routes knowledge for agents without Jira
+
+User asked for detailed knowledge (details pages included) with sample data and negative cases. Jira re-checked: no Fleet/RPM edits since the 26 Nov snapshot; Routes epic MOVE-132 (32 tickets) added to the snapshot.
+- New `FLEET_JIRA_RULES.md` (net rules after the Add. Req / Feedback CR overrides: field tables per section and fleet owner, duplicate rules, expiry auto-suspend, approve/suspend/deactivate, listing, highlights, details actions, history; 28 negative cases).
+- New `ROUTE_POINT_MANAGER_JIRA_RULES.md` (fields, description format, 5 m duplicate radius, edit lock by linked routes, delete, landing page; 13 negative cases) and `ROUTES_JIRA_RULES.md` (statuses, create/edit with future edits, approve/revert/delete, download PDF, Google Maps links, history bugs; 19 negative cases).
+- New `FLEET_ROUTES_SAMPLE_DATA.md`, linked to `OPS_SALES_SAMPLE_DATA.md`, with 23 fixtures.
+- Open items in each file §Open questions (document size limits, Vehicle Code removed vs hidden, route re-approval timing).
+
 ## 2026-12-27 — Trips, Incidents, Customer Contracts knowledge for agents without Jira
 
 User asked for detailed, Jira-based knowledge with sample data and negative cases so other agents without Jira access can work on these modules.

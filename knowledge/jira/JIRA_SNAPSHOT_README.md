@@ -10,6 +10,7 @@ Offline copy of every module epic in Jira project MOVE (westpoint.atlassian.net)
 | MOVE-129 | WLA: Operations - Trips | To Do | 36 | `MOVE129_WLA_OPERATIONS_TRIPS_TICKETS.md` (fetched 2026-12-27) |
 | MOVE-137 | WLA: Operations - Incidents | To Do | 40 | `MOVE137_WLA_OPERATIONS_INCIDENTS_TICKETS.md` (fetched 2026-12-27) |
 | MOVE-131 | WLA: Operations - Route Point Manager | To Do | 10 | `MOVE131_WLA_OPERATIONS_ROUTE_POINT_MANAGER_TICKETS.md` |
+| MOVE-132 | WLA: Operations - Routes | To Do | 32 | `MOVE132_WLA_OPERATIONS_ROUTES_TICKETS.md` (fetched 2026-12-28) |
 | MOVE-136 | WLA: Operations - Customer Notification | To Do | 36 | `MOVE136_WLA_OPERATIONS_CUSTOMER_NOTIFICATION_TICKETS.md` |
 | MOVE-1608 | WLA: Operations - Live Tracking | In Progress | 59 | `MOVE1608_WLA_OPERATIONS_LIVE_TRACKING_TICKETS.md` |
 | MOVE-1963 | WL Mobile Apps: Passenger - Trips | To Do | 20 | `MOVE1963_WL_MOBILE_APPS_PASSENGER_TRIPS_TICKETS.md` |
