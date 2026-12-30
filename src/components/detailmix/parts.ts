@@ -1,14 +1,15 @@
 // The parts a mix is made of and that every module shares. Which of them are theme is decided in ./theme.
 
-export type Parts = Record<string, { label: string; options: Record<string, string> }>
+export type Parts = Record<string, { label: string; options: Record<string, string>; /** Ticks instead of one choice; an option is the letters of what is ticked. */ checks?: Record<string, string> }>
 export type MixOf<P extends Parts> = { [K in keyof P]: `${keyof P[K]['options'] & (string | number)}` }
 
 /** Colour of the header background (user, 23 Dec 2026: "tambahkan lebih banyak untuk header untuk warna"). Light tones
  *  only: text, links and status chips keep their own colours on it. No red, which reads as an error; no dark header, a
  *  look the user removed from the tables. Values: detailmix.css, `data-tone`. */
-export const TONE = { label: 'Color', options: { blue: 'Blue', geekblue: 'Geek blue', purple: 'Purple', magenta: 'Magenta', cyan: 'Cyan', green: 'Green', lime: 'Lime', gold: 'Gold', orange: 'Orange', volcano: 'Volcano', grey: 'Grey' } } as const
+export const TONE = { label: 'Color', options: { blue: 'Blue', geekblue: 'Geek blue', grey: 'Grey', orange: 'Orange' } } as const
 /** Names from before they were Ant Design's palettes (24 Dec 2026), for older links. */
-export const OLD_TONES: Record<string, string> = { sky: 'cyan', teal: 'cyan', sand: 'gold', peach: 'orange', lilac: 'purple', indigo: 'geekblue', stone: 'grey' }
+/** Colours the user took out (28 Dec 2026) and older names: links and saved designs get the nearest one that is left. */
+export const OLD_TONES: Record<string, string> = { sky: 'blue', teal: 'blue', cyan: 'blue', green: 'blue', lime: 'blue', lilac: 'geekblue', indigo: 'geekblue', purple: 'geekblue', magenta: 'geekblue', sand: 'orange', gold: 'orange', peach: 'orange', volcano: 'orange', stone: 'grey' }
 /** Colour below the header, and the type (user, 23 Dec 2026: "variasi color harusnya kamu pertimbangkan juga, variasi
  *  typografi juga harusnya ada"). The colour is the header's, or its second colour. Status chips, links, warnings and
  *  buttons never follow: their colour means something. Styled in look.css. */
@@ -22,21 +23,21 @@ export const LOOK_MORE = {
 export const STYLE = {
   surface: { label: 'Sections', options: { cards: 'Cards', outline: 'Outline', soft: 'Soft grey', lines: 'Lines', space: 'Space only', wide: 'Wide space', rule: 'Edge to edge line', gap: 'Grey gap', trail: 'Line beside title' } },
   titles: { label: 'Titles', options: { bold: 'Bold', quiet: 'Quiet', icon: 'With icon' } },
-  radius: { label: 'Radius', options: { 0: '0', 8: '8', 12: '12', 16: '16' } },
+  radius: { label: 'Section radius', options: { 0: '0', 8: '8', 12: '12', 16: '16' } },
   density: { label: 'Spacing', options: { compact: 'Compact', medium: 'Medium', roomy: 'Roomy' } },
   /** Space between the content and the edge of the drawer or page (23 Dec 2026: 32 px was "terlalu besar"). */
-  gutter: { label: 'Outer padding', options: { 8: '8', 12: '12', 16: '16', 24: '24', 32: '32' } },
+  gutter: { label: 'Outer padding', options: { 16: '16', 20: '20', 24: '24', 32: '32' } },
   tone: TONE,
-  /** Colour of the title (user, 23 Dec 2026: "tambahkan juga variasi title color"). "As the header" is the dark version of
-   *  the header's colour. All of them are 4.5:1 or better on every header colour. */
-  ink: { label: 'Title color', options: { black: 'Black', match: 'As the header', blue: 'Blue', navy: 'Geek blue', teal: 'Cyan', green: 'Green', purple: 'Purple', plum: 'Magenta', brown: 'Orange', slate: 'Grey' } },
+  /** Colour of the title. Blue and Geek blue only (user, 28 Dec 2026); both are 4.5:1 or better on every header colour. */
+  ink: { label: 'Title color', options: { blue: 'Blue', navy: 'Geek blue' } },
   inkat: { label: 'Color on', options: { head: 'Main title', all: 'Section titles too' } },
   ...LOOK_MORE,
 } as const
-export const BAND = { label: 'Background', options: { white: 'White', tint: 'Light', deep: 'Deeper', fade: 'Fade down', side: 'Fade right', duo: 'Two colors',
+export const BAND = { label: 'Background', options: { white: 'White', tint: 'Light', deep: 'Deeper', fade: 'Fade down', side: 'Fade right',
   // Light gradients, from step 1 of the palette (user, 24 Dec 2026: "light gradient ditambahkan").
-  lfade: 'Light fade down', lside: 'Light fade right', lduo: 'Light two colors', lcorner: 'Light from the corner', card: 'Inset card' } } as const
-export const FACTS = { label: 'Key facts', options: { icons: 'Icon row', line: 'One line', strip: 'Strip', tiles: 'Tiles', columns: 'Columns', big: 'Big numbers', table: 'Label rows', two: 'Two columns', under: 'Value first', inline: 'Labels in line', divided: 'Divided', ruled: 'Ruled rows', box: 'Rows in a box', lead: 'First one bigger', details: 'Details section' } } as const
+  lfade: 'Light fade down', lside: 'Light fade right', lcorner: 'Light from the corner', card: 'Inset card' } } as const
+/** Always the details section (user, 28 Dec 2026: "biarkan hanya ada detail section saja"). It keeps its place in the address. */
+export const FACTS = { label: 'Key facts', options: { details: 'Details section' } } as const
 export const PROBLEMS = { label: 'Problems', options: { list: 'List on top', line: 'One line', close: 'Can be closed', none: 'Off' } } as const
 /** "List on top", with or without a close button. */
 export const onTop = (problems: string) => problems === 'list' || problems === 'close'
@@ -52,25 +53,48 @@ export const UNDER = { label: 'Below header', options: { none: 'None', strip: 'S
  *  then "saya pilih white strip tapi tidak bisa pilih color pun juga white tidak ada"). The shape above never carries a
  *  colour: this is the only place that decides it, and the fill below says how it is used. */
 /* White first: grey beside the grey sheet runs into it (user, 24 Dec 2026). */
-export const ROW_HUE = { label: 'Row color', options: { same: 'As the header', white: 'White', ...TONE.options } } as const
+/* Soft is the lightest step Ant Design has: geekblue 1 and gray 2. The others keep the fills below. */
+export const ROW_HUE = { label: 'Row color', options: { white: 'White', softblue: 'Soft blue', blue: 'Blue', softgrey: 'Soft grey', grey: 'Grey' } } as const
+/** Lines between the items of the strip (user, 28 Dec 2026: with full lines people think the row scrolls sideways). */
+/** The small text of an item in the row below the header: "Ends in 4 months", "3 hr 6 min", "Per Trip" (user, 29 Dec 2026:
+ *  "view option juga show keterangan", "bisa jadi 1 line"). */
+export const ROW_NOTE = { label: 'Row small text', options: { label: 'Beside the label', value: 'Beside the value', below: 'Below the value', now: 'Only when urgent', hide: 'Hidden' } } as const
+export const ROW_LINES = { label: 'Row lines', options: { full: 'Full height', short: 'Short', dash: 'Short, dashed', dots: 'Dots', none: 'No lines', box: 'Closed box', split: 'Closed box, full lines' } } as const
+/** One flat colour each, so "Row fill" does not count. */
+export const FLAT_HUES: string[] = ['white', 'softblue', 'softgrey']
 export const ROW_TONE = { label: 'Row fill', options: { light: 'Light', deep: 'Deeper', strong: 'Strong', second: 'Second color', fade: 'Fade right', down: 'Fade down', blend: 'Two colors', alt: 'Every other box', each: 'Each box another', values: 'Colored values', labels: 'Colored labels', first: 'First box colored' } } as const
-/** The row's attributes; detailmix.css reads them. White, and light grey, leave the text and small icons as they are. */
-export const rowAttrs = ({ rowhue, rowtone }: { rowhue: string; rowtone: string }) => rowhue === 'white' ? { 'data-row': 'white' } : rowhue === 'grey' && rowtone === 'light' ? { 'data-row': 'grey' } : { 'data-row': rowtone, 'data-tone': rowhue === 'same' ? undefined : rowhue }
-/** The row shows the header's colour: by itself, or in its small icons. */
-export const rowTakesTone = (m: { rowhue: string; rowtone: string; under: string }) => m.rowhue === 'same' || (m.under === 'icons' && !rowAttrs(m)['data-tone'])
+/** The row's attributes; detailmix.css reads them. The flat colours, and light grey, leave the text and small icons as they are. */
+const rowPaint = ({ rowhue, rowtone }: { rowhue: string; rowtone: string }) => FLAT_HUES.includes(rowhue) ? { 'data-row': rowhue } : rowhue === 'grey' && rowtone === 'light' ? { 'data-row': 'grey' } : { 'data-row': rowtone, 'data-tone': rowhue }
+export const rowAttrs = (m: { rowhue: string; rowtone: string; rowline: string }) => ({ ...rowPaint(m), 'data-lines': m.rowline })
+/** The row shows the header's colour, in its small icons. */
+export const rowTakesTone = (m: { rowhue: string; rowtone: string; under: string }) => m.under === 'icons' && !rowPaint(m)['data-tone']
 /** Where the header's buttons stand and how they look, and where the status chips stand (user, 24 Dec 2026: "terutama
  *  untuk action nya ... long name action nya terhambat"). See ./acts.tsx. */
-export const ACTS_AT = { label: 'Buttons', options: { beside: 'Beside the title', bar: 'In the top bar', below: 'Below the title', wide: 'Below, full width', foot: 'Bottom of the drawer' } } as const
+export const ACTS_AT = { label: 'Buttons', options: { beside: 'Beside the title', bar: 'In the top bar', foot: 'Bottom of the drawer' } } as const
 export const ACTS_AS = { label: 'Buttons as', options: { all: 'All buttons', menu: 'Edit and menu', join: 'Joined', one: 'One button', icons: 'Icons', small: 'Small' } } as const
 export const CHIPS_AT = { label: 'Status chips', options: { after: 'After the title', own: 'Below the title', above: 'Above the title' } } as const
-/** Details page: the way back and the breadcrumb. Drawn by ../layout/PageNav; a drawer has its own link row. */
-export const NAV = { label: 'Breadcrumb and back', options: { bar: 'In the top bar', head: 'Above the title', arrow: 'Arrow beside the title', row: 'Row of its own, as UAT' } } as const
+/** The way back and the breadcrumb of every page, chosen in ../layout/globalMix. Drawn by ../layout/PageNav; a drawer has its own link row. */
+export const NAV = { label: 'Breadcrumb and back', options: { bar: 'In the navbar', chev: 'Navbar, with home', path: 'Navbar, with menu group', name: 'Navbar, with the name', button: 'Navbar, back button only', title: 'In front of the title', acts: 'Back beside the buttons', arrow: 'Arrow beside the title', head: 'Above the title', row: 'Row of its own, as UAT' } } as const
+/** Drawn by the page's own header; the others stand in the top bar. */
+export const NAV_IN_HEAD: string[] = ['title', 'acts', 'arrow', 'head']
+/** Colours of a field: label, then value (user, 28 Dec 2026). One choice for both, so the two are never the same colour. */
+export const FIELD_INK = { label: 'Label and value', options: { auto: 'As content color', 'grey-blue': 'Grey, blue', 'grey-navy': 'Grey, geek blue', 'blue-black': 'Blue, black', 'blue-dark': 'Blue, dark grey', 'navy-black': 'Geek blue, black', 'navy-dark': 'Geek blue, dark grey', 'blue-grey': 'Blue, grey', 'navy-grey': 'Geek blue, grey', 'black-dark': 'Black, dark grey', 'black-grey': 'Black, grey', 'black-blue': 'Black, blue', 'black-navy': 'Black, geek blue' } } as const
 /** Drawer and page: what stays in view after the header has scrolled away, see ./pin. */
 export const KEEP = { label: 'Header stays', options: { none: 'Nothing', title: 'Title and buttons', facts: 'Title and key facts', links: 'Title and section links', tabs: 'Section links only', full: 'Whole header' } } as const
-/** Header models that already show those facts: they do not go with a row below the header. */
-export const TELLS_ALL: string[] = ['sentence', 'slim', 'duo', 'three', 'trio', 'rows', 'text', 'above']
+/** Drawer: "See full details" and the close cross, see ./ways. They stay in reach while scrolling, whatever `KEEP` says. */
+export const WAYS = { label: 'Full details and close', options: { link: 'Link left, cross right', icons: 'Icons on the right', title: 'Icons in the title row', text: 'Text with arrow', outline: 'Outlined buttons', bottom: 'Button at the bottom',
+  // User, 28 Dec 2026: "berikan lebih banyak lagi variasi terkait see full detail ini".
+  left: 'Icon left, cross right', tint: 'Light blue button', strip: 'Bar across the top', name: 'Click the title', under: 'Link below the title', end: 'Link after the last section', menu: 'In the actions menu',
+  joined: 'One group with the action buttons', beside: 'Full details beside the actions', same: 'Same buttons as the actions' } } as const
+/** One of the two alone (user, 29 Dec 2026: "variant hanya salah satu saja yang mau di show"). */
+export const WAYS_SHOW = { label: 'Full details and close, show', options: { both: 'Both', full: 'Only full details', close: 'Only close' } } as const
 /** Tables inside a drawer or details page, see tableLook.ts. Shows only where a section is a table. */
 export const TABLE = { label: 'Tables inside', options: { lines: 'Lines', main: 'Same as main table', sky: 'Sky', soft: 'Soft card', inset: 'Inset', tone: 'Header color', bar: 'Color bar', grey: 'Grey header', box: 'Outline', key: 'First column bold' } } as const
+/** The corners of those tables, apart from the sections around them and from the main table (user, 29 Dec 2026: with the same
+ *  radius inside and outside "akan sedikit membingungkan"). */
+export const TABLE_RADIUS = { label: 'Table radius, inside', options: { style: 'As the table style', half: 'Half of the section', r0: '0', r4: '4', r8: '8', r12: '12', r16: '16' } } as const
+/** A table without room for its columns, see ./AllCols.tsx. */
+export const TABLE_COLS = { label: 'Columns in tables', options: { fit: 'Combined to fit', all: 'All columns, scroll sideways' } } as const
 /** Space per element in px, on every drawer and page (user, 24 Dec 2026: "tambahkan option spacing per element berlaku
  *  global"). Not set, "Spacing" decides. See ./spacing.css. The keys start with x: a browser
  *  puts keys that are numbers first, before `auto`. */
@@ -92,15 +116,43 @@ export const flat = (surface: string) => surface === 'lines' || surface === 'spa
 export const BOTTOM = { label: 'Bottom sections', options: { auto: 'As the layout', two: '2 columns', one: '1 column' } } as const
 export const DRAWER_LAYOUT = { label: 'Layout', options: { stack: 'Stacked', rail: 'Titles on left', bento: 'Side by side', group: 'Grouped list' } } as const
 export const PAGE_LAYOUT = { label: 'Page layout', options: { side: 'Info on right', left: 'Info on left', bento: 'Bento grid', halves: 'Two halves', sheet: 'Titles on left' } } as const
-/** The models drawn by blocks `Model`, the same way in every module (user, 23 Dec 2026: "variasi header tambah lebih banyak lagi"). */
-export const MODELS = { three: 'Three boxes', trio: 'Three columns', banner: 'One box', text: 'Text lines', tiles: 'Two calendar tiles', rows: 'Rows with icons', above: 'Line above' } as const
-/** The model of the header. "Title" leaves the line under the title to the module (its own Headline). */
-export const HEAD = { label: 'Header model', options: { title: 'Title', sentence: 'Sentence', slim: 'Slim', duo: 'When and who', pair: 'Two boxes', track: 'Start to end', leaf: 'Calendar tile', initials: 'Initials', ...MODELS } } as const
+/** The models drawn by blocks `Model`, the same way in every module. */
+export const MODELS = { banner: 'One box', tiles: 'Two calendars' } as const
+/** The model of the header. "Title" leaves the line under the title to the module (its own Headline). The user kept these
+ *  five (28 Dec 2026). */
+export const HEAD = { label: 'Header model', options: { title: 'Title', pair: 'Two boxes', track: 'Start to end', ...MODELS } } as const
+/** The models taken out, and what a link or saved design that names one shows now. */
+export const OLD_HEADS: Record<string, keyof typeof HEAD.options> = { sentence: 'title', slim: 'title', initials: 'title', text: 'title', rows: 'title', above: 'title', duo: 'pair', leaf: 'tiles', three: 'banner', trio: 'banner' }
+/** The same as headlines of a module, for `removed` in defineMix. */
+export const OLD_HEADLINES: string[] = [...Object.keys(OLD_HEADS), 'customer', 'party']
 /** How title and key facts sit in the page header (23 Dec 2026: "perlu lebih banyak variasi lagi"). */
+/** Every section as a tab that stays in view; a click scrolls to it, as in UAT (user, 28 Dec 2026: "incident harusnya punya yang
+ *  scrolling juga", then for every details page: "kenapa fitur scroll tidak muncul"). Drawn by ./blocks `Shell`. */
+export const PAGE_JUMP = { label: 'Tabs that scroll', options: { none: 'None', line: 'Underline', pills: 'Pills', card: 'Folders', bar: 'Full width' } } as const
 /** Where sections stand side by side, see ./stick. */
 export const PAGE_STICK = { label: 'Side stays', options: { none: 'Nothing', left: 'Left side', right: 'Right side', both: 'Both sides' } } as const
+/** "Additional Information": who created and last changed the record, see ./Record.tsx. */
+export const REC = { label: 'Additional Information', options: { fields: 'Four fields', name: 'Name, then date', date: 'Date, then name', person: 'With initials', rows: 'One row each', line: 'One line of text',
+  table: 'Table', latest: 'Latest first', dots: 'Dots on a line', sentence: 'Sentence', boxes: 'Soft boxes', ago: 'Time ago first', avatars: 'Initials on one line', people: 'By person',
+  side: 'Two columns, as Basic Information', duo: 'Updated beside created', pair: 'Updated beside created, name first', four: 'Four in a row' } } as const
+/** "17 days ago" beside the dates of Additional Information (user, 29 Dec 2026: "tidak perlu ada count day nya"). */
+export const REC_AGO = { label: 'Time ago in Additional Information', options: { show: 'Shown', hide: 'Hidden' } } as const
+/** Looks that say it; the others never do. */
+export const REC_WITH_AGO: string[] = ['fields', 'name', 'pair', 'latest', 'dots', 'sentence', 'ago', 'people']
+/** The title row of a section, on every drawer and page (28 Dec 2026), see ./secacts.tsx. As now: a button beside the title, or
+ *  at the end of the content where a section has it there. */
+export const SEC_AT = { label: 'Section button', options: { now: 'As now', right: 'Right of the title row', after: 'Right after the title', below: 'Below the title', foot: 'Bottom left', full: 'Bottom, full width' } } as const
+export const SEC_AS = { label: 'Section button as', options: { now: 'As now', primary: 'Primary', outline: 'Outlined', soft: 'Soft fill', text: 'Text link', small: 'Small', icon: 'Icon only' } } as const
+/** The icon of a section button (user, 29 Dec 2026: "bagaimana kalau button di section itu hanya ada text saja tanpa ada icon"). */
+export const SEC_ICON = { label: 'Section button icon', options: { now: 'As now', none: 'Text only', all: 'Icon and text' } } as const
+export const SEC_INFO = { label: 'Status and text', options: { right: 'On the right', after: 'After the title', split: 'Status after title, text right', below: 'Below the title', foot: 'Text below the content' } } as const
+/** A tinted row is "Content color: Title bars", a line beside the title is "Sections: Line beside title". */
+export const SEC_HEAD = { label: 'Section title row', options: { plain: 'As now', line: 'Line below', out: 'Above the box' } } as const
 /** Input fields of every create and edit form and dialog in the theme (28 Dec 2026), see ../formmix. */
 export const FIELD = { label: 'Input fields', options: { outline: 'Outline', filled: 'Filled', underlined: 'Underline' } } as const
 export const FIELD_SIZE = { label: 'Input size', options: { small: 'Small', middle: 'Medium', large: 'Large' } } as const
-export const PAGE_TOP = { label: 'Header layout', options: { below: 'Facts below', docked: 'Facts on the edge', beside: 'Facts beside', overlap: 'Floating facts', cards: 'Two cards', slim: 'One line' } } as const
+/** Where the bar that stays while scrolling starts and ends (user, 30 Dec 2026: "title nampak tidak se garis dengan container
+ *  yang tertutup"). "As now" is the outer edge of the boxes. Drawn in ./pin. */
+export const KEEP_PAD = { label: 'Side space while scrolling', options: { now: 'As the boxes', text: 'As the text in the boxes', head: 'As the header', card: 'Card, as wide as the boxes', x24: '24', x32: '32', x40: '40' } } as const
+export const PAGE_TOP = { label: 'Header layout', options: { below: 'Below the title', beside: 'Beside the title', cards: 'Two cards', slim: 'One line' } } as const
 export const EXTRAS = { label: 'Extra details', options: { page: 'On the page', expand: 'Show more' } } as const

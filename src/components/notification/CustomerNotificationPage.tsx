@@ -133,9 +133,7 @@ function Listing({ onNavigate }: { onNavigate: (page: AppPage) => void }) {
   return (
     <>
       {/* UAT lays the cards on four columns and shows two. */}
-      <div style={{ width: 'calc(50% - 8px)' }}>
-        <StatCards fill items={[highlight('Pending Assignment', 'Pending Assignment'), highlight('To Send', 'Ready to Send')]} />
-      </div>
+      <StatCards fill width="calc(50% - 8px)" total={all.length} items={[highlight('Pending Assignment', 'Pending Assignment'), highlight('To Send', 'Ready to Send')]} />
       <ListToolbar
         date={updated} onDate={(r) => { setUpdated(r); setCard(null) }} dateLabel="Last updated on :" dateWidth={280}
         search={search} onSearch={(s) => { setSearch(s); setCard(null) }} searchPlaceholder="Search customer notifications" searchWidth={260}

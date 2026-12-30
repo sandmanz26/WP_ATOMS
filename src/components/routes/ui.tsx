@@ -7,6 +7,8 @@ import { LookTable as Table } from '../common/LookTable'
 import { CheckCircleOutlined, CloseOutlined, ExclamationCircleFilled, EnvironmentOutlined, ExportOutlined, FilterOutlined, SearchOutlined } from '@ant-design/icons'
 import dayjs, { type Dayjs } from 'dayjs'
 import { ago, findPointDef, fmtDateTime, fmtDateTimeUpper, totals, type LinkedTrip, type Route, type RoutePointRow, type RouteStatus } from './routesData'
+import { DrawerTable, useHeadRow, useQuick } from '../detailmix/Quick'
+import { THEME } from '../detailmix/theme'
 import { DetailSection } from '../uat'
 import RoutesMap from './RoutesMap'
 import './routes.css'
@@ -80,9 +82,11 @@ export function Summary({ points }: { points: RoutePointRow[] }) {
 
 /** Read-only points table (drawer and details page). */
 export function PointsTable({ points, scrollX }: { points: RoutePointRow[]; scrollX?: number }) {
+  const quick = useQuick()
   return (
-    <Table<RoutePointRow>
-      className="rtx-points" rowKey="key" size="small" pagination={false} dataSource={points} scroll={scrollX ? { x: scrollX } : undefined}
+    <DrawerTable<RoutePointRow>
+      noun="points" max={5}
+      className="rtx-points" rowKey="key" size="small" pagination={false} dataSource={points} scroll={scrollX && !quick ? { x: scrollX } : undefined}
       columns={[
         { title: '#', key: 'n', width: 40, render: (_, __, i) => i + 1 },
         {
@@ -101,6 +105,8 @@ export function PointsTable({ points, scrollX }: { points: RoutePointRow[]; scro
 }
 
 export function RouteDetailsBlock({ route, layout }: { route: Route; layout: 'drawer' | 'page' }) {
+  const { on } = THEME.use()
+  const row = useHeadRow()
   const coords = route.points.map((p) => findPointDef(p.pointId ?? '')?.pos).filter(Boolean) as [number, number][]
   const gmap = (
       <Button icon={<EnvironmentOutlined />} onClick={() => window.open(`https://www.google.com/maps/dir/${coords.map((c) => c.join(',')).join('/')}`, '_blank', 'noopener')}>View In Google Map</Button>
@@ -108,9 +114,9 @@ export function RouteDetailsBlock({ route, layout }: { route: Route; layout: 'dr
   if (layout === 'drawer') {
     return (
       <DetailSection title="Route Details" extra={gmap}>
-        <Summary points={route.points} />
-        <div style={{ marginTop: 16 }}><PointsTable points={route.points} scrollX={600} /></div>
-        <div style={{ marginTop: 16 }}><RoutesMap points={coords} height={460} /></div>
+        {!row && <Summary points={route.points} />}
+        <div style={{ marginTop: row ? 0 : 16 }}><PointsTable points={route.points} scrollX={600} /></div>
+        <div style={{ marginTop: 16 }}><RoutesMap points={coords} height={on ? 240 : 460} /></div>
       </DetailSection>
     )
   }

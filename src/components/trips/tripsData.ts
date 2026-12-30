@@ -271,7 +271,14 @@ export function listedDrivers(t: Trip): DriverAssignment[] {
   return s?.drivers ?? []
 }
 
-export const nextFutureEdit = (t: Trip) => [...t.futureEdits].sort((a, b) => a.effectiveOn.localeCompare(b.effectiveOn))[0]
+/** The planned edits that count, by effective date: one per field. A later edit to the same field replaces the one before
+ *  (user, 29 Dec 2026: "tidak boleh mengulang data yang sejenis"), as in the trip form. */
+export const plannedEdits = (t: Trip): FutureEdit[] => {
+  const last = new Map<EditableField, FutureEdit>()
+  t.futureEdits.forEach((e) => { const had = last.get(e.field); if (!had || e.on > had.on || (e.on === had.on && e.effectiveOn >= had.effectiveOn)) last.set(e.field, e) })
+  return [...last.values()].sort((a, b) => a.effectiveOn.localeCompare(b.effectiveOn))
+}
+export const nextFutureEdit = (t: Trip): FutureEdit | undefined => plannedEdits(t)[0]
 
 export type HighlightKey = 'unassigned' | 'review' | 'ending'
 /** UAT's card (7 Dec 2026 screenshots): it counts the Upcoming trips without a driver on duty, never an Active trip. Active trips

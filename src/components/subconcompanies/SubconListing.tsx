@@ -64,7 +64,7 @@ export default function SubconListing({ rows: all, onOpen, onCreate }: {
 
   return (
     <ListPage top={2}>
-      <StatCards items={HIGHLIGHTS.map((h) => ({
+      <StatCards total={all.length} items={HIGHLIGHTS.map((h) => ({
         label: h.label, value: all.filter((c) => c.approval === h.key).length, active: highlight === h.key, onClick: () => setHighlight(highlight === h.key ? null : h.key),
       }))} />
       <ListToolbar date={range} onDate={setRange} search={search} onSearch={setSearch} searchPlaceholder="Search Sub-contractors" searchWidth={300}>

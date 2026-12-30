@@ -16,7 +16,7 @@ export function useStick(ref: RefObject<HTMLElement | null>, side: string, /** W
     const clear = (e: HTMLElement) => { e.removeAttribute('data-stick'); e.style.removeProperty('--stick') }
     const place = () => {
       const above = keep === 'full' ? root.parentElement?.querySelector<HTMLElement>('.dm-keep')?.offsetHeight ?? 0 : PIN[keep] ?? 0
-      const top = (parseFloat(getComputedStyle(root).getPropertyValue('--shell-top')) || 0) + above + GAP
+      const top = (parseFloat(getComputedStyle(root).getPropertyValue('--shell-top')) || 0) + above + (root.parentElement?.querySelector<HTMLElement>('.dm-scrolltabs')?.offsetHeight ?? 0) + GAP
       const now = new Set<HTMLElement>()
       root.querySelectorAll<HTMLElement>(ROWS).forEach((row) => {
         const r = row.getBoundingClientRect()

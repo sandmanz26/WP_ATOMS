@@ -6,13 +6,17 @@ import { useUrlDrawer } from '@/url'
 import { Button, Dropdown, InputNumber, Select } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import dayjs from 'dayjs'
-import { PlusOutlined } from '@ant-design/icons'
+import { EditOutlined, ExpandAltOutlined, PlusOutlined } from '@ant-design/icons'
 import type { AppPage } from '@/App'
 import { DetailDrawer, FilterButton, FilterField, ListPage, ListTable, ListToolbar, StatCards, TwoLine, type DateRange } from '../uat'
 import {
   APPROVAL_STATUSES, FLEET, HIGHLIGHTS, VEHICLE_STATUSES, agoLabel, fmtDate,
   type ApprovalStatus, type HighlightKey, type Vehicle, type VehicleStatus,
+  canEdit,
 } from './fleetData'
+import { DrawerPanel, FleetMixDrawer } from './fleetmix/FleetMix'
+import { drawerMix } from './fleetmix/mix'
+import { FLEET_SAMPLES } from './samples'
 import { FleetStatusTag, VehicleSectionBlock, vehicleSections } from './VehicleFields'
 
 
@@ -42,7 +46,10 @@ export default function FleetPage({ onNavigate }: {
   // A deleted vehicle stays in the drawer while it slides out.
   const kept = useRef(found)
   if (found) kept.current = found
-  const selected = kept.current
+  const selected = FLEET_SAMPLES.useShown(kept.current)
+  const mixed = drawerMix.use().on
+  // An action changes the record itself; this shows it.
+  const [version, changed] = useState(0)
   const drawerOpen = isOpen && !!found
 
   const patch = (p: Partial<Filters>) => { setFilters((f) => ({ ...f, ...p })) }
@@ -63,7 +70,7 @@ export default function FleetPage({ onNavigate }: {
       .filter((v) => !filters.approvalStatuses.length || filters.approvalStatuses.includes(v.approvalStatus))
       // MOVE-605 — newest update first unless a column is sorted.
       .sort((a, b) => b.lastUpdated.on.localeCompare(a.lastUpdated.on))
-  }, [search, updated, filters, highlight])
+  }, [search, updated, filters, highlight, version])
 
   const filterCount = (Object.keys(NO_FILTERS) as (keyof Filters)[]).filter((k) => JSON.stringify(filters[k]) !== JSON.stringify(NO_FILTERS[k])).length
 
@@ -97,13 +104,13 @@ export default function FleetPage({ onNavigate }: {
 
   return (
     <ListPage>
-      <StatCards items={HIGHLIGHTS.map((h) => ({ label: h.label, value: FLEET.filter(h.match).length, active: highlight === h.key, onClick: () => toggleHighlight(h.key) }))} />
+      <StatCards total={FLEET.length} items={HIGHLIGHTS.map((h) => ({ label: h.label, value: FLEET.filter(h.match).length, active: highlight === h.key, onClick: () => toggleHighlight(h.key) }))} />
 
       <ListToolbar date={updated} onDate={setUpdated} search={search} onSearch={setSearch} searchPlaceholder="Search Fleet">
         <FilterButton bare gap={16} count={filterCount} onClear={() => setFilters(NO_FILTERS)}>
           {multi('Fleet Owner', filters.owners, options(FLEET.flatMap((v) => v.owners.map((o) => o.name))), (owners) => patch({ owners }))}
           {multi('Driver', filters.drivers, options(FLEET.flatMap((v) => (v.driver ? [v.driver.name] : []))), (drivers) => patch({ drivers }))}
-          <FilterField label="Passenger Capacity">
+          <FilterField label="Passenger Capacity" on={filters.minCapacity != null || filters.maxCapacity != null} clear={() => patch({ minCapacity: null, maxCapacity: null })}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <InputNumber aria-label="Minimum capacity" min={0} precision={0} style={{ flex: 1 }} value={filters.minCapacity} onChange={(minCapacity) => patch({ minCapacity })} />
               –
@@ -126,7 +133,9 @@ export default function FleetPage({ onNavigate }: {
         </Dropdown>
       </ListToolbar>
 
-      <ListTable<Vehicle> noun="vehicles" rowKey="id" columns={columns} dataSource={filtered} onRowClick={(v) => { openDrawer(v.id) }} />
+      <ListTable<Vehicle>
+        rowActs={(v) => ({ name: v.licensePlate, items: [canEdit(v) ? { key: 'edit', label: 'Edit', icon: <EditOutlined />, onClick: () => onNavigate({ type: 'fleet-edit', vehicleId: v.id }) } : { key: 'open', label: 'See details', icon: <ExpandAltOutlined />, onClick: () => onNavigate({ type: 'fleet-detail', vehicleId: v.id }) }] })}
+        noun="vehicles" rowKey="id" columns={columns} dataSource={filtered} onRowClick={(v) => { openDrawer(v.id) }} />
 
       <DetailDrawer
         titleSize={22}
@@ -134,6 +143,8 @@ export default function FleetPage({ onNavigate }: {
         onClose={() => openDrawer(null)}
         onFull={() => selected && onNavigate({ type: 'fleet-detail', vehicleId: selected.id })}
         title={selected?.licensePlate}
+        dock={selected ? <DrawerPanel v={selected} /> : null}
+        body={mixed && selected ? (bar) => <FleetMixDrawer key={selected.id} v={selected} bar={bar} onNavigate={onNavigate} onChanged={() => changed((n) => n + 1)} /> : undefined}
       >
         <div style={{ display: 'grid', gap: 24 }}>
           {selected && vehicleSections(selected).map((s) => <VehicleSectionBlock key={s.key} section={s} columns={2} />)}

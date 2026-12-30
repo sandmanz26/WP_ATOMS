@@ -19,6 +19,14 @@ type Themed = keyof ThemeMix | 'top'
 /** The parts of P that are not theme. */
 type Content<P extends Parts> = Omit<MixOf<P>, Themed>
 
+/** Panel only: rows of Customize under one heading, in the order of the screen. Keys not named come last under "Other".
+ *  A key can also name a block of the panel: '@top' (below the header), '@alerts', '@fields' (fields in the details section),
+ *  '@rec' (look of Additional Information). Not named, each has a place of its own. "Header" and "Page layout" take the
+ *  panel's own rows for them. */
+export interface MixGroup { label: string; note?: string; keys: string[] }
+/** A ready-made combination of the module's own parts; parts not named take the suggested value. */
+export interface MixCombo { key: string; label: string; note: string; mix: Record<string, string> }
+
 export interface MixDef<P extends Parts> {
   module: string
   parts: P
@@ -45,6 +53,11 @@ export interface MixDef<P extends Parts> {
   idle: (m: MixOf<P>) => string[]
   /** The rows of the panel, when another order than the address reads better. */
   rows: string[]
+  groups?: MixGroup[]; combos?: MixCombo[]
+  /** One click sets every part of a combination; `comboNow` is the key of the one on screen. */
+  combo: (key: string) => void; comboNow: () => string | undefined
+  /** What is on screen when the user has changed nothing. */
+  start: () => MixOf<P>
   use: () => { on: boolean; mix: MixOf<P>; custom: boolean }
   get: () => { on: boolean; mix: MixOf<P>; custom: boolean }
   /** Takes over every part that differs: theme parts for all modules, the others for this one. */
@@ -72,7 +85,8 @@ const isHead = (v: string) => v !== 'title' && v in HEAD.options
 const random = (parts: Parts, keys: string[]) => Object.fromEntries(keys.map((k) => { const l = Object.keys(parts[k].options); return [k, l[Math.floor(Math.random() * l.length)]] }))
 const say = (parts: Parts, keys: string[], m: Any) => keys.filter((k) => m[k] in parts[k].options).map((k) => `${parts[k].label} ${parts[k].options[m[k]]}`).join(' · ')
 
-export function defineMix<const P extends Parts>({ store: key, module, parts, theme = LOOK_KEYS as ThemeKey[], heads = {}, suggested, fit = (c) => c, tidy = (m) => m, url, param = 'style', since = [], before = () => ({}), migrate = (c) => c, removed = {}, onSet = (m) => m, idle = () => [], after = {}, fields, alerts, alertNote, sections, more, form, as = 'content' }: {
+export function defineMix<const P extends Parts>({ store: key, module, parts, theme = LOOK_KEYS as ThemeKey[], heads = {}, suggested, fit = (c) => c, tidy = (m) => m, url, param = 'style', since = [], before = () => ({}), migrate = (c) => c, removed = {}, onSet = (m) => m, idle = () => [], after = {}, fields, alerts, alertNote, sections, more, form, as = 'content', groups, combos }: {
+  groups?: MixGroup[]; combos?: MixCombo[]
   form?: 'page' | 'dialog'
   /** Its name in the address, for a second mix on the same page; it has no older links to read. */
   as?: string
@@ -143,6 +157,13 @@ export function defineMix<const P extends Parts>({ store: key, module, parts, th
     if (Object.keys(look).length) THEME.set(look as Partial<ThemeMix>)
     THEME.on()
   }
+  /** What is suggested now, with the parts of the combination over it; never a theme part. */
+  const comboContent = (c: MixCombo): Any => { const t = THEME.get(); return { ...fit(suggested[t.style] as unknown as Any, t.mix, t.style), ...Object.fromEntries(Object.entries(c.mix).filter(([k, v]) => (content as string[]).includes(k) && v in parts[k].options)) } }
+  const combo = (key: string) => { const c = combos?.find((x) => x.key === key); if (c) { own.put(comboContent(c)); THEME.on() } }
+  const comboNow = () => {
+    const t = THEME.get(); const now = get().mix as Any
+    return combos?.find((c) => { const m = compose(t, comboContent(c)) as Any; return content.every((k) => m[k] === now[k]) })?.key
+  }
   const presets = STYLE_NAMES.map((name) => ({ name, mix: compose({ style: name, mix: lookOf(name) }, null) }))
 
   styleParam({
@@ -165,7 +186,7 @@ export function defineMix<const P extends Parts>({ store: key, module, parts, th
   const reset = () => { own.put(null); fields?.reset(); alerts?.reset(); sections?.reset(); sections?.order.reset(); more?.reset() }
   clears.push(reset)
   return {
-    module, form, parts, keys, theme: [...looks], content, headlines, presets, tidy, pick: (next, was) => tidy(onSet(next, was)), idle, rows, get, set, fields, alerts, alertNote, sections, reset,
+    module, form, parts, keys, theme: [...looks], content, headlines, presets, tidy, pick: (next, was) => tidy(onSet(next, was)), idle, rows, groups, combos, combo, comboNow, start: () => compose(THEME.get(), null), get, set, fields, alerts, alertNote, sections, reset,
     use: () => { const t = THEME.use(); const c = own.use(); const f = useFields(); const a = useAlerts(); const s = useSections(); const o = useOrder(); const x = useMore(); return { on: t.on, mix: compose(t, c), custom: !!c || x || a || s || !!o || !!(f && fields?.isSet(f)) } },
     shuffle: () => { own.put({ ...random(parts, content), ...(headlines.length && random({ headline: { label: '', options: Object.fromEntries(headlines.map((h) => [h, h])) } }, ['headline'])) }); THEME.on() },
     text: (m) => `${module}: ${say(parts, content, m as Any)}`, moreText: () => more?.text?.() ?? '',
@@ -175,6 +196,9 @@ export function defineMix<const P extends Parts>({ store: key, module, parts, th
 export interface LinkedPage<P extends Parts> {
   parts: P
   theme: string[]; content: string[]; count: number
+  groups?: MixGroup[]
+  /** What is on screen when the user has changed nothing. */
+  start: () => MixOf<P>
   idle?: (m: MixOf<P>) => string[]
   tidy: (m: MixOf<P>) => MixOf<P>
   use: () => { on: boolean; mix: MixOf<P>; custom: boolean }
@@ -184,6 +208,8 @@ export interface LinkedPage<P extends Parts> {
   text: (m: MixOf<P>) => string
   /** The boxes set out by hand, when a bento is chosen. */
   bento?: BentoDef
+  /** Alerts chosen for the page apart from the drawer. */
+  alerts?: AlertsDef
   /** The page's own arrangement is on, so the theme's page layout is not used. */
   pinned: (m: MixOf<P>) => boolean
   /** Back to the page layout of the theme. */
@@ -191,8 +217,16 @@ export interface LinkedPage<P extends Parts> {
 }
 /** The details page of a drawer (23 Dec 2026: "drawer dan detail page tidak sync"). Theme and shared content are the
  *  drawer's, so a change on one shows on the other. Only the page's own content is stored here. */
-export function linkPage<D extends Parts, const P extends Parts>({ store: key, drawer, parts, base, shared, versions, tidy = (m) => m, url, address, pins = [], onSet = (m) => m, migrate = (c) => c, idle, bento }: {
-  bento?: BentoDef
+/** Tabs that show one group at a time leave nothing to lay out. The ones that scroll are theme, `jump`. */
+export const switches = (m: { tabs?: string }) => (m.tabs ?? 'none') !== 'none'
+
+export function linkPage<D extends Parts, const P extends Parts>({ store: key, drawer, parts, base, shared, versions, tidy = (m) => m, url, address, pins = [], onSet = (m) => m, migrate = (c) => c, idle, bento, alerts, groups, laidOut = {}, starts = {} }: {
+  groups?: MixGroup[]
+  /** The page layout this module starts with in a design, by the design's word in the address; the theme's is for all modules. */
+  laidOut?: Record<string, PageSet['layout']>
+  /** The page's own content a design starts with, in v1; by the design's word in the address. */
+  starts?: Record<string, Partial<NoInfer<Content<P>>>>
+  bento?: BentoDef; alerts?: AlertsDef
   migrate?: (c: Record<string, string>) => Record<string, string>
   /** Rows that change nothing with the current choice. */
   idle?: (m: MixOf<P>) => string[]
@@ -217,24 +251,25 @@ export function linkPage<D extends Parts, const P extends Parts>({ store: key, d
   const ownKeys: readonly string[] = address ?? content.filter((k) => !(shared as readonly string[]).includes(k))
   const valid = (c: Any) => Object.fromEntries(Object.entries(migrate(c) as Any).filter(([k, v]) => ownKeys.includes(k) && v in parts[k].options))
   const own = designStore<Any>(key, (raw) => valid((raw ?? {}) as Any))
-  const compose = (t: { version: number; page: PageSet }, d: MixOf<D>, c: Any): MixOf<P> => {
+  const compose = (t: { version: number; page: PageSet; laid: boolean; slot: string }, d: MixOf<D>, c: Any): MixOf<P> => {
     const fromDrawer = [...themed, ...shared].filter((k) => k !== 'layout' && k !== 'top' && (d as Any)[k] in parts[k].options).map((k) => [k, (d as Any)[k]])
-    return tidy({ ...base, ...versions[t.version](d), ...Object.fromEntries(fromDrawer), ...t.page, ...c } as unknown as MixOf<P>)
+    return tidy({ ...base, ...versions[t.version](d), ...(!t.version && starts[t.slot]), ...Object.fromEntries(fromDrawer), ...t.page, ...(!t.version && !t.laid && (laidOut[t.slot] || bento?.chosen()) && { layout: laidOut[t.slot] ?? 'bento' }), ...c } as unknown as MixOf<P>)
   }
   styleParam({
     name: 'parts', on: url, get: () => (THEME.get().on && Object.keys(own.get()).length ? ownKeys.map((k) => own.get()[k] ?? '').join('.') : null),
     set: (v) => { const l = v.split('.'); own.put(valid(Object.fromEntries(ownKeys.map((k, i) => [k, l[i] ?? ''])))) },
     missing: () => own.put({}),
   })
-  clears.push(() => { own.put({}); bento?.reset() })
+  clears.push(() => { own.put({}); bento?.reset(); alerts?.reset() })
   // Any other arrangement puts the map aside.
-  const ARRANGES = ['grid', 'layout', 'tabs']
+  const arranges = (k: string, m: Any) => k === 'grid' || k === 'layout' || (k === 'tabs' && switches(m))
+  const useAlerts = alerts?.useAny ?? (() => false)
   const useBento = bento?.use ?? (() => null)
   return {
-    bento, idle, parts, theme: themed, content, count: VERSION_COUNT, tidy,
+    bento, alerts, groups, start: () => compose(THEME.get(), drawer.start(), {}), idle, parts, theme: themed, content, count: VERSION_COUNT, tidy,
     use: () => {
-      const t = THEME.use(); const d = drawer.use(); const c = own.use(); const b = useBento()
-      return { on: t.on, mix: compose(t, d.mix, c), custom: d.custom || !!b?.on || Object.keys(c).length > 0 }
+      const t = THEME.use(); const d = drawer.use(); const c = own.use(); const b = useBento(); const heard = useAlerts()
+      return { on: t.on, mix: compose(t, d.mix, c), custom: d.custom || heard || (!!b?.on && !bento?.starts()) || Object.keys(c).length > 0 }
     },
     set: (next) => {
       const d = drawer.get().mix
@@ -243,7 +278,7 @@ export function linkPage<D extends Parts, const P extends Parts>({ store: key, d
       const changed = keys.filter((k) => m[k] !== was[k])
       const pick = (f: (k: string) => boolean) => Object.fromEntries(changed.filter(f).map((k) => [k, m[k]]))
       const page = pick((k) => k in PAGE_PARTS); const mine = pick((k) => ownKeys.includes(k)); const rest = pick((k) => !(k in PAGE_PARTS) && !ownKeys.includes(k))
-      if (changed.some((k) => ARRANGES.includes(k))) bento?.off()
+      if (changed.some((k) => arranges(k, m))) bento?.off()
       if (Object.keys(page).length) THEME.setPage(page as Partial<PageSet>)
       if (Object.keys(mine).length) own.put({ ...own.get(), ...mine })
       if (Object.keys(rest).length) drawer.set({ ...d, ...rest })
@@ -251,7 +286,7 @@ export function linkPage<D extends Parts, const P extends Parts>({ store: key, d
     },
     pinned: (m) => pins.some((k) => (m as Any)[k] !== Object.keys(parts[k].options)[0]),
     unpin: () => { const c = own.get(); if (pins.some((k) => k in c)) own.put(Object.fromEntries(Object.entries(c).filter(([k]) => !pins.includes(k)))) },
-    reset: () => { drawer.reset(); own.put({}); bento?.reset() },
+    reset: () => { drawer.reset(); own.put({}); bento?.reset(); alerts?.reset() },
     shuffle: () => { bento?.off(); drawer.shuffle(); own.put(random(parts, [...ownKeys])) },
     text: (m) => `${drawer.module} details page: ${say(parts, content, m as Any)}`,
   }

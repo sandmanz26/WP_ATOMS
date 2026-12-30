@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { Button } from 'antd'
+import { EditOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
 import dayjs from 'dayjs'
 import { FilterButton, ListPage, ListTable, ListToolbar, StatCards, TwoLine, type DateRange } from '../uat'
@@ -18,7 +19,7 @@ const NO_FILTERS: Filters = { eligibility: [], company: [], department: [], role
 const has = <T,>(picked: T[], v?: T) => !picked.length || (v !== undefined && picked.includes(v))
 const by = (val: (e: Employee) => string | undefined) => (a: Employee, b: Employee) => (val(a) ?? '').localeCompare(val(b) ?? '')
 
-export default function EmployeeListPage({ employees, onCreate, onOpen }: { employees: Employee[]; onCreate: () => void; onOpen: (e: Employee) => void }) {
+export default function EmployeeListPage({ employees, onCreate, onOpen, onEdit, onDelete }: { onEdit: (e: Employee) => void; onDelete: (e: Employee) => void; employees: Employee[]; onCreate: () => void; onOpen: (e: Employee) => void }) {
   const [search, setSearch] = useState('')
   const [updated, setUpdated] = useState<DateRange>(null)
   const [filters, setFilters] = useState<Filters>(NO_FILTERS)
@@ -54,7 +55,7 @@ export default function EmployeeListPage({ employees, onCreate, onOpen }: { empl
 
   return (
     <ListPage>
-      <StatCards items={HIGHLIGHTS.map((h) => ({
+      <StatCards total={employees.length} items={HIGHLIGHTS.map((h) => ({
         label: h.label, value: employees.filter(h.match).length, active: highlight === h.key,
         onClick: () => setHighlight(highlight === h.key ? null : h.key),
       }))} />
@@ -70,7 +71,9 @@ export default function EmployeeListPage({ employees, onCreate, onOpen }: { empl
         </FilterButton>
         <Button type="primary" onClick={onCreate}>Create Employee</Button>
       </ListToolbar>
-      <ListTable<Employee> noun="employees" rowKey="id" columns={columns} dataSource={rows} onRowClick={onOpen} />
+      <ListTable<Employee>
+        rowActs={(e) => ({ name: fullName(e), items: [{ key: 'edit', label: 'Edit', icon: <EditOutlined />, onClick: () => onEdit(e) }], remove: e.status === 'Draft' ? { gone: 'This draft employee will be removed.', run: () => onDelete(e) } : undefined })}
+        noun="employees" rowKey="id" columns={columns} dataSource={rows} onRowClick={onOpen} />
     </ListPage>
   )
 }

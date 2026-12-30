@@ -5,12 +5,12 @@
 // Only when it  "days left" (ending or not started yet), notes that are filled in,
 // matters       weekday pattern dates that differ from the trip's own dates
 // Said once     repeat lives in the schedule, not in the key facts; a driver who covers every day is not
-//               repeated on each day; next run is dropped where the schedule or headline already shows it
-// On the page   Contract ID, Trip Type, bus label, all stops, other periods, blackout days, record history
+//               repeated on each day; blackout days stand in the schedule; next run is dropped where the schedule or headline already shows it
+// On the page   Contract ID, Trip Type, bus label, all stops, other periods, record history
 
 import dayjs, { type Dayjs } from 'dayjs'
 import { ALL, slotOn } from '../pattern'
-import { FIELD_LABEL, OPEN, fieldText, fmtDate, isEnding, periodOf, tripStatus, within, type Schedule, type Trip } from '../tripsData'
+import { FIELD_LABEL, OPEN, fieldText, fmtDate, isEnding, periodOf, plannedEdits, tripStatus, within, type Schedule, type Trip } from '../tripsData'
 import { away, days, driversOn, gapsOf, mainSchedule, nextRun } from '../view'
 import type { Issue } from '../../detailmix/blocks'
 import { nextEdit, problemsOf } from '../sets2/kit'
@@ -72,12 +72,12 @@ export function onThePage(t: Trip, has: { /** Nothing left to add about this. A 
   const later = t.schedules.filter((s) => s !== main && periodOf(s) !== 'Passed').length
   return [
     !has.schedules && later && n(later, 'more schedule'), !has.stops && t.route && t.route.points.length > 2 && `all ${t.route.points.length} stops`,
-    !has.edits && t.futureEdits.length > 1 && n(t.futureEdits.length, 'future edit'), !has.blackouts && t.blackouts.length > 1 && n(t.blackouts.length, 'blackout period'),
+    !has.edits && plannedEdits(t).length > 1 && n(plannedEdits(t).length, 'future edit'), !has.blackouts && t.blackouts.length > 1 && n(t.blackouts.length, 'blackout period'),
     !has.details && t.contractId && 'Contract ID', !has.details && 'Trip Type', !has.record && 'who created it',
   ].filter(Boolean).join(', ')
 }
 
-export const editRows = (t: Trip) => [...t.futureEdits].sort((a, b) => a.effectiveOn.localeCompare(b.effectiveOn))
+export const editRows = (t: Trip) => plannedEdits(t)
   .map((e) => ({ id: e.id, date: fmtDate(e.effectiveOn), when: away(dayjs(e.effectiveOn)), field: FIELD_LABEL[e.field], from: fieldText(e.field, t[e.field]), to: fieldText(e.field, e.value), by: e.by, on: fmtDate(e.on) }))
 /** The schedule runs for all of the trip's dates, so its own dates add nothing. */
 export const sameDates = (t: Trip, s: Schedule) => s.start === t.start && (s.end === t.end || (s.end === OPEN && t.end === OPEN))

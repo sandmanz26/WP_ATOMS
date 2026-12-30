@@ -5,10 +5,10 @@ import { useMemo, useState } from 'react'
 import { useUrlDrawer } from '@/url'
 import { Button, DatePicker, Select, Tooltip } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
-import { DownloadOutlined } from '@ant-design/icons'
+import { DownloadOutlined, EditOutlined, ExpandAltOutlined, HistoryOutlined } from '@ant-design/icons'
 import { FilterButton, FilterField, ListPage, ListTable, ListToolbar, StatCards, TwoLine, type DateRange } from '../uat'
 import { HistoryDrawer, StatusTag, by, selectOptions, within } from './ui'
-import { CATEGORIES, HIGHLIGHTS, INC_STATUSES, highlightCount, type Incident, type TaxiClaim } from './incData'
+import { CATEGORIES, HIGHLIGHTS, INC_STATUSES, UNRESOLVED, highlightCount, type Incident, type TaxiClaim } from './incData'
 import { ago, fmtDate } from './smData'
 import IncDrawer from './IncDrawer'
 import { useIncActions, type IncAction, type IncActionState } from './IncActions'
@@ -89,11 +89,9 @@ export default function IncListPage({ incidents, onFull, onCreate, onEdit, onAct
   return (
     <ListPage>
       {/* UAT lays its five cards out in six places and leaves the last one empty. */}
-      <div style={{ width: 'calc((100% - 80px) / 6 * 5 + 64px)' }}>
-        <StatCards fill items={HIGHLIGHTS.map((h) => ({
-          label: h.label, value: highlightCount(h.key, incidents), active: highlight === h.key, onClick: () => setHighlight(highlight === h.key ? null : h.key),
-        }))} />
-      </div>
+      <StatCards fill width="calc((100% - 80px) / 6 * 5 + 64px)" total={incidents.length} items={HIGHLIGHTS.map((h) => ({
+        label: h.label, value: highlightCount(h.key, incidents), active: highlight === h.key, onClick: () => setHighlight(highlight === h.key ? null : h.key),
+      }))} />
       <ListToolbar date={updated} onDate={setUpdated} search={search} onSearch={setSearch} searchPlaceholder="Search Incidents">
         <FilterButton gap={16} count={filterCount}>
           {range('Reported Date', 'reported')}{range('Incident Date', 'incident')}
@@ -105,7 +103,15 @@ export default function IncListPage({ incidents, onFull, onCreate, onEdit, onAct
         <Tooltip title="Download"><Button className="u-icon" aria-label="Download" icon={<DownloadOutlined />} onClick={download} disabled={!rows.length} /></Tooltip>
         <Button type="primary" onClick={onCreate}>Create Incident</Button>
       </ListToolbar>
-      <ListTable<Incident> noun="records" rowKey="no" columns={columns} dataSource={rows} onRowClick={(i) => { openDrawer(i.no) }} />
+      <ListTable<Incident>
+        rowActs={(i) => ({
+          name: i.no,
+          items: [
+            UNRESOLVED.includes(i.status) ? { key: 'edit', label: 'Edit', icon: <EditOutlined />, onClick: () => onEdit(i.no) } : { key: 'open', label: 'See details', icon: <ExpandAltOutlined />, onClick: () => onFull(i.no) },
+            { key: 'history', label: 'View Change History', icon: <HistoryOutlined />, onClick: () => setHistoryOf(i.no) },
+          ],
+        })}
+        noun="records" rowKey="no" columns={columns} dataSource={rows} onRowClick={(i) => { openDrawer(i.no) }} />
 
       {current ? (
         <DrawerWithActions

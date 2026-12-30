@@ -463,3 +463,51 @@ The user, 5 Nov 2026: *"jadikan setiap proses itu sebuah pembelajaran, ambil apa
 
 - 28 Dec 2026, form mix and match: a new form uses `src/components/formmix/`: `FormTheme` around the antd `Form` around `FormFrame`, parts from `FORM` and `FORM_LOOKS`, and `defineMix({ form: 'page' or 'dialog', as: 'form' })`. Rules, state and save stay in one place for UAT and the new look. `ToField` links to a field, also in a closed step or section. Testing the frame with a throwaway page before three agents used it caught its faults once instead of three times.
 - **Layered tickets (28 Dec 2026):** Fleet tickets were amended by later "[Add. Req]"/"[Feedback CR]" tickets that override earlier ones (e.g. MOVE-828 removes Vehicle Code and reverses MOVE-798). When writing a KB from such an epic, state the net current rule and name the overriding ticket, not each layer separately.
+
+- 28 Dec 2026: Removing a theme option touches four places: the list in `detailmix/parts.ts`, the old value map in `theme.ts`, the headline lists of each module (`removed` in `defineMix`), and any style or default that used it. Check both defaults: a removed value there changes the design the user chose, so say it.
+
+- 28 Dec 2026: What holds for every page (navbar, breadcrumb) is not theme and not module content: it goes in the tab Global (`layout/globalMix.ts`). An option asked for on one listing is meant for all listings, unless the user says otherwise.
+- 28 Dec 2026: one record is not a table. When a section can only ever hold one item, offer fields, a title line or a card first; a table is for comparing rows.
+- 28 Dec 2026: a line that does not wrap makes its grid column or table cell wider than the box. Give the column `minmax(0, 1fr)`, or the cell a width with `max-width: 0`, and look at the narrowest box.
+- 28 Dec 2026: a default sent for one module's page must not go into the theme, or every module changes. Key it by design slot in the module's own store (`defineBento` `start`), and check Default 2 beside it.
+- 28 Dec 2026: a button that acts on part of the settings must name the part. "All" means nothing when there is a theme for every module and content for one.
+- 28 Dec 2026: page behaviour asked for on one details page (tabs that scroll) belongs in the theme from the start, or the user looks for it on the next page and it is missing. Build it from what is on screen, not from a list per module.
+- 28 Dec 2026: keep a dragged panel inside the window by writing its place to the element, not to React state. A panel whose width depends on its place measures and moves without end ("Maximum update depth exceeded").
+- 28 Dec 2026: when a section is shared by drawer and page, give the page every choice the drawer has for it. The user missed "Notes layout" there.
+- 28 Dec 2026: only written sentences are regular weight. A long list of names went through the same "Show more" text and lost its bold; a list of values needs its own component and its own looks for many.
+- 28 Dec 2026: anything that can be dragged needs a visible way back, and must stand above whatever it can be dragged over. Test it over the menu, not only on empty page.
+- 28 Dec 2026: the stock three-dot icon is too faint on a filled button for this user; use the heavier `dm-dots`.
+- 28 Dec 2026: two parts that each bring a button for the same thing end up side by side in some mix. Let one part own the button and the other say what it opens.
+- 28 Dec 2026: a fact that applies to the whole trip (blackout days) must not be filtered by a tab for one part of it: it vanished from the tab that opens first.
+- 28 Dec 2026: a panel with many rows needs groups in the order of the screen, and a form with many parts needs ready-made combinations; single options alone cost the user too much time. Add every new part to a group.
+- 28 Dec 2026: never swap an option the user picked for another look because it does not fit, without a word. Make that look fit the width, or say in the panel why not.
+- 28 Dec 2026: every table that combines values to fit also needs the full version with sideways scroll (`detailmix/AllCols.tsx`); the user wants both for each table. The same row shown twice in the panel needs its own radio name, or no option looks selected.
+- 28 Dec 2026: in the design panel labels and options were the same weight and nearly the same color, which the user found hard to read. Labels are bold #003a8c, options normal #1f1f1f.
+- 29 Dec 2026: a floating prototype panel must not grow with its buttons: cap the width (700 px, user) and let the buttons wrap. After a size change, clamp a dragged panel to the window again.
+- 29 Dec 2026: A button that belongs to a section goes through `actions` and `SecAct`, or the theme's "Section title" does nothing for it. Check every section's button when a global rule is added.
+- 29 Dec 2026: Open a new theme option in every module, not only the one it was asked for: on the contract page all looks of Additional Information were locked (`noRec` in `MixPanel.tsx` did not know the value `theme`), and a click there silently did nothing.
+- 29 Dec 2026: Short class names collide: `.nb` and `.one` already had a layout in `conmix.css` and broke a new look. Prefix a new component's classes, also the small ones.
+- 29 Dec 2026: Look at a "N more" list opened, with many items: dates and reasons in running text made ragged lines, and "Show less" stood in the middle. An opened list gets columns and its button at the end.
+- 29 Dec 2026: In a table only the column with written text may wrap. Dates, field names and people stay on one line; the text column takes what is left.
+- 29 Dec 2026: Every button in a section title goes through `SecAct` and must look right three ways: icon and text, text only, icon only (user). Check all three when adding one.
+- 29 Dec 2026: Hiding a warning must not turn into the opposite claim ("All days have a driver"). Keep the real numbers for every sentence and count.
+- 29 Dec 2026: A theme option about sections also needs a way to set one section apart in one module (user: "tidak semuanya selalu sama"). New title row parts go into `HEAD_PARTS`.
+- 29 Dec 2026: Without the cross a drawer still has to close: Esc and a click outside stay on, and the panel says so.
+- 29 Dec 2026: For table columns the user wants to pick each one, not ready-made sets: use a mix part with `checks`. Sample data fills every field the user looks at; a missing value belongs in its own sample.
+- 29 Dec 2026: Options about one section on screen belong in one group of the panel, or the user thinks they are missing. A column with short text takes the width of its text, not a fixed share.
+- 29 Dec 2026: Sample data should read like the real thing. Take it from the module that owns it (stops from Route Point), not "Sample Street 1".
+- 29 Dec 2026: A look the drawer and the page both have needs "As the drawer" on the page as a visible option, not a silent link. A table inside a card should be able to have a smaller radius than the card.
+- 29 Dec 2026: Name an option with the words seen on screen ("No driver"), or the user reports it as not built. "The theme is not applied" can be a small part drawn by its own code in one module: compare the two screens side by side.
+- 29 Dec 2026: A name cut with `Cut` needs a column of `minmax(0, 1fr)` around it; in an automatic column it runs over its neighbour. Look at every new module once with the "Everything at once" sample at page width, the drawer does not show it.
+
+- **29 Dec 2026, samples must show the difference a variant makes.** Every weekly sample had the same days in all weeks, so looks per week could not be judged. Add a sample with unlike data together with the variant; the same for states such as passed.
+
+- **29 Dec 2026, compare each table with its ticket column by column, actions included.** The contract Trips table lacked Trip Status and Actions although the module KB listed them, and no look showed it because all were built from our own copy.
+- **A test browser outlives a killed script (30 Dec 2026).** `perl -e 'alarm …'` around a Playwright script leaves its Chrome running and slows the next run. Let the script close its own browser: `setTimeout(async () => { await b.close(); process.exit(1) }, 50000)`.
+- **Short class names collide (30 Dec 2026).** `over` on a timeline took the colour of `.rl .over`. Variant classes get a prefix (`at-over`).
+- **Drawers that may change structure: slots (30 Dec 2026).** `component.createSlot()` gives a shell and a card whose content can be moved, hidden or replaced inside an instance, without detaching. An empty slot keeps about 100 px and hugs once filled. `componentPropertyReferences` cannot be set to null; delete the property or start from a fresh node.
+- **Never await a library import in the Figma bridge (30 Dec 2026).** A hanging import kept the plugin busy for about 8 minutes for every session on that file, even with a `Promise.race` timeout, and the plugin then disconnected. Start imports without waiting, place the instance in the callback, look again in a later call; reuse parts already in the file first.
+- **One body component per drawer (30 Dec 2026).** Put all sections as instances in one main and place that in each drawer. Moving a section in the main moves it in every state, and texts typed in the drawers stay. Also: a comma in a variant value ("All four, 24 rows") breaks the component set ("Component set has existing errors").
+- **The stack of sections is a component too (30 Dec 2026).** Section components alone still mean one edit per frame for a new order. Make `<Module> / Body` first. To swap a loose stack for it later: put the new one beside the old, copy properties and text styles down both trees, compare every node, then remove the old. Resizing a layer inside a nested instance can be ignored without an error, so read the size back.
+- **Put a new style in the shared frame, not in each module (30 Dec 2026).** 17 drawers followed from one change in `DetailDrawer`. Check three things after: values drawn by small components (a date came out as "-"), facts moved to a header row that another default does not have, and the original style.
+- **A drawer needs the actions its details page has (user, 30 Dec 2026).** Compare the two headers before calling a drawer done.

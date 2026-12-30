@@ -4,7 +4,7 @@
 // Research behind the options: knowledge/design-system/TABLE_STYLE_RESEARCH.md.
 
 export const LAYOUTS = {
-  original: 'Original', clean: 'Clean', x1: 'X1 Avatars', o2: 'O2 Console', o8: 'O8 Paired', p1: 'P1 Next run', p5: 'P5 Status first', p10: 'P10 Now / Next',
+  original: 'Original', clean: 'Clean', x1: 'X1 Avatars',
 } as const
 export type LayoutKey = keyof typeof LAYOUTS
 
@@ -12,8 +12,8 @@ export const PARTS = {
   head: { label: 'Header', options: { white: 'White', grey: 'Grey', tint: 'Blue tint', brand: 'Blue', navy: 'Navy', line: 'Dark line', inset: 'Inset bar', open: 'On page' } },
   text: { label: 'Header text', options: { quiet: 'Quiet', medium: 'Medium', bold: 'Bold' } },
   sort: { label: 'Sort icon', options: { always: 'Always', hover: 'On hover' } },
-  radius: { label: 'Radius', options: { 0: '0', 4: '4', 8: '8', 12: '12', 16: '16' } },
-  frame: { label: 'Frame', options: { border: 'Border', shadow: 'Shadow', plate: 'Grey plate', none: 'None' } },
+  radius: { label: 'Radius', options: { 12: '12', 16: '16' } },
+  frame: { label: 'Frame', options: { border: 'Border', shadow: 'Shadow', none: 'None' } },
   lines: { label: 'Rows', options: { rows: 'Lines', dotted: 'Dotted', grid: 'Grid', zebra: 'Zebra', none: 'No lines', cards: 'Cards' } },
   density: { label: 'Row height', options: { compact: 'Compact', medium: 'Medium', roomy: 'Roomy' } },
   hover: { label: 'Row hover', options: { grey: 'Grey', blue: 'Blue', bar: 'Blue bar' } },
@@ -30,28 +30,23 @@ export const PART_KEYS = Object.keys(PARTS) as PartKey[]
 
 export const ORIGINAL: TableMix = { layout: 'original' }
 
-/** The looks the user kept (22 Dec 2026); the others were removed, see the design-revamp skill, "Removed". */
-export const PRESETS: { name: string; mix: TableMix }[] = [
-  { name: 'Soft card', mix: { layout: 'clean', head: 'grey', text: 'medium', radius: '16', frame: 'shadow', lines: 'rows', density: 'roomy', hover: 'grey', status: 'pill' } },
-  { name: 'Sky', mix: { layout: 'clean', head: 'tint', text: 'medium', radius: '12', frame: 'border', lines: 'rows', density: 'medium', hover: 'blue', status: 'pill' } },
-  { name: 'Sky, frozen', mix: { layout: 'clean', head: 'tint', text: 'medium', radius: '12', frame: 'border', lines: 'rows', density: 'medium', hover: 'blue', status: 'pill', freeze: 'two' } },
-  { name: 'Inset', mix: { layout: 'clean', head: 'inset', text: 'medium', sort: 'hover', radius: '12', frame: 'border', lines: 'rows', density: 'medium', hover: 'grey', status: 'dot' } },
-]
-
-/** Where mixing starts when nothing was picked before (user, 23 Dec 2026). "Default" still gives the original table. */
-export const START: TableMix = PRESETS.find((p) => p.name === 'Sky')!.mix
+/** The locked look of the listing tables (user, 28 Dec 2026): what everyone starts from and what "Default" gives. */
+export const LOCKED: TableMix = { layout: 'clean', head: 'tint', text: 'bold', radius: '16', frame: 'border', lines: 'rows', density: 'compact', hover: 'blue', status: 'pill', freeze: 'two' }
+/** Radius and Frame have no "Original" choice: the user kept only these. */
+export const NO_ORIGINAL: PartKey[] = ['radius', 'frame']
 
 export const sameMix = (a: TableMix, b: TableMix) => a.layout === b.layout && PART_KEYS.every((k) => a[k] === b[k])
 
-/** Drops anything a stored mix no longer knows, so a removed option falls back to the original look. */
+/** Drops anything a stored mix or an old link no longer knows; with columns that were removed it is the locked look. */
 export function cleanMix(m: TableMix | null | undefined): TableMix {
-  const out: TableMix = { layout: m && m.layout in LAYOUTS ? m.layout : 'original' }
-  if (m) for (const k of PART_KEYS) if (m[k] !== undefined && m[k]! in PARTS[k].options) out[k] = m[k]
+  if (!m || !(m.layout in LAYOUTS)) return LOCKED
+  const out: TableMix = { layout: m.layout }
+  for (const k of PART_KEYS) if (m[k] !== undefined && m[k]! in PARTS[k].options) out[k] = m[k]
   return out
 }
 
 /** Shuffle stays within the family of the kept looks: it never brings back a removed one. */
-const FAMILY: Partial<Record<PartKey, string[]>> = { head: ['grey', 'tint', 'inset', 'white'], text: ['medium', 'bold'], radius: ['8', '12', '16'], frame: ['border', 'shadow'], lines: ['rows'], density: ['medium', 'roomy'], hover: ['grey', 'blue'], status: ['pill', 'dot'] }
+const FAMILY: Partial<Record<PartKey, string[]>> = { head: ['grey', 'tint', 'inset', 'white'], text: ['medium', 'bold'], radius: ['12', '16'], frame: ['border', 'shadow'], lines: ['rows'], density: ['medium', 'roomy'], hover: ['grey', 'blue'], status: ['pill', 'dot'] }
 /** Frozen columns are how the table works, not its look: shuffle leaves them as they are. */
 export function shuffleMix({ layout, freeze }: TableMix): TableMix {
   const out: TableMix = { layout, freeze }

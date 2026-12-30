@@ -17,8 +17,11 @@ import { UAT_TABLE, tableAttrs, type TableSet } from './tableLook'
 import type { OrderDef } from './sections'
 import { THEME, spaceOf } from './theme'
 import { useStick } from './stick'
-import { Pinned, usePinned } from './pin'
-import { BackArrow, NavInHead, PageNav } from '../layout/PageNav'
+import { Pinned, PinnedWays, usePinned } from './pin'
+import { FullAtBottom, FullLink, FullName, Joined, Ways, WaysRow, WithActs, fullRow, inTitle, useWays } from './ways'
+import { Heads, type HeadsDef, type OwnHead } from './ownheads'
+import { OwnTitle, secHead } from './secacts'
+import { BackArrow, NavInHead, PageNav, Parents } from '../layout/PageNav'
 
 /** A text link that does something on this screen. Looks like a link, works with Tab, Enter and Space. */
 export const Act = ({ onClick, className, children }: { onClick?: () => void; className?: string; children: ReactNode }) => (
@@ -42,81 +45,92 @@ const surfaceOf = (m: ShellMix) => (m.surface === 'lines' && (m.layout === 'bent
 
 /** Where `Head` puts the buttons, worked out by `Shell`. A page has no top bar and no bottom of its own, and some of
  *  its headers set out the title row themselves: there the buttons stay beside the title. */
-const ActsAt = createContext<{ at: string; foot: HTMLElement | null; page?: boolean; pin?: { slot: HTMLElement | null; keep: string; facts: Fact[]; body: RefObject<HTMLElement | null> } }>({ at: 'beside', foot: null })
-const placeOf = (at: string, page?: boolean, top?: string) => (!page ? at : ['below', 'wide'].includes(at) && !['beside', 'slim', 'cards', 'next'].includes(top ?? '') ? 'below' : 'beside')
-export function Shell({ mix: m, page, head, under = [], pin = under, row, mainTable, children, className = '' }: { /** The module's main table, when the user can mix it. */ mainTable?: TableSet; mix: ShellMix; page?: boolean; head: ReactNode; /** Facts for the row below the header, from `takeUnder`. */ under?: Fact[]; /** The key facts of the bar that stays while scrolling, `top` of `takeUnder`. */ pin?: Fact[]; /** The module's own row below the header, in the place of `under`. */ row?: ReactNode; children: ReactNode; className?: string }) {
+const ActsAt = createContext<{ at: string; foot: HTMLElement | null; page?: boolean; pin?: { slot: HTMLElement | null; keep: string; /** The whole header has scrolled away, not only the row on top. */ all: boolean; facts: Fact[]; body: RefObject<HTMLElement | null> } }>({ at: 'beside', foot: null })
+const placeOf = (at: string, page?: boolean) => (page ? 'beside' : at)
+export function Shell({ heads, mix: m, page, head, under = [], pin = under, row, mainTable, children, className = '' }: { /** Title rows apart from the theme, see ./ownheads. */ heads?: HeadsDef; /** The module's main table, when the user can mix it. */ mainTable?: TableSet; mix: ShellMix; page?: boolean; head: ReactNode; /** Facts for the row below the header, from `takeUnder`. */ under?: Fact[]; /** The key facts of the bar that stays while scrolling, `top` of `takeUnder`. */ pin?: Fact[]; /** The module's own row below the header, in the place of `under`. */ row?: ReactNode; children: ReactNode; className?: string }) {
   const theme = THEME.use().mix
   const { table } = theme
   const space = spaceOf(theme)
   const look = finish(m)
   const main = useMainTable(UAT_TABLE)
   const [foot, setFoot] = useState<HTMLElement | null>(null)
-  const at = placeOf(theme.actsAt, page, m.top)
+  const at = placeOf(theme.actsAt, page)
   const body = useRef<HTMLDivElement>(null)
-  const { stick } = THEME.use().page
+  const { stick, jump } = THEME.use().page
   const { keep } = theme
+  // With tabs that show one group at a time there is one bar already.
+  const tabbed = ((m as { tabs?: string }).tabs ?? 'none') !== 'none'
   useStick(body, page ? stick : 'none', keep)
   const frame = useRef<HTMLDivElement>(null)
   const [slot, setSlot] = useState<HTMLElement | null>(null)
-  const pinned = usePinned(frame, keep !== 'none' && keep !== 'full')
+  const ways = useWays()
+  const own = !page && !!ways
+  const gone = usePinned(frame, keep !== 'full' && (keep !== 'none' || own), own, `${theme.ways} ${theme.waysShow} ${theme.actsAs} ${at}`)
+  const pinned = gone.head || gone.ways
+  const bottom = at === 'foot' || (own && theme.ways === 'bottom' && !!ways.onFull)
   const top = <>{head}{row ?? <Under list={under} />}</>
   return (
-    <ActsAt.Provider value={{ at, foot, page, pin: pinned ? { slot, keep, facts: pin, body } : undefined }}>
+    <ActsAt.Provider value={{ at, foot, page, pin: pinned ? { slot, keep, all: gone.head, facts: pin, body } : undefined }}>
     <div
       ref={frame} data-keep={keep}
-      className={`dm ax ${page ? 'dm-page' : 'dm-drawer'} ${className}`} {...look} style={{ ...look.style, ...space.style } as CSSProperties} data-sp={space['data-sp']} data-surface={surfaceOf(m)} data-split={m.layout !== 'group' && SPLITS.includes(m.surface) ? m.surface : undefined} data-layout={m.layout} data-top={m.top} {...tableAttrs(table, mainTable ?? main)}
+      className={`dm ax ${page ? 'dm-page' : 'dm-drawer'} ${className}`} {...look} style={{ ...look.style, ...space.style } as CSSProperties} data-sp={space['data-sp']} data-inks={theme.inks === 'auto' ? undefined : theme.inks} data-surface={surfaceOf(m)} data-split={m.layout !== 'group' && SPLITS.includes(m.surface) ? m.surface : undefined} data-layout={m.layout} data-top={m.top} {...tableAttrs(table, mainTable ?? main, theme.tabRad)}
     >
       <div className="dm-pinslot" ref={setSlot} />
       {keep === 'full' ? <div className="dm-keep">{top}</div> : top}
-      <div className="dm-body" ref={body}><Framed.Provider value>{children}</Framed.Provider></div>
-      {at === 'foot' && <div className="dm-actfoot" ref={setFoot} />}
+      {page && jump !== 'none' && !tabbed && <ScrollTabs look={jump} body={body} />}
+      <div className="dm-body" ref={body}><Framed.Provider value><Heads.Provider value={heads}>{children}</Heads.Provider></Framed.Provider></div>
+      {own && theme.ways === 'end' && ways.onFull && <FullLink onFull={ways.onFull} end />}
+      {bottom && <div className="dm-actfoot" ref={setFoot} />}
     </div>
     </ActsAt.Provider>
   )
 }
 
 /** Link row, small line above the title, title with its status chip, actions, then headline and key facts. */
-export function Head({ bar, media, kicker, title, status, lead, sub, actions, children }: {
+export function Head({ bar, kicker, title, status, sub, actions, children }: {
   bar?: ReactNode
-  /** Picture before the title: a calendar tile, initials. */
-  media?: ReactNode
   kicker?: ReactNode; title: ReactNode; status: ReactNode
-  /** The line that belongs to the title. */
-  lead?: ReactNode
   sub?: ReactNode; actions: ReactNode; children?: ReactNode
 }) {
   // In a drawer the title runs around the buttons, so its second line has the full width.
   const { at, foot, page, pin } = useContext(ActsAt)
   const inHead = useContext(NavInHead)
   const nav = page ? inHead : null
-  const { chipsAt } = THEME.use().mix
-  const beside = at === 'beside' || (at === 'bar' && !bar)
-  const flow = !!bar && beside
+  const { chipsAt, ways: look, waysShow } = THEME.use().mix
+  // Only a drawer has them, and only when it says what they do; "link" is the drawer's own row, as it always was.
+  const given = useWays()
+  const ways = page ? null : given
+  const within = !!bar && !!ways && inTitle(look)
+  const beside = at === 'beside' || (at === 'bar' && (!bar || within))
+  // Without buttons there is nothing to run around, and the title keeps to the left.
+  const flow = !!bar && ((beside && !!actions) || within)
+  const inBar = at === 'bar' && actions
+  const row = !bar || within ? null : ways && (look !== 'link' || waysShow !== 'both') ? <WaysRow look={look} ways={ways}>{inBar}</WaysRow> : inBar ? <div className="dm-topbar">{bar}{inBar}</div> : bar
+  // In the bar that stays, too; the bar with section links has no buttons.
+  const grouped = within && look === 'joined' && !!actions && at !== 'foot' && pin?.keep !== 'tabs'
   const chips = status && chipsAt !== 'after' && <div className="dm-chips">{status}</div>
-  const under = (at === 'below' || at === 'wide') && <div className={`dm-actrow ${at}`}>{actions}</div>
   return (
     <header className="dm-head">
-      {pin?.slot && createPortal(<Pinned keep={pin.keep} title={title} status={status} actions={at === 'foot' ? null : actions} back={nav && <BackArrow back={nav.nav.back} />} facts={pin.facts} body={pin.body} />, pin.slot)}
-      {at === 'bar' && bar ? <div className="dm-topbar">{bar}{actions}</div> : bar}
-      {at === 'foot' && foot && createPortal(actions, foot)}
+      {pin?.slot && ways && (!pin.all || pin.keep === 'none') && createPortal(<PinnedWays title={pin.all && !(row && inBar) && !fullRow(look) && title}>{within ? <Ways look={look} ways={ways} small /> : row}</PinnedWays>, pin.slot)}
+      {pin?.slot && pin.all && pin.keep !== 'none' && createPortal(<Pinned keep={pin.keep} title={title} status={status} actions={at === 'foot' ? null : grouped && ways ? <Joined.Provider value={ways}>{actions}</Joined.Provider> : actions} back={nav && nav.at !== 'name' && <BackArrow back={nav.nav.back} />} ways={ways && !grouped && <Ways look={look} ways={ways} small />} facts={pin.facts} body={pin.body} />, pin.slot)}
+      {nav?.at === 'name' && nav.slot && createPortal(title, nav.slot)}
+      {row && (ways ? <div data-ways={look}>{row}</div> : row)}
+      {foot && createPortal(<>{within && look === 'bottom' && ways?.onFull && <FullAtBottom onFull={ways.onFull} />}{at === 'foot' && actions}</>, foot)}
       <div className={`dm-title${flow ? ' flow' : ''}`}>
-        {flow && actions}
-        <div className={media ? 'dm-withmedia' : undefined}>
-          {media}
+        {flow && (within && ways ? <WithActs look={look} ways={ways} actions={beside && actions} /> : actions)}
+        <div>
           <div>
             {nav?.at === 'head' && <PageNav {...nav.nav} />}
             {kicker && <span className="dm-kicker">{kicker}</span>}
             {chipsAt === 'above' && chips}
-            <div className="dm-h1">{nav?.at === 'arrow' && <BackArrow back={nav.nav.back} />}<h1>{title}</h1>{!chips && status}</div>
+            <div className="dm-h1">{nav?.at === 'arrow' && <BackArrow back={nav.nav.back} />}{nav?.at === 'title' && <Parents {...nav.nav} />}<h1>{within && look === 'name' && ways?.onFull ? <FullName onFull={ways.onFull}>{title}</FullName> : title}</h1>{!chips && status}</div>
             {chipsAt === 'own' && chips}
-            {lead && <div className="dm-lead">{lead}</div>}
             {sub && <span className="dm-sub">{sub}</span>}
-            {!bar && under}
+            {within && (look === 'under' || (look === 'menu' && !actions)) && ways?.onFull && <FullLink onFull={ways.onFull} />}
           </div>
         </div>
-        {!flow && beside && actions}
+        {!flow && beside && (nav?.at === 'acts' ? <div className="dm-withback"><BackArrow back={nav.nav.back} text />{actions}</div> : actions)}
       </div>
-      {bar && under}
       {children && <div className="dm-hero">{children}</div>}
     </header>
   )
@@ -127,19 +141,7 @@ export function Head({ bar, media, kicker, title, status, lead, sub, actions, ch
 /** A date as a calendar page. */
 export const Leaf = ({ date }: { date: Dayjs }) => <time className="dm-leaf" dateTime={date.format('YYYY-MM-DD')}><span>{date.format('MMM')}</span><b>{date.format('D')}</b><small>{date.format('ddd')}</small></time>
 
-/** Initials of a company or a person; the name itself always stands next to it. */
-export function Mono({ name, icon }: { name?: string; icon: ReactNode }) {
-  const words = name?.replace(/[^\p{L}\p{N} ]/gu, '').split(/\s+/).filter(Boolean) ?? []
-  const letters = (words.length > 1 ? words[0][0] + words[1][0] : words[0]?.slice(0, 2) ?? '').toUpperCase()
-  return <span className="dm-mono" aria-hidden>{letters || icon}</span>
-}
-
-/** Every key fact as "Label value" in running rows. */
-export const Slim = ({ list }: { list: Fact[] }) => <dl className="dm-slim">{list.map((f) => <div key={f.key}><dt>{f.label}</dt><dd>{f.value}{f.now && <span className="dm-now">{f.note}</span>}</dd></div>)}</dl>
-
 export interface Side { label: string; main: ReactNode; sub?: ReactNode; icon?: ReactNode }
-/** Two questions side by side. */
-export const Duo = ({ list }: { list: Side[] }) => <div className="dm-duo">{list.map((s) => <div key={s.label}><span className="dm-lab">{s.label}</span><p className="dm-strong">{s.main}</p>{s.sub && <p>{s.sub}</p>}</div>)}</div>
 /** Two boxes with a label. */
 export const Pair = ({ list }: { list: Side[] }) => <dl className="dm-pair">{list.map((s) => <div key={s.label}><dt><span aria-hidden>{s.icon}</span> {s.label}</dt><dd>{s.main}</dd>{s.sub && <dd className="dm-sub">{s.sub}</dd>}</div>)}</dl>
 
@@ -152,11 +154,7 @@ export interface HeadFacts {
 const Cell = ({ s, icon = true }: { s: Side; icon?: boolean }) => <div><dt>{icon && <span aria-hidden>{s.icon}</span>}{s.label}</dt><dd>{s.main}</dd>{s.sub && <dd className="dm-sub">{s.sub}</dd>}</div>
 /** Header models that are drawn the same in every module. `above` sits at the title itself, see each module's `headOf`. */
 export function Model({ look, f }: { look: string; f: HeadFacts }) {
-  if (look === 'three') return <dl className="dm-three">{f.sides.map((s) => <Cell key={s.label} s={s} />)}</dl>
-  if (look === 'trio') return <dl className="dm-three plain">{f.sides.map((s) => <Cell key={s.label} s={s} icon={false} />)}</dl>
   if (look === 'banner') return <dl className="dm-three one">{f.sides.slice(0, 2).map((s) => <Cell key={s.label} s={s} icon={false} />)}</dl>
-  if (look === 'rows') return <dl className="dm-hrows">{f.sides.map((s) => <div key={s.label}><i aria-hidden>{s.icon}</i><dt>{s.label}</dt><dd>{s.main}{s.sub && <span className="dm-sub">{s.sub}</span>}</dd></div>)}</dl>
-  if (look === 'text') return <dl className="dm-text">{f.sides.map((s) => <div key={s.label}><dt>{s.label}</dt><dd>{s.main}</dd>{s.sub && <dd className="dm-sub">{s.sub}</dd>}</div>)}</dl>
   if (look === 'tiles') {
     const [a, start, b, end] = f.days
     return (
@@ -182,9 +180,8 @@ export function DateLine({ from, to, text, now, share, state }: { from: [string,
   )
 }
 
-/** Header layouts that put the facts next to the title, or on the edge of the header, need a short title and some facts. */
-export const topFor = (top: string, { facts, longest, under = 0 }: { facts: number; longest: number; /** A row below the header has the edge already. */ under?: number }) =>
-  (((!facts || under > 0) && (top === 'docked' || top === 'overlap')) || (longest > 32 && ['beside', 'slim', 'cards'].includes(top)) ? 'below' : top)
+/** A long title needs the full width of the page header. */
+export const topFor = (top: string, longest: number) => (longest > 32 ? 'below' : top)
 
 /* ── Key facts ── */
 
@@ -207,30 +204,19 @@ export function takeUnder(list: Fact[], order: string[], max = 3): { under: Fact
 }
 function Under({ list }: { list: Fact[] }) {
   const { mix } = THEME.use()
-  const { under } = mix
+  const { under, rowNote } = mix
   if (!list.length || under === 'none') return null
   return (
-    <dl className="dm-under" data-under={under} {...rowAttrs(mix)} style={{ '--n': list.length } as CSSProperties}>
+    <dl className="dm-under" data-under={under} data-note={rowNote} {...rowAttrs(mix)} style={{ '--n': list.length } as CSSProperties}>
       {list.map((f) => {
-        // Never on a line of its own, so every box is as high as the others (user, 23 Dec 2026): a short note ("12 hr")
-        // sits beside the value, a longer one beside the label, where there is room.
-        const text = f.brief ?? f.note
+        // One place for all of them, whatever the length; ROW_NOTE in ./parts.
+        const text = rowNote === 'hide' || (rowNote === 'now' && !f.now) ? null : f.brief ?? f.note
         const note = text && <>{' '}<small className={f.now ? 'now' : undefined}>{text}</small></>
-        const short = (typeof text !== 'string' || text.length <= 12) && !(typeof f.value === 'string' && f.value.length > 26)
-        return <div key={f.key}>{under === 'icons' && <i aria-hidden>{f.icon}</i>}<dt>{f.label}{!short && note}</dt><dd>{f.value}{short && note}</dd></div>
+        const low = rowNote === 'below' || rowNote === 'value'
+        return <div key={f.key}>{under === 'icons' && <i aria-hidden>{f.icon}</i>}<dt>{f.label}{!low && note}</dt><dd>{f.value}{low && note}</dd></div>
       })}
     </dl>
   )
-}
-
-export function Facts({ look, list }: { look: string; list: Fact[] }) {
-  // "Details section": the facts are a section of the body (DetailGrid).
-  if (!list.length || look === 'details') return null
-  if (look === 'icons' || look === 'line') {
-    return <ul className={`dm-facts ${look}`}>{list.map((f) => <li key={f.key}>{look === 'icons' && f.icon && <span aria-hidden>{f.icon}</span>}<span className={f.named ? 'dm-sub' : 'sr'}>{f.label}: </span><span>{f.value}{f.now && <span className="dm-now">{f.note}</span>}</span></li>)}</ul>
-  }
-  const notes = look !== 'columns' && look !== 'strip'
-  return <dl className={`dm-facts ${look}`} data-n={list.length}>{list.map((f) => <div key={f.key}><dt>{f.label}</dt><dd>{f.value}{f.note && (notes || f.now) && <small className={f.now ? 'now' : undefined}>{f.note}</small>}</dd></div>)}</dl>
 }
 
 /* ── Problems and open points: icon, name, what, the way to fix it. No tinted box. ── */
@@ -267,7 +253,14 @@ export function Issues({ look, list, max = 3 }: { look: string; list: Issue[]; m
 /* ── Sections and where they go ── */
 
 export interface SecDef {
-  key: string; title: string; icon?: ReactNode; extra?: ReactNode
+  key: string; title: string; icon?: ReactNode
+  /** What stands beside the title, by kind; the theme gives each its place. Text or a count: `extra`. */
+  extra?: ReactNode
+  status?: ReactNode
+  /** Made of `SecAct` (./secacts). */
+  actions?: ReactNode
+  /** A button that is also in the node, inside `EndNow`. */
+  end?: ReactNode
   /** Nothing to show: the section is left out. */
   node: ReactNode
   /** Drawer: short enough to share a row in "Side by side". */
@@ -285,12 +278,21 @@ export interface SecDef {
   /** Page: rough height, to balance the two halves. */
   size?: number
 }
+const NO_HEADS = { use: () => ({}) as Record<string, OwnHead> }
 export function Sec({ s, wide, span }: { s: SecDef; wide?: boolean; span?: number }) {
+  const heads = useContext(Heads), own = (heads ?? NO_HEADS).use()[s.key]
+  const mix = { ...THEME.use().mix, ...own }
+  const ref = useRef<HTMLElement>(null)
+  const [acts, info] = [!!(s.actions || s.end), !!(s.extra || s.status)]
+  useEffect(() => (ref.current ? heads?.see(ref.current, { key: s.key, title: s.title, acts, info }) : undefined), [heads, s.key, s.title, acts, info])
+  const { head, foot } = secHead({ title: <h2>{s.icon && <span className="dm-ic" aria-hidden>{s.icon}</span>}{s.title}</h2>, text: s.extra, status: s.status, actions: s.actions, end: s.end }, mix)
   return (
-    <section className={`dz-sec dm-sec dm-box${wide ? ' wide' : ''}`} data-k={s.key} style={span ? { gridColumn: `span ${span}` } : undefined}>
-      <div className="dz-sec-head"><h2>{s.icon && <span className="dm-ic" aria-hidden>{s.icon}</span>}{s.title}</h2>{s.extra}</div>
-      <div className="dm-sec-body">{s.node}</div>
-    </section>
+    <OwnTitle.Provider value={own}>
+      <section ref={ref} className={`dz-sec dm-sec dm-box${wide ? ' wide' : ''}${mix.secHead === 'plain' ? '' : ` sh-${mix.secHead}`}`} data-k={s.key} style={span ? { gridColumn: `span ${span}` } : undefined}>
+        {head}
+        <div className="dm-sec-body">{s.node}{foot}</div>
+      </section>
+    </OwnTitle.Provider>
   )
 }
 
@@ -397,10 +399,57 @@ export function Tabbed({ look, groups, layout }: { look: string; groups: TabGrou
   return look === 'side' ? <div className="dm-sidetabs">{bar}<div className="dm-col">{body}</div></div> : <>{bar}{body}</>
 }
 
+/** A tab for every section on screen, in view while the page scrolls: a click scrolls to the section, scrolling moves the
+ *  tab. Read from the page, so every module has them. Theme part `jump`. */
+function ScrollTabs({ look, body }: { look: string; body: RefObject<HTMLElement | null> }) {
+  const [list, setList] = useState<TabItem[]>([])
+  const [now, setNow] = useState('')
+  const held = useRef(false)
+  const at = (key: string) => body.current?.querySelector<HTMLElement>(`.dm-sec[data-k='${CSS.escape(key)}']`)
+  useEffect(() => {
+    const root = body.current
+    if (!root) return
+    // Sections come and go with the record and the panel.
+    const find = () => {
+      const next = [...root.querySelectorAll<HTMLElement>('.dm-sec[data-k]')].flatMap((el) => { const label = el.querySelector('h2')?.textContent?.trim(); return label ? [{ key: el.dataset.k!, label }] : [] })
+      setList((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next))
+    }
+    find()
+    const see = new MutationObserver(find)
+    see.observe(root, { childList: true, subtree: true })
+    return () => see.disconnect()
+  }, [body])
+  useEffect(() => {
+    const read = () => {
+      // After a click the tab stays as picked, also when its section is too short to reach the top.
+      if (held.current) return
+      let best = '', y = -Infinity
+      for (const { key } of list) {
+        const el = at(key); if (!el || el.closest('[data-stick]')) continue
+        const top = el.getBoundingClientRect().top
+        if (top <= (parseFloat(getComputedStyle(el).scrollMarginTop) || 0) + 8 && top > y + 1) { best = key; y = top }
+      }
+      setNow(best)
+    }
+    const free = () => { held.current = false }
+    const hands = ['wheel', 'touchmove', 'keydown', 'pointerdown']
+    read()
+    document.addEventListener('scroll', read, { capture: true, passive: true })
+    for (const e of hands) window.addEventListener(e, free, { passive: true })
+    return () => { document.removeEventListener('scroll', read, { capture: true }); for (const e of hands) window.removeEventListener(e, free) }
+  }, [list])
+  if (list.length < 2) return null
+  const go = (key: string) => {
+    held.current = true; setNow(key)
+    at(key)?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  }
+  return <div className="dm-scrolltabs"><TabBar look={look} items={list} active={list.some((s) => s.key === now) ? now : list[0].key} onChange={go} label="Sections" /></div>
+}
+
 /* ── Small parts ── */
 
 export type FieldItem = [label: string, value: ReactNode, wide?: boolean]
-const blank = (v: ReactNode) => v === undefined || v === null || v === '' || v === '-' || v === false
+export const blank = (v: ReactNode) => v === undefined || v === null || v === '' || v === '-' || v === false
 /** Label and value. Empty fields do not take a cell; `empties` names them in one line instead (details page). */
 export function Fields({ look = 'columns', items, empties }: { look?: string; items: FieldItem[]; empties?: boolean }) {
   const none = items.filter(([, v]) => blank(v)).map(([l]) => l)
@@ -414,6 +463,7 @@ export function Fields({ look = 'columns', items, empties }: { look?: string; it
 }
 /** Fields with sentences: read, not looked up, so they are not bold. */
 const WRITTEN = /^(Instructions to Driver|Customer Requests|Contract Remarks|Remarks|Reason Provided To Customer)$/
+export const isWritten = (label: string) => WRITTEN.test(label)
 /** The details section as the product team knows it: every field, empty ones as "-", label above value, a line between
  *  the rows. Two columns, four where there is room (`wide`). A field the headline already tells is left out by the module. */
 export function DetailGrid({ items, wide, fields }: { items: FieldItem[]; wide?: boolean; fields: FieldsDef }) {

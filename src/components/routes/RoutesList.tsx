@@ -1,12 +1,13 @@
 // Routes listing (UAT /routes + RT-LST-01..15): highlight cards, toolbar, filter chips, table.
 // Sizes and columns: UAT_SPEC.md, through the shared kit (../uat).
 
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type Dispatch, type SetStateAction } from 'react'
 import { Button, DatePicker, Select, Tag } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import dayjs, { type Dayjs } from 'dayjs'
 import { DownloadOutlined, LinkOutlined, PlusOutlined } from '@ant-design/icons'
 import { FilterButton, FilterField, ListPage, ListTable, ListToolbar, StatCards, TwoLine, type DateRange } from '../uat'
+import type { RowActs } from '../listmix/types'
 import { CARDS, CUSTOMERS, ROUTE_TYPES, ago, fmtDate, type Route, type RouteStatus } from './routesData'
 import { StatusTag } from './ui'
 
@@ -17,8 +18,9 @@ const within = (iso: string, r: DateRange) => !r || ((!r[0] || !dayjs(iso).isBef
 const by = (f: (r: Route) => string) => (a: Route, b: Route) => f(a).localeCompare(f(b))
 const day = (d: Dayjs | null) => d?.format('DD MMM YYYY') ?? ''
 
-export default function RoutesList({ items, filters, setFilters, onOpen, onCreate, onTrips, onDownload }: {
-  items: Route[]; filters: Filters; setFilters: (f: Filters) => void
+export default function RoutesList({ items, filters, setFilters, onOpen, onCreate, onTrips, onDownload, rowActs }: {
+  rowActs?: (r: Route) => RowActs
+  items: Route[]; filters: Filters; setFilters: Dispatch<SetStateAction<Filters>>
   onOpen: (id: string) => void; onCreate: () => void; onTrips: (id: string) => void; onDownload: (id: string) => void
 }) {
   const [updated, setUpdated] = useState<DateRange>(null)
@@ -60,7 +62,7 @@ export default function RoutesList({ items, filters, setFilters, onOpen, onCreat
     },
   ]
 
-  const patch = (f: Partial<Filters>) => setFilters({ ...filters, ...f })
+  const patch = (f: Partial<Filters>) => setFilters((x) => ({ ...x, ...f }))
   const chips: { text: string; clear: () => void }[] = [
     ...(filters.status ? [{ text: `Route Status: ${filters.status}`, clear: () => patch({ status: undefined }) }] : []),
     ...(filters.customer.length ? [{ text: `Customer Code: ${filters.customer.join(', ')}`, clear: () => patch({ customer: [] }) }] : []),
@@ -72,12 +74,12 @@ export default function RoutesList({ items, filters, setFilters, onOpen, onCreat
 
   return (
     <ListPage>
-      <StatCards items={CARDS.map((c) => ({
+      <StatCards total={items.length} items={CARDS.map((c) => ({
         label: c.label, value: items.filter((r) => r.status === c.status).length, active: filters.status === c.status,
         onClick: () => patch({ status: filters.status === c.status ? undefined : c.status }),
       }))} />
       <ListToolbar date={updated} onDate={setUpdated} search={search} onSearch={setSearch} searchPlaceholder="Search Routes">
-        <FilterButton bare gap={16} count={chips.length - (filters.status ? 1 : 0)} onClear={() => setFilters({ ...NO_FILTERS, status: filters.status })}>
+        <FilterButton bare gap={16} count={chips.length - (filters.status ? 1 : 0)} onClear={() => setFilters((x) => ({ ...NO_FILTERS, status: x.status }))}>
           <FilterField label="Customer Code"><Select mode="multiple" allowClear aria-label="Customer Code" maxTagCount="responsive" value={filters.customer} onChange={(customer) => patch({ customer })} options={opts(CUSTOMERS)} /></FilterField>
           <FilterField label="Route Type"><Select mode="multiple" allowClear aria-label="Route Type" maxTagCount="responsive" value={filters.routeType} onChange={(routeType) => patch({ routeType })} options={opts(ROUTE_TYPES)} /></FilterField>
           <FilterField label="Linked Trips"><Select allowClear aria-label="Linked Trips" value={filters.linked} onChange={(linked) => patch({ linked })} options={opts(['With linked trips', 'Without linked trips']) as { value: Filters['linked']; label: string }[]} /></FilterField>
@@ -91,7 +93,9 @@ export default function RoutesList({ items, filters, setFilters, onOpen, onCreat
           <Button type="primary" onClick={() => setFilters(NO_FILTERS)}>Clear All</Button>
         </div>
       )}
-      <ListTable<Route> noun="routes" rowKey="id" columns={columns} dataSource={rows} onRowClick={(r) => onOpen(r.id)} />
+      <ListTable<Route>
+        rowActs={rowActs}
+        noun="routes" rowKey="id" columns={columns} dataSource={rows} onRowClick={(r) => onOpen(r.id)} />
     </ListPage>
   )
 }

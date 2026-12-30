@@ -46,7 +46,7 @@ User asked for the Trips drawer and details-page mix and match here too. The UAT
 - Limits: no column sorting in the mix trips table; up to about 150 px empty in the info-column layouts on short contracts. Not checked: a contract without any trip or charge.
 
 ### UAT page versus our looks (24 Dec 2026)
-- `style=uat` is our copy of the UAT contract page: Price Summary is a box of its own beside Basic Information (Sub-total, Discount, Surcharge, GST, total), not in the header. Trips table columns: Trip Type, Start Date, End Date, Start Time, End Time, Capacity, Active Days, Linked Routes. No Trip Description and no price per trip there; Trips and Other Charges show their sum beside the title.
+- `style=uat` is our copy of the UAT contract page: Price Summary is a box of its own beside Basic Information (Sub-total, Discount, Surcharge, GST, total), not in the header. Trips table columns (user's UAT screenshot, 29 Dec 2026): Trip Type, Start Date, End Date, Start Time, Capacity, Active Days, Trip Description, Trip Price, Trip Status, Actions; Trips and Other Charges show their sum beside the title.
 - Decided (user, 24 Dec 2026): do not open the live UAT contract page to compare; our copy (`style=uat`) is the reference. Do not ask again. Whether contracts there have a description or price per trip is not confirmed; the looks show both when filled in.
 
 
@@ -131,3 +131,9 @@ A contract has no create form: it comes from a confirmed quotation. Edit has Bas
 | Price Change History | read only | Edit Type "Trips"; Edit Made is one line per trip, "[$ 1,800.00] Route name" |
 
 A contract in a group cannot change its invoice dates and terms itself. Assumed: the edit types Other Charges, Discount and Surcharge (only "Trips" was seen). Contracts 4 to 19 in the sample data still have no price type and payment details, which UAT requires.
+
+## Active Days in the trips tables (29 Dec 2026)
+
+- Part `daysAs`, shared by drawer and page, `src/components/contracts/conmix/activedays.tsx`. Default is UAT's text. The row shows in the panel only where the days stand as a value of their own: tables and Collapsible. Rows, cards and the other views keep the days in a line of text.
+- `patternOf` reads "Every 4 weeks - Week 1 | Mon, Sat · Week 2 | Tue, Fri", "Every week - Mon to Fri", "Daily - …" and "Every 2 weeks - Sat". Any other text is shown as it is. Weeks that UAT does not name have no Active Day; only "Strip of the cycle" draws them.
+- Incidents have no Active Days. The user wrote "case incident" with a screenshot of this table.

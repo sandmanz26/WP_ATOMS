@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { Button, DatePicker, Select } from 'antd'
+import { EditOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
 import dayjs from 'dayjs'
 import { FilterButton, FilterField, ListPage, ListTable, ListToolbar, TwoLine, type DateRange } from '../uat'
@@ -13,7 +14,8 @@ const NO_FILTERS: Filters = { job: [], driver: [], status: [], vehicle: [], star
 
 export interface SmListInitial { search?: string }
 
-export default function SmListPage({ records, onOpen, onCreate, initial }: {
+export default function SmListPage({ records, onOpen, onCreate, onEdit, onDelete, initial }: {
+  onEdit: (sno: string) => void; onDelete: (sno: string) => void
   records: SmRecord[]; onOpen: (sno: string) => void; onCreate: () => void; initial?: SmListInitial
 }) {
   const [updated, setUpdated] = useState<DateRange>([dayjs('2026-01-01'), dayjs(NOW)])
@@ -61,7 +63,9 @@ export default function SmListPage({ records, onOpen, onCreate, initial }: {
         </FilterButton>
         <Button type="primary" onClick={onCreate}>Create Service and Maintenance</Button>
       </ListToolbar>
-      <ListTable<SmRecord> noun="records" rowKey="sno" columns={columns} dataSource={rows} onRowClick={(r) => onOpen(r.sno)} />
+      <ListTable<SmRecord>
+        rowActs={(r) => ({ name: r.sno, items: [{ key: 'edit', label: 'Edit', icon: <EditOutlined />, onClick: () => onEdit(r.sno) }], remove: { gone: 'This action cannot be undone.', run: () => onDelete(r.sno) } })}
+        noun="records" rowKey="sno" columns={columns} dataSource={rows} onRowClick={(r) => onOpen(r.sno)} />
     </ListPage>
   )
 }

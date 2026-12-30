@@ -8,7 +8,7 @@
 .shell-menu .ant-menu-title-content { font-size: 13px; line-height: 16px; }
 .shell-menu .ant-menu-item, .shell-menu .ant-menu-submenu-title { width: calc(100% - 8px); }
 
-.shell-top { position: sticky; top: 0; z-index: 20; height: 53px; display: flex; align-items: center; justify-content: space-between; background: #fff; box-shadow: 0 0 4px rgba(0, 0, 0, 0.08); color: rgba(37, 42, 49, 0.88); }
+.shell-top { position: sticky; top: 0; z-index: 20; height: var(--bar-h, 53px); display: flex; align-items: center; justify-content: space-between; background: #fff; box-shadow: 0 0 4px rgba(0, 0, 0, 0.08); color: rgba(37, 42, 49, 0.88); }
 .shell-top > div { display: flex; align-items: center; gap: 12px; padding-right: 16px; }
 .shell-top .shell-toggle.ant-btn { width: 40px; height: 40px; margin-left: 8px; font-size: 16px; }
 .shell-top .shell-find.ant-btn { width: 200px; justify-content: flex-start; gap: 4px; font-size: 14px; }
@@ -22,7 +22,7 @@
 .shell-user-menu small { display: block; font-size: 12px; line-height: 16px; color: #8c8c8c; }
 .shell-user-menu .ant-dropdown-menu { box-shadow: none; }
 
-.shell-crumbs { position: sticky; top: 53px; z-index: 10; display: flex; align-items: center; justify-content: space-between; min-height: 42px; padding: 10px 16px; font-size: 14px; line-height: 22px; color: #697d95; }
+.shell-crumbs { position: sticky; top: var(--bar-h, 53px); z-index: 10; display: flex; align-items: center; justify-content: space-between; min-height: 42px; padding: 10px 16px; font-size: 14px; line-height: 22px; color: #697d95; }
 .shell-crumbs.has-action { min-height: 52px; }
 .shell-crumbs nav { display: flex; align-items: center; }
 .shell-crumbs nav > i { margin: 0 8px; font-style: normal; }
@@ -63,3 +63,28 @@ body:has(.uat-page) .ant-table-tbody > tr.ant-table-row:hover > td { background:
 .cmdk-foot { flex: none; display: flex; justify-content: space-between; padding: 10px 16px; border-top: 1px solid rgba(5, 5, 5, 0.06); font-size: 12px; line-height: 20px; color: rgba(37, 42, 49, 0.65); }
 .cmdk-foot span { display: flex; align-items: center; gap: 8px; }
 .cmdk-foot kbd { padding: 0 6px; border-radius: 4px; background: rgba(37, 42, 49, 0.06); font: 600 11px/20px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.shell-nav.chev > i { margin: 0 6px; font-size: 10px; color: #8c8c8c; } .shell-nav > .anticon-home { margin-inline-start: 8px; } .shell-nav > .group { flex: none; margin-inline-start: 8px; color: #697d95; }
+.shell-backto.ant-btn { height: 32px; } .shell-nav.shell-parents { display: inline-flex; font-weight: 400; } .shell-parents > button:not(.ant-btn) { padding-inline-start: 0; }
+.shell-nav > button:not(.ant-btn) { margin-inline: -4px; } .shell-nav > .shell-back + button:not(.ant-btn) { margin-inline-start: 0; } .dm-head .shell-nav.shell-parents { margin-inline-start: 0; } .shell-parents > button:not(.ant-btn) { margin-inline-start: 0; }
+
+/* Navbar options (globalMix.ts). The bar stays above the page while it scrolls, so every surface hides what passes under it. */
+.shell-top[data-surface='line'] { box-shadow: 0 1px 0 #d9d9d9; }
+.shell-top[data-surface='page'] { background: var(--page-bg); box-shadow: 0 1px 0 #d9d9d9; }
+.shell-top[data-surface='blue'] { background: #e6f4ff; box-shadow: 0 1px 0 #bae0ff; }
+.shell-top[data-surface='glass'] { background: rgba(255, 255, 255, .72); box-shadow: 0 1px 0 rgba(0, 0, 0, .08); backdrop-filter: blur(12px); }
+.shell-top[data-surface='shadow'] { box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 4px 16px rgba(0, 0, 0, .1); }
+/* The bar sits 12 px from the top and as far in as the page; what is around it has the colour of the page. */
+.shell-top[data-surface='card'] { height: calc(var(--bar-h) - 12px); top: 12px; margin: 12px 16px 0; border: 1px solid #f0f0f0; border-radius: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, .06); }
+.shell-top[data-surface='card']::before { content: ''; position: absolute; z-index: -1; inset: -13px -17px auto; height: 13px; background: var(--page-bg); }
+.shell-top > .shell-find.ant-btn { flex: none; width: min(400px, 32vw); }
+.shell-top > div:last-of-type { flex: none; }
+/* In the middle of what is left between both sides */
+.shell-top[data-items='center'] > .shell-find.ant-btn { margin-inline: auto; }
+.shell-top[data-items='center'] > .shell-nav, .shell-top[data-items='center'] > div:last-of-type { flex: 1 1 0; }
+.shell-top[data-items='center'] > div:last-of-type { justify-content: flex-end; }
+/* Takes the room the breadcrumb leaves */
+.shell-top[data-items='wide'] > .shell-find.ant-btn { flex: 1 1 240px; width: auto; max-width: 720px; margin-inline: 8px auto; }
+.shell-top[data-items='wide'] > .shell-nav { flex: 0 1 auto; }
+.shell-top[data-items='icons'] .shell-find.ant-btn { width: 32px; justify-content: center; padding: 0; }
+.shell-user > span:not(.ant-avatar):not(.anticon) { font-size: 14px; white-space: nowrap; }
+.shell-top-title { flex: 0 1 auto; min-width: 0; margin: 0 auto 0 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; line-height: 26px; font-weight: 600; }

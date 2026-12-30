@@ -459,7 +459,7 @@ Iterations: (1) drivers set in 2 columns in P9 and P10, which cut 46 px; Repeat 
 - Content color, typography, font (`paint`, `type`, `font`): `LOOK_MORE` in `parts.ts`, css in `detailmix/look.css`. Drawn things ask for a colour by variable with the old colour as fallback (`var(--a1, #eaf2ff)`; list at the top of `look.css`). A new block must do the same, or it stays blue under "Schedule and icons". Never put chips, links, warnings or a selected state on these variables.
 - Fonts are only those that come with Mac and Windows; nothing is loaded.
 - Row below the header: notes go beside the value (12 characters or less) or beside the label, never on their own line. `brief` on a `Fact` is the shorter note for that row.
-- Tabs: parts `tabs` (all modules) and `periods` (Trips), page content only, last in the page parts. `Tabbed` and `TabBar` in `detailmix/blocks.tsx`; the groups are listed in each page (`groups`). A tab without content is left out. Never in a drawer.
+- (28 Dec 2026: in Trips only `periods` is left, tabs belong inside the Schedule section; `tabs` holds its place in the address.) Tabs: parts `tabs` (all modules) and `periods` (Trips), page content only, last in the page parts. `Tabbed` and `TabBar` in `detailmix/blocks.tsx`; the groups are listed in each page (`groups`). A tab without content is left out. Never in a drawer.
 - Alerts: `detailmix/alerts.ts` (`ALERTS.keep` filters before drawing, so no empty box stays). A new kind of issue needs its key in `kinds`.
 - Sample cases: `defineSamples({ cases, sets })`. Each case changes one thing and builds on the ones before it; opposites go in `not`.
 - Main table freeze is css (`tables/mix.css`, "Frozen columns"): right columns are only sticky under `.ant-table-ping-left`, or `data-moved` in X1.
@@ -752,7 +752,7 @@ Trips header round (user, 24 Dec 2026; theme, so Incidents and Customer Contract
 
 Listing: variants of what stands around the table (user, 24 Dec 2026, from the page "Component Compare" of the Figma file Screen Compare, node 290:2). Trips only, as a trial; input fields left out on purpose; table look, drawer and chips already had variants, so they are not repeated.
 
-- Code: `src/components/trips/list/`. `listMix.ts` holds the options and the store (`trips.list.mix`, address `list=cards:strip.pager:inside`); one component per part: `Cards`, `Toolbar` + `Filters`, `RowActions`, `Pager`, `Empty`. A part that is not set is the original, so the listing did not change.
+- Code: `src/components/listmix/`. `listMix.ts` holds the options and the store (`trips.list.mix`, address `list=cards:strip.pager:inside`); one component per part: `Cards`, `Toolbar` + `Filters`, `RowActions`, `Pager`, `Empty`. A part that is not set is the original, so the listing did not change.
 - Panel "Table style" on Trips has two tabs: Table, and Around the table. "Default" resets both. Shuffle works on the open tab.
 - Options and the problem each answers:
   - Highlight cards (three wide cards take 98 px and a zero looks as important as 25): Small as UAT, Number beside label, With icon, One strip, Slim buttons, In the toolbar. Zero is quiet; the active one is light blue with Clear. Card hover: Shadow, Blue outline, Light blue.
@@ -813,3 +813,171 @@ User: "Halaman add edit trip juga butuh variasi mix and match." UAT is unchanged
 - **Start Time and End Time (user, 28 Dec 2026: "Ya, ikuti tiket", MOVE-1055):** in the new designs, with a linked route, changing one time moves the other by the route's duration; linking a route with only End Time filled in sets Start Time. The field that moved is in warning state with "Updated from the duration of the linked route" (our wording, the copy list was not available). UAT's look is unchanged. Open: a future edit of one time does not add one for the other; the ticket does not say. MOVE-1055 asks for at least one active-days rule; the form saves without one (same in UAT).
 
 **Decided (user, 28 Dec 2026: "Biarkan seperti UAT"):** a trip can be saved without active days, as in UAT, although MOVE-1055 asks for at least one. Do not block Save for it.
+
+## Listing table locked (user, 28 Dec 2026)
+
+`LOCKED` in `src/components/trips/tables/mix.ts` (table, all modules) and `list/listMix.ts` (highlight cards, Trips only). Everyone starts from it: the stored choice has a new name, so an older mix in a browser does not hide it. The panel stays for comparing: Default = locked, UAT = the original table and cards.
+
+- Kept: columns Original, Clean, X1; radius 12 and 16; frame Shadow and None. Ready-made looks removed; old links to them (`table=sky`) open the locked look. O2, O8, P1, P5 and P10 are deleted from the code (in git before this change).
+- The user's locked configuration has Frame Border while the options to keep were only Shadow and None. Asked; the user decided: "Tetap Border" (28 Dec 2026). Shadow and None stay as options.
+- Pill status is Trips only; other modules keep the current status chip.
+
+## Header options trimmed (user, 28 Dec 2026)
+
+Theme, so it holds for the drawer and page of Trips, Incidents and Customer Contract, and for the forms. Lists in `src/components/detailmix/parts.ts`; the full list of what went is in design-revamp rule 8.
+
+- Old links and saved designs still open: `OLD` in `detailmix/theme.ts`, `OLD_HEADS` and `OLD_TONES` in `parts.ts` give the nearest option left (Sentence to Title, When and who to Two boxes, Calendar tile to Two calendars, Purple to Geek blue, padding 8 and 12 to 16).
+- Styles that used a removed model: Soft to One box, Story to Title, Inset to Two calendars, Two up to Two boxes.
+- Default looks the same (title color "As the header" was Geek blue there). Default 2 had a black title; it is Blue now.
+- Soft blue is geekblue 1 (`#f0f5ff`), Soft grey is gray 2 (`#fafafa`). Flat colors: "Row fill" does not count for them, nor for White.
+- Detail look "Lines" had no label color, so labels were as dark as values. Every Detail look now has grey labels (`--mut`). "Color: all" colors the values and leaves the labels grey.
+- "Row lines" (`rowline`, `ROW_LINES` in `parts.ts`), for "Below header: Strip" only: Full height (both defaults), Short, Short dashed, Dots, No lines, Closed box, Closed box with full lines. The user found that lines from edge to edge look like a row that scrolls sideways.
+- "Created and updated" (`rec`, `REC` in `parts.ts`, drawn by `detailmix/Record.tsx`): how Additional Information shows who and when. Four fields (UAT labels, both defaults), Name then date, Date then name, With initials, One row each, One line of text. In the five short looks "View Change History" stands beside the title. Incidents adds Cancelled or Reopened with its reason, and its own choice under Customize goes first.
+- Key facts (`facts`): `details` only since 28 Dec 2026; old links and saved designs open with it. The code still asks `facts === 'details'` in places, which is always true now.
+- "Label and value" (`inks`, css at the end of `look.css`): colours of label and value as one pair, from Ant Design blue 8, geekblue 8 and greys. "As content color" is the default.
+- "Breadcrumb and back" (`nav`, `layout/PageNav.tsx`): those in `NAV_IN_HEAD` are drawn by the page header, the others in the top bar. "With the name" sends the header's title to the top bar. Listings of themed modules show theirs in the top bar too, except with "Row of its own, as UAT".
+- Around the table: the locked default is `LOCKED` in `listmix/listMix.ts` (share, shadow, pages inside the table).
+- Drag and drop map of the details page (`detailmix/bentomap.tsx`): needs the layout Bento grid. "Drag and drop the sections" in the panel (under Page layout, and on top of Customize) switches to it from any layout and opens the map.
+
+## Around the table and navbar for every module (user, 28 Dec 2026, local)
+
+- Code: `src/components/listmix/`. `now.ts` says what the listing on screen has (cards, row actions, delete), so the panel leaves out what does not apply. The shared kit `components/uat` (`StatCards`, `ListToolbar`, `ListTable`) draws it, so a module gets it without own code.
+- Per module: `StatCards total=` gives "With share of all" its total; `ListTable rowActs=` gives the row's actions. Without `rowActs` a row shows "See details". A module's own Action column gives way when `rowActs` is set and a look is chosen; Staff keeps its own.
+- No total on purpose: Inspection (counts schedules) and Subcontractor Payments (UAT counts). "With the first record" exists in Trips only.
+- Not covered: Invoice, Daily Schedule, Roster, calendars (no shared table).
+- Global: `layout/globalMix.ts`, address `global=surface:card.items:center.crumb:title`, `global=uat` for UAT. The panel shows it on every module's first page, also without a table. Breadcrumb places inside the header work only on pages with the theme's header; elsewhere the breadcrumb falls back to the navbar.
+- `--bar-h` is the height of the navbar with the space around it, `--shell-top` everything sticky above the page. Never write 53 px.
+- `nav` in `THEME_PARTS` only holds its place, because the theme in an address goes by position.
+- Search in the panels (`trips/mixui.tsx`, `MixTabs`): `MixRow` filters itself. Anything else in a tab needs `Findable text="..."` or `useHit()`, or search leaves it out.
+- The 17 ready-made themes are no longer offered in the panel (user, 28 Dec 2026). `detailmix/styles.ts` stays: Default is built on Sky cards and Default 2 on Tiles.
+- "Label and value" holds for every label with something below it, also written text (`.dm-notes`, `.dm-lab + div`, `.cmx-note`). A new look for notes puts its text in `.txt`, `.one` or `blockquote`, or it misses the colour. Value colours: black, `#434343` (dark grey), `#595959` (grey), blue-8, geekblue-8.
+- Route Details (28 Dec 2026): `LINKED` in `drawermix/routes.tsx` sets out the one linked route, `ROUTES` its stops; the two combine. Areas as a path splits Route Overview on the hyphen, so an area name with a hyphen in it would be cut in two.
+- Defaults (user, 28 Dec 2026): `table: 'inset'` for every design, both defaults included; `periods: 'line'` on the page. Driver names use `Cut` (`detailmix/Cut.tsx`): one line, full name on hover only when cut. New looks with a driver name use it too. In a table the cell needs class `nm`, or the column grows with the name.
+
+## Details page: own default (28 Dec 2026)
+
+- `BOXES` in `drawermix/bento.tsx` has `start.default`: the map the user sent. It is for the design slot Default only. The text they sent named "Bento 1"; with a map on, Bento 1 to 4 have no effect, so the default leaves that row at "As the page layout" and the page looks the same.
+- `PAGE_ALERTS` (`mix.ts`): the page's alerts, apart from the drawer's `ALERTS`; all off in Default and Default 2. The address uses the same name, `mute`, on both screens. `linkPage({ alerts })` is there for other modules too.
+
+**Notes layout on the details page (28 Dec 2026).** Page part `noteLayout`: `auto` (By the space, default), `columns`, `stack`, `left`. The last three are the drawer's part `fields`; the page keeps its own choice. No effect, so no row, with the notes in the trip details, in a dialog or as rows that open.
+
+**Showing the stops (28 Dec 2026).** One control at most. `RouteRow` has `opens`: `dialog` (Route stops "Stops in a dialog, as UAT"), `side` (the panel, a timeline, `StopTimeline.tsx`) or nothing, when the stops are on the page or behind "Show 32 stops"; then there is no button and no Actions column. The dialog stays UAT's table.
+
+## Backlog, Trips drawer and details page (28 Dec 2026)
+
+Status: **done** the same day, after the user said "kerjakan backlog kita tadi".
+
+1. Blackout days in the Schedule section: `drawermix/blackouts.tsx`, part Blackout dates (one line with the next one, list, with the week days, own tab or block). The same under every period tab; nothing when there are none. "Coming up" leaves them out when Schedule is shown.
+2. Text position in driver rows: `drawermix/driverrow.tsx`, part Driver row (days right, left, below the name, fixed columns, by week). Only for Rows and Lines; the page-only looks and Schedule card 4 have rows of their own.
+3. Header while scrolling: the bar has the header's band and tone; full details and close stay in the drawer with every `keep` option. With "Nothing" the bar holds only those two. Status chips that do not fit are left out of the bar.
+4. Full details and close: theme part `ways`, last in `THEME_PARTS`, for every module.
+5. "driver logo name": **assumed** to be the initials without a name, answered by the part Driver names (`drawermix/saying.tsx`). First names use the first word, which for a Chinese name is the family name. The user has not confirmed this reading.
+
+**Stops timeline.** Two first, two last, the rest behind "Show n more route points" from 7 stops. "first dan prev" was read as first and last.
+
+**Create Trip.** Rows `place` of Route Details and open points before saving are last in the address. Starting a trip as a copy of another is new behaviour, not a variant: ask first.
+
+**Create Trip, ready-made combinations (28 Dec 2026).** `combos` in `trips/form/mix.ts`: Quick entry, Guided for new users, Everything in view, Check before saving, Schedule first, Route first, Compact, Editing a long trip. Each sets every form part and no theme part. A new form part needs a value in each of them.
+
+- Driver picture (28 Dec 2026, user): `face` (10 looks, None) and `faceOn` (schedule, driver rows, both) in `trips/sets2/face.ts`. Off, or a dot or icon, the head of a schedule tells the number of drivers. Where initials are the only name (week strip, driver picker) `Ava` gets `must` and they stay.
+
+## Details page, five points (29 Dec 2026)
+
+- **Future edits: one per field.** `plannedEdits(trip)` in `tripsData.ts` keeps the edit that was made last for each field (`on`, then `effectiveOn`) and sorts by effective date. The list, "Next Future Edit", the listing and the counts read it. The stored data keeps all edits. User: "tidak boleh mengulang data yang sejenis ... edit name sebelumnya kita bisa remove". Consequence: with capacity 45 from March and 60 from June, only the last made one shows.
+- **View Route Details is a section button** (`RouteButton`, `actions` of the section). Never put a section's button in its content: the theme rows Section button and Section button as cannot reach it there.
+- **Start and end**: `endsAs` (Side by side, Timeline down or across, Two columns, Two boxes, One line, Fields, Table) and `endsMore` (All, Route code and area, Route code only, Hidden). `endsAs` shows only when the stops are in a dialog, side panel or folded; otherwise the first and last stop are on the page already.
+- **Blackout dates**: Table, Dates side by side (reason on hover), Dots on a line, By month, Count, Sentence. Drawer and page.
+- More blackout looks (29 Dec 2026): Date and reason in columns, By reason, Two columns, Next one large, Notice bar, Months of the year, Small calendars, Count with a dialog. `offWhen` hides "In 20 days"; Now and Passed always show. A new look that says the days goes into `OFF_COUNTS`, else the row hides.
+- "Days without a driver" (29 Dec 2026, part `noDriver`): Hidden removes the gap from cards, lists and tables through `useRowsOf`. Counts and sentences still use `rowsOf`, so nothing claims that every day has a driver. A day cell or next run without a driver keeps "No driver", because that is its value.
+
+## Repeat and active days, Blackout Days tab (29 Dec 2026)
+
+- `cycle` (drawer and page): how the repeat and the active days read in the head of a schedule. Greyed out where the look has its own (Schedule card 4, Compact card, week and day grids). Boxes, grid and strip are for weekly patterns; monthly and "every N days" fall back to "Same weeks together".
+- `offTab`, `offOld` (page): the look inside the "Blackout Days" tab and where passed periods stand. They count only when the blackout days are a tab: period tabs, and "Own tab or block" here or in the drawer. In the tab the columns come from the page's own "Blackout columns". "Sentence" always gives passed periods a sentence of their own.
+- Samples: `weeks` (weeks that differ), `oldBlackouts` (4 passed, one without a reason).
+
+**Default, 30 Dec 2026 (user, pasted config):** the "No driver" alert inside the schedule is hidden in Default, drawer and page (shared part). Default 2 shows it.
+
+**Details page Default, 30 Dec 2026 (user, pasted config):** `noteLayout: 'left'`, `linked: 'card'`, `route: 'tips'`, `off: 'own'`, in `starts.default` of `LINK` (`drawermix/mix.ts`). Counts for v1 of Default only.
+- Same day: `recHere: 'pair'` (Last Updated and Created side by side) joined `starts.default`. `routeAs` joins the route's soft card with "Start and end only" so all text starts on one line; it counts only with `linked: 'card'` and `route: 'tips'`.
+
+## Trips drawer in Figma, file "Untitled" (30 Dec 2026)
+
+User: build the agreed Trips drawer in the open Figma file with COMPASS, with its states. File `p1VutRj3s8FIbt2oJ7r7C8`, page `0:1`. Source: the running app, `style=default`, as set on 30 Dec 2026. Restore point "Before Trips drawer (30 Dec 2026)"; finished version "Trips drawer with its states (30 Dec 2026)".
+
+Section "Trips drawer" `13:6570`, each frame 600 wide at full height:
+
+| State | Frame | App address (`#/trips?style=default&open=t1…`) |
+|---|---|---|
+| Normal | `14:11549` | |
+| Schedule open | `14:11816` | click the schedule |
+| Schedule empty | `14:11920` | `&data=noSchedule` |
+| Schedule without drivers | `14:12148` | `&data=noDrivers`, opened |
+| Several schedules | `14:12264` | `&data=three,drivers` |
+| Actions menu open | `14:12265` | click ⋯ |
+| Long text | `14:12442` | `&data=names,notes` |
+| Long text, schedule open | `14:12697` | same, opened |
+| Little data | `14:12801` | `&data=empty` |
+| A lot of data | `14:13091` | `&data=drivers,blackouts,oldBlackouts`, all opened |
+| Header: Active, Upcoming, Inactive, To Review | `14:13141`, `14:13195`, `14:13249`, `14:13299` | header and key facts only |
+
+- **COMPASS parts:** Button `300259f94c637d8c315c53041f8c9ed8d0ba57a3` (Primary, Link, Text), Tag / Status `20e2672c5ae34ffb3fee91caa969c9958c2058df`, items and divider of Dropdown Menu `6bd6c122d48479c83961ef99a383c4886e19b210`, icons ArrowsAlt `55ac8245e520fac12ac768681367a85b1888eb34`, Close `bf9c6d12f0def3a0c11c2d5499b70a110b6c5aee`, Ellipsis `aaf3046055355405f9ffddfd84876211fb5002c7`, Down `9e39e439342bb4dba1eeb5ddec496e0bece8f661`, Up `7bf0d0784c36710c7784fee56b498eeafc43d84b`, WarningFilled `41592cf33b8ccfefc57ada2a95e9ae2ed685ee32`.
+- **Local parts,** section `12:2`: Drawer Header `13:4690`, Schedule Card `13:4820` (Closed, Open), Driver Row `13:4662`, No Driver Row `13:4667`, Blackout Row `13:4640`, Field Pair `13:4615`, Key Fact `13:4618`, Note Row `13:4631`, Split Button `13:4592`, Actions Menu `13:4601`.
+- **Tokens:** colours are bound to COMPASS variables (navy title = Geekblue/9, links = Blue/7); spacing, radius 4/6/8 and text sizes 12/14/16 where a token has the same value. Card radius 16 and text sizes 13, 15, 18 have no token and stay plain values. No COMPASS text styles: they use SF Pro, the drawer uses Helvetica Neue. The labels inside COMPASS buttons, tags and menu items are set to Helvetica Neue for the same reason.
+- **Differences from the app:** COMPASS icons are drawn a little smaller in the same box (cross, dots, arrows, warning); Edit with ⋯ is 1px narrower; the menu is 170 wide instead of 162, because the COMPASS item cuts "View Change History" at 162. "Inactive" has made-up dates: the app has no inactive trip to open. The Upcoming header uses the times of `t3` with a route name added.
+- **Imports are slow in a new file, not broken:** the first ones took 6 to 7 minutes, and each call that waited looked like a timeout. Start them without waiting, and in the callback place an instance (or bind the variable to a shape) at once: an import nobody uses is dropped again. In an instance, nested frames cannot be resized and `minWidth` is ignored; use a variant.
+- Details page Default also has `routeAs: 'one'`, `tipsAs: 'right'` (user, 30 Dec 2026: "Jadikan Default").
+
+## Trips details page in Figma, file "Untitled" (30 Dec 2026)
+
+User: "sekarang kerjakan untuk detail page trip". File `p1VutRj3s8FIbt2oJ7r7C8`, page `0:1`, section "Trips details page" `18:14163`. Source: the running app, `#/trips/t1?style=default`. Each page frame is 1440 wide at full content height, at least 1240 so the whole side navigation shows. Restore point "Before Trips page and listing (30 Dec 2026)".
+
+| State | Frame | App address |
+|---|---|---|
+| Normal | `19:15301` | `&data=all` |
+| Schedule open | `19:15781` | same, click the schedule |
+| Tab Upcoming | `19:16196` | same, click the tab |
+| Tab Passed | `19:16584` | same |
+| Tab Blackout Days | `19:16964` | same |
+| Tab Blackout Days, all shown | `19:17382` | same, "Show 7 more blackout periods" |
+| Schedule empty | `19:17708` | `&data=noSchedule,edits,notes` |
+| Schedule without drivers | `19:18106` | `&data=noDrivers` (the card opens by itself) |
+| Long text | `19:18593` | `&data=names,notes,edits`, schedule opened |
+| Little data | `19:18818` | `&data=empty` |
+| A lot of data | `19:19286` | `&data=all`, drivers and the long edit opened |
+| Scrolling | `19:19554` | `&data=all`, 1440 x 900, scrolled 260 |
+| Actions menu open | `19:19555` | click the dots |
+| Schedule Preview open | `19:19891` | click Schedule Preview, 1440 x 1000 |
+| Header: Active, Upcoming, Inactive, To Review | `19:20754`, `19:20797`, `19:20840`, `19:20880` | header and key facts only |
+
+- **COMPASS parts:** Button (Primary, Default, Link, Text), Tag / Status, Dropdown Menu items, Tabs, table Header Item (Small) and Table cell, Modal (Slot), Select Input (year and month), icons Calendar, NodeIndex, Down, Up, Close, Ellipsis, Warning. Keys: section "Trips drawer in Figma"; added here: Tabs `7a62b1f1e9247c677d39b9bfe2710e1d83e4e79b`, Header Item `b23d1b946c67a89c051c205f34fe937bb898f4e0`, Table cell `34a6803e4fcb51f4aef756ad4070c0e845d166a1`, Modal `d138aa5f96854e6d2eddee39db005db9d3588b7e`, Calendar `9b945c77590bd6feb554a616b344f5dff090ee4b` (holds the Select Input), NodeIndex `54f9e95a859e8c466bad8b2d8ab494f666714a14`, CalendarOutlined `4b4e860531b160fa13a448e277bdf9944e4c5486`. Swapped in on 30 Dec 2026 after a Figma restart made imports work; restore point "Before details page component swap (30 Dec 2026)".
+- **Local parts,** section `19:14177` inside the page section. Built from COMPASS parts: Schedule Tabs `19:14943` (Active = Current, Upcoming, Passed, Blackout Days), Future Edits Header `23:50575`, Future Edit Row `19:14243`, Schedule Preview Content `23:52447` (sits in the slot of the COMPASS Modal). Without a COMPASS match: Page Header `19:14228`, Page Header, Scrolled `19:14367`, Blackout Card `19:14233`, Route Card `19:14308` (Fields = Side by side, Stacked), Note Row, Page `19:14666`, Calendar Day `19:14689` (Active, Today, Blackout, No schedule). Calendar Day stays local because the COMPASS calendar cell has a fixed 88 height and only a day and dots: no filled day, no driver, vehicle and fleet owner lines.
+- **Taken from the drawer** (`12:2`): Schedule Card, Driver Row, No Driver Row, Field Pair, Key Fact, Split Button, Actions Menu. **App frame** (`18:14164`): Side Navigation `19:14368`, Top Bar `19:14480`.
+- **Differences from the app:** the menu is 170 wide instead of 162; a Future Edits row with bold text on two lines is 2px less high; on Long text the Trip Details card is 7px less high. From the COMPASS parts, which cannot be changed inside an instance: the close icon of Schedule Preview is 3px further left, the arrows in the year and month pickers are 16 instead of 12. Only the blackout grey in the legend (`#d9d9d9`) and the dark layer behind the dialog are plain values: no variable has that meaning. "Inactive" and "Upcoming" have made-up dates.
+- **Traps:** `setProperties` on an instance puts its width back to fixed: set `layoutSizingHorizontal = 'FILL'` after it. With `figma.skipInvisibleInstanceChildren = true` hidden rows cannot be found and switched on: set it to false first. Tab counts and Future Edits texts are no longer properties of the local parts: a COMPASS tab has one text for name and count, so edit the text inside the instance. A text in a COMPASS Header Item fills its cell and must be aligned left.
+
+## Trips listing in Figma, file "Untitled" (30 Dec 2026)
+
+**Decided (user, 30 Dec 2026): the listing table (cells, rows, header), highlight cards, status pills and side navigation stay local parts in Figma. Do not swap them for COMPASS unless asked.**
+
+The Trips page (Default, table look locked) at 1440 × 1000, file `p1VutRj3s8FIbt2oJ7r7C8`, section `18:14162`. App: `#/trips?style=default`. No app code changed. Fictional names.
+
+| Row | Frames |
+|---|---|
+| Listing | Normal `19:20935`, Scrolled to the right `19:21946`, Long text and missing values `19:22457`, Drawer open `19:22955` |
+| Highlight cards and filters | Card hover `19:23449`, Card active `19:23943`, Filter open `19:24457`, Trip Status chosen `19:24951` |
+| Filter result, dates and empty states | Filter applied `19:25461`, Last Updated range open `19:25971`, No search result `19:26466`, No data `19:26672` |
+| Table and pagination | Sorted by Start Time `19:26877`, Row hover `19:27374`, Last page `19:27868`, Page size open `19:28144` |
+
+- **Not drawn, because Default does not have them:** row actions menu, loading.
+- **Local parts, section `18:14164`:** App / Side Navigation `19:14368` (resize an instance to the page height), App / Top Bar `19:14508` (Listing `19:14457`, Details `19:14480`), Nav Item `19:14329`, Trip Row `19:14842`, Trip Cell `19:14747`, Trip Header Cell `19:14707`, Highlight Card `19:14890`, Trips Toolbar `19:21614`, Trips Pagination `19:21703`, Trips Filter `19:21854`, Empty Image `21:29647`, Calendar icon `20:29355` (no longer used).
+- **From COMPASS, inside the local parts and frames (swapped 30 Dec 2026):** Button, Pagination, Select and Select Menu, DatePicker field and DatePicker Menu, Input, Tag, Tooltip, Empty / Image, Avatar, all icons, and the drawer clone with its parts. Text in them is set to Helvetica Neue. Last page is put together from COMPASS page buttons, because the set has no variant with the dots first.
+- **Resizing COMPASS parts:** a layer inside an instance cannot be resized, but gaps, padding and Fill can be changed. So the page size box is its own Select beside Pagination (its built-in one is hidden), and the two-month calendar is 576 × 309 through Fill, row gap 8 and top padding 13. A field put into a Fill row has to be set to Fill again, or it collapses.
+- **Still local, and why:** App / Side Navigation and Nav Item (the ATOM Side Navbar has a company name, user row and notifications, other items and no search), the breadcrumb in the Top Bar (the details frames use its text), table cells, rows and header, Highlight Card, status pills.
+- **Imports that hang:** on 30 Dec 2026 no COMPASS part or variable loaded, with no error, until Figma was restarted; after that each took about a second. Restore point from before the swap: "Before listing component swap (30 Dec 2026)".
+- **Colours:** page grey, light blue, card track, placeholder grey and the purple pill use COMPASS variables. No equal variable: table header `#eef5ff` / `#33507f` / `#d9e7fd`, row line `#eceef1`, row hover `#e8f1ff`, green pill, menu navy `#051d39`, top bar greys.
+- **Differences from the app:** the side navigation starts half a pixel higher; menu arrows are a little thinner; the arrows in Select fields and the check mark in the Trip Status list are COMPASS size, a few pixels larger; filter tags are 3 px wider; the no data frame shows 0 of 0 on the cards and Download off, as the code does without trips (the app's preview keeps the counts); the drawer is a copy of its Normal frame, so its trip is not one of the rows behind it.
+
+### Full route with "Start and end only" (30 Dec 2026)
+
+Page parts `full` (none, place, dialog, side, always) and `fullAs` (line, short, table, list, hours, cols, key, pax, step), at the end of `address`, in `drawermix/fullroute.tsx`. They count only when `route` is `tips`; `fullAs` is idle while `full` is `none`. One control only: the link in place of "32 stops, 3 hr 6 min", or the section's `RouteButton`. The timeline is `Ends` with `full`, so it follows `tipsAs` (time left, right, above, below, or labels); looks that are not a timeline open with the time on the right. The dialog keeps UAT's table when Table is chosen. No control with two stops or fewer. "Most pax first" shows five stops first, so start and end can be out of sight there.

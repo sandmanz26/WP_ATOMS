@@ -1,0 +1,27 @@
+/* Driver names in the head of a schedule (./saying.tsx) and driver rows (./driverrow.tsx). The count never gives way, names do. */
+.dn { display: inline-flex; align-items: center; gap: 4px 8px; min-width: 0; max-width: 100%; border-radius: 4px; } .dn[tabindex]:focus-visible { outline: 2px solid #1677ff; outline-offset: 2px; }
+.dn :is(.t, .chip, .dm-cut) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .dn .more { flex: none; white-space: nowrap; color: #595959; } .dn.count .more { color: inherit; } .dn:is(.first, .lead, .under) { gap: 4px; }
+.dn.beside { gap: 12px; } .dn.beside .p { display: inline-flex; align-items: center; gap: 6px; min-width: 0; } .dn.beside.one { gap: 8px; }
+.dn.chips { gap: 4px; } .dn .chip { max-width: 112px; padding: 0 8px; border-radius: 6px; background: #f0f0f0; font-size: 13px; line-height: 22px; } .dn.chips.one { gap: 8px; } .dn.chips .more { margin-inline-start: 2px; }
+.sc-fold > button > .dn { flex: 0 1 auto; max-width: 46%; } .sc-fold .txt > .dn { max-width: 100%; justify-self: start; }
+.dm-oth .who > .dn { max-width: 230px; } .dm-oth .cards .who { min-width: 0; } .ms-fold > li > button > .dn { flex: 0 1 auto; max-width: 260px; } .ms-table .dn { max-width: 300px; }
+@container (max-width: 440px) { .sc-fold > button > .dn { order: 3; flex: 0 1 100%; max-width: 100%; } }
+/* Opens outside the drawer, so without the theme */
+.dn-all { display: grid; gap: 4px; max-height: 280px; max-width: min(360px, 80vw); margin: 0; padding: 0; overflow-y: auto; list-style: none; } .dn-all li { display: flex; justify-content: space-between; gap: 24px; } .dn-all b { min-width: 0; font-weight: 500; overflow-wrap: anywhere; } .dn-all span { flex: none; color: #595959; }
+
+.dr { container-type: inline-size; } .dr > ul, .dr section > ul { margin: 0; padding: 0; list-style: none; } .dr li { display: grid; gap: 2px 12px; align-items: center; padding: 8px 0; } .dr li + li { border-top: 1px solid var(--line); } .dr > ul > li:last-child { padding-bottom: 0; }
+.dr li > span { min-width: 0; } .dr :is(.who, .when, .car) { display: grid; overflow-wrap: anywhere; } .dr .when .c { display: flex; gap: 8px; } .dr .when i { flex: none; max-width: 60%; font-style: normal; color: var(--mut); } .dr .when b { min-width: 0; font-weight: 500; }
+/* The days are as wide as the longest of them, the same in every row; or a share of the row, set by the user (--dw). */
+.dr.days > ul { display: grid; grid-template-columns: fit-content(min(38%, 260px)) auto minmax(0, 1fr); column-gap: 16px; } .dr.days li { grid-column: 1 / -1; grid-template-columns: subgrid; } .dr.days .who { grid-column-end: -1; } .dr.days .when i { flex: 0 1 auto; max-width: none; }
+.dr.days[data-dw] > ul { grid-template-columns: var(--dw) auto minmax(0, 1fr); } .dr[data-dw] .when .c { flex-wrap: wrap; gap: 0 8px; }
+:is(.sc-rows, .dm-roster)[data-dw] > li > :is(.cy, .when) { flex: 0 0 var(--dw); max-width: none; }
+.dr.under li { grid-template-columns: auto minmax(0, 1fr); align-items: start; } .dr.under .when { grid-column: 2; } .dr.under li > :first-child { grid-row: 1 / 3; }
+.dr.cols li { grid-template-columns: auto minmax(0, 5fr) minmax(0, 5fr) minmax(0, 6fr); align-items: start; } .dr.cols[data-dw] li { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) var(--dw); } .dr.cols .car { grid-template-columns: minmax(0, 1fr); align-content: start; } .dr.cols .car > * { min-width: 0; }
+.dr.week { display: grid; gap: 16px; } .dr.week .hd { display: flex; flex-wrap: wrap; gap: 0 8px; margin: 0; padding-bottom: 4px; border-bottom: 1px solid #d9d9d9; } .dr.week .hd b { font-weight: 600; } .dr.week li { grid-template-columns: auto minmax(0, 1fr) minmax(0, 38%); } .dr.week[data-dw] li { grid-template-columns: auto minmax(0, 1fr) var(--dw); } .dr.week .when { text-align: end; }
+@container (max-width: 480px) { .dr.dr.cols li { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); } .dr.cols .who { grid-area: 1 / 2; } .dr.cols .car { grid-area: 2 / 2; } .dr.cols .when { grid-area: 1 / 3 / 3 / 4; } }
+@container (max-width: 380px) { .dr.days > ul { display: block; } .dr.dr:is(.days, .cols, .week) li { grid-template-columns: auto minmax(0, 1fr); } .dr:is(.cols, .week) .when { grid-area: auto / 2; text-align: start; } .dr.days .when { grid-column: 1 / -1; } }
+/* Driver picture off or a dot (../sets2/face.ts). Off, the cell stays for the grids and the text moves over the gap. */
+.no-ava { width: 0; } .no-ava + * { margin-inline-start: -12px; } .dn .no-ava + * { margin-inline-start: -6px; }
+.dot-ava { display: inline-grid; place-items: center; flex: none; width: 8px; } .dot-ava > i { width: 8px; height: 8px; border-radius: 50%; }
+.dm li:has(> .no-ava) { --face: 0px !important; } .dm li:has(> .dot-ava) { --face: 20px !important; }
+.sc-fold.sc-fold .faces > .line-ava + .line-ava { margin-inline-start: 2px; }

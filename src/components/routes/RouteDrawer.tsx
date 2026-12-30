@@ -1,7 +1,7 @@
 // Route drawer (RT-DRW-01..11): opened by a listing row click.
 
 import { DetailDrawer, DetailGrid, DetailSection } from '../uat'
-import { ago, fmtDateTime, type Route } from './routesData'
+import { ago, fmtDateTime, totals, type Route } from './routesData'
 import { InfoRows, RouteDetailsBlock, StatusTag, basicItems } from './ui'
 import { actionItems, canEdit, type RouteAction } from './RouteActions'
 
@@ -27,8 +27,10 @@ export function AdditionalInfo({ route }: { route: Route }) {
 export default function RouteDrawer({ route, open, onClose, onFull, onEdit, onAction, onTrips }: {
   route?: Route; open: boolean; onClose: () => void; onFull: () => void; onEdit: () => void; onAction: (a: RouteAction) => void; onTrips: () => void
 }) {
+  const sum = route && totals(route.points)
   return (
     <DetailDrawer
+      facts={sum && [{ label: 'Points', value: sum.points }, { label: 'Pax', value: sum.pax }, { label: 'Minutes', value: sum.minutes }]}
       open={open} onClose={onClose} onFull={onFull}
       title={route?.code} status={route && <StatusTag status={route.status} />}
       actions={route && { items: actionItems(route.status), onClick: ({ key }) => onAction(key as RouteAction) }}

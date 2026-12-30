@@ -11,7 +11,7 @@
 .tt-presets button[aria-pressed='true'] { background: #1668dc; border-color: #1668dc; color: #fff; }
 .tt-presets button:focus-visible, .tt-opt:has(:focus-visible) { outline: 2px solid #1677ff; outline-offset: 1px; }
 .tt-row { display: flex; align-items: baseline; border: 0; margin: 0; padding: 3px 0; min-width: 0; }
-.tt-row > legend { float: left; width: 88px; flex: none; margin: 0; font-size: 13px; line-height: 26px; color: #595959; border: 0; }
+.tt-row > legend { float: left; width: 88px; flex: none; margin: 0; font-size: 13px; line-height: 26px; font-weight: 600; color: #003a8c; border: 0; }
 .tt-row > div { display: flex; flex-wrap: wrap; gap: 2px; min-width: 0; }
 .tt-opt { position: relative; border-radius: 6px; cursor: pointer; font-size: 13px; line-height: 26px; color: #1f1f1f; }
 .tt-opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
@@ -20,3 +20,26 @@
 .tt-opt:hover > span { background: #f5f5f5; }
 .tt-opt input:checked + span { background: #e6f0ff; color: #0958d9; font-weight: 500; }
 .tt-opt.barred { color: #a6a6a6; cursor: not-allowed; } .tt-opt.barred input { cursor: not-allowed; } .tt-opt.barred:hover > span { background: none; }
+/* Search over all tabs. It stays in view while the panel scrolls. */
+.tt-search { position: sticky; top: -12px; z-index: 3; margin: -12px -16px 0; padding: 12px 16px 8px; background: #fff; }
+.tt-found h3 { margin: 12px 0 2px; font-size: 13px; font-weight: 600; color: #1f1f1f; }
+.tt-found h4 { font-weight: 400 !important; color: #595959; }
+.tt-found mark { padding: 0 2px; margin: 0 -2px; border-radius: 3px; background: #fff1b8; color: inherit; }
+/* Only what was found: no notes, no title without a row below it */
+.tt-found :is(.dmx-note, .tt-presets, .dmx-audit), .tt-found .tt-hit .dmx-audit { display: none; }
+.tt-found .tt-hit .dmx-note { display: block; }
+.tt-found section:not(:has(.tt-row, .ticks label, .tt-hit)), .tt-found :is(div:not(.tt-hit)):has(> :is(h4, h5)):not(:has(.tt-row, .ticks label, li, .tt-hit)) { display: none; }
+.tt-found .dmx-samples:not(:has(.tt-row)) { display: none; }
+.tt-none { display: none; margin: 16px 0; font-size: 13px; color: #595959; }
+.tt-found:not(:has(.tt-row, .ticks label, .tt-hit)) > .tt-none { display: block; }
+/* Size (./panelsize.tsx): never wider than 700 px, open or closed; the buttons below wrap. Beside a dialog the dialog keeps 750 px. */
+body { --dock-w: min(var(--mix-w, 448px), max(448px, 100vw - 800px)); }
+.dmx-page.loose { width: max-content; } .dmx-page.dmx-page, .tt-float.tt-float { max-width: min(700px, 100vw - 16px); } .tt-float .tt-bar { flex-wrap: wrap; row-gap: 4px; }
+.dmx-page:has(> .tt-panel), .tt-float:has(> .tt-panel) { width: min(var(--mix-w, 620px), 100vw - 16px); }
+.dmx-dock:has(> .tt-panel) { width: min(var(--mix-w, 520px), 100vw - 628px); }
+:is(.dmx-page, .dmx-dock, .tt-float) > .tt-panel.tt-panel { width: 100%; min-width: 0; max-width: none; }
+.tt-edge { position: absolute; z-index: 4; display: grid; place-items: center; touch-action: none; user-select: none; border-radius: 6px; } .tt-edge:focus-visible { outline: 2px solid #1677ff; }
+.tt-edge:is(.left, .right) { top: 12px; bottom: 56px; width: 12px; cursor: ew-resize; } .tt-edge.left { left: -4px; } .tt-edge.right { right: -4px; } .tt-edge.top { inset: -4px 12px auto; height: 12px; cursor: ns-resize; }
+.tt-edge::before { content: ''; width: 4px; height: 36px; border-radius: 2px; background: #bfbfbf; } .tt-edge.top::before { width: 36px; height: 4px; } .tt-edge:is(:hover, :active)::before { background: #1677ff; }
+/* Room for a second line of buttons, so the top edge stays on screen. On a details page the panel starts low. */
+:is(.dmx-page, .dmx-dock, .tt-float) > .tt-panel.tt-panel { max-height: calc(100vh - 124px); } .dmx-page.loose > .tt-panel.tt-panel { max-height: min(56vh, 520px); }

@@ -41,6 +41,12 @@ const MINE: Record<StyleName, MixOf<typeof OWN>> = {
 const suggested = Object.fromEntries(Object.entries(MINE).map(([k, v]) => [k, { ...FORM_LOOKS[k as StyleName], ...v }])) as Record<StyleName, MixOf<typeof FORM> & MixOf<typeof OWN>>
 
 export const SUBCON_FORM = defineMix({
+  groups: [
+    { label: 'Form', keys: ['flow', 'cols', 'labels', 'need', 'hints'] },
+    { label: 'Basic Information', keys: ['group', 'gst'] },
+    { label: 'Address', keys: ['address', 'same'] },
+    { label: 'Save and approval', keys: ['save', 'errors', 'approval', 'acts'] },
+  ],
   url: /^subcontractors$/, as: 'form', form: 'page',
   store: 'subcontractors.form.content', module: 'Sub-contractor form', parts: PARTS, suggested,
   theme: ['band', 'tone', 'ink', 'inkat', 'surface', 'titles', 'radius', 'density', 'gutter', 'paint', 'type', 'font'],

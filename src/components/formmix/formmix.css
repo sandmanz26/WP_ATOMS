@@ -27,13 +27,21 @@
 .fx-review > aside dl { display: grid; gap: 6px; margin: 6px 0 0; } .fx-review > aside dl > div { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 8px; } .fx-review > aside dt { color: var(--mut); } .fx-review > aside dd { margin: 0; overflow-wrap: anywhere; } .fx-review > aside .none { color: #8c8c8c; }
 .fx-review > aside:not(.x) { background: #fff; padding: var(--pad); border-radius: max(var(--r), 0px); }
 
+.fx-split.flip { grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); }
+/* One line down the page; the number turns into a tick. */
+.fx-path { display: grid; gap: var(--gap); margin: 0; padding: 0; list-style: none; min-width: 0; } .fx-path > li { position: relative; display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 16px; align-items: start; }
+.fx-path > li > i { display: grid; place-items: center; width: 32px; height: 32px; margin-top: 12px; border: 1px solid #1677ff; border-radius: 50%; background: #fff; color: #0958d9; font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; } .fx-path > .done > i { background: #1677ff; color: #fff; }
+.fx-path > li:not(:last-child)::before { content: ''; position: absolute; top: 52px; bottom: calc(-4px - var(--gap)); inset-inline-start: 15px; width: 2px; background: #d9d9d9; } .fx-path > .done:not(:last-child)::before { background: #91caff; }
+
 /* ── Steps and folds ── */
 .fx-steps { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .fx-steps button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 8px 12px; border: 1px solid #d9d9d9; border-radius: max(var(--r), 0px); background: #fff; font: inherit; color: inherit; text-align: start; cursor: pointer; } .fx-steps button[aria-current] { border-color: #1677ff; font-weight: 600; }
 .fx-steps i { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #f0f0f0; font-style: normal; font-size: 13px; } .fx-steps [aria-current] i { background: #1677ff; color: #fff; } .fx-steps .past i { background: #e6f4ff; color: #0958d9; }
 .fx-move { display: flex; justify-content: space-between; gap: 8px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
-.fx [data-flow='folds'] h2 { flex: 1; min-width: 0; } .fx [data-flow='folds'] h2 > button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: start; cursor: pointer; } .fx h2 > button > .anticon-down { font-size: 12px; transition: transform .15s; } .fx h2 > button[aria-expanded='false'] > .anticon-down { transform: rotate(-90deg); }
-.fx [data-flow='folds'] .fx-sec:has(> .dm-sec-body[hidden]) > .dz-sec-head { margin-bottom: 0 !important; }
+.fx :is([data-flow='folds'], [data-flow='brief']) h2 { flex: 1; min-width: 0; } .fx :is([data-flow='folds'], [data-flow='brief']) h2 > button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: start; cursor: pointer; } .fx h2 > button > .anticon-down { font-size: 12px; transition: transform .15s; } .fx h2 > button[aria-expanded='false'] > .anticon-down { transform: rotate(-90deg); }
+.fx :is([data-flow='folds'], [data-flow='brief']) .fx-sec:has(> .dm-sec-body[hidden]) > .dz-sec-head { margin-bottom: 0 !important; }
+/* Closed, but still to be read: values in columns, the empty ones on one line. */
+.fx-values { display: grid; gap: 8px; margin-top: 12px; } .fx-values dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 12px 16px; margin: 0; } .fx-values dl > div { min-width: 0; } .fx-values :is(dt, p) { margin: 0; color: var(--mut); } .fx-values dd { margin: 0; overflow-wrap: anywhere; }
 
 /* ── What is left, what is wrong, Save ── */
 .fx-count { margin-inline-start: 8px; font-size: 13px; line-height: 20px; font-weight: 400; color: var(--mut); } .fx-indexed > nav .fx-count { margin: 0; }
@@ -42,6 +50,7 @@
 .fx-errors ul { margin: 0; padding: 0; list-style: none; columns: 2 260px; } .fx-errors li button { padding: 2px 0; border: 0; background: none; font: inherit; color: #0958d9; text-align: start; cursor: pointer; } .fx-errors li button:hover { text-decoration: underline; }
 /* Buttons on the left: the design panel floats on the right. */
 .fx-bar { position: sticky; bottom: 0; z-index: 5; margin-inline: calc(var(--gut, 16px) * -1); padding: 12px var(--gut, 16px); border-top: 1px solid #d9d9d9; background: #fff; }
+.fx-bar:has(.fx-left) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; } .fx-left { flex: 1 1 240px; margin: 0; color: rgba(0, 0, 0, .88); }
 
-@media (max-width: 1100px) { .fx-split, .fx-indexed, .fx-review { grid-template-columns: minmax(0, 1fr); } .fx-indexed > nav, .fx-review > aside { position: static; max-height: none; } .fx-indexed > nav { grid-auto-flow: column; overflow-x: auto; } [data-cols='three'] { --cols: 2; } .fx-split > .narrow { --cols: 2; } }
-@media (max-width: 760px) { .fx-body { --cols: 1 !important; } .fx-split > .narrow { --cols: 1; } .fx-steps { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1100px) { .fx-split.fx-split, .fx-indexed, .fx-review { grid-template-columns: minmax(0, 1fr); } .fx-split.flip > .narrow { order: -1; } .fx-indexed > nav, .fx-review > aside { position: static; max-height: none; } .fx-indexed > nav { grid-auto-flow: column; overflow-x: auto; } [data-cols='three'] { --cols: 2; } .fx-split > .narrow { --cols: 2; } }
+@media (max-width: 760px) { .fx-body { --cols: 1 !important; } .fx-split > .narrow { --cols: 1; } .fx-steps { grid-template-columns: minmax(0, 1fr); } .fx-path > li { grid-template-columns: minmax(0, 1fr); } .fx-path > li > i, .fx-path > li::before { display: none; } }

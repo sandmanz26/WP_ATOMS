@@ -23,11 +23,12 @@ export default function ModuleRoot({ module, onNavigate }: { module: ModuleKey; 
   const view = !isOpen ? 'list' : full ? 'page' : 'drawer'
   const toList = () => { open(null); setFull(false) }
   const [msg, msgHolder] = message.useMessage()
-  const [menu, modalHolder] = useEmployeeActions((e) => {
+  const remove = (e: Employee) => {
     toList()
     setEmployees((list) => list.filter((x) => x.id !== e.id))
     msg.success('Employee deleted')
-  })
+  }
+  const [menu, modalHolder] = useEmployeeActions(remove)
 
   const selected = employees.find((e) => e.id === selectedId)
   const openForm = (employee?: Employee) => setForm((f) => ({ open: true, employee, n: f.n + 1 }))
@@ -62,7 +63,7 @@ export default function ModuleRoot({ module, onNavigate }: { module: ModuleKey; 
       {msgHolder}{modalHolder}
       {/* Hidden, not removed, behind the details page: the listing keeps its search, filters and page. */}
       <div hidden={!!page}>
-        <EmployeeListPage employees={employees} onCreate={() => openForm()} onOpen={(e) => { open(e.id) }} />
+        <EmployeeListPage employees={employees} onCreate={() => openForm()} onOpen={(e) => { open(e.id) }} onEdit={openForm} onDelete={remove} />
       </div>
       {page && <EmployeeDetailPage employee={selected} menu={menu} onEdit={openForm} />}
       <EmployeeDrawer

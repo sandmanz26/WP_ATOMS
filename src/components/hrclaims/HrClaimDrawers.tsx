@@ -507,6 +507,7 @@ export function HrClaimDetailsDrawer({
         onClose={onClose}
         title={c.claimNo}
         status={<HrClaimStatusTag status={c.status} />}
+        facts={[{ label: 'Amount', value: formatClaimAmount(c.amount) }, { label: 'Claim Type', value: hrClaimTypeLabel(c) }, { label: 'Submission Date', value: fmtDate(c.createdOn) }]}
         actions={variant === 'own' ? undefined : { items: menuItems, onClick: ({ key }) => { setAction(key as ClaimAction); setReason('') } }}
         extra={variant === 'own' && (
           isPendingApproval ? (

@@ -1,10 +1,10 @@
 // The trip drawer, opened from a row of the listing. It shows the same body as
 // the details page and shares its choice of design (./designs).
 
-import { Button, Drawer } from 'antd'
-import { ArrowsAltOutlined, CloseOutlined } from '@ant-design/icons'
+import { Drawer } from 'antd'
 import type { AppPage } from '@/App'
 import { DRAWER_WIDTH } from '../uat'
+import { DrawerWays, LinkBar } from '../detailmix/ways'
 import { DrawerSwitch } from './drawermix/DrawerSwitch'
 import { DESIGNS, useDesign } from './designs'
 import { TRIP_SAMPLES } from './samples'
@@ -19,12 +19,7 @@ export default function TripDrawer({ trip: real, open, onClose, onNavigate, onCh
   const design = useDesign()
   const Body = DESIGNS[design].Drawer
   const details = () => trip && onNavigate({ type: 'trip-detail', tripId: trip.id })
-  const bar = (
-    <div className="dr-bar">
-      <Button type="link" size="small" icon={<ArrowsAltOutlined />} style={{ padding: 0 }} onClick={details}>See full details</Button>
-      <Button type="text" size="small" aria-label="Close" icon={<CloseOutlined />} onClick={onClose} />
-    </div>
-  )
+  const bar = <LinkBar onFull={details} onClose={onClose} />
   const actions = trip && <TripActions trip={trip} onNavigate={onNavigate} onChanged={onChanged} onDeleted={onDeleted} />
   return (
     <Drawer
@@ -37,7 +32,7 @@ export default function TripDrawer({ trip: real, open, onClose, onNavigate, onCh
         </>
       )}
     >
-      {trip && <Body key={trip.id + design + data} trip={trip} bar={bar} actions={actions} onDetails={details} onNavigate={onNavigate} onChanged={onChanged} onDeleted={onDeleted} />}
+      {trip && <DrawerWays.Provider value={{ onFull: details, onClose }}><Body key={trip.id + design + data} trip={trip} bar={bar} actions={actions} onDetails={details} onNavigate={onNavigate} onChanged={onChanged} onDeleted={onDeleted} /></DrawerWays.Provider>}
     </Drawer>
   )
 }

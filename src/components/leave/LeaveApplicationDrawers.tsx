@@ -503,6 +503,11 @@ export function LeaveApplicationDrawer({
         onClose={onClose}
         title={type?.name ?? 'Leave'}
         status={<StatusTag status={app.status} />}
+        facts={[
+          { label: 'Employee', value: `${employee.givenName} ${employee.familyName}` },
+          { label: 'Dates', value: `${dayjs(app.startDate).format('D MMM YYYY')} - ${dayjs(app.endDate).format('D MMM YYYY')}`, note: isTimeOff && app.startTime ? `${time(app.startTime)} - ${time(app.endTime)}` : undefined },
+          { label: 'Days Used', value: isTimeOff ? undefined : formatDays(app.days) },
+        ]}
         extra={<Mark id="action-labels-trimmed" />}
         actions={{ items: menuItems, onClick: ({ key }) => { setPending(key as PendingAction); setReasonInput('') } }}
       >

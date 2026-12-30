@@ -3,6 +3,8 @@
 // The page adds: price build-up, customer contacts, billing terms, price history, audit.
 import type { OtherCharge, Trip } from '@/types/contract'
 import type { Issue } from '../../detailmix/blocks'
+import type { RecEvent } from '../../detailmix/Record'
+import { agoShown } from '../../detailmix/theme'
 import { invoiceDay } from '../ContractPage'
 import { PriceHistoryTable } from '../ContractParts'
 import { NOW, ago, chargesTotal, fmtDate, fmtStamp, isEnding, money, parse, priceOf, tripsTotal, type ContractRecord, type PriceEdit } from '../contractStore'
@@ -56,12 +58,6 @@ export function periodShare(c: ContractRecord): { share: number; state?: 'open' 
   return { share, state: c.status === 'Ended' || c.status === 'Voided' ? 'over' : undefined }
 }
 
-/** The date that matters: the start while it has not begun, else the end; without an end date the start. */
-export function keyDate(c: ContractRecord) {
-  const start = !c.contractPeriodEnd || parse(c.contractPeriodStart).isAfter(NOW)
-  return { date: parse(start ? c.contractPeriodStart : c.contractPeriodEnd!), label: start ? 'Start Date' : 'End Date' }
-}
-
 /**
  * Rule: only two things are worth a notice, both read from the data: ending within 14 days, and
  * voided (its own three fields, see Voided in ./parts).
@@ -92,10 +88,10 @@ export const F = {
  * Rule: a value that is the same for every trip is said once above the list; a value no trip has is left out;
  * the rows keep what differs. Trip dates equal to the contract period say so instead of repeating it.
  */
-export function splitFields(c: ContractRecord, wanted: Field[]) {
+export function splitFields(c: ContractRecord, wanted: Field[], /** Nothing taken out. */ each?: boolean) {
   const vals = (f: Field) => new Set(c.trips.map((t) => f.of(t) || ''))
   const full = wanted.filter((f) => { const v = vals(f); return v.size > 1 || !v.has('') })
-  const same = c.trips.length > 1
+  const same = c.trips.length > 1 && !each
     ? full.filter((f) => vals(f).size === 1 && f.key !== 'price' && f.key !== 'name' && !(f.key === 'type' && !c.trips.some((t) => t.tripDescription)))
     : []
   const shared: [string, string][] = same.map((f) => [f.label, f.of(c.trips[0])!])
@@ -125,31 +121,33 @@ export const firstOf = <T,>(l: T[], max?: number) => (max && l.length > max + 1 
 export const chargesText = (l: OtherCharge[], withTotal: boolean, withCount = true) =>
   [withCount && l.length > 1 && `${l.length} charges`, withTotal && l.some((o) => o.amount != null) && money(l.reduce((n, o) => n + (o.amount ?? 0), 0))].filter(Boolean).join(', ')
 
-export interface PriceLine { label: string; value: string; note?: string; sum?: boolean }
+export interface PriceLine { label: string; value: string; sum?: boolean }
 /**
  * Rule: the page shows one total with how it is made up. Discount and Surcharge only when they are not zero,
- * with their reason. Always calculated like the UAT page, so a contract without line prices reads $ 0.00 (user, 23 Dec 2026).
+ * the percentage in the label as for GST, without the reason below (user, 29 Dec 2026: "tidak butuh ada subtext nya"); the
+ * reasons are under Edit. Always calculated like the UAT page, so a contract without line prices reads $ 0.00 (user, 23 Dec 2026).
  */
 export function priceLines(c: ContractRecord): { lines: PriceLine[]; total: PriceLine } {
   const [t, o] = [tripsTotal(c), chargesTotal(c)]
   const p = priceOf(t, o, c.discountType, c.discount ?? 0, c.surchargeType, c.surcharge ?? 0)
-  const why = (type?: string, raw?: number, reason?: string) => [type === '%' && `${raw}%`, reason].filter(Boolean).join(', ') || undefined
+  const named = (label: string, type?: string, raw?: number) => (type === '%' ? `${label} (${raw}%)` : label)
   return {
     lines: [
       ...(t ? [{ label: 'Trips', value: money(t) }] : []),
       ...(o ? [{ label: 'Other Charges', value: money(o) }] : []),
       { label: 'Sub-total', value: money(p.subtotal), sum: true },
-      ...(p.discount ? [{ label: 'Discount', value: `- ${money(p.discount)}`, note: why(c.discountType, c.discount, c.discountReason) }] : []),
-      ...(p.surcharge ? [{ label: 'Surcharge', value: money(p.surcharge), note: why(c.surchargeType, c.surcharge, c.surchargeReason) }] : []),
+      ...(p.discount ? [{ label: named('Discount', c.discountType, c.discount), value: `- ${money(p.discount)}` }] : []),
+      ...(p.surcharge ? [{ label: named('Surcharge', c.surchargeType, c.surcharge), value: money(p.surcharge) }] : []),
       { label: 'GST (9%)', value: money(p.gst) },
     ],
     total: { label: c.bookingType === 'Term' ? 'Actual Total for Full Month of Service' : 'Total Quotation Value', value: money(p.total) },
   }
 }
 
-/** Price changes, newest first. Read from the existing table, which holds the sample rows. */
+/** Price changes, newest first. Read from the existing table, which holds the sample rows; a contract whose own list is
+ *  empty has none. */
 export const priceEdits = (c: ContractRecord): PriceEdit[] =>
-  [...(PriceHistoryTable({ contract: c }).props.dataSource as PriceEdit[])].sort((a, b) => parse(b.effectiveDate).valueOf() - parse(a.effectiveDate).valueOf())
+  c.priceEdits && !c.priceEdits.length ? [] : [...(PriceHistoryTable({ contract: c }).props.dataSource as PriceEdit[])].sort((a, b) => parse(b.effectiveDate).valueOf() - parse(a.effectiveDate).valueOf())
 
 /* ── Fields ── */
 
@@ -187,10 +185,13 @@ export function emptyOf(c: ContractRecord) {
 export const onPage = (c: ContractRecord, contactShown: boolean, recordShown: boolean, on: (section: string) => boolean) => [
   !on('trips') && c.trips.length > 0 && `Trips (${c.trips.length})`, !on('charges') && c.otherCharges.length > 0 && `Other Charges (${c.otherCharges.length})`,
   on('price') && 'Price Summary', on('contact') && !contactShown && filledOf(contactOf(c)).length > 0 && 'Customer Details',
-  on('payment') && filledOf(paymentOf(c)).length > 0 && 'Payment Details', on('history') && `Price Change History (${priceEdits(c).length})`, on('audit') && !recordShown && 'Additional Information',
+  on('payment') && filledOf(paymentOf(c)).length > 0 && 'Payment Details', on('history') && priceEdits(c).length > 0 && `Price Change History (${priceEdits(c).length})`, on('audit') && !recordShown && 'Additional Information',
 ].filter(Boolean).join(', ')
 
+export const recEvents = (c: ContractRecord): RecEvent[] => [
+  { name: 'Last Updated', at: fmtStamp(c.lastUpdatedOn), ago: ago(c.lastUpdatedOn), by: c.lastUpdatedBy }, { name: 'Created', at: fmtStamp(c.createdOn), ago: ago(c.createdOn), by: c.createdBy },
+]
 export const audit = (c: ContractRecord): { label: string; value: string; note?: string }[] => [
-  { label: 'Last Updated On', value: fmtStamp(c.lastUpdatedOn), note: ago(c.lastUpdatedOn) }, { label: 'Last Updated By', value: c.lastUpdatedBy },
-  { label: 'Created On', value: fmtStamp(c.createdOn), note: ago(c.createdOn) }, { label: 'Created By', value: c.createdBy },
+  { label: 'Last Updated On', value: fmtStamp(c.lastUpdatedOn), note: agoShown() ? ago(c.lastUpdatedOn) : undefined }, { label: 'Last Updated By', value: c.lastUpdatedBy },
+  { label: 'Created On', value: fmtStamp(c.createdOn), note: agoShown() ? ago(c.createdOn) : undefined }, { label: 'Created By', value: c.createdBy },
 ]

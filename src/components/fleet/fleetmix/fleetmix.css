@@ -1,0 +1,78 @@
+/* Vehicle drawer and details page in the mix. Base: ../../detailmix/detailmix.css, ../../trips/drawermix/drawermix.css. */
+.fleetmix .dm-sec-body { container-type: inline-size; min-width: 0; }
+.fleetmix h3 { margin: 0 0 6px; font-size: 14px; line-height: 22px; font-weight: 600; }
+.fleetmix a { color: #0958d9; } .fleetmix small { font-weight: 400; } .fleetmix ul { list-style: none; margin: 0; padding: 0; }
+.fleetmix .dm-h1 h1 { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.fleetmix .fx-nb { white-space: nowrap; } .fleetmix .fx-sum { color: var(--mut); font-variant-numeric: tabular-nums; }
+.fleetmix .fx-line, .fleetmix .fx-why { display: block; } .fleetmix .fx-why { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: 14px; line-height: 22px; color: var(--ink); overflow-wrap: anywhere; }
+.fleetmix .fx-stack, .fleetmix .fx-groups, .fleetmix .fx-parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; } .fleetmix .fx-groups { gap: 20px; }
+.fleetmix .fx-parts > * + * { border-top: 1px solid var(--line); padding-top: 12px; }
+
+/* Expiry date: date, tag, time left. The parts wrap as a whole. */
+.fleetmix .fx-exp { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-variant-numeric: tabular-nums; } .fleetmix .fx-exp .ant-tag { margin: 0; font-weight: 400; }
+.fleetmix .fx-exp small { font-size: 13px; line-height: 20px; color: var(--mut); white-space: nowrap; } .fleetmix .fx-exp small.now, .fleetmix .fx-due { color: #ad4e00; }
+.fleetmix .fx-flag { display: inline-flex; align-items: center; gap: 8px; }
+
+/* Names */
+.fleetmix .fx-person { display: block; min-width: 0; } .fleetmix .fx-person small { display: block; font-size: 13px; line-height: 20px; color: var(--mut); font-variant-numeric: tabular-nums; }
+.fleetmix .fx-person.line { display: flex; flex-wrap: wrap; gap: 0 8px; align-items: baseline; } .fleetmix .fx-person.line small { display: inline; }
+.fleetmix .fx-owners { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; } .fleetmix .fx-owners.people li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 8px; align-items: center; }
+.fleetmix .fx-face { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: #f0f0f0; color: #434343; font-size: 10px; font-style: normal; font-weight: 600; }
+.fleetmix .fx-tags { display: flex; flex-wrap: wrap; gap: 6px; } .fleetmix .fx-tags .ant-tag { margin: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-weight: 400; }
+.fleetmix .fx-people { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 10px 20px; } .fleetmix .fx-people li { display: flex; gap: 10px; align-items: center; min-width: 0; } .fleetmix .fx-people li > div { min-width: 0; flex: 1; } .fleetmix .fx-people .dm-lab { display: block; } .fleetmix .fx-people .fx-person { font-weight: 600; }
+.fleetmix .fx-people .fx-face { width: 32px; height: 32px; font-size: 12px; } .fleetmix .fx-people.cards li { padding: 10px 12px; }
+
+/* Plain shapes */
+.fleetmix .fx-rows .dm-grid.left > div { grid-template-columns: 168px minmax(0, 1fr); gap: 12px; } @container (max-width: 379px) { .fleetmix .fx-rows .dm-grid.left > div { grid-template-columns: 128px minmax(0, 1fr); } }
+@container (min-width: 720px) { .fleetmix .fx-rows .dm-grid.left { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; } .fleetmix .fx-rows .dm-grid.left > .wide { grid-column: 1 / -1; } }
+.fleetmix .fx-rows dd small { display: block; }
+.fleetmix .dm-table td { overflow-wrap: anywhere; } .fleetmix .fx-table td:first-child { width: 42%; } .fleetmix .fx-table td > .dm-sub, .fleetmix .fx-table td small { display: block; } .fleetmix .dm-table td .fx-exp small { display: inline; }
+.fleetmix .fx-inline { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; } .fleetmix .fx-inline > div { display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; } .fleetmix .fx-inline dt { color: var(--mut); white-space: nowrap; } .fleetmix .fx-inline dd { margin: 0; font-weight: 500; min-width: 0; overflow-wrap: anywhere; } .fleetmix .fx-inline small { display: block; color: var(--mut); }
+.fleetmix .fx-big { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px 24px; margin: 0; } .fleetmix .fx-big dt { color: var(--mut); font-size: 13px; line-height: 20px; } .fleetmix .fx-big dd { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fleetmix .fx-cards, .fleetmix .fx-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); gap: 10px; margin: 0; }
+.fleetmix .fx-cards li, .fleetmix .fx-people.cards li, .fleetmix .fx-tiles > div, .fleetmix .fx-ftiles li { border: 1px solid #d9d9d9; border-radius: max(calc(var(--r) - 4px), 0px); background: #fff; min-width: 0; }
+.fleetmix .fx-cards li { display: grid; align-content: start; gap: 2px; padding: 10px 12px; overflow-wrap: anywhere; } .fleetmix .fx-cards b { font-weight: 600; }
+.fleetmix .fx-tiles { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); } .fleetmix .fx-tiles > div { padding: 8px 12px; } .fleetmix .fx-tiles dt { font-size: 13px; line-height: 20px; color: var(--mut); } .fleetmix .fx-tiles dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; } .fleetmix .fx-tiles small { display: block; color: var(--mut); font-size: 13px; line-height: 20px; }
+.fleetmix .fx-lead { display: flex; gap: 12px; align-items: center; } .fleetmix .fx-lead > .anticon { font-size: 20px; color: var(--mut); } .fleetmix .fx-lead > div { min-width: 0; } .fleetmix .fx-lead b { display: block; font-size: 18px; line-height: 26px; font-weight: 600; overflow-wrap: anywhere; }
+
+/* Certificates and dates */
+.fleetmix .fx-dates { display: grid; } .fleetmix .fx-dates li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; padding: 8px 0; align-items: baseline; } .fleetmix .fx-dates li + li { border-top: 1px solid var(--line); } .fleetmix .fx-dates li:first-child { padding-top: 0; } .fleetmix .fx-dates li:last-child { padding-bottom: 0; } .fleetmix .fx-dates .dm-sub { display: block; overflow-wrap: anywhere; } .fleetmix .fx-dates b { font-weight: 600; }
+.fleetmix .fx-papers .in { display: none; } .fleetmix .fx-papers .in, .fleetmix .fx-papers td { font-variant-numeric: tabular-nums; } @container (max-width: 559px) { .fleetmix .fx-papers .no { display: none; } .fleetmix .fx-papers .in { display: block; } }
+.fleetmix .fx-bars { display: grid; gap: 14px; } .fleetmix .fx-bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; } .fleetmix .fx-bars li > i { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: #f0f0f0; overflow: hidden; } .fleetmix .fx-bars li > i > i { display: block; height: 100%; border-radius: 3px; background: #69b1ff; } .fleetmix .fx-bars .due > i > i { background: #fa8c16; } .fleetmix .fx-bars .over > i > i { background: #ff4d4f; } .fleetmix .fx-bars li > :last-child { grid-column: 1 / -1; } .fleetmix .fx-bars .due > :nth-child(2), .fleetmix .fx-bars .over > :nth-child(2) { color: #ad4e00; }
+@container (min-width: 720px) { .fleetmix .fx-bars { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 32px; } }
+
+/* Images & Documents */
+.fleetmix .fx-files { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px 24px; } @container (min-width: 720px) { .fleetmix .fx-files { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fleetmix .fx-halves .fx-files { grid-template-columns: minmax(0, 1fr); } }
+.fleetmix .fx-files li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px; align-items: baseline; } .fleetmix .fx-files .anticon { color: var(--mut); } .fleetmix .fx-files .dm-sub { display: block; }
+.fleetmix .fx-halves { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px 32px; }
+.fleetmix .fx-ftiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; } .fleetmix .fx-ftiles li { overflow: hidden; } .fleetmix .fx-ftiles li:hover { border-color: #4096ff; } .fleetmix .fx-ftiles a { display: block; padding: 10px 12px; } .fleetmix .fx-ftiles b { color: var(--ink); font-weight: 600; } .fleetmix .fx-ftiles .pic { font-size: 18px; color: var(--mut); }
+.fleetmix .fx-ftiles.shots a { padding: 0 0 8px; } .fleetmix .fx-ftiles.shots .dm-cut { margin-inline: 12px; max-width: calc(100% - 24px); } .fleetmix .fx-ftiles.shots :is(img, .pic) { display: grid; place-items: center; width: 100%; height: 88px; margin-bottom: 8px; object-fit: cover; background: #f5f5f5; font-size: 28px; }
+.fleetmix .fx-photo { position: relative; display: block; overflow: hidden; border-radius: max(calc(var(--r) - 4px), 0px); background: #f5f5f5; } .fleetmix .fx-photo img { display: block; width: 100%; height: 220px; object-fit: cover; } .fleetmix .fx-photo span { position: absolute; right: 8px; bottom: 8px; padding: 0 8px; border-radius: 4px; background: #fff; color: #1f1f1f; font-size: 13px; line-height: 22px; }
+.fleetmix .fx-withphoto { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; } @container (min-width: 720px) { .fleetmix .fx-withphoto { grid-template-columns: 240px minmax(0, 1fr); gap: 24px; } .fleetmix .fx-withphoto > div { container-type: inline-size; } }
+
+/* Last lines of the drawer */
+.fleetmix .fx-rest { display: grid; gap: 4px; } .fleetmix .fx-extra { display: grid; gap: 20px; }
+.fleetmix .dm-problem-line > a { white-space: nowrap; }
+/* A name on one line is cut inside its own column. */
+.fleetmix .dm-detail:not([data-look='side']) dl > div { grid-template-columns: minmax(0, 1fr); }
+.fleetmix .fx-withphoto > .fx-photo { align-self: start; } @container (min-width: 720px) { .fleetmix .fx-withphoto > .fx-photo img { height: 160px; } }
+/* The bar with the earlier options stands above the design panel's own. */
+.fx-earlier .design-switch { bottom: 68px; }
+
+/* Not valid only (./notvalid.tsx) */
+.fleetmix .fx-no { display: block; color: var(--mut); font-size: 13px; line-height: 20px; } .fleetmix .fx-groups p { margin: 0; } .fleetmix .fx-papers td > .dm-sub:not(.in) { display: block; }
+
+/* Checklist (./checklist). The mark has the colour, the word says the same. */
+.fleetmix .fx-checklist { gap: 16px; }
+.fleetmix .fx-checks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+.fleetmix .fx-checks li { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; column-gap: 10px; align-items: start; padding: 8px 0; border-top: 1px solid #f0f0f0; line-height: 22px; }
+.fleetmix .fx-checks li:first-child { border-top: 0; padding-top: 0; } .fleetmix .fx-checks li:last-child { padding-bottom: 0; }
+.fleetmix .fx-mark { font-size: 16px; line-height: 22px; display: inline-flex; height: 22px; align-items: center; } .fleetmix .fx-mark.yes { color: #389e0d; } .fleetmix .fx-mark.wait { color: #d46b08; } .fleetmix .fx-mark.no { color: #cf1322; } .fleetmix .fx-mark.none { color: #8c8c8c; }
+.fleetmix .checkbox .fx-mark.yes { color: #1677ff; }
+.fleetmix .fx-checks .nm { font-weight: 600; overflow-wrap: anywhere; } .fleetmix .fx-checks .nm small { display: block; font-size: 13px; line-height: 20px; font-weight: 400; color: var(--mut); }
+.fleetmix .fx-checks .wd { color: var(--mut); } .fleetmix .fx-checks .wd.wait { color: #ad4e00; } .fleetmix .fx-checks .wd.no { color: #cf1322; }
+.fleetmix .fx-checks:is(.check, .checkbox) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 14px 20px; }
+.fleetmix .fx-checks:is(.check, .checkbox) li { grid-template-columns: 16px minmax(0, 1fr); align-content: start; padding: 0; border: 0; } .fleetmix .fx-checks .wd small { display: block; font-size: 13px; color: var(--mut); } .fleetmix .fx-checks:is(.check, .checkbox) .wd { grid-column: 2; font-size: 13px; line-height: 20px; }
+.fleetmix .fx-checks.checkline { display: flex; flex-wrap: wrap; gap: 8px 20px; } .fleetmix .fx-checks.checkline li { display: inline-flex; gap: 6px; padding: 0; border: 0; } .fleetmix .fx-checks.checkline .nm { font-weight: 400; } .fleetmix .fx-checks.checkline small, .fleetmix .fx-checks.checkline .wd.yes { display: none; }
+.fleetmix .fx-progress { display: grid; gap: 6px; } .fleetmix .fx-progress > i { display: block; height: 6px; border-radius: 3px; background: #f0f0f0; overflow: hidden; } .fleetmix .fx-progress > i > i { display: block; height: 100%; background: #52c41a; }
+.fleetmix .fx-checktable .st { display: inline-flex; gap: 8px; }

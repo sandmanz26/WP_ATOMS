@@ -1,0 +1,31 @@
+/* Price Change History, see ./pricelog.tsx. Frame, header and lines of the tables are the theme's (.dm-table). */
+.conmix .pl { container-type: inline-size; display: grid; min-width: 0; }
+.conmix .pl-table { table-layout: fixed; }  .dm.dm.dm.conmix .pl-table td:not(.date, .num) { white-space: normal; } .conmix .pl-table :is(td, th) { overflow-wrap: anywhere; } .conmix .pl-table thead th { overflow-wrap: normal; }
+.conmix .pl-table b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.conmix .pl-table .date { width: 140px; } .conmix .pl-table .type { width: 116px; } .conmix .pl-table .who { width: 17%; } .conmix .pl-table .why { width: 23%; } .conmix .pl-table td:is(.date, .num) { white-space: nowrap; }
+.conmix .pl-table.diff .num { width: 110px; } .conmix .pl-table.short .num { width: 116px; } .conmix .pl-table .num + .who { padding-inline-start: 24px; }
+.conmix .pl-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; } .conmix .pl-made .pl-was { white-space: nowrap; }
+.conmix :is(.pl-was, .pl-under) { display: block; font-size: 13px; line-height: 20px; color: var(--mut); white-space: normal; } .conmix .pl-under { display: none; } .conmix .pl-under > span { display: block; }
+/* Amounts end at one line, so they compare by eye. */
+.conmix .pl-table .num .pl-under { white-space: nowrap; } .conmix .pl-made { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 0 12px; } .conmix .pl-made > b { text-align: end; white-space: nowrap; } .conmix .pl-made > div { min-width: 0; }
+.dm.dm.dm.conmix .pl-table .pl-group td { padding: 0; } .dm.dm.dm.conmix[data-th] .pl-table .pl-group th:first-child { text-align: start; font-weight: 600; color: var(--ink); background: none; border-radius: 0; border-bottom: 1px solid #f0f0f0; padding-block: 12px 6px; } .conmix .pl-group th { white-space: nowrap; } .conmix .pl-group th > span { margin-inline-start: 8px; font-weight: 400; color: var(--mut); }
+/* A narrow box: the columns that do not fit stand under Edit Made. */
+@container (max-width: 639px) {
+  .conmix .pl-table .off { display: none; } .conmix .pl-under:not(.tiny) { display: block; } .conmix .pl-table .date { width: 140px; }
+  .conmix .pl-table.diff .num { width: 104px; }
+}
+/* All columns beside another section: the amount stands above its name, so neither runs into the next column */
+@container (min-width: 640px) and (max-width: 860px) { .conmix .pl-made { grid-template-columns: minmax(0, 1fr); } .conmix .pl-made > b { text-align: start; } }
+@container (max-width: 419px) {
+  .conmix .pl-made { grid-template-columns: minmax(0, 1fr); } .conmix .pl-made > b { text-align: start; }
+  .conmix .pl-table .wide { display: none; } .conmix .pl-under.tiny { display: block; } .conmix .pl-table:is(.diff, .short) .num { width: 116px; }
+  .conmix .pl-line li { grid-template-columns: minmax(0, 1fr); } .conmix .pl-line li > .d:has(> .sr) { display: none; }
+}
+
+/* Timeline */
+.conmix .pl-line { list-style: none; margin: 0; padding: 0; } .conmix .pl-line p { margin: 0; }
+.conmix .pl-line li { position: relative; display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 0 16px; padding: 0 0 16px 24px; } .conmix .pl-line li:last-child { padding-bottom: 0; }
+.conmix .pl-line li::before { content: ''; position: absolute; inset-inline-start: 3px; top: 6px; width: 9px; height: 9px; border-radius: 50%; background: #fff; border: 2px solid #1677ff; z-index: 1; }
+.conmix .pl-line li:not(:last-child)::after { content: ''; position: absolute; inset-inline-start: 7px; top: 14px; bottom: -6px; width: 1px; background: #d9d9d9; }
+.conmix .pl-line .d { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--mut); } .conmix .pl-line p:first-child { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
+.conmix .pl-line :is(p, b) { overflow-wrap: anywhere; } .conmix .pl-line b { font-weight: 500; } .conmix .pl-line .a { font-variant-numeric: tabular-nums; } .conmix .pl-line .a b { font-weight: 600; } .conmix .pl-line p.dm-sub { display: flex; flex-wrap: wrap; gap: 0 16px; }

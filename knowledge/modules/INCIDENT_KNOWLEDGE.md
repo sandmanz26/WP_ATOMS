@@ -161,3 +161,32 @@ Assumed: a claim is Paid once it has a voucher number; the form has no status fi
 Default 2 (user, 24 Dec 2026): the content of the style Tiles, with Category and Offence Details as a table, Related Schedule as label rows and all alerts on. The alerts above the sections can be hidden for Incidents alone: Customize, Alerts, Hidden.
 
 Default (user, 24 Dec 2026): style Sky cards with Related Schedule as columns, Category and Offence Details as a table, two items below the header.
+
+## Incident drawer in Figma (30 Dec 2026)
+
+File "Untitled" `p1VutRj3s8FIbt2oJ7r7C8`, section `23:54843`. The agreed drawer (style Default), built from the running app. Local parts are in `24:54859` inside that section; `Drawer Section` `23:54846` and `Drawer Shell` `23:54855` are shared by drawers, in "Shared drawer parts" `23:54845`.
+
+| State | Node |
+|---|---|
+| Normal (Open) | `24:57326` |
+| No related schedule | `24:57714` |
+| Actions menu open | `25:61753` |
+| Scrolled (1000 high) | `25:62179` |
+| Long text / notes open | `25:58395` / `25:58803` |
+| Little data | `24:58056` |
+| A lot of data (14 offences, 9 other parties, 14 claims) | `25:59211` |
+| Reopen / Closed / Cancelled | `25:60188` / `25:60608` / `25:60998` |
+| Closed, Actions menu open | `25:62605` |
+
+Not in the app drawer, so not drawn: tabs, collapsibles, a schedule that opens, a list of attachments (only counted in the last line), a list of claims, alerts (hidden in Default), loading.
+
+**Parts.** The stack: `Incident / Body` `26:83968`, one instance per section, a "Show …" property each, section variants exposed; every drawer holds one instance, `Body Content`. Sections: `Incident / Basic Information` `24:55016` (Other Parties beside Liable Party, or on its own row), `Incident / Category and Offence Details` `24:56855` (Rows One, Many), `Incident / Related Schedule` `24:55874` (Trip, No schedule), `Incident / Penalties` `24:55017`, `Incident / Additional Information` `24:56935` (Default, Reopened, Cancelled), `Incident / Also On Details Page` `24:57115`. Header: `Incident / Header` `24:57114` (Status; Offence Summary on or off), `Incident / Header, Scrolled` `24:57252`, `Incident / Key Facts` `24:56950`, `Incident / Actions Menu` `24:57251`. Small ones: `Field Row` `24:54893` (Place First, Middle, Last), `Three Fields` `24:55575`, `Two People` `24:55588`, `Full Text` `24:55597`, `Offence Header` `24:55746`, `Offence Row` `24:55829`. Reused from the Trips drawer: Field Pair, Key Fact, Split Button. Tags, buttons, menu items, table cells and icons are COMPASS.
+
+**How to change the structure.**
+- Order, new or removed section, in all twelve drawers: one edit in `Incident / Body` `26:83968`. Move a section there and every drawer follows with its own texts (tested by moving Related Schedule to the top and back; Normal, A lot of data and Cancelled kept all texts).
+- One drawer only: select `Body Content` in the drawer and switch a "Show …" property off, or pick another variant of a section. The order cannot differ per drawer.
+- What is inside a section, everywhere: edit the main component in `24:54859`. Add a row by putting a `Field Row` in its Content slot. Texts typed in a drawer stay as typed.
+- Card look or title style of all sections: `Drawer Section`. Width, background and side space: `Drawer Shell`.
+- New section: place a `Drawer Section`, fill its slot, make it a component `Incident / <Name>`, put an instance in `Incident / Body` and give it a "Show …" property. Deleting a section in the main also drops the texts typed for it in the drawers; hide it if it may come back.
+
+**Differences from the app.** Fictional names in place of the app's sample people. The Actions menu is 170 wide (app 162). "Resolved 07 Dec 2026" sits 3 px higher. The three dots and the X are the COMPASS icons, a little lighter. Status tags are 2 px wider. The divider after Incident Date has one width per variant; in the app it follows the text (Cancelled: 14 px to the left).

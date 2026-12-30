@@ -5,6 +5,7 @@
 //   ranges   who drives which days, equal days merged        cover    are all days taken care of
 //   bar      how is the week split between drivers           periods  how does the schedule change over the trip
 // Looks drawn as a week use day ranges for patterns that do not repeat by week.
+import { Cut } from '../../detailmix/Cut'
 import type { CSSProperties, ReactNode } from 'react'
 import { useCap } from '../../detailmix/blocks'
 import { Tooltip } from 'antd'
@@ -18,11 +19,12 @@ import { Ava, hue, uniqBy } from '../sets2/kit'
 import { away, comingRuns, daysText, gapsOf, mainSchedule } from '../view'
 import { Rest, iso, runWeeks, weekNow } from './boards'
 import { driversAt, soloDriver } from './view'
+import { useNoDriver } from './saying'
 
 const Clash = () => <Tooltip title="Schedule Clashed"><ExclamationCircleFilled className="err" aria-label="Schedule Clashed" /></Tooltip>
 const NoDriver = () => <span className="dm-who"><WarningFilled className="warn" /><span>No driver</span></span>
 const Who = ({ list, clash }: { list: DriverAssignment[]; clash?: boolean }) => (list.length ? (
-  <span className="dm-whos">{uniqBy(list).map((d) => <span key={d.id} className="dm-who"><Ava name={d.name} size={20} /><span>{d.name}</span></span>)}{clash && <Clash />}</span>
+  <span className="dm-whos">{uniqBy(list).map((d) => <span key={d.id} className="dm-who"><Ava name={d.name} size={20} /><Cut name={d.name} /></span>)}{clash && <Clash />}</span>
 ) : <NoDriver />)
 const weekly = (s: Schedule) => s.pattern.unit === 'week'
 const slotsIn = (w: number) => WEEKDAYS.map((_, i) => `${w}:${i + 1}`)
@@ -95,7 +97,7 @@ export function WeekBar({ s }: { s: Schedule }) {
               return (
                 <Tooltip key={from} title={st && label}>
                   <span role="img" aria-label={label} className={`seg ${!st ? 'off' : !people.length ? 'none' : people.length > 1 ? 'two' : 'on'}`} style={{ gridColumn: `span ${n}`, '--c': people.length === 1 ? hue(people[0].name) : undefined } as CSSProperties}>
-                    {people.map((d) => <Ava key={d.id} name={d.name} size={20} />)}{st && !people.length && <WarningFilled className="warn" />}{n > 1 && people.length === 1 && <span className="n">{people[0].name}</span>}
+                    {people.map((d) => <Ava key={d.id} name={d.name} size={20} must />)}{st && !people.length && <WarningFilled className="warn" />}{n > 1 && people.length === 1 && <span className="n">{people[0].name}</span>}
                   </span>
                 </Tooltip>
               )
@@ -113,6 +115,7 @@ export function DriverTable({ s }: { s: Schedule }) {
   const gaps = s.drivers.length ? gapsOf(s) : s.pattern.slots
   const clash = (d: DriverAssignment) => (d.slots.includes(ALL) ? [ALL] : d.slots).some((x) => slotState(s, x).clash)
   const [people, more] = useCap(uniqBy(s.drivers), 7, 'drivers')
+  const says = useNoDriver() || !s.drivers.length
   return (
     <>
     <table className="dm-table dm-dtable">
@@ -120,9 +123,9 @@ export function DriverTable({ s }: { s: Schedule }) {
       <tbody>
         {people.map((d) => {
           const own = s.drivers.filter((x) => x.name === d.name)
-          return <tr key={d.id}><td><span className="dm-who"><Ava name={d.name} size={20} /><span>{d.name}</span></span></td><td>{d.vehicle}</td><td>{daysText(s, [...new Set(own.flatMap((x) => x.slots))])} {own.some(clash) && <Clash />}</td></tr>
+          return <tr key={d.id}><td className="nm"><span className="dm-who"><Ava name={d.name} size={20} /><Cut name={d.name} /></span></td><td className="nw">{d.vehicle}</td><td>{daysText(s, [...new Set(own.flatMap((x) => x.slots))])} {own.some(clash) && <Clash />}</td></tr>
         })}
-        {gaps.length > 0 && <tr><td colSpan={2}><NoDriver /></td><td>{daysText(s, gaps)}</td></tr>}
+        {says && gaps.length > 0 && <tr><td colSpan={2}><NoDriver /></td><td>{daysText(s, gaps)}</td></tr>}
       </tbody>
     </table>
     {more}

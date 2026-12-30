@@ -4,7 +4,7 @@ import { THEME } from '../../detailmix/theme'
 import { HEAD_DATA } from './headstore'
 import type { Check } from '../../detailmix/MixPanel'
 import type { InsideLook } from './inside'
-import { ROSTER, TELLS_NEXT, TELLS_ROUTE, type DrawerMix, type PageMix, type ScheduleName } from './mix'
+import { DRAWER, ROSTER, TELLS_ROUTE, pageOff, type DrawerMix, type PageMix, type ScheduleName } from './mix'
 
 const WHO: Record<ScheduleName, [how: string, slow?: boolean]> = {
   matrix: ['One row per driver, one column per day'], blocks: ['Driver name in every day'], ranges: ['Days listed with their driver'], table: ['Table of drivers with their days'],
@@ -27,17 +27,22 @@ const notes = (n: DrawerMix['notes']): Check => ({
 })
 
 const SEVERAL: Record<PageMix['periods'], string> = {
-  list: 'Upcoming in full, Passed behind one click', line: 'Still tabs, with the number on each', pills: 'Still tabs, with the number on each', bar: 'Still tabs, with the number on each',
+  list: 'Upcoming in full, Passed behind one click', line: 'Still tabs, with the number on each', pills: 'Still tabs, with the number on each', bar: 'Still tabs, with the number on each', card: 'Still tabs, with the number on each', side: 'Still tabs, with the number on each',
   aside: 'All in a list, the chosen one beside it', table: 'All in a table, the chosen one below it', fold: 'A row each, opens in place', cards: 'A card each, the chosen one below', dates: 'All on one line by date, the chosen one below', select: 'In a dropdown, one at a time',
 }
 const WIDE_WHO: Record<Exclude<PageMix['wide'], 'same'>, string> = { owner: 'Days beside each driver, under their fleet owner', split: 'Days beside each driver', profile: 'Days in each driver\'s profile', days: 'Days first, then who drives', share: 'How many of the days each driver has', brief: 'Days, drivers and open days in three columns' }
 
+const OFF_HOW: Record<DrawerMix['off'], string> = { line: 'The next one below the schedule, the rest on click', list: 'Dates and reasons below the schedule', days: 'With week days and length below the schedule', own: 'Apart from the schedule, all in view',
+  table: 'In a table below the schedule', dates: 'Dates below the schedule, the reason on hover', dots: 'In the order of time, below the schedule', month: 'Per month, below the schedule', fold: 'Counted below the schedule, dates on click', text: 'In one sentence below the schedule',
+  rows: 'Dates and reasons in columns below the schedule', reason: 'Per reason, below the schedule', two: 'In two columns below the schedule', next: 'The next one large, the others beside it', notice: 'The next one in a bar, the rest on click', year: 'Per month of the year, below the schedule', cal: 'Marked in small calendars below the schedule', dialog: 'Counted below the schedule, dates in a dialog' }
+const off = (m: { off: DrawerMix['off'] }): Check => ({ need: 'Blackout days are missing in the schedule', how: OFF_HOW[m.off] })
 const open = (problems: string): Check => ({ need: 'Days without a driver are not shown', how: problems === 'none' ? 'Alerts are off: only in the schedule' : 'Named on top, with Assign Driver', slow: problems === 'none' })
 const who = ({ schedule: s, inside: i }: { schedule: ScheduleName; inside: InsideLook }): Check => {
   const has = ROSTER.includes(s) && s !== 's4'
   return { need: 'Hard to see who drives which day', how: has ? `${WHO[s][0]}: ${INSIDE_WHO[i][0]}` : WHO[s][0], slow: WHO[s][1] || (has && INSIDE_WHO[i][1]) }
 }
-const ROUTE: Partial<Record<PageMix['route'], string>> = { row: 'In a dialog, behind the eye', fold: 'Behind one click', side: 'In a panel beside the page', key: 'First, last, waiting and busiest stop', cols: 'Next to each other', hours: 'A line per hour, opens in place' }
+const ROUTE: Partial<Record<PageMix['route'], string>> = { tips: 'Only the first and the last stop', row: 'In a dialog, behind the eye', fold: 'Behind one click', side: 'In a panel beside the page', key: 'First, last, waiting and busiest stop', cols: 'Next to each other', hours: 'A line per hour, opens in place',
+  short: 'First and last two stops, the rest behind one click', facts: 'Start, end, wait and most pax; all stops behind one click', pax: 'Five stops with the most pax, the rest behind one click', step: 'One stop at a time on a line' }
 
 /** The details section keeps the full field list the product team knows, empty ones too. */
 const fields = (where: string, facts: string, empty: string): Check => ({ need: `Empty and repeated fields fill the ${where}`, how: facts === 'details' ? 'Each field once; choose fields and empty ones below' : `Each fact once, empty ones ${empty}`, slow: facts === 'details' })
@@ -46,15 +51,15 @@ const fields = (where: string, facts: string, empty: string): Check => ({ need: 
 const items = (): Check[] => { const { n } = HEAD_DATA.get(); return THEME.get().mix.under === 'none' || n >= 3 ? [] : [{ need: 'Key facts below the header', how: n ? `${n} below the header, the rest in the details` : 'All in the details', slow: n === 0 }] }
 
 export const drawerAudit = (m: DrawerMix): Check[] => [
-  open(m.problems), who(m),
-  { need: 'Next run is missing', how: TELLS_NEXT.includes(m.headline) ? 'In the header' : 'Under Coming up' },
-  { need: 'Stops are one click away', how: TELLS_ROUTE.includes(m.headline) || m.headline === 'sentence' ? 'First and last stop in the header' : 'Stops as a list with times' },
+  open(m.problems), who(m), off(m),
+  { need: 'Next run is missing', how: 'Under Coming up' },
+  { need: 'Stops are one click away', how: TELLS_ROUTE.includes(m.headline) ? 'First and last stop in the header' : 'Stops as a list with times' },
   { need: 'Upcoming and Passed are hidden in tabs', how: OTHERS[m.others], slow: m.others === 'page' || m.others === 'count' }, notes(m.notes),
   fields('drawer', m.facts, 'left out'), ...items(),
 ]
 export const pageAudit = (m: PageMix): Check[] => [
-  open(m.problems), m.wide === 'same' ? who(m) : { need: 'Hard to see who drives which day', how: WIDE_WHO[m.wide] },
-  { need: 'Upcoming and Passed are hidden in tabs', how: SEVERAL[m.periods], slow: ['line', 'pills', 'bar', 'select'].includes(m.periods) },
+  open(m.problems), m.wide === 'same' ? who(m) : { need: 'Hard to see who drives which day', how: WIDE_WHO[m.wide] }, off(pageOff(m, DRAWER.get().mix)),
+  { need: 'Upcoming and Passed are hidden in tabs', how: SEVERAL[m.periods], slow: ['line', 'pills', 'bar', 'card', 'side', 'select'].includes(m.periods) },
   ...(m.route === 'code' ? [{ need: 'Route Details is empty for trips without a route', how: 'Route code only, it opens the stops', slow: true }] : []),
   ...(ROUTE[m.route] ? [{ need: 'A long stop list pushes the rest down', how: ROUTE[m.route]! }] : []),
   notes(m.notes),

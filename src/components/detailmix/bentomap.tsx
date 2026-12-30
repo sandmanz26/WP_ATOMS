@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type DragEvent, type PointerEvent, type ReactNode } from 'react'
 import { Button, Segmented } from 'antd'
 import { ArrowDownOutlined, ArrowLeftOutlined, ArrowRightOutlined, ArrowUpOutlined, MergeCellsOutlined, MinusOutlined, PlusOutlined } from '@ant-design/icons'
+import { MixRow } from '../trips/mixui'
 import { styleParam } from '@/url'
 import { Nothing, Sec, type SecDef } from './blocks'
 import type { SectionsDef } from './sections'
@@ -18,6 +19,12 @@ export interface BentoDef {
   use: () => Own | null
   get: () => Own | null
   put: (rows: MapRows, fill?: boolean) => void
+  /** Ready-made maps to start from, by name. */
+  presets?: Record<string, MapRows>
+  /** The design's own map is on, unchanged. */
+  starts: () => boolean
+  /** This design has a map of its own and a map is on: the page is a bento, whatever the version says. */
+  chosen: () => boolean
   /** Back to the ready-made bento; the map stays stored. */
   off: () => void
   again: () => void
@@ -40,14 +47,21 @@ const read = (v: string): Own | null => {
   return rows.length ? { rows, fill, on: true } : null
 }
 
-export function defineBento({ store: key, url }: { store: string; url: RegExp }): BentoDef {
-  const own = designStore<Own | null>(key, (raw) => { const o = raw as Own | null; const rows = clean(o?.rows); return rows.length ? { rows, fill: !!o!.fill, on: !!o!.on } : null })
+/** `start`: the map a design has before the user makes one, by the design's word in the address. It turns v1 into a bento for
+ *  this module only (user, 28 Dec 2026: "simpan itu sebagai default untuk incident"); see `linkPage`. */
+export function defineBento({ store: key, url, start = {}, presets }: { store: string; url: RegExp; presets?: Record<string, MapRows>; start?: Record<string, MapRows> }): BentoDef {
+  const starts: Record<string, Own> = Object.fromEntries(Object.entries(start).map(([k, rows]) => [k, { rows, fill: false, on: true }]))
+  const first = (): Own | null => starts[THEME.get().slot] ?? null
+  const made = designStore<Own | null>(key, (raw) => { const o = raw as Own | null; const rows = clean(o?.rows); return rows.length ? { rows, fill: !!o!.fill, on: !!o!.on } : null })
+  const own = { get: () => made.get() ?? first(), put: made.put, use: () => { const o = made.use(); return o ?? first() } }
   let now: Seen = { rows: [], titles: {}, shown: [] }
   const listeners = new Set<() => void>()
   const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l) } }
   const turn = (on: boolean) => { const o = own.get(); if (o && o.on !== on) own.put({ ...o, on }) }
-  styleParam({ name: 'bento', on: url, get: () => { const o = own.get(); return THEME.get().on && o?.on ? write(o) : null }, set: (v) => { const o = read(v); if (o) own.put(o) }, missing: () => turn(false) })
+  styleParam({ name: 'bento', on: url, get: () => { const o = own.get(); return !THEME.get().on || o === first() ? null : o?.on ? write(o) : first() ? 'off' : null }, set: (v) => { if (v === 'off') return turn(false); const o = read(v); if (o) own.put(o) }, missing: () => (first() ? own.put(null) : turn(false)) })
   return {
+    presets,
+    starts: () => own.get() === first() && !!first(), chosen: () => !!first() && !!own.get()?.on,
     use: own.use, get: own.get, reset: () => own.put(null), off: () => turn(false), again: () => turn(true),
     put: (rows, fill) => own.put({ rows, fill: fill ?? (own.get()?.on ? own.get()!.fill : false), on: true }),
     last: () => now, seen: () => useSyncExternalStore(subscribe, () => now),
@@ -210,6 +224,7 @@ export function BentoMap({ def, sections }: { def: BentoDef; sections?: Sections
         {own?.on && <Button type="link" size="small" onClick={def.off}>Back to ready-made</Button>}
         {own && !own.on && <Button type="link" size="small" onClick={def.again}>Use my bento</Button>}
       </p>
+      {def.presets && <MixRow label="Arrangement" name="bento-ready" options={Object.fromEntries(Object.keys(def.presets).map((k) => [k, k]))} value={Object.keys(def.presets).find((k) => own?.on && JSON.stringify(visible(def.presets![k], shown)) === JSON.stringify(rows)) ?? ''} onChange={(k) => k && def.put(def.presets![k])} />}
       <div className={`map${held ? ' dragging' : ''}`}>
         {rows.map((r, i) => (
           <div key={r[0].keys[0]}>

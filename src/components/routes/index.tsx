@@ -5,7 +5,7 @@
 import { useState } from 'react'
 import { useUrlPage, useUrlParam } from '@/url'
 import { Button, message } from 'antd'
-import { RollbackOutlined } from '@ant-design/icons'
+import { DownloadOutlined, EditOutlined, ExpandAltOutlined, RollbackOutlined } from '@ant-design/icons'
 import AppLayout from '@/components/layout/AppLayout'
 import type { AppPage } from '@/App'
 import type { ModuleKey } from '@/components/modules'
@@ -15,7 +15,7 @@ import RouteDrawer from './RouteDrawer'
 import RouteDetail from './RouteDetail'
 import RouteForm, { type FormValues, type SubmitKind } from './RouteForm'
 import { ChangeHistoryDrawer, ConfirmModal, DownloadModal, LinkedTripsModal, RejectModal } from './ui'
-import type { RouteAction } from './RouteActions'
+import { canEdit, type RouteAction } from './RouteActions'
 
 type Page = { kind: 'list' } | { kind: 'create' } | { kind: 'detail'; id: string } | { kind: 'edit'; id: string; from: 'list' | 'detail' }
 type Dialog = null | { kind: 'approve' | 'delete' | 'revert' | 'reject' | 'trips' | 'download' | 'history'; id: string }
@@ -92,6 +92,14 @@ export default function ModuleRoot({ module, onNavigate }: { module: ModuleKey; 
       <RoutesList
         items={items} filters={filters} setFilters={setFilters} onOpen={setDrawerId} onCreate={() => go({ kind: 'create' })}
         onTrips={(id) => setDialog({ kind: 'trips', id })} onDownload={(id) => setDialog({ kind: 'download', id })}
+        rowActs={(r) => ({
+          name: r.code,
+          items: [
+            canEdit(r.status) ? { key: 'edit', label: 'Edit', icon: <EditOutlined />, onClick: () => go({ kind: 'edit', id: r.id, from: 'list' }) } : { key: 'open', label: 'See details', icon: <ExpandAltOutlined />, onClick: () => go({ kind: 'detail', id: r.id }) },
+            { key: 'download', label: 'Download', icon: <DownloadOutlined />, onClick: () => setDialog({ kind: 'download', id: r.id }) },
+          ],
+          more: [{ key: 'history', label: 'View Change History', onClick: () => setDialog({ kind: 'history', id: r.id }) }],
+        })}
       />
     )
   }

@@ -9,13 +9,19 @@ import { place } from '../view'
 import type { TripFormMix } from './mix'
 
 /** Times once there is a Start Time, minutes until then. */
-function Stops({ route, startTime, short }: { route: Route; startTime?: string; /** First, last, waiting and busiest; the others on request. */ short: boolean }) {
+function Stops({ route, startTime, short, closed }: { route: Route; startTime?: string; /** First, last, waiting and busiest; the others on request. */ short: boolean; /** None until asked for. */ closed?: boolean }) {
   const [all, setAll] = useState(false)
   const pts = route.points, most = Math.max(0, ...pts.map((p) => p.pax ?? 0))
   const busiest = most ? pts.findIndex((p) => p.pax === most) : -1
   const main = (p: RoutePoint, i: number) => i === 0 || i === pts.length - 1 || !!p.waitMinutes || i === busiest
   const [list, more] = useCap(pts.map((p, i) => ({ p, i })), short ? pts.length : 12, 'stops')
   const shown = short && !all ? list.filter(({ p, i }) => main(p, i)) : list
+  if (closed) return (
+    <>
+      <Button type="link" className="tf-fold" aria-expanded={all} onClick={() => setAll(!all)}><DownOutlined aria-hidden /> {all ? 'Hide stops' : `Show ${pts.length} stops`}</Button>
+      {all && <Stops route={route} startTime={startTime} short={false} />}
+    </>
+  )
   const rest = pts.filter((p, i) => !main(p, i)).length
   return (
     <>
@@ -57,6 +63,7 @@ export function LinkedRoute({ route: r, startTime, look, onUnlink }: { route: Ro
             {/* The stops name the first and last point themselves. */}
             <Fields look={stops ? 'four' : 'three'} items={[['Route Code', code], ['Bus Label', r.busLabel], ...(stops ? [] : [['First Point', first], ['Last Point', last]] as [string, string][]), ['Route Type', r.type], ['Route Status', r.status]]} />
             {stops && <Stops route={r} startTime={startTime} short={look === 'key'} />}
+            {look === 'fold' && <Stops route={r} startTime={startTime} short={false} closed />}
             {acts(true)}
           </div>
         )}

@@ -21,10 +21,10 @@ export function TableLook({ children }: { children: ReactNode }) {
   useEffect(() => (box.current && !box.current.closest('.ant-drawer, .ant-modal') ? showTable() : undefined), [framed])
   if (framed) return <>{children}</>
   const data = Object.fromEntries(PARTS_ALL.filter((k) => mix[k] !== undefined).map((k) => [`data-${k}`, mix[k]]))
-  return <Framed.Provider value><div ref={box} className={Object.keys(data).length ? 'tm tm-all' : undefined} {...data}>{children}</div></Framed.Provider>
+  return <Framed.Provider value><div ref={box} className={Object.keys(data).length ? 'tm tm-all' : 'tm'} {...data}>{children}</div></Framed.Provider>
 }
 
-export const LookTable = <T extends object>(p: TableProps<T>) => <TableLook><Table<T> {...p} /></TableLook>
+export const LookTable = <T,>(p: TableProps<T>) => <TableLook><Table<T> {...p} /></TableLook>
 
 /** "Freeze": from Status or Last Updated On to the end, when they are among the last three columns. */
 export function useFrozen<T>(columns: TableProps<T>['columns']): TableProps<T>['columns'] {

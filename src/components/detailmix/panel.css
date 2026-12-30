@@ -1,0 +1,55 @@
+/* The groups, combinations and long rows of the design panel (prototype UI, 28 Dec 2026) */
+.dmx .tt-panel { overflow-x: hidden; }
+.tt-foldbar { display: flex; justify-content: flex-end; align-items: center; gap: 4px; margin-top: 4px; }
+.tt-foldbar > span { margin-inline-end: auto; font-size: 13px; color: #595959; }
+.tt-foldbar .ant-btn { padding-inline: 6px; }
+.dmx .tt-fold { border-top: 1px solid #f0f0f0; }
+.dmx .tt-fold:last-of-type { border-bottom: 1px solid #f0f0f0; }
+.dmx .tt-fold > h4 { margin: 0; font-size: 14px; font-weight: 600; line-height: 22px; color: #1f1f1f; }
+.tt-fold > h4 > button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 4px 6px; border-radius: 6px; cursor: pointer; }
+.tt-fold > h4 > button:hover { background: #fafafa; }
+.tt-fold > h4 > button:focus-visible, .dmx-combos button:focus-visible { outline: 2px solid #1677ff; outline-offset: -2px; }
+.tt-fold > h4 .anticon { font-size: 10px; color: #595959; transform: rotate(-90deg); }
+.tt-fold > h4 > button[aria-expanded='true'] .anticon { transform: none; }
+.tt-fold > h4 .name { flex: none; }
+.tt-fold > h4 .info { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: end; font-size: 13px; font-weight: 400; color: #595959; }
+.tt-fold > h4 .changed { flex: none; padding: 0 8px; border-radius: 10px; background: #e6f4ff; color: #0958d9; font-size: 12px; font-weight: 400; line-height: 20px; }
+.tt-fold > .body { padding: 0 6px 12px 24px; }
+.tt-fold > .body[hidden] { display: none; }
+.tt-fold > .body > .dmx-note:first-child { margin-top: 0; }
+.dmx .tt-fold .body :is(h4, h5) { margin: 10px 0 2px; font-size: 13px; font-weight: 600; line-height: 20px; color: #003a8c; }
+.tt-fold .body > :is(div, section):first-child > :is(h4, h5):first-child { margin-top: 0; }
+.tt-fold .dmx-audit { margin: 0; }
+/* While searching the heading is plain text and everything found is open. */
+.tt-found .tt-fold { border: 0 !important; }
+.tt-found .tt-fold > h4 { margin: 8px 0 2px !important; font-size: 13px !important; font-weight: 600 !important; color: #1f1f1f; }
+.tt-found section > h3 { margin-top: 16px; font-size: 14px; }
+.dmx .tt-panel:not(:has(.tt-found)) .dmx-samples > .cases.shut { display: none; }
+.dmx-samples > .dmx-note { margin: 2px 0; } .dmx-samples > .dmx-note .ant-btn { padding-inline: 0; }
+.tt-found .tt-fold > .body { padding: 0 0 4px; }
+/* Label column wide enough for one line where it can be, and long lists in columns below their label. */
+.dmx .tt-row { padding: 4px 0; }
+.dmx .tt-row > legend { width: 128px; padding-inline: 0 12px; line-height: 20px; padding-block: 3px; }
+.dmx .tt-row > div { flex: 1; }
+.dmx .tt-row.many { display: block; padding-block: 6px; }
+.dmx .tt-row.many > legend { float: none; width: auto; }
+.dmx .tt-row.many > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 2px 4px; margin-inline: -8px; }
+.dmx .tt-row.many.wide > div { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); }
+.dmx .tt-row.many .tt-opt { min-width: 0; }
+.dmx .tt-row.many .tt-opt > span { display: flex; white-space: normal; line-height: 20px; padding-block: 3px; }
+/* Combinations that are ready to use */
+.dmx-combos { margin: 8px 0; }
+.dmx .dmx-combos h4 { margin: 0 0 6px; font-size: 14px; line-height: 22px; }
+.dmx-combos > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 8px; }
+.dmx-combos button { all: unset; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-start; padding: 8px 12px; border: 1px solid #d9d9d9; border-radius: 8px; cursor: pointer; }
+.dmx-combos button:hover { border-color: #1677ff; }
+.dmx-combos button[aria-pressed='true'] { border-color: #1677ff; background: #e6f4ff; }
+.dmx-combos b, .dmx-combos small { display: block; font-size: 13px; line-height: 20px; }
+.dmx-combos b { font-weight: 500; color: #1f1f1f; } .dmx-combos small { font-size: 12px; line-height: 18px; color: #595959; }
+.dmx-combos button[aria-pressed='true'] b { color: #0958d9; }
+.tt-fold .dmx-ready { margin-block: 4px 8px; }
+/* As wide as the bar below it, also without a grip (forms). */
+.dmx-page:has(.tt-panel) .tt-panel { width: 0; min-width: 100%; }
+.dmx-head .line > span:first-child { font-weight: 600; color: #003a8c; }
+/* Section titles: pick a section, then its rows (./ownheads) */
+.dmx-heads .pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; } .dmx-heads .pick button { padding: 3px 10px; border: 1px solid #d9d9d9; border-radius: 6px; background: #fff; color: #1f1f1f; font: inherit; line-height: 20px; cursor: pointer; } .dmx-heads .pick button:hover { border-color: #4096ff; } .dmx-heads .pick button[aria-pressed='true'] { border-color: #0958d9; background: #e6f4ff; color: #0958d9; font-weight: 600; } .dmx-heads .pick button:focus-visible { outline: 2px solid #0958d9; outline-offset: 1px; } .dmx-heads .pick small { color: #595959; font-weight: 400; }

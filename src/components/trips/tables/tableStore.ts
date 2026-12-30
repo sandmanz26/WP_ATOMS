@@ -1,11 +1,12 @@
 // The chosen Trips table look, without the tables themselves: the drawer and page read it for "Same as main table".
 import { useSyncExternalStore } from 'react'
-import { readStore, slug, styleChanged, styleParam, writeStore } from '@/url'
+import { readStore, styleChanged, styleParam, writeStore } from '@/url'
 import { ORIGINAL_TABLE, type TableSet } from '../../detailmix/tableLook'
-import { ORIGINAL, PART_KEYS, PRESETS, START, cleanMix, sameMix, type LayoutKey, type TableMix } from './mix'
+import { LOCKED, ORIGINAL, PART_KEYS, cleanMix, sameMix, type LayoutKey, type TableMix } from './mix'
 
-const STORE = 'trips.table.mix'
-let now: TableMix = (() => { try { const s = readStore(STORE); return s ? cleanMix(JSON.parse(s)) : START } catch { return ORIGINAL } })()
+// A new name with the lock of 28 Dec 2026, so what a browser kept from before does not hide it.
+const STORE = 'trips.table.locked'
+let now: TableMix = (() => { try { const s = readStore(STORE); return s ? cleanMix(JSON.parse(s)) : LOCKED } catch { return LOCKED } })()
 const listeners = new Set<() => void>()
 let tables = 0
 const tell = () => { listeners.forEach((l) => l()); styleChanged() }
@@ -16,13 +17,13 @@ const setTableMix = (m: TableMix) => {
   writeStore(STORE, JSON.stringify(now))
   tell()
 }
-// `table=soft-card`, or the columns and every part in order; a part left as it was is `-`.
+// `table=default` is the locked look, `table=uat` the original one; else the columns and every part in order; a part left as it was is `-`.
 styleParam({
   name: 'table', on: /./,
-  get: () => (!tables ? null : sameMix(now, ORIGINAL) ? 'default' : slug(PRESETS.find((p) => sameMix(p.mix, now))?.name ?? '') || [now.layout, ...PART_KEYS.map((k) => now[k] ?? '-')].join('.')),
+  get: () => (!tables ? null : sameMix(now, LOCKED) ? 'default' : sameMix(now, ORIGINAL) ? 'uat' : [now.layout, ...PART_KEYS.map((k) => now[k] ?? '-')].join('.')),
   set: (v) => {
     const [layout, ...parts] = v.split('.')
-    setTableMix(v === 'default' ? ORIGINAL : PRESETS.find((p) => slug(p.name) === v)?.mix ?? { layout: layout as LayoutKey, ...Object.fromEntries(PART_KEYS.map((k, i) => [k, parts[i]])) })
+    setTableMix(v === 'default' ? LOCKED : v === 'uat' ? ORIGINAL : { layout: layout as LayoutKey, ...Object.fromEntries(PART_KEYS.map((k, i) => [k, parts[i]])) })
   },
 })
 

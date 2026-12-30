@@ -1,14 +1,15 @@
-// Active days and blackout days in the Trip form, in five looks. Assign driver, edit and delete are in every one.
+// Active days and blackout days in the Trip form, in seven looks. Assign driver, edit and delete are in every one.
 import type { ReactNode } from 'react'
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { Badge, Button, Tooltip } from 'antd'
 import dayjs from 'dayjs'
-import { CarOutlined, DeleteOutlined, DownOutlined, EditOutlined, ExclamationCircleFilled, WarningFilled } from '@ant-design/icons'
-import { assignmentProblem, fmtRange, periodOf, type Blackout, type DriverAssignment, type Schedule } from '../tripsData'
+import { CarOutlined, CheckOutlined, DeleteOutlined, DownOutlined, EditOutlined, ExclamationCircleFilled, WarningFilled } from '@ant-design/icons'
+import { assignmentProblem, fmtRange, periodOf, type Blackout, type DriverAssignment, type Range, type Schedule } from '../tripsData'
 import { ScheduleBlock, TripTag, type ScheduleControls } from '../TripParts'
 import { Ava } from '../sets2/kit'
 import { More, useCap } from '../../detailmix/blocks'
-import { days, daysText, gapsOf, ownDates, patternText } from '../view'
+import { WEEKDAYS, everyLabel } from '../pattern'
+import { days, daysText, driversOn, gapsOf, ownDates, patternText } from '../view'
 import type { TripFormMix } from './mix'
 
 type Look = TripFormMix['days']
@@ -17,6 +18,8 @@ export interface DaysProps {
   /** What has passed has no buttons. */
   controls: (s: Schedule) => ScheduleControls | undefined
   clashes: Record<string, string>
+  /** "Week to click": turns one day of the pattern on or off. */
+  onDay: (slot: string, s?: Schedule) => void
 }
 /** Also the target of an error link. */
 export const daysId = (s: Schedule) => `trip-days-${s.id}`
@@ -81,10 +84,79 @@ function Row({ s, c, clashes, bad, first }: { s: Schedule; c?: ScheduleControls;
   )
 }
 
-export function ActiveDays({ list, look, controls, clashes }: DaysProps & { list: Schedule[] }) {
+/** Complete ones take one line; what still needs a driver or has a problem stands open. In order of date. */
+function Todo({ s, c, clashes, bad }: { s: Schedule; c?: ScheduleControls; clashes: DaysProps['clashes']; bad: boolean }) {
+  const [on, set] = useState(false)
+  const n = s.drivers.length, stuck = !!c && (bad || !n || gapsOf(s).length > 0), open = stuck || on
+  return (
+    <li id={daysId(s)} tabIndex={-1} className={open ? 'open' : undefined}>
+      <div className="top">
+        <span className="t"><Dates s={s} />{open && <><span className="dm-sub">{patternText(s)} · {holiday(s)}</span><Open s={s} /></>}</span>
+        {!stuck && <Button type="link" className="tf-fold" aria-expanded={on} onClick={() => set(!on)}><DownOutlined aria-hidden /> {n} driver{n === 1 ? '' : 's'}</Button>}
+        <Acts s={s} c={c} bad={bad} icons={!open} />
+      </div>
+      {open && n > 0 && <People s={s} clashes={clashes} face />}
+    </li>
+  )
+}
+
+/** The week as buttons: a click turns a day on or off, without the dialog. Longer cycles have a row per week; other
+ *  patterns are said in words and changed with the edit button. Without a schedule: one empty week, which adds the first. */
+export function Weeks({ list, controls, clashes, onDay, next }: Omit<DaysProps, 'look'> & { list: Schedule[]; /** The dates of the empty week; without them it cannot be used yet. */ next?: Range }) {
+  const day = (slot: string, s?: Schedule, locked?: boolean) => {
+    const on = !!s?.pattern.slots.includes(slot), who = s && on ? driversOn(s, slot) : []
+    const name = WEEKDAYS[Number(slot.split(':')[1]) - 1]
+    const says = !on ? 'not an active day' : who.length ? who.map((d) => d.name).join(', ') : 'No Driver Assigned'
+    const face = on ? (who.length ? <Ava name={who[0].name} size={22} /> : <CheckOutlined />) : null
+    const cls = `tf-day${on ? ' on' : ''}${on && !who.length ? ' open' : ''}`
+    return (
+      <td key={slot} className="day">
+        {locked
+          ? <span className={cls} title={on ? says : undefined}>{face}<span className="fx-sr">{says}</span></span>
+          : <button type="button" className={cls} disabled={!s && !next} aria-pressed={on} aria-label={`${name}, ${says}`} title={on ? says : undefined} onClick={() => onDay(slot, s)}>{face ?? <span className="plus" aria-hidden>+</span>}{who.length > 1 && <small>+{who.length - 1}</small>}</button>}
+      </td>
+    )
+  }
+  return (
+    <div className="tf-x">
+      <table className="dm-table tf-weeks">
+        <thead><tr><th>Dates</th>{WEEKDAYS.map((d) => <th key={d} className="day">{d}</th>)}<th>Action</th></tr></thead>
+        <tbody>
+          {!list.length && <tr><td>{next && fmtRange(next)}</td>{WEEKDAYS.map((d, i) => day(`1:${i + 1}`))}<td /></tr>}
+          {list.map((s) => {
+            const c = controls(s), weekly = s.pattern.unit === 'week', n = s.drivers.length
+            const rows = weekly ? s.pattern.every : 1, broken = s.drivers.some((d) => !!problemOf(s, d, clashes))
+            return (
+              <Fragment key={s.id}>
+                {Array.from({ length: rows }, (_, w) => (
+                  <tr key={w} id={w ? undefined : daysId(s)} tabIndex={w ? undefined : -1} className={w < rows - 1 || n ? 'more' : undefined}>
+                    {!w && <td rowSpan={rows}><Dates s={s} /><span className="dm-sub">{weekly ? `${everyLabel(s.pattern)} · ` : ''}{holiday(s)}</span><Open s={s} /></td>}
+                    {weekly ? WEEKDAYS.map((_d, i) => day(`${w + 1}:${i + 1}`, s, !c)) : <td colSpan={7}>{patternText(s)}</td>}
+                    {!w && <td rowSpan={rows}><Acts s={s} c={c} bad={broken} icons /></td>}
+                  </tr>
+                ))}
+                {n > 0 && <tr><td colSpan={9}><WeekPeople s={s} clashes={clashes} bad={broken} /></td></tr>}
+              </Fragment>
+            )
+          })}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+/** Vehicle, owner and dates of the drivers, which the week has no room for. */
+function WeekPeople({ s, clashes, bad }: { s: Schedule; clashes: DaysProps['clashes']; bad: boolean }) {
+  const [on, set] = useState(false)
+  const n = s.drivers.length, open = on || bad
+  return <><Button type="link" className="tf-fold" aria-expanded={open} disabled={bad} onClick={() => set(!on)}><DownOutlined aria-hidden /> {n} driver{n === 1 ? '' : 's'}</Button>{open && <People s={s} clashes={clashes} face />}</>
+}
+
+export function ActiveDays({ list, look, controls, clashes, onDay }: DaysProps & { list: Schedule[] }) {
+  if (look === 'weeks') return <Weeks list={list} controls={controls} clashes={clashes} onDay={onDay} />
   const broken = (s: Schedule) => s.drivers.some((d) => !!problemOf(s, d, clashes))
   if (look === 'block') return <div className="tr-stack">{list.map((s, i) => <div key={s.id} id={daysId(s)} tabIndex={-1}><ScheduleBlock schedule={s} startOpen={i === 0} clashes={clashes} controls={controls(s)} /></div>)}</div>
   if (look === 'rows') return <ul className="tf-rows">{list.map((s, i) => <Row key={s.id} s={s} c={controls(s)} clashes={clashes} bad={broken(s)} first={i === 0 && list.length === 1} />)}</ul>
+  if (look === 'todo') return <ul className="tf-rows todo">{list.map((s) => <Todo key={s.id} s={s} c={controls(s)} clashes={clashes} bad={broken(s)} />)}</ul>
   if (look === 'table') return (
     <div className="tf-x">
       <table className="dm-table tf-days">
@@ -135,7 +207,7 @@ export function BlackoutDays({ list, look, passed, onEdit, onDelete }: { list: B
     </div>
   )
   return (
-    <ul className={look === 'rows' || look === 'full' ? 'tf-off' : 'tf-off boxes'} data-look={look}>
+    <ul className={look === 'rows' || look === 'full' || look === 'todo' || look === 'weeks' ? 'tf-off' : 'tf-off boxes'} data-look={look}>
       {list.map((b) => <li key={b.start}><span className="t"><b>{fmtRange(b)}</b><span className="dm-sub">{[long(b), b.reason].filter(Boolean).join(' · ')}</span></span>{acts(b)}</li>)}
     </ul>
   )

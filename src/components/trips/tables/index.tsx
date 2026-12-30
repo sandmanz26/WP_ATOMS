@@ -4,10 +4,6 @@
 
 import { useEffect, type ComponentType, type ReactNode } from 'react'
 import X1 from './explore/X1'
-import { O2Table } from '../sets1/tables'
-import { O8Table } from '../sets2/tables'
-import { P1Table, P5Table } from '../sets3/tables'
-import { P10Table } from '../sets4/tables'
 import '../designs/designs.css'
 import { Framed } from '../../common/LookTable'
 import { showTable } from './tableStore'
@@ -18,7 +14,7 @@ import './tables.css'
 import './mix.css'
 
 /** Layouts with a table of their own; Original and Clean are drawn by TripsPage. */
-export const LAYOUT_TABLE: Partial<Record<LayoutKey, ComponentType<TripTableProps>>> = { x1: X1, o2: O2Table, o8: O8Table, p1: P1Table, p5: P5Table, p10: P10Table }
+export const LAYOUT_TABLE: Partial<Record<LayoutKey, ComponentType<TripTableProps>>> = { x1: X1 }
 
 export { useTableMix } from './tableStore'
 

@@ -302,6 +302,56 @@
       "ref": "Payroll KB \"Pattern components (1 Dec 2026)\""
     },
     {
+      "id": "W31",
+      "system": "web",
+      "section": "Web: COMPASS + ATOM business components",
+      "element": "Trips drawer local parts",
+      "component": "`Drawer Header`, `Schedule Card`, `Driver Row`, `No Driver Row`, `Blackout Row`, `Field Pair`, `Key Fact`, `Note Row`, `Split Button`, `Actions Menu` (all named \"(local)\")",
+      "where": "\"Untitled\" `p1VutRj3s8FIbt2oJ7r7C8` · section `12:2`",
+      "how": "Text through component properties; Driver Row has variants Position and Weeks; tags and buttons inside are COMPASS",
+      "ref": "Trips KB \"Trips drawer in Figma\""
+    },
+    {
+      "id": "W32",
+      "system": "web",
+      "section": "Web: COMPASS + ATOM business components",
+      "element": "Trips details page local parts",
+      "component": "`Page Header`, `Page Header, Scrolled`, `Schedule Tabs`, `Blackout Card`, `Future Edits Header`, `Future Edit Row`, `Route Card`, `Note Row, Page`, `Calendar Day`, `Schedule Preview Content` (all named \"(local)\"; tabs, header and row are made of COMPASS parts)",
+      "where": "\"Untitled\" `p1VutRj3s8FIbt2oJ7r7C8` · section `19:14177`",
+      "how": "Text through component properties, except tabs and table: text inside the instance; variants on Schedule Tabs (Active), Route Card (Fields) and Calendar Day (Type)",
+      "ref": "Trips KB \"Trips details page in Figma\""
+    },
+    {
+      "id": "W33",
+      "system": "web",
+      "section": "Web: COMPASS + ATOM business components",
+      "element": "App frame and Trips listing local parts",
+      "component": "`App / Side Navigation`, `App / Top Bar`, `Nav Item`, `Trip Row`, `Trip Cell`, `Trip Header Cell`, `Highlight Card`, `Trips Toolbar`, `Trips Pagination`, `Trips Filter`, `Empty Image`",
+      "where": "\"Untitled\" `p1VutRj3s8FIbt2oJ7r7C8` · section `18:14164`",
+      "how": "Text through component properties. Top Bar: Page=Listing or Details. Trip Row: View=Start or End (scrolled), State; its cells take Type. Buttons, fields, pagination, avatar and icons inside are COMPASS",
+      "ref": "Trips KB \"Trips listing in Figma\""
+    },
+    {
+      "id": "W34",
+      "system": "web",
+      "section": "Web: COMPASS + ATOM business components",
+      "element": "Incident drawer parts and shared drawer parts",
+      "component": "`Drawer Section`, `Drawer Shell` (shared, with slots); `Incident / Body` (the stack of all sections), `Incident / Basic Information`, `Incident / Category and Offence Details`, `Incident / Related Schedule`, `Incident / Penalties`, `Incident / Additional Information`, `Incident / Header`, `Incident / Key Facts`, `Incident / Actions Menu`, `Incident / Field Row` and smaller ones",
+      "where": "\"Untitled\" `p1VutRj3s8FIbt2oJ7r7C8` · sections `23:54845` (shared) and `24:54859`",
+      "how": "One component per drawer section; one `Incident / Body` in the shell's Body slot sets order and visibility for all drawers. Variants for states, text through component properties; tags, buttons, menu items and table cells inside are COMPASS",
+      "ref": "Incident KB \"Incident drawer in Figma\""
+    },
+    {
+      "id": "W35",
+      "system": "web",
+      "section": "Web: COMPASS + ATOM business components",
+      "element": "Customer Contract drawer parts",
+      "component": "`Contract / Body`, `Contract / Basic Information`, `Contract / Trips`, `Contract / Additional Information`, `Contract / Footer Note`, `Contract / Header`, `Contract / Key Facts`, `Contract / Trips Table`, `Contract / Split Button`, `Contract / Actions Menu`, `Contract / Edit Menu` and smaller ones",
+      "where": "\"Untitled\" `p1VutRj3s8FIbt2oJ7r7C8` · section `24:54894`",
+      "how": "A drawer is a Drawer Shell with Header, Key Facts and one Contract / Body. Section order: move it in Contract / Body. Show properties hide sections; Columns sets the trips table",
+      "ref": "Customer Contracts KB \"Contract drawer in Figma\""
+    },
+    {
       "id": "M01",
       "system": "mobile",
       "section": "Mobile: Integral (Driver / Passenger apps)",

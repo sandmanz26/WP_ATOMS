@@ -14,6 +14,7 @@ import type { ModuleKey } from '@/components/modules'
 import { DetailBody, FormCard, FormHead, useLast, type Facts } from '../fleet/formPage'
 import { PillTabs } from '../fleet/sectionNav'
 import { Flag } from '../fleet/VehicleFields'
+import { THEME } from '../detailmix/theme'
 import { DetailDrawer, DetailGrid, DetailSection, FilterButton, FilterField, ListPage, ListTable, ListToolbar, StatCards, TwoLine, type DateRange } from '../uat'
 import {
   APPROVAL_STATUSES, DRIVER_STATUSES, FLEET_HIGHLIGHTS, FLEET_NOW, OWNERS, VEHICLE_TYPES,
@@ -33,6 +34,7 @@ export default function FleetModule({ module, onNavigate }: { module: ModuleKey;
   const [vehicles, setVehicles] = useState<Vehicle[]>(() => (appVehicles ??= seedVehicles()))
   useEffect(() => { appVehicles = vehicles }, [vehicles])
   const [page, setPage] = useUrlPage<Page>({ type: 'list' }, (p) => !('id' in p) || vehicles.some((r) => r.id === p.id))
+  const themed = THEME.use().on
   const [drawerId, setDrawerId] = useUrlParam('open')
   const [historyOpen, setHistoryOpen] = useState(false)
   const [dialog, setDialog] = useState<StatusAction | null>(null)
@@ -139,6 +141,8 @@ export default function FleetModule({ module, onNavigate }: { module: ModuleKey;
         onClose={() => setDrawerId(null)}
         onFull={() => dv && go({ type: 'details', id: dv.id })}
         title={dv?.licensePlate}
+        status={themed && dv && <><StatusTag status={dv.status} />{' '}<StatusTag status={dv.approval} /></>} said={['Vehicle Status', 'Approval Status']}
+        facts={dv && [{ label: 'Driver', value: dv.driver }, { label: 'Passenger Capacity', value: dv.passengerCapacity }]} also="Images & Documents"
         actions={dv && dv.status !== 'Deactivated' ? actionsMenu(dv) : undefined}
         onEdit={dv && dv.status !== 'Deactivated' ? () => go({ type: 'edit', id: dv.id }) : undefined}
       >
@@ -254,7 +258,7 @@ function FleetListing({ vehicles, onOpen, onCreate }: { vehicles: Vehicle[]; onO
 
   return (
     <ListPage>
-      <StatCards items={FLEET_HIGHLIGHTS.map((h) => ({
+      <StatCards total={vehicles.length} items={FLEET_HIGHLIGHTS.map((h) => ({
         label: h.label, value: vehicles.filter(h.match).length, active: highlight === h.key,
         onClick: () => { setHighlight(highlight === h.key ? null : h.key); setSearch(''); setRange(null); setFilters(NO_FILTERS) },
       }))} />
@@ -264,7 +268,7 @@ function FleetListing({ vehicles, onOpen, onCreate }: { vehicles: Vehicle[]; onO
           <MultiFilter label="Driver" value={filters.drivers} options={vehicles.flatMap((v) => (v.driver ? [v.driver] : []))} onChange={(drivers) => patch({ drivers })} />
           <MultiFilter label="Vehicle Status" value={filters.statuses} options={DRIVER_STATUSES} onChange={(statuses) => patch({ statuses })} />
           <MultiFilter label="Approval Status" value={filters.approvals} options={APPROVAL_STATUSES} onChange={(approvals) => patch({ approvals })} />
-          <FilterField label="Passenger Capacity">
+          <FilterField label="Passenger Capacity" on={filters.min != null || filters.max != null} clear={() => patch({ min: null, max: null })}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <InputNumber aria-label="Minimum capacity" min={0} precision={0} style={{ flex: 1 }} value={filters.min} onChange={(min) => patch({ min })} />
               –

@@ -13,6 +13,7 @@ import type { ModuleKey } from '@/components/modules'
 import { DetailBody, FormHead, useLast, type Facts } from '../fleet/formPage'
 import { Flag } from '../fleet/VehicleFields'
 import { ReturnButton, StatusDialog, type StatusAction } from '../subcontractors/ui'
+import { THEME } from '../detailmix/theme'
 import { DetailDrawer, DetailGrid, DetailSection, TwoLine } from '../uat'
 import SubconListing, { StatusTag } from './SubconListing'
 import SubconForm from './SubconForm'
@@ -78,6 +79,7 @@ export default function ModuleRoot({ module, onNavigate }: { module: ModuleKey; 
   const go = (p: Page) => { setPage(p); setDrawerId(null); window.scrollTo?.(0, 0) }
   const toList = () => go({ type: 'list' })
   const styled = SUBCON_FORM.use().on
+  const themed = THEME.use().on
   const [drawerId, setDrawerId] = useUrlParam('open')
   const [dialog, setDialog] = useState<StatusAction | null>(null)
   const shown = useLast(rows.find((r) => r.id === (page.type === 'details' ? page.id : drawerId)))
@@ -172,6 +174,8 @@ export default function ModuleRoot({ module, onNavigate }: { module: ModuleKey; 
         onClose={() => setDrawerId(null)}
         onFull={() => shown && go({ type: 'details', id: shown.id })}
         title={shown?.name}
+        status={themed && shown && <><StatusTag s={shown.status} />{' '}<StatusTag s={shown.approval} /></>} said={['Sub-contractor Status', 'Approval Status']}
+        facts={shown && [{ label: 'Person-in-Charge', value: picName(shown), of: ['Name'] }, { label: 'Contact No.', value: `+65 ${shown.picPhone}` }]}
         actions={shown && actions(shown)}
         onEdit={shown && shown.status !== 'Deactivated' ? () => go({ type: 'edit', id: shown.id }) : undefined}
       >

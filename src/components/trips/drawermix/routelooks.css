@@ -1,0 +1,51 @@
+/* Looks of the route on the details page added on 28 Dec 2026, see ./routes.tsx. Colours: Ant Design neutrals and the style's own accent. */
+
+/* Linked route: start and end, with stops and duration, bus label first */
+.rl-in:is(.ends, .size) { flex-wrap: wrap; } .rl-in:is(.ends, .size) > .main { flex: 1 1 200px; }
+.rl-in:is(.ends, .size) > dl { flex: 0 1 auto; }
+.rl-in:is(.ends, .size) > dl:last-of-type { order: 3; flex: 1 1 auto; }
+.rl-in:is(.ends, .size) > .act { order: 4; }
+.rl-in > .run { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 0 20px; align-items: start; flex: 2 1 380px; min-width: 0; }
+.rl .run .at { display: grid; min-width: 0; } .rl .run .mid { padding-top: 22px; display: grid; justify-items: center; gap: 2px; white-space: nowrap; } .rl .run .mid .anticon { color: #8c8c8c; }
+.rl .nm, .rk-facts .nm { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.rl-in > .plate { display: grid; flex: 0 1 auto; min-width: 120px; max-width: 40%; padding: 8px 16px; border: 1px solid #d9d9d9; border-radius: max(var(--r), 4px); }
+.rl-in.sign { flex-wrap: wrap; } .rl-in.sign > dl { flex: 1 1 420px; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px 24px; }
+@container (max-width: 460px) { .rl-in.sign > dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rl-in.sign > dl > :nth-child(3) { grid-column: 1 / -1; } .rl-in:is(.ends, .size, .sign) > * { flex: 1 0 100%; max-width: 100%; } .rl-in:is(.ends, .size) > dl { flex-wrap: wrap; min-width: 0; } .rl .run { gap: 8px 12px; } .rl .run .mid .dm-sub { white-space: normal; text-align: center; max-width: 72px; } }
+
+/* Stops: start, end, wait, most pax */
+.rk-facts, .rk-pax, .rk-step { container-type: inline-size; }
+.rk-facts dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px 24px; margin: 0; }
+.rk-facts dl > div { min-width: 0; } .rk-facts dt { font-size: 13px; line-height: 20px; color: var(--mut); } .rk-facts dd { display: grid; margin: 0; overflow-wrap: anywhere; } .rk-facts dd b { font-weight: 600; } .rk-facts .nm .dm-sub { display: inline; }
+.rk-facts .dm-more { margin-top: 12px; } .rk-facts .stl { margin-top: 12px; }
+
+/* Stops: most pax first */
+.dm .dm-sub.rk-none { margin: 0 0 12px; }
+.rk-pax ol { display: grid; margin: 0; padding: 0; list-style: none; } .rk-pax li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 40%) 56px; gap: 0 16px; align-items: center; padding: 8px 0; } .rk-pax li + li { border-top: 1px solid var(--line); }
+.rk-pax .p { display: grid; min-width: 0; } .rk-pax .p b { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.rk-pax .bar i { display: block; height: 8px; border-radius: 4px; background: #4096ff; } .rk-pax .n { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rk-pax .ant-btn { margin-top: 4px; padding: 0; } .rk-pax .anticon { font-size: 12px; } .rk-pax .anticon.up { transform: rotate(180deg); }
+@container (max-width: 460px) { .rk-pax li { grid-template-columns: minmax(0, 1fr) auto; } .rk-pax .bar { grid-row: 2; grid-column: 1 / -1; margin-top: 4px; } }
+
+/* Stops: one at a time. The thumb is 20px wide and its middle stays 10px inside the input, so the dots start there too. */
+.rk-step .line { position: relative; height: 28px; } .rk-step .dots { position: absolute; inset: 0 10px; } .rk-step .dots::before { content: ''; position: absolute; inset: 13px 0 auto; height: 2px; background: #d9d9d9; }
+.rk-step .dots i { position: absolute; top: 10px; box-sizing: border-box; width: 8px; height: 8px; margin-inline-start: -4px; border: 2px solid #8c8c8c; border-radius: 50%; background: #fff; }
+.rk-step .dots i.wait, .rk-step .key i { border-color: #d46b08; background: #d46b08; }
+.rk-step .dots i.on { z-index: 1; top: 6px; width: 16px; height: 16px; margin-inline-start: -8px; border: 4px solid var(--ac, #0958d9); background: #fff; } .rk-step .dots i.on.wait { background: #d46b08; }
+.rk-step input { position: absolute; inset: 0; width: 100%; height: 28px; margin: 0; background: none; cursor: pointer; appearance: none; -webkit-appearance: none; border-radius: 14px; }
+.rk-step input::-webkit-slider-thumb { width: 20px; height: 28px; appearance: none; -webkit-appearance: none; background: none; border: 0; } .rk-step input::-moz-range-thumb { width: 20px; height: 28px; background: none; border: 0; }
+.rk-step :is(input, button):focus-visible { outline: 2px solid var(--ac, #0958d9); outline-offset: 2px; }
+.rk-step .ends { display: flex; justify-content: space-between; gap: 12px; } .rk-step .key { display: inline-flex; gap: 6px; align-items: center; } .rk-step .key i { width: 8px; height: 8px; border-radius: 50%; }
+.rk-step .now { display: flex; gap: 16px; align-items: center; margin-top: 12px; } .rk-step .ends + .now .what { min-height: 64px; } .rk-step .what { display: grid; flex: 1 1 0; align-content: start; min-width: 0; overflow-wrap: anywhere; } .rk-step .what b { margin-inline-end: 8px; font-weight: 600; white-space: nowrap; }
+.rk-step button { display: grid; place-items: center; flex: none; width: 32px; height: 32px; padding: 0; border: 1px solid #d9d9d9; border-radius: max(min(var(--r), 8px), 4px); background: #fff; color: inherit; cursor: pointer; } .rk-step button:hover { border-color: var(--ac, #0958d9); color: var(--ac, #0958d9); } .rk-step button[aria-disabled='true'] { border-color: #d9d9d9; background: #f5f5f5; color: #bfbfbf; cursor: default; }
+
+/* Start and end, 29 Dec 2026: below the code instead of beside it */
+.rl-in.ends.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; } .rl-in.stack > .top { display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: center; } .rl-in.stack .top > .main { flex: 1 1 200px; } .rl-in.stack .top > dl { display: flex; flex-wrap: wrap; gap: 8px 32px; }
+.rl-in.stack .dm-detail dl { display: grid; } .rl-in.stack .dm-detail dt { font-size: inherit; }
+.rl .re { margin: 0; padding: 0; list-style: none; } .rl .re + p { margin-top: 12px; } .rl .dm-table + p { margin-top: 8px; } .rl .re .at { display: grid; align-content: start; min-width: 0; } .rl .re .time { font-variant-numeric: tabular-nums; }
+.rl .re:is(.two, .boxes) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; } .rl .re.boxes { gap: 8px; } .rl .re.boxes .at { padding: 10px 12px; border-radius: min(max(var(--r), 4px), 12px); background: var(--g1, #f5f5f5); } .dm[data-surface='soft'] .rl .re.boxes .at { background: #fff; }
+.rl .re.line { display: flex; flex-wrap: wrap; gap: 4px 12px; } .rl .re.line .anticon { color: #8c8c8c; }
+.rl .re.down li { position: relative; display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 0 32px; } .rl .re.down li:first-child { padding-bottom: 16px; } .rl .re.down .t { font-variant-numeric: tabular-nums; white-space: nowrap; } .rl .re.down .p { display: grid; min-width: 0; } .rl .re.down .mid { margin-top: 8px; }
+.rl .re.down li::before { content: ''; position: absolute; left: 83px; top: 6px; box-sizing: border-box; width: 10px; height: 10px; border: 2px solid var(--ac, #0958d9); border-radius: 50%; background: #fff; } .rl .re.down li:last-child::before { background: var(--ac, #0958d9); }
+.rl .re.down li:first-child::after { content: ''; position: absolute; left: 87px; top: 19px; bottom: -3px; width: 2px; background: #d9d9d9; }
+.rl .re.across { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; } .rl .re.across > .at:last-child { justify-items: end; text-align: end; }
+.rl .re.across .bar { position: relative; grid-column: 1 / -1; display: grid; place-items: start center; min-height: 10px; padding-bottom: 14px; } .rl .re.across .bar::before { content: ''; position: absolute; inset: auto 10px 4px; height: 2px; background: #d9d9d9; } .rl .re.across .bar::after { content: ''; position: absolute; inset: auto 0 0; height: 10px; background: radial-gradient(circle at 5px 5px, #fff 3px, var(--ac, #0958d9) 3.5px 4.5px, transparent 5px) left / 10px 10px no-repeat, radial-gradient(circle at 5px 5px, var(--ac, #0958d9) 4.5px, transparent 5px) right / 10px 10px no-repeat; }

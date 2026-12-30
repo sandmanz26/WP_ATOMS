@@ -1,22 +1,26 @@
 // Looks of the contract's own content: header, trips, charges, price build-up, price history.
 // Facts and rules come from ./view, frame and sections from ../../detailmix.
-import { Fragment, useState, type ReactNode } from 'react'
+import { useAllCols } from '../../detailmix/AllCols'
+import { Fragment, createContext, useContext, useState, type ReactNode } from 'react'
 import { Button, Dropdown, Tag, Tooltip, type MenuProps } from 'antd'
 import { CalendarOutlined, ContainerOutlined, DownOutlined, InfoCircleFilled, QuestionCircleOutlined, TeamOutlined, TagOutlined } from '@ant-design/icons'
 import type { Trip } from '@/types/contract'
-import { Long, DateLine, Duo, Facts, Head, Issues, Leaf, Model, Mono, Pair, Slim, isModel, takeUnder, type Fact, type FieldItem, type HeadFacts, type Side } from '../../detailmix/blocks'
+import { Long, DateLine, Head, Issues, Model, Pair, isModel, takeUnder, type Fact, type FieldItem, type HeadFacts, type Side } from '../../detailmix/blocks'
 import { HeadActs } from '../../detailmix/acts'
 import { onTop } from '../../detailmix/parts'
 import { THEME } from '../../detailmix/theme'
 import { ContractStatusTag } from '../ContractParts'
 import { PRICE_HINT, fmtDate, fmtStamp, money, parse, period, type ContractRecord } from '../contractStore'
-import { F, canGroup, chargesText, firstOf, issuesOf, keyDate, periodNow, periodShare, periodRun, priceEdits, priceLines, splitFields, tripCount, type PriceLine } from './view'
+import { F, canGroup, chargesText, firstOf, issuesOf, periodNow, periodShare, periodRun, priceEdits, priceLines, splitFields, tripCount, type PriceLine } from './view'
 import { BelowPrice } from './belowprice'
+import { ChargeLook, inChargeLooks } from './chargelooks'
 import { NowBar, type Run as PeriodRun } from './period'
 import { PRICES, PriceHead, isPrice } from './pricehead'
-import { TABLES, TripTable, TripView, VIEWS, type Item } from './tripviews'
+import { TripActs, TripName, TripStatusTag, useCanAct } from './tripacts'
+import { ActiveDays, DaysLook, type DaysAs } from './activedays'
+import { TABLES, TYPE_TABS, TripTable, TripView, TypeTabs, VIEWS, type Item } from './tripviews'
 import { DATA, HEAD_DATA, type DataKey } from './headstore'
-import { TELLS_PERIOD } from './mix'
+import { TELLS_PERIOD, type SameAs } from './mix'
 import './conmix.css'
 
 export const Actions = ({ actions, editItems }: { actions: MenuProps; editItems: MenuProps }) => <HeadActs menu={actions} edit={{ menu: editItems }} />
@@ -52,7 +56,7 @@ export function OnTop({ c, look }: { c: ContractRecord; look: string }) {
 }
 
 /** Key facts a shared header model already shows. The period is in every one of them (TELLS_PERIOD). */
-const IN_MODEL: Record<string, string[]> = { three: ['code', 'type', 'price', 'ptype'], trio: ['code', 'type', 'price', 'ptype'], rows: ['code', 'type', 'price', 'ptype'], banner: ['code', 'type'], text: ['code', 'type', 'price', 'ptype'], tiles: [], above: ['code'] }
+const IN_MODEL: Record<string, string[]> = { banner: ['code', 'type'] }
 export const inModel = (look: string, key: string) => !!IN_MODEL[look]?.includes(key)
 /** What the shared header models show of a contract. */
 function modelOf(c: ContractRecord, left: ReactNode, page?: boolean): HeadFacts {
@@ -70,8 +74,8 @@ export function detailsOf(c: ContractRecord, m: HeadMix, { page, remarks = true 
   const look = isPrice(m.headline) && !page && c.price == null ? 'number' : m.headline
   const now = periodNow(c)
   const told = {
-    code: ['sentence', 'slim', 'duo', 'customer'].includes(look) || (look === 'pair' && (page || c.price == null)) || inModel(look, 'code'),
-    type: ['sentence', 'slim', 'duo'].includes(look) || inModel(look, 'type'), price: m.below !== 'none' || inModel(look, 'price') || isPrice(look) || ['sentence', 'slim'].includes(look) || (look === 'pair' && !page && c.price != null),
+    code: (look === 'pair' && (page || c.price == null)) || inModel(look, 'code'),
+    type: inModel(look, 'type'), price: m.below !== 'none' || inModel(look, 'price') || isPrice(look) || (look === 'pair' && !page && c.price != null),
     period: m.below !== 'none' || TELLS_PERIOD.includes(look) || (look === 'price' && !page) || (m.period === 'progress' && !!periodRun(c)),
   }
   const chips = chipsOf(c, m, page)
@@ -80,7 +84,7 @@ export function detailsOf(c: ContractRecord, m: HeadMix, { page, remarks = true 
     ...(told.code ? [] : [['Customer Code', c.customerCode]] as FieldItem[]), ...(told.type ? [] : [['Booking Type', c.bookingType]] as FieldItem[]),
     ...(told.price ? [] : page ? [['Price Type', c.priceType]] as FieldItem[] : [['Price', c.price != null && <><span className="cmx-price">{money(c.price)}<Hint /></span>{c.priceType && !typeApart() && <small>{c.priceType}</small>}</>]] as FieldItem[]),
     ...(told.period ? [] : [['Contract Period', <>{period(c)}{now && !(now.urgent && onTop(m.problems)) && <small className={now.urgent ? 'now' : undefined}>{now.text}</small>}</>]] as FieldItem[]),
-    ...(look === 'slim' && c.contractGroup ? [] : [['Contract Group', c.contractGroup]] as FieldItem[]), ...(remarks ? [['Contract Remarks', c.contractRemark, true]] as FieldItem[] : []),
+    ['Contract Group', c.contractGroup], ...(remarks ? [['Contract Remarks', c.contractRemark, true]] as FieldItem[] : []),
   ]
   return all.filter(([l]) => !below.includes(l))
 }
@@ -93,9 +97,9 @@ const typeApart = () => { const s = HEAD_DATA.get(); return s.chips.includes('pt
 export function tellsOf(c: ContractRecord, m: HeadMix, page?: boolean): string[] {
   const look = isPrice(m.headline) && !page && c.price == null ? 'number' : m.headline
   return [
-    ...(look === 'sentence' ? ['code', 'type', 'price', 'ptype', 'period'] : look === 'duo' ? ['code', 'type'] : look === 'customer' ? ['code'] : look === 'pair' ? (page || c.price == null ? ['code'] : ['price', 'ptype']) : IN_MODEL[look] ?? []),
+    ...(look === 'pair' ? (page || c.price == null ? ['code'] : ['price', 'ptype']) : IN_MODEL[look] ?? []),
     ...(isPrice(look) || look === 'price' ? ['price', 'ptype'] : []), ...(m.below !== 'none' ? IN_ROW : []),
-    ...((look !== 'slim' && TELLS_PERIOD.includes(look)) || (look === 'price' && !page) || (m.period === 'progress' && periodRun(c)) ? ['period'] : []),
+    ...(TELLS_PERIOD.includes(look) || (look === 'price' && !page) || (m.period === 'progress' && periodRun(c)) ? ['period'] : []),
   ]
 }
 /** The extra chips this contract has a value for. */
@@ -109,28 +113,22 @@ function factsOf(c: ContractRecord, m: HeadMix, page?: boolean): Fact[] {
   const now = periodNow(c)?.urgent && onTop(m.problems) ? null : periodNow(c)
   // A contract without a price cannot lead with it.
   const look = isPrice(m.headline) && !page && c.price == null ? 'number' : m.headline
-  const run = m.period === 'progress' && (look === 'sentence' || !TELLS_PERIOD.includes(look)) ? periodRun(c) : null
-  const [who, two, when] = [look === 'duo' || look === 'customer', look === 'pair', look !== 'sentence' && TELLS_PERIOD.includes(look)]
-  const key = keyDate(c)
+  const run = m.period === 'progress' && !TELLS_PERIOD.includes(look) ? periodRun(c) : null
+  const [two, when] = [look === 'pair', TELLS_PERIOD.includes(look)]
   const boxed = two && !page && c.price != null
-  // These looks have no line for a note, so it goes with the value. The row below the header has one.
-  const short = THEME.get().mix.under === 'none' && ['icons', 'line', 'strip', 'columns'].includes(m.facts)
   const list: (Fact | false)[] = [
-    look !== 'sentence' && !who && !(two && !boxed) && { key: 'code', label: 'Customer Code', icon: <TeamOutlined />, value: c.customerCode },
-    look !== 'sentence' && look !== 'duo' && { key: 'type', label: 'Booking Type', icon: <ContainerOutlined />, value: c.bookingType },
+    !(two && !boxed) && { key: 'code', label: 'Customer Code', icon: <TeamOutlined />, value: c.customerCode },
+    { key: 'type', label: 'Booking Type', icon: <ContainerOutlined />, value: c.bookingType },
     // The page has its one total in Price Summary; here only how it is priced.
-    !page && typeApart() && !!c.priceType && !isPrice(look) && !['sentence', 'price'].includes(look) && !boxed && { key: 'ptype', label: 'Price Type', icon: <TagOutlined />, value: c.priceType },
-    page ? !!c.priceType && !isPrice(look) && look !== 'sentence' && { key: 'ptype', label: 'Price Type', icon: <TagOutlined />, value: c.priceType }
-      : !isPrice(look) && look !== 'sentence' && !boxed && c.price != null && {
+    !page && typeApart() && !!c.priceType && !isPrice(look) && look !== 'price' && !boxed && { key: 'ptype', label: 'Price Type', icon: <TagOutlined />, value: c.priceType },
+    page ? !!c.priceType && !isPrice(look) && { key: 'ptype', label: 'Price Type', icon: <TagOutlined />, value: c.priceType }
+      : !isPrice(look) && !boxed && c.price != null && {
         key: 'price', label: 'Price', icon: <TagOutlined />, note: typeApart() ? undefined : c.priceType,
-        value: <span className="cmx-price">{money(c.price)}{short && c.priceType && !typeApart() && <span className="dm-sub">{c.priceType}</span>}<Hint /></span>,
+        value: <span className="cmx-price">{money(c.price)}<Hint /></span>,
       },
-    !run && look !== 'sentence' && (!when || look === 'slim') && !(look === 'price' && !page) && { key: 'period', label: 'Contract Period', icon: <CalendarOutlined />, note: now?.text,
-      // These looks have no second line of their own, and how long it still runs matters.
-      value: <>{period(c).split(' - ').map((d, i) => <Fragment key={d}>{i > 0 && ' - '}<span className="cmx-nb">{d}</span></Fragment>)}{short && now && !now.urgent && <small className="cmx-left">{now.text}</small>}</>, now: now?.urgent },
-    // The tile has one of the two dates; the other one goes here.
-    look === 'leaf' && (key.label === 'End Date' ? { key: 'start', label: 'Start Date', icon: <CalendarOutlined />, value: fmtDate(c.contractPeriodStart), named: true }
-      : { key: 'end', label: 'End Date', icon: <CalendarOutlined />, value: c.contractPeriodEnd ? fmtDate(c.contractPeriodEnd) : 'No End Date', named: !!c.contractPeriodEnd }),
+    // 'section': Basic Information leads with the period, see PageMix.
+    !run && !when && m.period !== 'section' && !(look === 'price' && !page) && { key: 'period', label: 'Contract Period', icon: <CalendarOutlined />, note: now?.text,
+      value: <>{period(c).split(' - ').map((d, i) => <Fragment key={d}>{i > 0 && ' - '}<span className="cmx-nb">{d}</span></Fragment>)}</>, now: now?.urgent },
     !!c.contractGroup && { key: 'group', label: 'Contract Group', icon: <TeamOutlined />, value: c.contractGroup },
   ]
   const chips = chipsOf(c, m, page).map(([k]) => k as string)
@@ -166,8 +164,8 @@ export function rowOf(c: ContractRecord, m: HeadMix, page?: boolean) {
 
 const HeadChips = ({ list }: { list: [DataKey, string][] }) => <>{list.map(([k, v]) => <Tag key={k} className="cmx-chip" title={`${DATA[k]}: ${v}`}><span className="sr">{DATA[k]}: </span>{v}</Tag>)}</>
 
-export function ContractHead({ c, mix: m, bar, actions, page, order, remarks }: {
-  c: ContractRecord; mix: HeadMix; bar?: ReactNode; actions: ReactNode; page?: boolean; order?: string; remarks?: boolean
+export function ContractHead({ c, mix: m, bar, actions, page, remarks }: {
+  c: ContractRecord; mix: HeadMix; bar?: ReactNode; actions: ReactNode; page?: boolean; remarks?: boolean
 }) {
   const urgent = periodNow(c)?.urgent
   // Ending soon is said once: as a notice on top, or beside the period.
@@ -175,18 +173,12 @@ export function ContractHead({ c, mix: m, bar, actions, page, order, remarks }: 
   const price = priceLines(c)
   // A contract without a price cannot lead with it.
   const look = isPrice(m.headline) && !page && c.price == null ? 'number' : m.headline
-  const run = m.period === 'progress' && (look === 'sentence' || !TELLS_PERIOD.includes(look)) ? periodRun(c) : null
-  const [who, two, when] = [look === 'duo' || look === 'customer', look === 'pair', look !== 'sentence' && TELLS_PERIOD.includes(look)]
+  const run = m.period === 'progress' && !TELLS_PERIOD.includes(look) ? periodRun(c) : null
+  const two = look === 'pair'
   // Two boxes: the price next to the period; the page has its total elsewhere, so there the customer.
-  const key = keyDate(c)
   const boxed = two && !page && c.price != null
 
-  const facts = m.facts === 'details' && look !== 'slim' ? [] : underOf(c, m, page).rest
-  if (order === 'price') facts.sort((a, b) => +(b.key === 'price') - +(a.key === 'price'))
 
-  const dates = c.contractPeriodEnd
-    ? <>, from <span className="dm-nb">{fmtDate(c.contractPeriodStart)}</span> to <span className="dm-nb">{fmtDate(c.contractPeriodEnd)}</span></>
-    : <>, from <span className="dm-nb">{fmtDate(c.contractPeriodStart)}</span> with no end date</>
   const title = look === 'title'
   const left = now && <span className={now.urgent ? 'dm-now first' : 'dm-sub'}>{now.text}</span>
   const share = periodShare(c)
@@ -195,25 +187,14 @@ export function ContractHead({ c, mix: m, bar, actions, page, order, remarks }: 
     <Head
       bar={bar} actions={actions} status={!title && status}
       // A long title keeps the full line, so the number and status stand above it.
-      media={look === 'leaf' ? <Leaf date={key.date} /> : look === 'customer' ? <Mono name={c.customerCode} icon={<TeamOutlined />} /> : undefined}
-      lead={look === 'leaf' ? <><span className="dm-sub">{key.label}</span><b>{key.date.format('DD MMM YYYY')}</b>{left}</> : look === 'customer' ? <><span className="dm-sub">Customer Code</span><b>{c.customerCode}</b></> : look === 'above' ? <><b>{period(c)}</b>{left}</> : undefined}
-      kicker={title && <span className="cmx-kick">{c.contractNo}{status}</span> || look === 'above' && <><span className="sr">Customer Code: </span>{c.customerCode}</>} title={title ? c.contractTitle : c.contractNo} sub={!title && look !== 'sentence' && c.contractTitle}
+      kicker={title && <span className="cmx-kick">{c.contractNo}{status}</span>} title={title ? c.contractTitle : c.contractNo} sub={!title && c.contractTitle}
     >
-      {isModel(look) && look !== 'above' && <Model look={look} f={modelOf(c, left, page)} />}
-      {look === 'slim' && <Slim list={facts} />}
-      {look === 'duo' && <Duo list={[{ label: 'Who', main: <><span className="sr">Customer Code: </span>{c.customerCode}</>, sub: <><span className="dm-sub">Booking Type:</span> {c.bookingType}</> }, { label: 'When', main: period(c), sub: left }]} />}
+      {isModel(look) && <Model look={look} f={modelOf(c, left, page)} />}
       {two && <Pair list={[
         boxed ? { label: 'Price', icon: <TagOutlined />, main: <>{money(c.price)} <Hint /></>, sub: c.priceType } : { label: 'Customer Code', icon: <TeamOutlined />, main: c.customerCode },
         { label: 'Contract Period', icon: <CalendarOutlined />, main: period(c), sub: left },
       ]} />}
       {look === 'dates' && <DateLine from={['Start Date', fmtDate(c.contractPeriodStart)]} to={['End Date', c.contractPeriodEnd ? fmtDate(c.contractPeriodEnd) : 'No End Date']} text={now?.text} now={now?.urgent} {...share} />}
-      {look === 'sentence' && (
-        <p className="dm-sentence">
-          <b>{c.contractTitle}</b>, {c.bookingType === 'Term' ? 'a' : 'an'} {c.bookingType} contract for {c.customerCode}
-          {page ? c.priceType && <> priced {c.priceType}</> : c.price != null && <> at <b className="cmx-nb">{money(c.price)}</b>{c.priceType && ` ${c.priceType}`} <Hint /></>}
-          {!run && dates}.{!run && now && <span className={now.urgent ? 'cmx-warn' : undefined}> {now.text}.</span>}
-        </p>
-      )}
       {look in PRICES && <PriceHead look={look} label={page ? price.total.label : 'Price'} hint={!page && <Hint />} amount={page ? price.total.value : money(c.price) ?? '-'} type={c.priceType} dates={period(c)} note={now?.text} urgent={now?.urgent} run={periodRun(c)} />}
       {page && look in PRICES && price.lines.length > 0 && <BuildUp {...price} bare />}
       {look === 'price' && (page
@@ -224,9 +205,8 @@ export function ContractHead({ c, mix: m, bar, actions, page, order, remarks }: 
             {run ? <Run run={run} note={now} /> : <div className="cmx-when"><span className="dm-sub">Contract Period</span><b>{period(c)}</b>{now && <span className={now.urgent ? 'cmx-warn' : 'dm-sub'}>{now.text}</span>}</div>}
           </div>
         ))}
-      {look !== 'slim' && (facts.length > 0 || (run && !(look === 'price' && !page))) && <div className={`cmx-top${run && !(look === 'price' && !page) ? ' run' : ''}`} data-n={facts.length}>
-        <Facts look={m.facts} list={facts} />
-        {run && !(look === 'price' && !page) && <Run run={run} note={now} />}
+      {look !== 'slim' && run && !(look === 'price' && !page) && <div className="cmx-top run">
+        <Run run={run} note={now} />
       </div>}
       {remarks && c.contractRemark && <p className="cmx-note"><span className="dm-sub">Contract Remarks</span> {c.contractRemark}</p>}
       {!onTop(m.problems) && <Voided c={c} line />}
@@ -239,7 +219,7 @@ export function ContractHead({ c, mix: m, bar, actions, page, order, remarks }: 
 /** Lines a list on the page starts with. */
 export const PAGE_MAX = 10
 
-interface Row { key: string; name: ReactNode; meta: ReactNode[]; value?: ReactNode }
+interface Row { key: string; name: ReactNode; /** For its status and actions. */ trip?: Trip; meta: ReactNode[]; value?: ReactNode }
 /** Name with its details, and one figure on the right. In a wide place the details line up in columns. */
 function Rows({ list, max }: { list: Row[]; max?: number }) {
   const [all, setAll] = useState(false)
@@ -248,7 +228,7 @@ function Rows({ list, max }: { list: Row[]; max?: number }) {
   return (
     <div className="cmx-wrap">
       <ul className="cmx-rows" style={{ '--n': n } as React.CSSProperties} data-meta={n}>
-        {shown.map((r) => <li key={r.key}><b>{r.name}</b>{r.meta.length > 0 && <span className="m">{r.meta.map((x, i) => <span key={i} className={i > 0 && i === r.meta.length - 1 && typeof x === 'string' && x.length > 16 ? 'own' : undefined}><Long rows={2}>{x}</Long></span>)}</span>}{r.value != null && <span className="v">{r.value}</span>}</li>)}
+        {shown.map((r) => <li key={r.key}>{r.trip ? <TripName t={r.trip}>{r.name}</TripName> : <b>{r.name}</b>}{r.meta.length > 0 && <span className="m">{r.meta.map((x, i) => <span key={i} className={i > 0 && i === r.meta.length - 1 && typeof x === 'string' && x.length > 16 ? 'own' : undefined}><Long rows={2}>{x}</Long></span>)}</span>}{r.value != null && <span className="v">{r.value}</span>}</li>)}
       </ul>
       <Rest n={list.length - shown.length} onClick={() => setAll(true)} />
     </div>
@@ -274,34 +254,47 @@ function Grid({ cols, keys, max }: { cols: Col[]; keys: string[]; max?: number }
   )
 }
 
-const Same = ({ list }: { list: [string, string][] }) => (list.length > 0 ? (
-  <p className="cmx-same"><b>All trips</b><span>{list.map(([l, v]) => <span key={l}><span className="dm-sub">{l}</span> {v}</span>)}</span></p>
-) : null)
+const SameLook = createContext<SameAs>('line')
+/** What every trip has in common, above or below the trips. */
+function Same({ list, children }: { list: [string, string][]; children: ReactNode }) {
+  const look = useContext(SameLook)
+  const line = list.length > 0 && look !== 'hide' && <p className="cmx-same" data-look={look}><b>All trips</b><span>{list.map(([l, v]) => <span key={l}><span className="dm-sub">{l}</span> {l === F.days.label ? <ActiveDays text={v} /> : v}</span>)}</span></p>
+  return look === 'below' ? <>{children}{line}</> : <>{line}{children}</>
+}
 
 /** "7 charges, $ 985.00": breaks between the parts, never inside one. */
 export const Bits = ({ text }: { text: string }) => <span className="dm-sub cmx-bits">{text.split(', ').map((x, i, l) => <Fragment key={i}><span>{x}{i < l.length - 1 && ','}</span>{' '}</Fragment>)}</span>
 
 /** Title extra of Trips: a count, by type when the types are mixed and not already the grouping. */
-const tripsByType = (c: ContractRecord, look: string) => { const t = look === 'sum' || look === 'tsum' ? '' : tripCount(c.trips, !['type', 'kind', 'tkind'].includes(look)); return t && <Bits text={t} /> }
+const tripsByType = (c: ContractRecord, look: string) => { const t = look === 'sum' || look === 'tsum' ? '' : tripCount(c.trips, !['type', 'kind', 'tkind', ...TYPE_TABS].includes(look)); return t && <Bits text={t} /> }
 /** The small text at the right of a section title is a choice (user, 24 Dec 2026: "variant apakah mau ada semacam text
  *  kecil di pojok kanan atas"). Null: the user wants none, so no other text may take its place either. */
 export const tripsExtra = (c: ContractRecord, look: string, note: string) => (note === 'none' ? null : note === 'count' ? <Bits text={tripCount(c.trips, false)} /> : tripsByType(c, look))
 export const chargesExtra = (c: ContractRecord, note: string) => (note === 'none' ? null : <Bits text={chargesText(c.otherCharges, note !== 'count', note !== 'total')} />)
 
-export function Trips({ c, look, page, max }: { c: ContractRecord; look: string; page?: boolean; max?: number }) {
+/** The days as chosen, any other field as its text. */
+const cellOf = (f: { key: string; of: (t: Trip) => string | undefined }, t: Trip): ReactNode => (f.key === 'days' ? <ActiveDays text={f.of(t)} /> : f.of(t))
+
+/** MOVE-2593: no Trip Price where the price is per day or a lump sum. */
+const priced = (c: ContractRecord): ContractRecord => (/day|lump/i.test(c.priceType ?? '') ? { ...c, trips: c.trips.map((t) => ({ ...t, tripPrice: undefined })) } : c)
+
+export const Trips = ({ days = 'text', same = 'line', ...rest }: { days?: DaysAs; same?: SameAs } & Parameters<typeof TripsBody>[0]) => <DaysLook.Provider value={days}><SameLook.Provider value={same}><TripsBody {...rest} c={priced(rest.c)} /></SameLook.Provider></DaysLook.Provider>
+function TripsBody({ c, look, page, max, tight }: { c: ContractRecord; look: string; page?: boolean; max?: number; /** Page: a box narrower than the page, for the tables. */ tight?: boolean }) {
+  const every = useAllCols(), acts = useCanAct()
   // Grouped by type, each group has a limit of its own.
   max ??= page ? (look === 'type' && canGroup(c.trips) ? 5 : PAGE_MAX) : undefined
   const wanted = page ? [F.type, F.name, F.route, F.from, F.to, F.start, F.end, F.cap, F.days, F.price] : [F.type, F.name, F.start, F.cap, F.days]
-  const { shared, own } = splitFields(c, wanted)
+  const { shared, own } = splitFields(c, wanted, useContext(SameLook) === 'each')
   const has = (k: string) => own.some((f) => f.key === k)
   const named = own.some((f) => f.key === 'name')
   // A description is optional: without one the linked route names the trip, as long as every trip has its own.
   const byRoute = !named && c.trips.length > 1 && c.trips.every((t) => t.linkedRoute) && new Set(c.trips.map((t) => t.linkedRoute)).size === c.trips.length
   // One trip is not a table: its values read better under their labels.
-  if ((look === 'table' || look in TABLES) && page && c.trips.length === 1) return <dl className="dm-grid cmx-one">{own.map((f) => <div key={f.key}><dt>{f.label}</dt><dd>{f.of(c.trips[0])}</dd></div>)}</dl>
-  if (look === 'table') {
+  if ((look === 'table' || look in TABLES) && page && !every && c.trips.length === 1) return <dl className={`dm-grid cmx-one${tight ? ' left' : ''}`}>{own.map((f) => <div key={f.key}><dt>{f.label}</dt><dd>{cellOf(f, c.trips[0])}</dd></div>)}{acts && <>{c.trips[0].tripStatus && <div><dt>Trip Status</dt><dd><TripStatusTag status={c.trips[0].tripStatus} /></dd></div>}<div><dt>Actions</dt><dd><TripActs t={c.trips[0]} /></dd></div></>}</dl>
+  if (look === 'table' && !tight && !every) {
     const cols = own.filter((f) => page || f.key !== 'days' || !named)
-    return <><Same list={shared} /><Grid keys={c.trips.map((t) => t.id)} max={max} cols={cols.map((f) => ({ label: f.label, num: 'num' in f && f.num, grow: f.key === 'name' || f.key === 'days', cells: c.trips.map((t) => f.of(t)) }))} /></>
+    const last = !acts ? [] : [...(c.trips.some((t) => t.tripStatus) ? [{ label: 'Trip Status', cells: c.trips.map((t) => <TripStatusTag status={t.tripStatus} />) }] : []), { label: 'Actions', cells: c.trips.map((t) => <TripActs t={t} />) }]
+    return <Same list={shared}><Grid keys={c.trips.map((t) => t.id)} max={max} cols={[...cols.map((f) => ({ label: f.label, num: 'num' in f && f.num, grow: f.key === 'name' || f.key === 'days', cells: c.trips.map((t) => cellOf(f, t)) })), ...last]} /></Same>
   }
   const grouped = look === 'type' && canGroup(c.trips)
   const row = (t: Trip): Row => {
@@ -314,35 +307,39 @@ export function Trips({ c, look, page, max }: { c: ContractRecord; look: string;
     const time = on('start') ? [t.startTime, on('end') && t.endTime].filter(Boolean).join(' - ') : on('end') && t.endTime ? `End Time ${t.endTime}` : ''
     const [a, b] = [F.from.of(t), F.to.of(t)]
     const dates = on('from') && on('to') ? [a, b].filter(Boolean).join(' - ') : on('from') ? a && `Start Date ${a}` : on('to') ? b && `End Date ${b}` : ''
-    return { key: t.id, name, value, meta: [on('type') && t.tripType, on('route') && t.linkedRoute, dates, time, on('cap') && cap, on('days') && t.activeDays].filter(Boolean) as string[] }
+    return { key: t.id, name, trip: t, value, meta: [on('type') && t.tripType, on('route') && t.linkedRoute, dates, time, on('cap') && cap, on('days') && t.activeDays].filter(Boolean) as string[] }
   }
-  if (look in VIEWS || look in TABLES) {
+  const asTable = look in TABLES || look === 'table'
+  if (look in VIEWS || asTable) {
     const items = c.trips.map((t, i): Item => {
       const v = (k: keyof typeof F) => (has(k) ? F[k].of(t) : undefined)
-      const dates = [v('from'), v('to')].filter(Boolean).join(' - ')
+      const [a, b] = [v('from'), v('to')]
+      // Below the name there is no column title that says which of the two it is.
+      const dates = !tight || (has('from') && has('to')) ? [a, b].filter(Boolean).join(' - ') : a ? `Start Date ${a}` : b ? `End Date ${b}` : ''
       return { t, name: t.tripDescription || (byRoute && t.linkedRoute) || (has('type') ? t.tripType : `Trip ${i + 1}`), named: !!t.tripDescription || byRoute, type: v('type'), start: v('start'), end: v('end'), cap: v('cap'), days: look === 'days' ? undefined : v('days'), route: byRoute ? undefined : v('route'), dates, price: v('price') }
     })
     // Not above the list what the look itself names: the group, or the figures on top.
     const said: Record<string, string[]> = { time: ['Start Time'], rail: ['Start Time'], days: ['Active Days'], seats: ['Capacity'], sum: ['Start Time', 'Capacity'], tsum: ['Start Time', 'Capacity'], ttime: ['Start Time'], tkind: ['Trip Type'], kind: ['Trip Type', 'Start Time', 'Capacity'] }
-    return <><Same list={shared.filter(([l]) => !said[look]?.includes(l))} />{look in TABLES ? <TripTable look={look} list={items} page={page} /> : <TripView look={look} list={items} page={page} />}</>
+    return <Same list={look === 'tall' || (every && asTable) ? [] : shared.filter(([l]) => !said[look]?.includes(l))}>{TYPE_TABS.includes(look) ? <TypeTabs look={look} list={items} page={page} tight={tight} /> : asTable ? <TripTable look={look} list={items} page={page} tight={tight} /> : <TripView look={look} list={items} page={page} />}</Same>
   }
-  if (!grouped) return <><Same list={shared} /><Rows list={c.trips.map(row)} max={max} /></>
+  if (!grouped) return <Same list={shared}><Rows list={c.trips.map(row)} max={max} /></Same>
   return (
-    <>
-      <Same list={shared.filter(([l]) => l !== 'Trip Type')} />
+    <Same list={shared.filter(([l]) => l !== 'Trip Type')}>
       <div className="cmx-groups">
         {[...new Set(c.trips.map((t) => t.tripType))].map((type) => {
           const l = c.trips.filter((t) => t.tripType === type)
           return <div key={type}><h3>{type}<span className="dm-sub">{l.length}</span></h3><Rows list={l.map(row)} max={max} /></div>
         })}
       </div>
-    </>
+    </Same>
   )
 }
 
-export function Charges({ c, look, page, max }: { c: ContractRecord; look: string; page?: boolean; max?: number }) {
+export function Charges({ c, look, page, max, tight }: { c: ContractRecord; look: string; page?: boolean; max?: number; /** Half the page or less: a table has fewer columns. */ tight?: boolean }) {
+  const every = useAllCols()
   max ??= page ? PAGE_MAX : undefined
   const l = c.otherCharges
+  if (inChargeLooks(look) || ((tight || every) && look === 'table')) return <ChargeLook list={l} look={look === 'table' && !every ? 'tlow' : look} page={page} tight={tight} />
   const priced = l.some((o) => o.amount != null)
   if (look === 'line') {
     const names = firstOf(l, 3).map((o) => o.description)
@@ -368,21 +365,12 @@ export function Charges({ c, look, page, max }: { c: ContractRecord; look: strin
 /* ── Price (page) ── */
 
 interface Price { lines: PriceLine[]; total: PriceLine }
-/** Like a receipt: what adds up, then the total. */
-export function Receipt({ lines, total }: Price) {
-  return (
-    <dl className="cmx-receipt">
-      {lines.map((l) => <div key={l.label} className={l.sum ? 'sum' : undefined}><dt>{l.label}{l.note && <small><Long rows={2}>{l.note}</Long></small>}</dt><dd>{l.value}</dd></div>)}
-      <div className="total"><dt>{total.label}</dt><dd>{total.value}</dd></div>
-    </dl>
-  )
-}
 /** The total first, then how it is made up, in one row of columns. */
 export function BuildUp({ lines, total, type, bare }: Price & { type?: string; /** The total stands right above. */ bare?: boolean }) {
   return (
     <div className="cmx-build">
       {!bare && <div className="total"><span className="dm-sub">{total.label}</span><b>{total.value}</b>{type && <span className="dm-sub">{type}</span>}</div>}
-      {lines.length > 0 && <dl style={{ '--n': lines.length } as React.CSSProperties}>{lines.map((l) => <div key={l.label}><dt>{l.label}</dt><dd>{l.value}{l.note && <small><Long rows={2}>{l.note}</Long></small>}</dd></div>)}</dl>}
+      {lines.length > 0 && <dl style={{ '--n': lines.length } as React.CSSProperties}>{lines.map((l) => <div key={l.label}><dt>{l.label}</dt><dd>{l.value}</dd></div>)}</dl>}
     </div>
   )
 }

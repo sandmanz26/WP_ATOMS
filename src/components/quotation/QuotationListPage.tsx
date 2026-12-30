@@ -6,7 +6,7 @@ import { useUrlDrawer } from '@/url'
 import { Button, DatePicker, Dropdown, Select, Tooltip } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import dayjs from 'dayjs'
-import { DownOutlined, QuestionCircleOutlined } from '@ant-design/icons'
+import { EditOutlined, ExpandAltOutlined, DownOutlined, QuestionCircleOutlined } from '@ant-design/icons'
 import { FilterButton, FilterField, ListPage, ListTable, ListToolbar, TwoLine, type DateRange } from '../uat'
 import FilterPanel from '../employees/FilterPanel'
 import { StatusTag } from './QuoParts'
@@ -119,7 +119,14 @@ export default function QuotationListPage(p: ListProps) {
         </Dropdown>
       </ListToolbar>
 
-      <ListTable<Quotation> noun="quotations" rowKey="id" columns={columns} dataSource={rows} onRowClick={(q) => { openDrawer(q.id) }} />
+      <ListTable<Quotation>
+        rowActs={(q) => ({
+          name: q.id,
+          items: [q.status === 'Confirmed' ? { key: 'open', label: 'See details', icon: <ExpandAltOutlined />, onClick: () => p.onDetails(q.id) } : { key: 'edit', label: 'Edit', icon: <EditOutlined />, onClick: () => p.onEdit(q.id) }],
+          more: [{ key: 'copy', label: 'Duplicate', onClick: () => p.onDuplicate(q.id) }],
+          remove: q.status === 'Confirmed' ? undefined : { gone: 'This quotation will be permanently deleted.', run: () => p.onDelete(q.id) },
+        })}
+        noun="quotations" rowKey="id" columns={columns} dataSource={rows} onRowClick={(q) => { openDrawer(q.id) }} />
 
       <QuotationDrawer
         quotation={selected}

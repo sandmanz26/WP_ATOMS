@@ -4,6 +4,7 @@
 import { useMemo, useState } from 'react'
 import { useUrlDrawer } from '@/url'
 import { Button, Select, Tag } from 'antd'
+import { EditOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
 import dayjs from 'dayjs'
 import { FilterButton, FilterField, ListPage, ListTable, ListToolbar, TwoLine, type DateRange } from '../uat'
@@ -87,7 +88,9 @@ export default function CustomerListPage({ customers, onCreate, onEdit }: {
       </ListToolbar>
       <FilterTags tags={tags} onClear={() => setFilters(NO_FILTERS)} />
 
-      <ListTable<Customer> noun="customers" rowKey="id" columns={columns} dataSource={rows} onRowClick={(c) => { openDrawer(c.id) }} />
+      <ListTable<Customer>
+        rowActs={(c) => ({ name: c.code, items: [{ key: 'edit', label: 'Edit', icon: <EditOutlined />, onClick: () => onEdit(c) }] })}
+        noun="customers" rowKey="id" columns={columns} dataSource={rows} onRowClick={(c) => { openDrawer(c.id) }} />
 
       <CustomerDrawer customer={customers.find((c) => c.id === drawerId)} open={drawerOpen && customers.some((c) => c.id === drawerId)} onClose={() => openDrawer(null)} onEdit={onEdit} />
     </ListPage>

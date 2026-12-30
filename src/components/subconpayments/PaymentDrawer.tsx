@@ -1,9 +1,10 @@
 // A payment voucher (SPY-02 … SPY-05): the drawer, and "See full details" as a page with the same
 // sections: Basic Information, Trip Details table, Additional Information.
 
-import { Button, Dropdown, Table, type MenuProps } from 'antd'
+import { Button, Dropdown, type MenuProps } from 'antd'
 import { DownOutlined, LinkOutlined } from '@ant-design/icons'
 import { DetailBody, FormHead, useLast, type Facts } from '../fleet/formPage'
+import { DrawerTable } from '../detailmix/Quick'
 import { DetailDrawer, DetailGrid, DetailSection, TwoLine } from '../uat'
 import { adjTotal, ago, amountOwed, fmtStamp, fmtTrip, money, type Voucher } from './paymentsData'
 import { PaymentStatusTag } from './ui'
@@ -40,8 +41,8 @@ const sections = (v: Voucher, onTrip: () => void): Facts[] => [
     ...(v.invoice ? [{ label: 'Invoice', value: v.invoice }] : []),
   ] },
   { key: 'trips', title: 'Trip Details', content: (
-    <Table
-      className="u-table" pagination={false} rowKey={(t) => t} dataSource={v.trips} tableLayout="fixed"
+    <DrawerTable<string>
+      noun="trips" className="u-table" pagination={false} rowKey={(t) => t} dataSource={v.trips} tableLayout="fixed"
       columns={[
         { title: 'Trip', render: (_, t: string) => fmtTrip(t) },
         { title: 'Details', width: 224, render: () => <Button type="link" size="small" aria-label="Open trip" icon={<LinkOutlined />} onClick={onTrip} /> },
@@ -60,6 +61,7 @@ export default function PaymentDrawer({ voucher, onClose, onFull, onAction, onTr
     <DetailDrawer
       open={!!voucher} onClose={onClose} onFull={onFull}
       title={v && title(v)} status={v && <PaymentStatusTag status={v.status} />} actions={v && menu(v, onAction)}
+      facts={v && [{ label: 'Amount Due', value: money(v.amountDue) }, { label: 'Amount Paid', value: money(v.amountPaid, true) }, { label: 'Amount Owed', value: money(amountOwed(v), true) }]}
     >
       {v && sections(v, onTrip).map((s) => <DetailSection key={s.key} title={s.title}>{s.items ? <DetailGrid items={s.items} /> : s.content}</DetailSection>)}
     </DetailDrawer>

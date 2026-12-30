@@ -2,8 +2,9 @@
 // confirmation dialogs (QUO-29 duplicate, QUO-31 delete) and the Change History drawer.
 
 import { useState } from 'react'
-import { Button, Dropdown } from 'antd'
+import { Button, Dropdown, type MenuProps } from 'antd'
 import { DownOutlined } from '@ant-design/icons'
+import { HeadActs, type ActSet } from '../detailmix/acts'
 import { ConfirmModal } from './QuoParts'
 import ChangeHistoryDrawer from './ChangeHistoryDrawer'
 import type { Quotation } from './quotationData'
@@ -19,7 +20,9 @@ export interface ActionsInitial {
   historyOpen?: boolean
 }
 
-export default function QuotationActions({ quotation, initial, onConfirm, onDuplicate, onDelete, onDownload}: {
+export default function QuotationActions({ quotation, initial, onConfirm, onDuplicate, onDelete, onDownload, edit }: {
+  /** With it, Edit and the menu stand together as the theme has them. */
+  edit?: ActSet['edit']
   quotation: Quotation
   initial?: ActionsInitial
   onConfirm: () => void
@@ -56,29 +59,31 @@ export default function QuotationActions({ quotation, initial, onConfirm, onDupl
   }
   const c = confirm ? copy[confirm] : null
 
+  const menu: MenuProps = {
+    onClick: ({ key }) => run(key),
+    items: [
+      { key: 'confirm', label: 'Confirm', disabled: !canConfirm(quotation) },
+      { key: 'duplicate', label: 'Duplicate' },
+      { key: 'download', label: 'Download' },
+      { key: 'delete', label: 'Delete', disabled: !draft, danger: draft },
+      { type: 'divider' },
+      { key: 'history', label: 'Change History' },
+    ],
+  }
+
   return (
     <>
-      <Dropdown
+      {edit ? <HeadActs menu={menu} edit={edit} /> : <Dropdown
         trigger={['click']}
         placement="bottomLeft"
         autoAdjustOverflow={false}
         open={menuOpen}
         onOpenChange={setMenuOpen}
         overlayStyle={{ minWidth: 130 }}
-        menu={{
-          onClick: ({ key }) => run(key),
-          items: [
-            { key: 'confirm', label: 'Confirm', disabled: !canConfirm(quotation) },
-            { key: 'duplicate', label: 'Duplicate' },
-            { key: 'download', label: 'Download' },
-            { key: 'delete', label: 'Delete', disabled: !draft, danger: draft },
-            { type: 'divider' },
-            { key: 'history', label: 'Change History' },
-          ],
-        }}
+        menu={menu}
       >
         <Button>Actions <DownOutlined /></Button>
-      </Dropdown>
+      </Dropdown>}
       {c && (
         <ConfirmModal
           open

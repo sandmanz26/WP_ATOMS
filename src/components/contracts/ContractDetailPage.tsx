@@ -9,6 +9,7 @@ import { Card, InfoGrid, SectionTabs } from '../customer/pageParts'
 import { DesignPanel } from '../detailmix/MixPanel'
 import { CONTRACT_SAMPLES } from './samples'
 import PageMix from './conmix/PageMix'
+import { TripActions, TripActs, TripStatusTag } from './conmix/tripacts'
 import { pageAudit } from './conmix/audit'
 import { HeadRows } from './conmix/HeadRows'
 import { DRAWER, LINK } from './conmix/mix'
@@ -18,6 +19,9 @@ import { ago, chargesTotal, fmtStamp, money, parse, period, priceOf, tripsTotal,
 
 const stamp = (s: string) => <TwoLine main={fmtStamp(s)} sub={ago(s)} />
 const day = (s?: string) => (s ? parse(s).valueOf() || 0 : 0)
+
+/** Minutes since midnight of "7:10 AM". */
+const clock = (s: string) => { const m = s.match(/(\d+):(\d+)\s*([AP])/i); return m ? (Number(m[1]) % 12 + (m[3].toUpperCase() === 'P' ? 12 : 0)) * 60 + Number(m[2]) : 0 }
 
 export default function ContractDetailPage({ contractId, onNavigate, onBack }: {
   contractId: string
@@ -38,7 +42,7 @@ export default function ContractDetailPage({ contractId, onNavigate, onBack }: {
   if (on) {
     return (
       <ContractPage bare crumb="Customer Contract Details" title={c.contractNo} actions={null} onBack={onBack} onNavigate={onNavigate}>
-        <PageMix c={c} mix={mix} actions={actions} editItems={editItems} />
+        <TripActions c={c} onNavigate={onNavigate}><PageMix c={c} mix={mix} actions={actions} editItems={editItems} /></TripActions>
         {modals}
         {panel}
       </ContractPage>
@@ -87,19 +91,22 @@ export default function ContractDetailPage({ contractId, onNavigate, onBack }: {
 
       {c.trips.length > 0 && (
         <Card id="trips" title="Trips" extra={money(tripsTotal(c))}>
-          <Table<Trip>
-            size="small" rowKey="id" dataSource={c.trips} pagination={false} scroll={{ x: 1000 }} showSorterTooltip={false}
+          <TripActions c={c} onNavigate={onNavigate}><Table<Trip>
+            size="small" rowKey="id" dataSource={c.trips} pagination={false} scroll={{ x: 1100 }} showSorterTooltip={false}
             columns={[
-              { title: 'Trip Type', dataIndex: 'tripType', width: 110, sorter: (a, b) => a.tripType.localeCompare(b.tripType) },
+              { title: 'Trip Type', dataIndex: 'tripType', width: 100 },
               { title: 'Start Date', dataIndex: 'startDate', width: 120, sorter: (a, b) => day(a.startDate) - day(b.startDate), render: (v?: string) => v || '-' },
-              { title: 'End Date', dataIndex: 'endDate', width: 120, sorter: (a, b) => day(a.endDate) - day(b.endDate), render: (v?: string) => v || '-' },
-              { title: 'Start Time', dataIndex: 'startTime', width: 100 },
-              { title: 'End Time', dataIndex: 'endTime', width: 100, render: (v?: string) => v || '-' },
+              { title: 'End Date', dataIndex: 'endDate', width: 120, render: (v?: string) => v || '-' },
+              { title: 'Start Time', dataIndex: 'startTime', width: 120, sorter: (a, b) => clock(a.startTime) - clock(b.startTime) },
               { title: 'Capacity', dataIndex: 'capacity', width: 90 },
               { title: 'Active Days', dataIndex: 'activeDays' },
-              { title: 'Linked Routes', dataIndex: 'linkedRoute', width: 130 },
+              { title: 'Trip Description', dataIndex: 'tripDescription', render: (v?: string) => v || '-' },
+              // MOVE-2593: no Trip Price where the price is per day or a lump sum.
+              ...(/day|lump/i.test(c.priceType ?? '') ? [] : [{ title: 'Trip Price', dataIndex: 'tripPrice', width: 110, render: (v?: number | null) => money(v) }]),
+              { title: 'Trip Status', dataIndex: 'tripStatus', width: 110, render: (v?: string) => <TripStatusTag status={v} /> },
+              { title: 'Actions', width: 90, render: (_, t) => <TripActs t={t} /> },
             ]}
-          />
+          /></TripActions>
         </Card>
       )}
 

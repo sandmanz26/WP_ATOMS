@@ -185,3 +185,60 @@ view customer contract(s) (base) · edit customer contract (basic, price, paymen
 1. Which permission governs grouping / joining ("edit customer contract" vs "group customer contracts").
 2. Payment-details example in MOVE-2938/2583 shows "next invoice on 15 May … invoice date 20 Apr" — probably a typo for 20 May.
 3. Effective month vs contracts that start after it (allowed, amount $0 until start) — confirm that invoices show a $0 line.
+
+## Details page, looks per section (28 Dec 2026)
+
+- Parts in `src/components/contracts/conmix/`: `sectionlooks.tsx` (Basic Information, Contract Remarks, Customer Details, Payment Details), `chargelooks.tsx` (Other Charges, shared with the drawer), `pricesum.tsx` (`priceSum`), `pricelog.tsx` (`priceLog`). The older parts `price` and `history` only keep their place in the address.
+- Price Change History is a table by default in every design (user). UAT records only the new amount: "Before" is the previous recorded change of the same item, "-" for an item's first change. "Difference" is the only number worked out here.
+- Price edits come from one source, `priceEdits` in `view.ts`, for the table and for the count.
+- A table that combines or drops columns must also offer all of them (theme part `tcols`, `detailmix/AllCols.tsx`; user: "km boleh rekap tp km harus berikan jika tidak rekap"). With all columns, what the trips share is a column too, not a line above.
+- "As Basic Information" gives a section of fields the same grid as Basic Information (`AsBasic`): it follows the theme's Detail look and "Empty fields". Page parts `contact`, `payment` and `record`; `record: basic` wins over the theme's Additional Information look. Empty fields shown there are not named again under Additional Information.
+- A table the user picked is never replaced by rows. In a box narrower than the page it gets `tight`: fewer columns, the other values below the name (user: "kenapa bisa ada table sudah di set tapi kok tidak berubah ?").
+- Edit in the sections is a choice (page part `edits`, default `none`; user: "jadikan varian saja"). Trips, Other Charges and Price Summary share the Edit Price page, so `page` gives one button for the three, `all` one each. No button for Customer Details (not edited on a contract), history and Additional Information, and none on an Ended or Voided contract, where the header's Edit is off too. New section buttons go in `SecDef.actions`, not `extra`, or the theme's "Section title" does not reach them.
+
+## Trips in tabs by Trip Type (29 Dec 2026)
+
+Looks `ktab`, `kall`, `kcard` of the Trips section (`conmix/tripviews.tsx`, `TypeTabs`), drawer and page. Always the underline tab. The type is said by the tab only; "All first" keeps the Trip Type column in its first tab. One trip type: no tabs. What all trips share still stands above the tabs.
+
+**Price Summary, 29 Dec 2026 (user):** no text below Discount, Surcharge or any other line, in any look. A percentage is part of the label. Do not bring the reasons back here; they are under Edit. This replaces the earlier rule "with their reason".
+
+## Trip Status and Actions on the details page (29 Dec 2026)
+
+`conmix/tripacts.tsx`. MOVE-2593: View opens the trip details page in a new tab, Edit the edit trip page in the same tab. A new Trips look must show both: a table through its last columns, a list through `TripName`. Drawer: none (UAT). Edit is not tied to the contract's status, the ticket names no such rule. Sample contracts are not in the Trips module by number, so their buttons open a sample trip of the same type (`linked`). Trip Price is left out where the price is per day or a lump sum (`priced` in `parts.tsx`). Not built: Cancel and View on the trip rows of the Edit Price page.
+
+**Default page layout, 29 Dec 2026 (user):** Bento grid for `style=default`, this module only (`laidOut` in `conmix/mix.ts`). A layout picked by hand or a version v2 to v6 still wins. Default 2 keeps Info on right.
+
+**Details page Default map, 30 Dec 2026 (user):** `start.default` of `BOXES` in `conmix/bento.tsx`, 6 | 3 | 3. The middle cell is Contract Remarks, which stands in Basic Information by default; the empty cell gives its width away, so the page shows 8 and 4. If remarks get a box of their own, three columns appear.
+
+## Contract drawer in Figma (30 Dec 2026)
+
+File "Untitled" `p1VutRj3s8FIbt2oJ7r7C8`, section `23:54844`. The agreed drawer (slot Default), built from the running app at 600 px. Local parts are in `24:54894` inside that section; `Drawer Section` `23:54846` and `Drawer Shell` `23:54855` are shared by drawers (section `23:54845`). Restore points: "Before Incident and Contract drawers (30 Dec 2026)", "Customer Contract drawer with its states (30 Dec 2026)".
+
+| State | Node |
+|---|---|
+| Normal (Active) | `26:65637` |
+| All trips shown / Many trips (24) | `26:69061` / `26:69653` |
+| One trip, in a group / No trips | `26:71298` / `26:72101` |
+| Upcoming / Ending / Ended | `26:72691` / `26:73494` / `26:74084` |
+| Voided, with the reason line | `26:74820` |
+| No price / No end date | `26:75623` / `26:76215` |
+| Long text / Little data / A lot of data | `26:76805` / `26:77675` / `26:78267` |
+| Actions menu open: Active / Upcoming | `26:79830` / `26:80433` |
+| Edit menu open: Active / Ended | `26:81278` / `26:81906` |
+| Price hint | `26:79202` |
+| Scrolled (800 high) | `26:82680` |
+
+**Not in the app drawer, so not drawn:** Price Summary, Other Charges, charges and discount, payment and billing, customer contact, price history (details page only, named in the last line); trip Actions and Trip Status in the trips table (details page only); tabs, collapsible sections, loading.
+
+**Parts.** Stack: `Contract / Body` `26:65364`. Sections: `Contract / Basic Information` `26:65089`, `Contract / Trips` `26:65121`, `Contract / Additional Information` `26:65347`, `Contract / Footer Note` `25:63351`. Header: `Contract / Header` `26:64805` (Contract Status; Show Void Notice), `Contract / Header, Scrolled` `26:79137`, `Contract / Key Facts` `26:64806`, `Contract / Key Fact` `25:63249` (Show Hint), `Contract / Split Button` `25:62968` (State). Overlays: `Contract / Actions Menu` `25:63126`, `Contract / Edit Menu` `25:63248`, `Contract / Price Hint` `26:79197`. Content: `Contract / Basic Fields` `25:63310`, `Contract / Change Fields` `25:63334`, `Contract / Trips Content` `26:64871`, `Contract / All Trips Line` `25:63343`, `Contract / Trips Table` `25:64669` (Columns, Show Row 2 to 5), `Contract / Trips Table Header` `24:55377`, `Contract / Trips Table Row` `24:55574` (COMPASS cells). Reused: Field Pair from the Trips drawer; Button, Tag, Dropdown item, Tooltip, table cells and icons from COMPASS.
+
+**How to change the structure.**
+- Order of sections in all drawers: move the section inside `Contract / Body`. Tested: Trips moved to the top, four states followed with the same texts and heights, then moved back.
+- Hide a section in one drawer: its Show property on the Body instance. In all drawers: the default of that property in `Contract / Body` (drawers where it was set by hand keep their own value).
+- What is inside a section: edit the content component (Basic Fields, Trips Content, Change Fields).
+- New section: a component with a `Drawer Section` inside, its content component in the slot, then one instance in `Contract / Body`.
+- Card look: `Drawer Section`. Width, background, side space: `Drawer Shell`. Both also change the Incident drawer.
+- New columns in the trips table: a new Columns variant in Header, Row and Table. No comma in a variant value: Figma then reports an error on the whole set.
+
+**Differences from the app.** Heights are the same in every state compared, except Voided (924, app about 923). Fictional names in place of the app's sample people; one contract group renamed. Edit is 69 wide (app 66) and its arrow is the larger COMPASS icon; the three dots and the X are lighter. The menus are 200 and 144 wide (app 198 and 142). The line between Contract Period and Price stands at 353 in every state; in the app it moves up to 20 px with the text. The price hint is solid black (app: see-through dark grey). One column set is not drawn: a single trip with Active Days as a column (contract 8).
+

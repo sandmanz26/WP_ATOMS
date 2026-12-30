@@ -68,6 +68,7 @@ export function EmployeeDrawer({ employee: e, open, onClose, onFull, menu, onEdi
   return (
     <DetailDrawer
       titleSize={22}
+      facts={e && [{ label: 'Job Title', value: e.jobTitle }, { label: 'Department', value: e.department }, { label: 'Mobile Number', value: e.mobile && `+65 ${e.mobile}` }]}
       open={open} onClose={onClose} onFull={onFull} title={e && fullName(e)} status={e && <EmployeeStatusTag status={e.status} />}
       actions={e && menu(e)} onEdit={() => e && onEdit(e)}
     >

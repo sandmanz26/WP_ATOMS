@@ -12,6 +12,7 @@ import type { AppPage } from '@/App'
 import type { ModuleKey } from '@/components/modules'
 import { DetailBody, FormCard, FormHead, useLast, type Facts } from '../fleet/formPage'
 import { Flag } from '../fleet/VehicleFields'
+import { THEME } from '../detailmix/theme'
 import { DetailDrawer, DetailGrid, DetailSection, FilterButton, ListPage, ListTable, ListToolbar, StatCards, TwoLine, type DateRange } from '../uat'
 import FilterPanel from '../employees/FilterPanel'
 import {
@@ -33,6 +34,7 @@ export default function DriversModule({ module, onNavigate }: { module: ModuleKe
   const [drivers, setDrivers] = useState<Driver[]>(() => (appDrivers ??= seedDrivers()))
   useEffect(() => { appDrivers = drivers }, [drivers])
   const [page, setPage] = useUrlPage<Page>({ type: 'list' }, (p) => !('id' in p) || drivers.some((r) => r.id === p.id))
+  const themed = THEME.use().on
   const [drawerId, setDrawerId] = useUrlParam('open')
   const [historyOpen, setHistoryOpen] = useState(false)
   const [dialog, setDialog] = useState<StatusAction | null>(null)
@@ -159,6 +161,8 @@ export default function DriversModule({ module, onNavigate }: { module: ModuleKe
       <DetailDrawer
         titleSize={22}
         titleGap={8}
+        status={themed && drawerDriver && <><StatusTag status={drawerDriver.status} />{' '}<StatusTag status={drawerDriver.approval} /></>} said={['Driver Status', 'Approval Status']}
+        facts={drawerDriver && [{ label: 'Assigned Vehicles', value: drawerDriver.vehicles.join(', ') }, { label: 'Phone Details', value: drawerDriver.phoneDetails }]}
         open={!!drawerId}
         onClose={() => setDrawerId(null)}
         onFull={() => drawerDriver && go({ type: 'details', id: drawerDriver.id })}
@@ -255,7 +259,7 @@ function DriverListing({ drivers, onOpen, onCreate }: { drivers: Driver[]; onOpe
 
   return (
     <ListPage top={2}>
-      <StatCards items={DRIVER_HIGHLIGHTS.map((h) => ({
+      <StatCards total={drivers.length} items={DRIVER_HIGHLIGHTS.map((h) => ({
         label: h.label, value: drivers.filter(h.match).length, active: highlight === h.key,
         onClick: () => { setHighlight(highlight === h.key ? null : h.key); setSearch(''); setRange(null); setFilters(NO_FILTERS) },
       }))} />

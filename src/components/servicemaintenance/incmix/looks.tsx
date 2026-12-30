@@ -1,13 +1,15 @@
 // The looks of the sections of an incident (user, 24 Dec 2026: "di incident harusnya ada variasi content"), shared by the
 // drawer and the details page. The first look of each section, and those older than this file, are in ./parts and IncMix.
 // No look drops a field UAT has: `blanks` shows an empty one as "-", without it the page names them in one line at the end.
+import { AllCols, useAllCols } from '../../detailmix/AllCols'
 import { useState, type ReactNode } from 'react'
 import { CarOutlined, DownOutlined, FileOutlined, PaperClipOutlined, TeamOutlined, UserOutlined } from '@ant-design/icons'
 import { DetailGrid, Fields, Long, More, filled, useCap, type FieldItem } from '../../detailmix/blocks'
+import type { RecEvent } from '../../detailmix/Record'
 import type { Incident, TaxiClaim } from '../incData'
 import { ago, fmtDate, fmtStamp, fmtTime } from '../smData'
 import { FIELDS } from './mix'
-import { ClaimRows, Story, claimStatus, receiptOf } from './parts'
+import { ClaimRows, ClaimTable, Story, claimStatus, receiptOf } from './parts'
 import { claims, count, env, has, money, sum, turned } from './view'
 
 /* ── Pieces ── */
@@ -19,6 +21,7 @@ function Inline({ items, blanks }: { items: FieldItem[]; blanks?: boolean }) {
 }
 /** One row per record would need as many columns as fields: the columns go below each other where there is no room. */
 function Table({ items, foot, fixed }: { items: FieldItem[]; foot?: FieldItem; fixed?: boolean }) {
+  const every = useAllCols()
   const part = (n: number) => Array.from({ length: Math.ceil(items.length / n) }, (_, k) => items.slice(k * n, k * n + n))
   const draw = (n: number) => part(n).map((l, k, all) => (
     <table key={k} className="dm-table im-wrap">
@@ -29,6 +32,10 @@ function Table({ items, foot, fixed }: { items: FieldItem[]; foot?: FieldItem; f
       </tbody>
     </table>
   ))
+  if (every) {
+    const all = foot ? [...items, foot] : items
+    return <AllCols name="Fields"><table className="dm-table im-wrap"><thead><tr>{all.map(([h]) => <th key={h}>{h}</th>)}</tr></thead><tbody><tr>{all.map(([h, v]) => <td key={h} className={typeof v === 'string' && v.length > 28 ? 'w' : undefined}>{val(v)}</td>)}</tr></tbody></table></AllCols>
+  }
   if (fixed) return <>{draw(items.length)}</>
   const wide = items.length > 6 ? 'xl' : items.length > 3 ? 'l' : 'm'
   return <div className="im-fit" data-w={wide}><div>{draw(items.length)}</div>{items.length > 3 && <div>{draw(3)}</div>}<div>{draw(2)}</div></div>
@@ -46,9 +53,10 @@ function Fold({ title, note, start = false, children }: { title: ReactNode; note
 /* ── Category and Offence Details ── */
 
 export function CategoryLook({ i, look, cols, page }: { i: Incident; look: string; /** How the table divides its width. */ cols: string; page?: boolean }) {
+  const every = useAllCols()
   const [cat, off] = page ? ['Category', 'Offence'] : ['Incident Category', 'Offence Type']
   const groups = [...new Set(i.categories.map((c) => c.category))].map((name) => ({ name, list: i.categories.filter((c) => c.category === name).map((c) => val(c.offence) as string) }))
-  if (look === 'table' && cols === 'one') return <table className="dm-table im-wrap im-cat one"><thead><tr><th>{cat}, {off}</th></tr></thead><tbody>{i.categories.map((c, n) => <tr key={n}><td><span className="dm-sub">{c.category}</span>{val(c.offence)}</td></tr>)}</tbody></table>
+  if (look === 'table' && cols === 'one' && !every) return <table className="dm-table im-wrap im-cat one"><thead><tr><th>{cat}, {off}</th></tr></thead><tbody>{i.categories.map((c, n) => <tr key={n}><td><span className="dm-sub">{c.category}</span>{val(c.offence)}</td></tr>)}</tbody></table>
   if (look === 'table') {
     const row = (Cell: 'th' | 'td', category: ReactNode, offence: ReactNode) => (cols === 'swap' ? <><Cell>{offence}</Cell><Cell className="c">{category}</Cell></> : <><Cell className="c">{category}</Cell><Cell>{offence}</Cell></>)
     return <table className={`dm-table im-wrap im-cat ${cols}`}><thead><tr>{row('th', cat, off)}</tr></thead><tbody>{i.categories.map((c, n) => <tr key={n}>{row('td', c.category, val(c.offence))}</tr>)}</tbody></table>
@@ -117,7 +125,9 @@ const more = (c: TaxiClaim) => [`Receipt ${receiptOf(c)}`, has(c.attachment) && 
 
 /** Four columns fit a drawer and a small box; on the page the other three fields stand under the remarks. */
 export function ClaimShort({ i, page }: { i: Incident; page?: boolean }) {
+  const every = useAllCols()
   const [shown, rest] = useCap(i.taxiClaims, page ? 10 : 6, 'claims')
+  if (every) return <ClaimTable i={i} />
   return (
     <>
       <table className="dm-table im-wrap im-cshort">
@@ -163,29 +173,8 @@ function eventsOf(i: Incident): Event[] {
     { name: 'Last Updated', on: i.updated.on, by: i.updated.by },
   ].sort((a, b) => (a.on && b.on ? b.on.localeCompare(a.on) : 0)), { name: 'Created', on: i.created.on, by: i.created.by }]
 }
-const Why = ({ e }: { e: Event }) => (e.why ? <div className="im-why"><span className="dm-sub">{e.why[0]}</span><Long>{val(e.why[1])}</Long></div> : null)
-/** Breaks after the date only. */
-const at = (e: Event) => (e.on ? fmtStamp(e.on).split(', ').map((x) => x.replace(/ /g, '\u00a0')).join(', ') : '-')
 
-export function RecordLook({ i, look }: { i: Incident; look: string }) {
-  const list = eventsOf(i)
-  if (look === 'table') {
-    return (
-      <table className="dm-table im-wrap"><thead><tr><th>Event</th><th>Date</th><th>By</th></tr></thead>
-        <tbody>{list.flatMap((e) => [<tr key={e.name}><td className="n">{e.name}</td><td>{at(e)}</td><td>{val(e.by)}</td></tr>, ...(e.why ? [<tr key="why" className="im-under"><td colSpan={3}><Why e={e} /></td></tr>] : [])])}</tbody></table>
-    )
-  }
-  const line = (e: Event) => <li key={e.name}><span>{e.name}</span> <b>{at(e)}</b> <span>by</span> <b>{val(e.by)}</b><Why e={e} /></li>
-  if (look === 'line') return <ul className="im-events">{list.map(line)}</ul>
-  const [first, ...rest] = list
-  return (
-    <div className="im-lead">
-      <dl className="im-big"><div><dt>{first.name}</dt><dd>{at(first)}</dd><dd className="dm-sub">{first.on ? `${ago(first.on)}, by ` : 'By '}{val(first.by)}</dd></div></dl>
-      <Why e={first} />
-      <More label={`Show ${count(rest.length, 'more event')}`}><ul className="im-events">{rest.map(line)}</ul></More>
-    </div>
-  )
-}
+export const recEvents = (i: Incident): RecEvent[] => eventsOf(i).map((e) => ({ name: e.name, at: e.on && fmtStamp(e.on), ago: e.on && ago(e.on), by: e.by, why: e.why }))
 
 /* ── Page: Incident Timeline, Attachments, Environmental Conditions ── */
 

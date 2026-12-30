@@ -34,7 +34,7 @@
 .tm[data-sort='hover'] :is(th:hover, th:focus-visible, .ant-table-column-sort) .ant-table-column-sorter, .tm[data-sort='hover'] :is(.tx-sort:hover, .tx-sort:focus-visible, .tx-sort.on) .tx-caret { opacity: 1; }
 
 /* ── Radius ── */
-.tm[data-radius='0'] { --r: 0px; } .tm[data-radius='4'] { --r: 4px; } .tm[data-radius='8'] { --r: 8px; } .tm[data-radius='12'] { --r: 12px; } .tm[data-radius='16'] { --r: 16px; }
+.tm[data-radius='12'] { --r: 12px; } .tm[data-radius='16'] { --r: 16px; }
 .tm[data-radius] > div:not(.ant-table-wrapper), .tm[data-radius] > .ant-table-wrapper > * > * > .ant-table { border-radius: var(--r) !important; overflow: hidden; }
 .tm[data-radius] .ant-table-thead > tr > th { border-radius: 0 !important; }
 
@@ -43,28 +43,16 @@
 .tm[data-frame='border'] > div:not(.ant-table-wrapper), .tm[data-frame='border'] > .ant-table-wrapper > * > * > .ant-table { border: 1px solid #e8eaed !important; box-shadow: none !important; }
 .tm[data-frame='shadow'] > div:not(.ant-table-wrapper), .tm[data-frame='shadow'] > .ant-table-wrapper > * > * > .ant-table { border: 0 !important; box-shadow: 0 0 0 1px rgba(16, 24, 40, .04), 0 1px 2px rgba(16, 24, 40, .05), 0 6px 20px rgba(16, 24, 40, .07) !important; }
 .tm[data-frame='none'] > div:not(.ant-table-wrapper), .tm[data-frame='none'] > .ant-table-wrapper > * > * > .ant-table { border: 0 !important; box-shadow: none !important; }
-/* Grey plate: the header sits on the plate, the rows on a white sheet inside it */
-.tm[data-frame='plate'] { --plate: #eceef1; }
-.tm[data-frame='plate'] > div:not(.ant-table-wrapper), .tm[data-frame='plate'] > .ant-table-wrapper > * > * > .ant-table { background: var(--plate) !important; border: 0 !important; box-shadow: none !important; padding: 0 4px 4px; }
-.tm[data-frame='plate'] .ant-table { background: transparent !important; }
-.tm[data-frame='plate'] .ant-table-tbody > tr.ant-table-row > td { background: #fff; }
-.tm[data-frame='plate']:is(:not([data-head]), [data-head='open'], [data-head='inset'], [data-head='white'], [data-head='grey']) :is(.ant-table-thead > tr > th, .tx-head, .tx-head > *) { background: var(--plate) !important; border-bottom-color: transparent !important; }
-.tm[data-frame='plate']:not([data-head]) .ant-table-thead > tr > th { color: #434343; height: var(--hh); padding-block: 0 !important; }
-.tm[data-frame='plate'] .ant-table-thead > tr > th::after { background: transparent !important; }
 
-/* Rounded corners for a header or sheet that lives inside the scrolling table */
-.tm:is([data-frame='plate'], [data-head='inset']) .ant-table-container { position: relative; }
-.tm:is([data-frame='plate'], [data-head='inset']) .ant-table-container::before, .tm:is([data-frame='plate'], [data-head='inset']) .ant-table-container::after { content: ''; position: absolute; z-index: 4; width: 8px; height: 8px; box-shadow: none !important; pointer-events: none; transition: none; }
-/* plate: the sheet's top corners, painted in the plate's grey */
-.tm[data-frame='plate'] .ant-table-container::before { inset: var(--hh) auto auto 0; background: radial-gradient(circle at 100% 100%, transparent 7.5px, var(--plate) 8px); }
-.tm[data-frame='plate'] .ant-table-container::after { inset: var(--hh) 0 auto auto; background: radial-gradient(circle at 0 100%, transparent 7.5px, var(--plate) 8px); }
-.tm[data-frame='plate'] :is(.ant-table-content, .tx-scroll) { border-radius: 0 0 max(4px, calc(var(--r) - 4px)) max(4px, calc(var(--r) - 4px)); }
+/* Rounded corners for a header that lives inside the scrolling table */
+.tm[data-head='inset'] .ant-table-container { position: relative; }
+.tm[data-head='inset'] .ant-table-container::before, .tm[data-head='inset'] .ant-table-container::after { content: ''; position: absolute; z-index: 4; width: 8px; height: 8px; box-shadow: none !important; pointer-events: none; transition: none; }
 /* inset bar: header as a rounded bar with air around it */
-.tm[data-head='inset']:not([data-frame='plate']) > div:not(.ant-table-wrapper), .tm[data-head='inset']:not([data-frame='plate']) > .ant-table-wrapper > * > * > .ant-table { padding: 8px 8px 0; background: var(--card); }
-.tm[data-head='inset']:not([data-frame='plate']) { --hh: 36px; }
-.tm[data-head='inset']:not([data-frame='plate']) :is(.ant-table-content, .tx-scroll) { border-radius: 8px 8px 0 0; }
-.tm[data-head='inset']:not([data-frame='plate']) .ant-table-container::before { inset: calc(var(--hh) - 8px) auto auto 0; background: radial-gradient(circle at 100% 0, transparent 7.5px, var(--card) 8px); }
-.tm[data-head='inset']:not([data-frame='plate']) .ant-table-container::after { inset: calc(var(--hh) - 8px) 0 auto auto; background: radial-gradient(circle at 0 0, transparent 7.5px, var(--card) 8px); }
+.tm[data-head='inset'] > div:not(.ant-table-wrapper), .tm[data-head='inset'] > .ant-table-wrapper > * > * > .ant-table { padding: 8px 8px 0; background: var(--card); }
+.tm[data-head='inset'] { --hh: 36px; }
+.tm[data-head='inset'] :is(.ant-table-content, .tx-scroll) { border-radius: 8px 8px 0 0; }
+.tm[data-head='inset'] .ant-table-container::before { inset: calc(var(--hh) - 8px) auto auto 0; background: radial-gradient(circle at 100% 0, transparent 7.5px, var(--card) 8px); }
+.tm[data-head='inset'] .ant-table-container::after { inset: calc(var(--hh) - 8px) 0 auto auto; background: radial-gradient(circle at 0 0, transparent 7.5px, var(--card) 8px); }
 
 /* ── Rows ── */
 .tm[data-lines] { --rl: 0 solid transparent; }
@@ -100,6 +88,8 @@
 /* Rows of the other modules have a fixed height (UAT); the chosen height takes its place */
 .tm-all[data-density] .ant-table-tbody > tr.ant-table-row > td { height: auto !important; }
 .tm-all[data-density] .ant-table-tbody > tr.ant-table-row > td:first-child { height: calc(24px + 2 * var(--pad)) !important; }
+/* The same for their header */
+.tm-all[data-density][data-head] .ant-table-thead > tr > th { height: var(--hh) !important; }
 /* A details page with its own Design panel has the table looks there */
 body:has(.dmx-page) .tt-all, body:has(.tt-float:not(.tt-all)) .tt-all { display: none; }
 

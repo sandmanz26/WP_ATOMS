@@ -2,6 +2,7 @@
 // route, cuman butuh additional information"). Content, so set per module, apart for drawer and page. Only the mix reads it.
 import { useSyncExternalStore } from 'react'
 import { styleParam } from '@/url'
+import { defineHeads, type HeadsDef } from './ownheads'
 import type { StyleName } from './styles'
 import { THEME, designStore } from './theme'
 
@@ -58,11 +59,13 @@ function defineOrder(key: string, url: RegExp): OrderDef {
 }
 export interface SectionsDef {
   order: OrderDef
+  /** Title rows apart from the theme. */
+  heads: Record<Where, HeadsDef>
   kinds: Record<string, SectionKind>
   /** The keys that are switched, by the user or, before that, by the design (`start`). */
   use: (where: Where) => string[]
   get: (where: Where) => string[]
-  /** Drawer and page together: the user switched something. */
+  /** Drawer and page together: the user switched something, or gave a section its own title row. */
   useAny: () => boolean
   shown: (switched: string[], key: string) => boolean
   /** The section that cannot be turned off now, because nothing else is left. */
@@ -97,10 +100,11 @@ export function defineSections({ store: key, kinds, rest, url, start = {} }: { s
       set: (v) => own[where].put(clean(where)(v.split('.').map((x) => x.replace(/^no-/, '')))), missing: () => own[where].put(null),
     })
   }
+  const heads = defineHeads(key.replace(/sections$/, 'heads'), url)
   return {
-    order: defineOrder(key.replace(/sections$/, 'order'), url),
-    kinds, shown, use: (w) => { const l = own[w].use(); const { style } = THEME.use(); return l ?? first(w, style) }, get: (w) => own[w].get() ?? first(w, THEME.get().style), useAny: () => { const [d, p] = [own.drawer.use(), own.page.use()]; return !!(d || p) },
-    toggle: (k, w) => put(w, clean(w)(flip(own[w].get() ?? first(w, THEME.get().style), k))), showAll: (w) => put(w, []), reset: () => { own.drawer.put(null); own.page.put(null) },
+    heads, order: defineOrder(key.replace(/sections$/, 'order'), url),
+    kinds, shown, use: (w) => { const l = own[w].use(); const { style } = THEME.use(); return l ?? first(w, style) }, get: (w) => own[w].get() ?? first(w, THEME.get().style), useAny: () => { const [d, p] = [own.drawer.use(), own.page.use()]; const [h, g] = [heads.drawer.use(), heads.page.use()]; return !!(d || p) || Object.keys({ ...h, ...g }).length > 0 },
+    toggle: (k, w) => put(w, clean(w)(flip(own[w].get() ?? first(w, THEME.get().style), k))), showAll: (w) => put(w, []), reset: () => { own.drawer.put(null); own.page.put(null); heads.drawer.clear(); heads.page.clear() },
     last: (l, w) => { const s = on(l, w); return s.length === 1 ? s[0] : undefined },
   }
 }

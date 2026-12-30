@@ -1,0 +1,43 @@
+/* Basic Information, Customer Details, Payment Details (./sectionlooks.tsx) and Other Charges (./chargelooks.tsx). Scope .conmix. */
+.conmix [class^='sl-'] { min-width: 0; font-variant-numeric: tabular-nums; } .conmix .sl-stack { display: grid; gap: 16px; }
+
+/* One line per field: label left, value right of it; under it where there is no room */
+.conmix .sl-pairs { container-type: inline-size; margin: 0; } .conmix .sl-pairs > div { display: grid; grid-template-columns: minmax(112px, 160px) minmax(0, 1fr); gap: 0 16px; align-items: baseline; padding: 7px 0; } .conmix .sl-pairs > div + div { border-top: 1px solid var(--line); } .conmix .sl-pairs > div:first-child { padding-top: 0; } .conmix .sl-pairs > div:last-child { padding-bottom: 0; }
+.conmix .sl-pairs dt { color: var(--mut); } .conmix .sl-pairs dd { margin: 0; overflow-wrap: anywhere; }
+@container (max-width: 400px) { .conmix .sl-pairs > div { grid-template-columns: 124px minmax(0, 1fr); gap: 0 12px; } }
+@container (max-width: 260px) { .conmix .sl-pairs > div { grid-template-columns: minmax(0, 1fr); } }
+
+/* Two groups side by side, below each other in a narrow section */
+.conmix :is(.sl-split, .sl-aside) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px 40px; align-items: start; }
+.conmix .sl-aside > :last-child > div { grid-template-columns: minmax(0, 1fr); } .conmix .sl-aside .dm-long { max-width: 72ch; }
+
+/* Period first */
+.conmix .sl-period { display: grid; gap: 16px; } .conmix .sl-period > div:first-child { display: grid; gap: 4px; max-width: 640px; } .conmix .sl-period .t { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; } .conmix .sl-period > div:first-child > b { font-size: 20px; line-height: 28px; font-weight: 600; }
+.conmix .sl-period > .rest { border-top: 1px solid var(--line); padding-top: 14px; }
+
+/* Told in words */
+.conmix .sl-say { margin: 0; max-width: 88ch; font-size: 15px; line-height: 24px; color: var(--mut); } .conmix .sl-say b { font-weight: 500; color: var(--ink, #1f1f1f); } .conmix .sl-says { display: grid; gap: 4px; }
+
+/* One record as a table */
+.conmix .sl-table th { width: 38%; white-space: normal !important; vertical-align: top; } .conmix .sl-table td { overflow-wrap: anywhere; white-space: normal !important; }
+.conmix.dm.dm.dm .sl-table :is(th, td) { background: none; border-radius: 0 !important; padding-block: 8px; border-bottom: 1px solid var(--line); } .conmix.dm.dm.dm .sl-table tr:last-child > * { border-bottom: 0; } .conmix.dm.dm.dm .sl-table tr > * { border-top: 0; } .conmix.dm.dm.dm .sl-table th { font-weight: 400; color: var(--mut); }
+.conmix .sl-row td { overflow-wrap: anywhere; white-space: normal !important; min-width: 96px; }
+
+/* Who to call first, and as on a letter */
+.conmix .sl-call { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px 40px; align-items: start; } .conmix .sl-call > div { display: grid; min-width: 0; } .conmix .sl-call > div > b { font-size: 16px; line-height: 24px; font-weight: 600; overflow-wrap: anywhere; }
+.conmix .sl-reach { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; } .conmix .sl-reach li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 8px; } .conmix .sl-reach .anticon { margin-top: 4px; color: var(--mut); } .conmix .sl-reach a { justify-self: start; overflow-wrap: anywhere; } .conmix .sl-reach a:focus-visible { outline: 2px solid #1677ff; outline-offset: 2px; border-radius: 2px; }
+.conmix .sl-letter { display: grid; gap: 8px; } .conmix .sl-letter .ant-typography { margin: 0; color: inherit; font-size: inherit; line-height: 22px; max-width: 48ch; overflow-wrap: anywhere; } .conmix .sl-letter .ant-typography > .ln { display: block; } .conmix .sl-letter .ant-typography > .ln.last { display: inline; } .conmix .sl-letter .ant-typography > .ln.first { font-weight: 600; } 
+
+/* Payment in order: across where there is room, else down */
+.conmix .sl-stack:has(> .sl-steps) { container-type: inline-size; } .conmix .sl-steps { list-style: none; margin: 0; padding: 0; display: grid; }
+.conmix .sl-steps li { position: relative; display: grid; padding: 0 0 12px 22px; } .conmix .sl-steps li:last-child { padding-bottom: 0; } .conmix .sl-steps b { font-weight: 600; overflow-wrap: anywhere; }
+.conmix .sl-steps i { position: absolute; inset-inline-start: 0; top: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--am, #1677ff); } .conmix .sl-steps li:not(:last-child)::before { content: ''; position: absolute; inset-inline-start: 4px; top: 18px; bottom: -4px; width: 1px; background: #d9d9d9; }
+@container (min-width: 520px) {
+  .conmix .sl-steps { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } .conmix .sl-steps li { padding: 18px 16px 0 0; } .conmix .sl-steps i { top: 0; } .conmix .sl-steps li:not(:last-child)::before { inset-inline: 15px 6px; top: 4px; bottom: auto; width: auto; height: 1px; }
+}
+
+/* Other Charges */
+.conmix .cl-two { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 0 32px; font-variant-numeric: tabular-nums; } .conmix .cl-two li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 6px 0; border-bottom: 1px solid var(--line); } .conmix .cl-two li > :first-child { min-width: 0; overflow-wrap: anywhere; } .conmix .cl-two .v { white-space: nowrap; }
+.conmix .cl-sum { grid-template-columns: auto 1fr; } .conmix .cl-fold button > :last-child { white-space: nowrap; } .conmix .cl-tlow td .dm-sub { max-width: 72ch; }
+.conmix .cl-tbig .num:last-child { min-width: 132px; } .conmix .cl-bar { display: block; height: 4px; margin-top: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--am, #1677ff) var(--w), rgba(0, 0, 0, .06) var(--w)); }
+.conmix.dm.dm.dm .cl-ttotal tfoot :is(th, td) { padding: 9px var(--dt-i, 12px) 9px var(--dt-i, 0px); background: none; border: 0; border-top: 1px solid #d9d9d9; border-radius: 0 !important; color: var(--ink, #1f1f1f); font-size: 14px; font-weight: 600; text-align: start; } .conmix.dm.dm.dm .cl-ttotal tfoot td.num { text-align: end; } .conmix.dm.dm.dm:not([data-th]) .cl-ttotal tfoot td.num { padding-inline-end: 0; }

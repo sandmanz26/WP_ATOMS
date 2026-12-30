@@ -1,0 +1,4 @@
+/* Status and actions of a trip (./tripacts.tsx) */
+.ta { display: inline-flex; gap: 4px; white-space: nowrap; } .ta .ant-btn { width: 24px; height: 22px; padding: 0; } .ta-tag.ta-tag { margin: 0; font-weight: 400; }
+.ta-name { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; align-items: baseline; min-width: 0; } .ta-name > :first-child { flex: 1 1 auto; min-width: 0; max-width: 100%; } .ta-end { display: inline-flex; gap: 8px; align-items: center; }
+.tv-fold li:has(> .ta-end) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; align-items: center; } .tv-fold li > .ta-end + dl { grid-column: 1 / -1; }

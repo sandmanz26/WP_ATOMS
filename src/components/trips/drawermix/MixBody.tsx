@@ -4,13 +4,17 @@ import { tripTitle, type Trip } from '../tripsData'
 import type { DrawerBodyProps } from '../figmaclean/F1'
 import { DrawerActions, useRefresh } from '../drawerux/parts'
 import { StopRail, crewOf, fix } from '../sets2/kit'
-import { Act, AlsoOnPage, DetailGrid, Facts, Fields, Head, Issues, Shell, Stack, type SecDef } from '../../detailmix/blocks'
+import { Act, AlsoOnPage, DetailGrid, Fields, Head, Issues, Shell, Stack, type SecDef } from '../../detailmix/blocks'
 import { useMainTable } from '../tables/tableStore'
-import { ALERTS, FIELDS, DRAWER, NOTE_BOXES, SECTIONS, TELLS_NEXT, TELLS_ROUTE, fit, hasStops, type DrawerMix } from './mix'
-import { Chips, Crew, Headline, ICON, headOf, ScheduleLook, detailsOf, underOf, recordOf } from './sections'
+import { ALERTS, FIELDS, DRAWER, NOTE_BOXES, SECTIONS, TELLS_ROUTE, fit, hasStops, type DrawerMix } from './mix'
+import { Chips, Crew, Headline, ICON, ScheduleLook, detailsOf, underOf, recEvents, recordOf } from './sections'
+import { HistoryLink, recordSec } from '../../detailmix/Record'
 import { Notes, notesOf } from './notes'
 import { OtherSchedules } from './others'
 import { Schedules } from './schedules'
+import { BlackoutDays } from './blackouts'
+import { FaceLook } from '../sets2/face'
+import { Saying } from './saying'
 import { coming, issuesOf, onThePage } from './view'
 
 const ORDER: Record<DrawerMix['order'], string[]> = {
@@ -28,14 +32,13 @@ export function MixDrawer(props: DrawerBodyProps) {
   const issues = ALERTS.keep(issuesOf(trip, onFix), ALERTS.use(), m.problems)
   const people = crewOf(trip)
   // Two stops, and the headline names both: a route section would only repeat them.
-  const told = (TELLS_ROUTE.includes(m.headline) || m.headline === 'sentence') && trip.route?.points.length === 2
+  const told = TELLS_ROUTE.includes(m.headline) && trip.route?.points.length === 2
   // "Details section": facts, notes and references stand together in one section, as in UAT.
   const details = m.facts === 'details'
-  const { under, rest, top } = underOf(trip, m.headline, false)
-  const left = details ? [] : rest
-  const facts = <Facts look={m.facts} list={left} />
+  const { under, top } = underOf(trip, m.headline, false)
   const crew = m.drivers === 'none' ? undefined : m.drivers
-  const next = coming(trip, !TELLS_NEXT.includes(m.headline)).filter((x) => !details || x.label !== 'Next Future Edit')
+  // The schedule names the blackout days.
+  const next = coming(trip, true).filter((x) => (!details || x.label !== 'Next Future Edit') && (!on('schedule') || x.label !== 'Blackout Days'))
   // The notes for the driver: fields of the details section, a section of their own, or below the driver.
   const field = FIELDS.use()
   const notes = on('notes') ? notesOf(trip, details ? field.hidden : []) : []
@@ -49,7 +52,7 @@ export function MixDrawer(props: DrawerBodyProps) {
   const byKey: Record<string, SecDef> = Object.fromEntries(([
     {
       key: 'schedule', title: 'Schedule', half: !trip.schedules.length,
-      node: m.others === 'same' && trip.schedules.length > 1 ? <Schedules drawer trip={trip} look={m.schedule} inside={m.inside} per={m.per} onFix={onFix} caption={() => null} /> : <><ScheduleLook trip={trip} look={m.schedule} inside={m.inside} onFix={onFix} /><OtherSchedules trip={trip} look={m.others} per={m.per} /></>,
+      node: <>{m.others === 'same' && trip.schedules.length > 1 ? <Schedules drawer trip={trip} look={m.schedule} inside={m.inside} per={m.per} onFix={onFix} caption={() => null} /> : <><ScheduleLook trip={trip} look={m.schedule} inside={m.inside} onFix={onFix} /><OtherSchedules trip={trip} look={m.others} per={m.per} /></>}<BlackoutDays trip={trip} count={m.offWhen} cols={m.offCols} look={m.off} /></>,
     },
     { key: 'driver', title: 'Driver', half: true, node: withDriver && notes.length > 0 ? <div className="dm-withnotes">{crewList}<Notes list={notes} look="driver" /></div> : crewList },
     { key: 'route', title: 'Route Details', half: !TELLS_ROUTE.includes(m.headline), bottom: true, node: hasStops(trip) && !told && <StopRail trip={trip} compact={trip.route!.points.length > 3 && !TELLS_ROUTE.includes(m.headline)} max={6} /> },
@@ -62,14 +65,15 @@ export function MixDrawer(props: DrawerBodyProps) {
       key: 'detail', title: asFields ? 'Trips Detail' : notes.length === 1 ? notes[0].label : 'Notes for the driver', half: m.noteWidth === 'half', full: m.noteWidth === 'full', bottom: true,
       node: notes.length > 0 && !withDriver && !boxed && (asFields ? !details && <Fields look={m.fields} items={notes.map((n) => [n.label, n.text])} /> : <Notes list={notes} look={m.notes} layout={m.fields} bare={notes.length === 1} />),
     },
-    { key: 'record', title: 'Additional Information', half: true, bottom: true, node: on('record') && <><Fields look="columns" items={recordOf(trip)} />{props.onNavigate && <p className="dm-end"><Act onClick={() => props.onNavigate?.({ type: 'trip-history', tripId: trip.id })}>View Change History</Act></p>}</> },
+    { key: 'record', title: 'Additional Information', half: true, bottom: true, ...(on('record') ? recordSec({ events: recEvents(trip), fields: <Fields look="columns" items={recordOf(trip)} />, link: props.onNavigate && <HistoryLink onClick={() => props.onNavigate?.({ type: 'trip-history', tripId: trip.id })} /> }) : { node: null }) },
   ] as SecDef[]).map((s) => [s.key, { ...s, node: (['schedule', 'route', 'next'].includes(s.key) ? on(s.key) : true) && s.node, icon: ICON[s.key] ?? ICON.detail }]))
   return (
-    <Shell
+    <FaceLook.Provider value={m}><Saying.Provider value={m}>
+    <Shell heads={SECTIONS.heads.drawer}
       mix={m} under={under} pin={top} mainTable={mainTable}
       head={(
-        <Head bar={props.bar} title={tripTitle(trip)} status={<Chips trip={trip} />} actions={<DrawerActions mixed props={props} refresh={refresh} reviewButton />} {...headOf(trip, m.headline)}>
-          {(!['name', 'above'].includes(m.headline) || left.length > 0) && <><Headline trip={trip} look={m.headline} />{facts}</>}
+        <Head bar={props.bar} title={tripTitle(trip)} status={<Chips trip={trip} />} actions={<DrawerActions mixed props={props} refresh={refresh} reviewButton />}>
+          {m.headline !== 'name' && <Headline trip={trip} look={m.headline} />}
         </Head>
       )}
     >
@@ -79,11 +83,12 @@ export function MixDrawer(props: DrawerBodyProps) {
         {!details && empty.length > 0 && <p className="dm-sub">Not filled in: {empty.join(', ')}</p>}
         {m.extras === 'page' && (
           <AlsoOnPage what={onThePage(trip, {
-            schedules: !on('schedule') || m.others !== 'page', stops: !on('route') || TELLS_ROUTE.includes(m.headline), blackouts: !on('schedule'), edits: !on('edits'),
+            schedules: !on('schedule') || m.others !== 'page', stops: !on('route') || TELLS_ROUTE.includes(m.headline), blackouts: true, edits: !on('edits'),
             details: details || !on('detail'), record: on('record') || !on('info'),
           })} />
         )}
       </div>
     </Shell>
+    </Saying.Provider></FaceLook.Provider>
   )
 }

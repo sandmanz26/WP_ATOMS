@@ -7,7 +7,6 @@
 // and so no answer to *which* leave type it edits. Here it does.
 
 import { Button, Empty, Space, Tag, Tooltip, Typography } from 'antd'
-import { LookTable as Table } from '../common/LookTable'
 import type { ColumnsType } from 'antd/es/table'
 import dayjs from 'dayjs'
 import type { LeaveApplication, LeaveEmployee } from './leaveData'
@@ -24,6 +23,8 @@ import {
   type BalanceRow,
   type MonthUsage,
 } from './leaveLogic'
+import { DrawerTable, useHeadRow } from '../detailmix/Quick'
+import { THEME } from '../detailmix/theme'
 import { DetailDrawer, DetailGrid, DetailSection } from '../uat'
 import { StatusTag } from './LeaveApplicationDrawers'
 import { Mark } from './WhatsNew'
@@ -121,11 +122,16 @@ export default function LeaveBalanceDrawer({
     },
   ]
 
+  const { on } = THEME.use()
+  const headRow = useHeadRow()
   return (
     <DetailDrawer
       open
       onClose={onClose}
       title={type.name}
+      subtitle={on && formatValidity(row.validity)}
+      facts={[{ label: 'Entitlement', value: formatEntitlement(row, employee) }, { label: 'Used', value: formatDays(row.usedDays) }, { label: 'Pending Approval', value: formatDays(row.pendingDays) }, { label: 'Balance', value: row.balance === null ? undefined : <span style={row.balance < 0 ? { color: '#cf1322' } : undefined}>{formatDays(row.balance)}</span> }]}
+      actions={on ? { items: [{ key: 'history', label: 'View Change History' }], onClick: onHistory } : undefined}
       status={<M id="balance-drawer" />}
       extra={(
         <>
@@ -137,8 +143,9 @@ export default function LeaveBalanceDrawer({
       )}
       onEdit={onEdit && (() => onEdit(row))}
     >
-      <div style={{ margin: '-8px 0 24px' }}>{formatValidity(row.validity)}</div>
-      <DetailSection title={`Balance in ${year}`}>
+      {!on && <div style={{ margin: '-8px 0 24px' }}>{formatValidity(row.validity)}</div>}
+      {/* The header row has these four. */}
+      {!headRow && <DetailSection title={`Balance in ${year}`}>
         <DetailGrid items={[
           { label: 'Entitlement', value: formatEntitlement(row, employee) },
           { label: 'Used', value: formatDays(row.usedDays) },
@@ -148,7 +155,7 @@ export default function LeaveBalanceDrawer({
             value: <span style={row.balance !== null && row.balance < 0 ? { color: '#cf1322' } : undefined}>{row.balance === null ? '-' : formatDays(row.balance)}</span>,
           },
         ]} />
-      </DetailSection>
+      </DetailSection>}
 
       {/* Biz req 1.2 — this section exists only for the two annual leave types. */}
       {breakdown && (
@@ -168,7 +175,8 @@ export default function LeaveBalanceDrawer({
         title="Option 1 — Days Used by Month"
         extra={<M id="usage-options" label="PICK ONE" />}
       >
-        <Table<MonthUsage>
+        <DrawerTable<MonthUsage>
+          noun="months" max={6}
           columns={monthColumns}
           dataSource={months}
           rowKey={(m) => m.month.format('YYYY-MM')}
@@ -194,7 +202,8 @@ export default function LeaveBalanceDrawer({
           </Space>
         }
       >
-        <Table<LeaveApplication>
+        <DrawerTable<LeaveApplication>
+          noun="applications" max={5}
           columns={applicationColumns}
           dataSource={applications}
           rowKey="id"

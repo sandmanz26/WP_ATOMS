@@ -28,15 +28,13 @@ export default function RoleTableTab({ roles, onOpen }: { roles: Role[]; onOpen:
   return (
     <>
       {/* UAT leaves 16 between the toolbar and the table on this page (ROL-02). */}
-      <div style={{ paddingBottom: 8 }}>
-        <ListToolbar search={q} onSearch={setQ} searchPlaceholder="Search by role name" searchWidth={300}>
-          <FilterButton count={groups.length ? 1 : 0}>
-            <FilterPanel onClear={() => setGroups([])}>
-              <MultiFilter label="Role Group" value={groups} options={ROLE_GROUPS} onChange={setGroups} />
-            </FilterPanel>
-          </FilterButton>
-        </ListToolbar>
-      </div>
+      <ListToolbar gap={16} search={q} onSearch={setQ} searchPlaceholder="Search by role name" searchWidth={300}>
+        <FilterButton count={groups.length ? 1 : 0}>
+          <FilterPanel onClear={() => setGroups([])}>
+            <MultiFilter label="Role Group" value={groups} options={ROLE_GROUPS} onChange={setGroups} />
+          </FilterPanel>
+        </FilterButton>
+      </ListToolbar>
       <ListTable<Role> noun="roles" rowKey="id" columns={COLUMNS} dataSource={rows} onRowClick={(r) => onOpen(r.id)} />
     </>
   )

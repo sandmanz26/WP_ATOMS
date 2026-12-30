@@ -1,8 +1,10 @@
 // Quotation drawer opened from a listing row (QUO-03 confirmed, QUO-05 lower part,
 // QUO-24 draft). Actions and Edit sit beside the number; Edit is off once confirmed.
 
-import { Button, Table, Tooltip } from 'antd'
+import { Button, Tooltip } from 'antd'
 import { QuestionCircleOutlined } from '@ant-design/icons'
+import { DrawerTable } from '../detailmix/Quick'
+import { THEME } from '../detailmix/theme'
 import { DetailDrawer, DetailGrid, DetailSection, TwoLine } from '../uat'
 import { StatusTag } from './QuoParts'
 import QuotationActions from './QuotationActions'
@@ -26,10 +28,16 @@ const stamp = (on: string) => <TwoLine main={fmtStamp(on)} sub={agoLabel(on)} />
 
 export default function QuotationDrawer(p: DrawerProps) {
   const q = p.quotation
+  const { on } = THEME.use()
+  const acts = q && { quotation: q, onConfirm: p.onConfirm, onDuplicate: p.onDuplicate, onDelete: p.onDelete, onDownload: p.onDownload }
   return (
     <DetailDrawer
       open={p.open} onClose={p.onClose} onFull={p.onFullDetails}
       title={q?.id} status={q && <StatusTag status={q.status} />}
+      subtitle={on && q?.title}
+      facts={q ? [{ label: 'Contract Period', value: contractPeriod(q) }, { label: 'Price', value: money(q.price) }] : undefined}
+      also={q?.otherCharges.length ? `Other Charges (${q.otherCharges.length})` : undefined}
+      acts={acts && <QuotationActions {...acts} edit={{ onClick: p.onEdit, disabled: acts.quotation.status === 'Confirmed' }} />}
       extra={q && (
         <>
           <QuotationActions quotation={q} onConfirm={p.onConfirm} onDuplicate={p.onDuplicate} onDelete={p.onDelete} onDownload={p.onDownload} />
@@ -40,8 +48,7 @@ export default function QuotationDrawer(p: DrawerProps) {
       {q && (
         <>
           <DetailSection title="Basic Information">
-            <DetailGrid items={[{ label: 'Quotation Title', value: q.title, span: 2 }]} />
-            <div style={{ height: 24 }} />
+            {!on && <><DetailGrid items={[{ label: 'Quotation Title', value: q.title, span: 2 }]} /><div style={{ height: 24 }} /></>}
             <DetailGrid items={[
               { label: 'Customer Code', value: q.customerCode },
               { label: 'Booking Type', value: q.bookingType ?? '-' },
@@ -55,8 +62,8 @@ export default function QuotationDrawer(p: DrawerProps) {
 
           {q.bookingType !== null && (
             <DetailSection title="Trips">
-              <Table
-                size="small" rowKey="id" dataSource={q.trips} pagination={{ pageSize: 5, size: 'small' }}
+              <DrawerTable
+                noun="trips" size="small" rowKey="id" dataSource={q.trips} pagination={{ pageSize: 5, size: 'small' }}
                 columns={[
                   { title: 'Trip Type', dataIndex: 'tripType' },
                   { title: 'Time', key: 'time', render: (_, t) => tripTime(t) },
@@ -67,10 +74,10 @@ export default function QuotationDrawer(p: DrawerProps) {
             </DetailSection>
           )}
 
-          {q.otherCharges.length > 0 && (
+          {!on && q.otherCharges.length > 0 && (
             <DetailSection title="Other Charges">
-              <Table
-                size="small" rowKey="id" dataSource={q.otherCharges} pagination={{ pageSize: 5, size: 'small' }}
+              <DrawerTable
+                noun="charges" size="small" rowKey="id" dataSource={q.otherCharges} pagination={{ pageSize: 5, size: 'small' }}
                 columns={[{ title: 'Item Description', dataIndex: 'description' }, { title: 'Quantity', dataIndex: 'quantity' }]}
               />
             </DetailSection>

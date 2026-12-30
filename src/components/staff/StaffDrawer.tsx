@@ -3,6 +3,7 @@
 
 import { Button } from 'antd'
 import dayjs from 'dayjs'
+import { THEME } from '../detailmix/theme'
 import { DetailDrawer, DetailGrid, DetailSection, TwoLine } from '../uat'
 import { formatDate, fullName, type Staff } from './staffData'
 import { StaffStatusTag } from './StaffListPage'
@@ -16,14 +17,18 @@ export default function StaffDrawer({ staff: s, open, onClose, onSuspend, onRese
   onSuspend: (s: Staff) => void
   onResetPassword: (s: Staff) => void
 }) {
+  const { on } = THEME.use()
   return (
-    <DetailDrawer titleSize={24} open={open} onClose={onClose} title={s && fullName(s)} status={s && <StaffStatusTag status={s.status} />}>
+    <DetailDrawer
+      facts={s && [{ label: 'Job Title', value: s.jobTitle }, { label: 'Contact Number', value: `+65 ${s.phone}` }]}
+      actions={on && s ? { items: [{ key: 'suspend', label: s.status === 'Suspended' ? 'Unsuspend Staff' : 'Suspend Staff' }, { key: 'reset', label: 'Reset Password' }], onClick: ({ key }) => (key === 'reset' ? onResetPassword(s) : onSuspend(s)) } : undefined}
+      titleSize={24} open={open} onClose={onClose} title={s && fullName(s)} status={s && <StaffStatusTag status={s.status} />}>
       {s && (
         <>
-          <div style={{ display: 'flex', gap: 8, marginBottom: 24 }}>
+          {!on && <div style={{ display: 'flex', gap: 8, marginBottom: 24 }}>
             <Button onClick={() => onSuspend(s)}>{s.status === 'Suspended' ? 'Unsuspend Staff' : 'Suspend Staff'}</Button>
             <Button onClick={() => onResetPassword(s)}>Reset Password</Button>
-          </div>
+          </div>}
           <DetailSection title="Basic Information">
             <DetailGrid items={[
               { label: 'Username', value: s.username },

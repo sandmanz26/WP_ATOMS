@@ -81,6 +81,11 @@ function ServiceRoot({ onNavigate, initial }: { onNavigate: (page: AppPage) => v
     go('list')
   }
 
+  const remove = (sno: string) => {
+    setRecords((list) => list.filter((r) => r.sno !== sno))
+    message.success('Service & maintenance record has been deleted.')
+  }
+
   const crumbs = { list: [], detail: ['Service & Maintenance Details'], create: ['Create Service & Maintenance'], edit: ['Edit Service & Maintenance'] }[page.kind]
   let body: React.ReactNode
   if ((page.kind === 'detail' || page.kind === 'edit') && !record) body = <p style={{ padding: 16 }}>Record not found.</p>
@@ -94,11 +99,7 @@ function ServiceRoot({ onNavigate, initial }: { onNavigate: (page: AppPage) => v
             [{ at, by: CURRENT_USER, title: 'Updated Service Status', from: record!.status, to: s, kind: 'update' }])
           message.success(s === 'Reviewed' ? 'Service & maintenance record has been marked as reviewed.' : 'Service & maintenance record has been reverted to draft.')
         }}
-        onDelete={() => {
-          setRecords((list) => list.filter((r) => r.sno !== record!.sno))
-          message.success('Service & maintenance record has been deleted.')
-          go('list')
-        }}
+        onDelete={() => { remove(record!.sno); go('list') }}
       />
     )
   } else if (page.kind === 'create' || page.kind === 'edit') {
@@ -109,7 +110,7 @@ function ServiceRoot({ onNavigate, initial }: { onNavigate: (page: AppPage) => v
       />
     )
   } else {
-    body = <SmListPage records={records} initial={first?.smList} onOpen={(sno) => go('detail', sno)} onCreate={() => go('create')} />
+    body = <SmListPage records={records} initial={first?.smList} onOpen={(sno) => go('detail', sno)} onCreate={() => go('create')} onEdit={(sno) => go('edit', sno)} onDelete={remove} />
   }
 
   return (

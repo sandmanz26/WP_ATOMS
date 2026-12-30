@@ -1,0 +1,32 @@
+/* The title row of a section (./secacts.tsx). Only sections that have something beside their title get `.sh`, and only when
+   the theme asks for another place or look; the row without a choice keeps its rules in the other files.
+   Everything wraps: a narrow bento box is about 340 px wide. */
+.dm.dm.dm .sh { display: flex; flex-flow: column nowrap; align-items: stretch; justify-content: flex-start; gap: 4px; }
+.sh :is(.sh-row, .sh-after, .sh-side, .sh-below, .sh-acts), .sh-foot, .sh-foot .sh-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-width: 0; }
+.sh-row { min-height: 24px; } .dm.dm.dm .sh h2 { flex: 0 1 auto; min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+/* What stands before it takes the room, so it is on the right, and on the left once it wraps to a line of its own */
+.dm.dm.dm .sh .sh-row > :has(+ .sh-side) { flex-grow: 1; } .sh .sh-side { flex: 0 1 auto; }
+.sh .ant-tag { margin: 0; } .sh .dm-reclink { margin: 0; } .sh .sh-info { min-width: 0; line-height: 20px; }
+.sh-foot { margin-top: 12px; justify-content: space-between; } .sh-foot .sh-acts.full { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1 0 100%; }
+.sh-foot .full > *, .sh-foot .full .dm-reclink > * { width: 100%; text-align: center; } .sh-foot .full a:not(.ant-btn) { display: block; padding: 4px 0; }
+/* Text on white and on the soft fill: 4.5:1 or better */
+.dm.dm .sh-act:is(.ant-btn-variant-outlined.ant-btn-color-primary, .ant-btn-variant-filled, .ant-btn-link):not(:disabled) { color: #0958d9; }
+.dm.dm .sh-act.ant-btn-variant-filled:not(:disabled) { background: #e6f4ff; } .dm.dm .sh-act.ant-btn-variant-filled:not(:disabled):hover { background: #bae0ff; }
+.dm .sh-act.sh-text { height: auto; min-height: 24px; padding: 0; }
+.sh-acts .ant-btn { max-width: 100%; }
+/* Line beside the title: it runs after what stands behind the title */
+.dm[data-split='trail']:not([data-layout='rail'], [data-layout='sheet']) .sh .sh-row::after { content: ''; order: 1; flex: 1 1 16px; height: 1px; background: #d9d9d9; } .dm[data-split='trail'] .sh .sh-side { order: 2; } .dm.dm.dm[data-split='trail'] .sh .sh-row > :has(+ .sh-side) { flex-grow: 0; }
+.dm.dm.dm[data-split='trail'] .sh.sh h2 { flex: 0 1 auto; } .dm.dm.dm[data-split='trail'] .sh.sh h2::after { display: none; }
+/* Titles in a column of their own: everything stands below the title, a long button breaks its words */
+.dm:is([data-layout='rail'], [data-layout='sheet']) .sh .ant-btn:not(.ant-btn-icon-only) { height: auto; min-height: 32px; white-space: normal; text-align: start; } .dm:is([data-layout='rail'], [data-layout='sheet']) .sh .ant-btn:is(.ant-btn-sm, .sh-text) { min-height: 24px; }
+
+/* ── Shape of the title row ── not where the titles have a column of their own */
+.dm.dm.dm:not([data-layout='rail'], [data-layout='sheet']) .dm-sec.sh-line > .dz-sec-head { padding-bottom: 8px; border-bottom: 1px solid #d9d9d9; }
+.dm:not([data-layout='rail'], [data-layout='sheet'], [data-layout='group']):is([data-surface='cards'], [data-surface='outline'], [data-surface='soft']) .dm-body .dm-sec.dm-box.dm-box.dm-box.sh-out { display: flex; flex-direction: column; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.dm:not([data-layout='rail'], [data-layout='sheet'], [data-layout='group']):is([data-surface='cards'], [data-surface='outline'], [data-surface='soft']) .sh-out > .dz-sec-head { padding-inline: 4px; }
+.dm:not([data-layout='rail'], [data-layout='sheet'], [data-layout='group']):is([data-surface='cards'], [data-surface='outline'], [data-surface='soft']) .sh-out > .dm-sec-body { flex: 1; padding: var(--pad); border-radius: var(--r); background: #fff; }
+.dm:not([data-layout='rail'], [data-layout='sheet'], [data-layout='group'])[data-surface='cards'] .sh-out > .dm-sec-body { box-shadow: 0 1px 2px rgba(0, 0, 0, .06); }
+.dm:not([data-layout='rail'], [data-layout='sheet'], [data-layout='group'])[data-surface='outline'] .sh-out > .dm-sec-body { border: 1px solid #d9d9d9; }
+.dm:not([data-layout='rail'], [data-layout='sheet'], [data-layout='group'])[data-surface='soft'] .sh-out > .dm-sec-body { background: var(--g1, #f5f5f5); }
+/* Boxes side by side start at the same height, also when one title has a button */
+.dm:not([data-layout='rail'], [data-layout='sheet'], [data-layout='group']):is([data-surface='cards'], [data-surface='outline'], [data-surface='soft']) .sh-out > .dz-sec-head { min-height: 32px; } .dm .sh-out > .sh .sh-row { min-height: 32px; }

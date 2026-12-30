@@ -207,6 +207,7 @@ export default function Roster4Page() {
           counts days with no AM or PM assigned. The earlier wording had these
           inverted, which is the open item this closes. */}
       <StatCards
+        plain
         items={([
           ['noStandby', 'unassigned standby', highlights.noStandbyDays],
           ['noShift', 'unassigned shift', highlights.noShiftDays],

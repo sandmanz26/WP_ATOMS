@@ -13,9 +13,6 @@ export const count = (n: number, one: string, many = `${one}s`) => `${n} ${n ===
 /** Open points only make sense while someone still has to act. Closed and Cancelled stay calm. */
 export const isOpen = (i: Incident) => UNRESOLVED.includes(i.status)
 
-/** "Accident: Due to third-party's fault". The offence says little without its category, so they travel together. */
-export const whatOf = (i: Incident) => i.categories.map((c) => ({ ...c, text: has(c.offence) ? `${c.category}: ${c.offence}` : c.category }))
-
 /** The report. Same day as the incident: the date is said once. Later: how many days later. Earlier (a typing slip): only its date. */
 export function reported(i: Incident) {
   const days = dayjs(i.reportedDate).diff(i.incidentDate, 'day')

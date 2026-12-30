@@ -3,7 +3,7 @@
 import { useMemo, useState, type Key } from 'react'
 import { useUrlDrawer } from '@/url'
 import { Button, DatePicker, Select, Tooltip, message } from 'antd'
-import { QuestionCircleOutlined } from '@ant-design/icons'
+import { ExpandAltOutlined, QuestionCircleOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
 import type { AppPage } from '@/App'
 import type { Contract, ContractStatus } from '@/types/contract'
@@ -93,13 +93,13 @@ export default function CustomerContractsPage({ onNavigate }: { onNavigate: (pag
 
   return (
     <ListPage>
-      <StatCards items={[
+      <StatCards total={contracts.length} items={[
         { label: 'Upcoming', value: contracts.filter((c) => c.status === 'Upcoming').length, active: card === 'upcoming', onClick: toggle('upcoming') },
         { label: 'Ending (Next 14 Days)', value: contracts.filter(isEnding).length, active: card === 'ending', onClick: toggle('ending') },
       ]} />
 
       {grouping ? (
-        <ListToolbar before={<span>{keys.length ? `${keys.length} Contract${keys.length > 1 ? 's' : ''} Selected` : 'Select contracts to group'}</span>}>
+        <ListToolbar picking before={<span>{keys.length ? `${keys.length} Contract${keys.length > 1 ? 's' : ''} Selected` : 'Select contracts to group'}</span>}>
           <Button onClick={() => setMode(false)}>Cancel</Button>
           <Button type="primary" disabled={keys.length < 2} onClick={group}>Group</Button>
         </ListToolbar>
@@ -118,6 +118,14 @@ export default function CustomerContractsPage({ onNavigate }: { onNavigate: (pag
       )}
 
       <ListTable<Contract>
+        rowActs={(c) => ({
+          name: c.contractNo,
+          items: [{ key: 'open', label: 'See details', icon: <ExpandAltOutlined />, onClick: () => onNavigate({ type: 'detail', contractId: c.id }) }],
+          more: c.status === 'Ended' || c.status === 'Voided' ? [] : [
+            { key: 'basic', label: 'Edit Basic Information', onClick: () => onNavigate({ type: 'edit-basic', contractId: c.id }) },
+            { key: 'price', label: 'Edit Price', onClick: () => onNavigate({ type: 'edit-price', contractId: c.id }) },
+          ],
+        })}
         noun="customer contracts" rowKey="id" columns={columns} dataSource={rows}
         rowSelection={grouping ? { selectedRowKeys: keys, onChange: setKeys, columnWidth: 48 } : undefined}
         onRowClick={(c) => {

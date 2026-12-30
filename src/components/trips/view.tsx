@@ -91,4 +91,4 @@ export function RouteLink({ trip }: { trip: Trip }) {
   )
 }
 
-export const stampText = (r: Trip['created']) => `${dayjs(r.on).format('DD MMM YYYY, h:mma')}, ${agoLabel(r.on).toLowerCase()}`
+export const stampText = (r: Trip['created'], ago = true) => `${dayjs(r.on).format('DD MMM YYYY, h:mma')}${ago ? `, ${agoLabel(r.on).toLowerCase()}` : ''}`

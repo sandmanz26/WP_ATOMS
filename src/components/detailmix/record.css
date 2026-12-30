@@ -1,0 +1,45 @@
+/* The eight later looks of "Additional Information" (28 Dec 2026), see ./Record.tsx. The first ones are in detailmix.css.
+   The box can be a third of the page or all of it: every look answers to its own width. */
+.dm-rec.re-new { container-type: inline-size; }
+.dm-rec.re-new :is(p, dl) { margin: 0; } .dm-rec.re-new dl > div { min-width: 0; }
+.dm-rec.re-new :is(b, .why, dd, .by .dm-cut) { color: var(--val, #1f1f1f); overflow-wrap: anywhere; } .dm-rec.re-new .why { font-weight: 400; } .dm-rec.re-new .re-why { margin-top: 4px; }
+.dm-rec.re-new :is(.by, .ago) { color: var(--mut); white-space: nowrap; } .dm-rec.re-new .by { display: flex; gap: 4px; } .dm-rec.re-new .big { font-size: 16px; line-height: 24px; } .dm-rec.re-new .big::first-letter { text-transform: uppercase; }
+
+/* Table: the theme's table style. The reason belongs to the row above it, so no line between them. */
+.dm-rec.re-table td { color: var(--val, #1f1f1f); } .dm-rec.re-table :is(.ev, .on) { white-space: nowrap; }
+.dm.dm.dm.dm .re-table tr.has > td { border-bottom: 0; padding-bottom: 0; } .dm.dm.dm.dm .re-table td.re-why { border-top: 0; font-weight: 400; }
+@container (max-width: 380px) { .dm-rec.re-table .dm-table { --dt-i: 6px; } .dm-rec.re-table :is(.ev, .on) { white-space: normal; } }
+
+/* Latest first */
+.dm-rec.re-latest { gap: 6px; } .dm-rec.re-latest .dm-more dd:not(.dm-sub) { font-weight: 400; }
+
+/* Dots on a line: the newest one is filled. */
+.dm-rec.re-dots .ago { font-weight: 400; }
+.dm-rec.re-dots dl { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.dm-rec.re-dots dl > div { position: relative; padding: 0 0 14px 20px; } .dm-rec.re-dots dl > div:last-child { padding-bottom: 0; }
+.dm-rec.re-dots dl > div::before { content: ''; position: absolute; left: 0; top: 5px; width: 10px; height: 10px; box-sizing: border-box; border: 2px solid var(--am, #0958d9); border-radius: 50%; }
+.dm-rec.re-dots dl > div:first-child::before { background: var(--am, #0958d9); }
+.dm-rec.re-dots dl > div:not(:last-child)::after { content: ''; position: absolute; left: 4px; top: 18px; bottom: -2px; width: 2px; background: #d9d9d9; }
+
+/* Sentence */
+.dm-rec.re-sentence p { color: var(--mut); max-width: 90ch; } .dm-rec.re-sentence b { font-weight: 500; }
+
+/* Soft boxes; white where the section itself is soft */
+.dm-rec.re-boxes dl { gap: 8px; } .dm-rec.re-boxes dl > div { padding: 10px 12px; border-radius: max(var(--r, 8px), 0px); background: var(--g1, #f5f5f5); }
+.dm[data-surface='soft'] .dm-rec.re-boxes dl > div { background: #fff; }
+
+/* Initials on one line: two lines where it is narrow */
+.dm-rec.re-avatars dl { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.dm-rec.re-avatars dl > div { display: grid; grid-template-columns: minmax(0, 260px) 100px minmax(0, 1fr); gap: 0 16px; align-items: center; }
+.dm-rec.re-avatars .nm { grid-area: 1 / 1; display: flex; gap: 8px; align-items: center; } .dm-rec.re-avatars dt { grid-area: 1 / 2; } .dm-rec.re-avatars .re-why { grid-column: 1 / -1; padding-inline-start: 32px; }
+.dm-rec.re-avatars i { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--g1, #f0f0f0); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .06); font-size: 10px; font-style: normal; font-weight: 600; }
+@container (max-width: 480px) { .dm-rec.re-avatars dl > div { grid-template-columns: minmax(0, 1fr) auto; } .dm-rec.re-avatars .at { grid-column: 1 / -1; padding-inline-start: 32px; } }
+
+/* By person */
+.dm-rec.re-people { grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 12px 24px; } .dm-rec.re-people section { min-width: 0; }
+.dm-rec.re-people dl { grid-template-columns: max-content minmax(0, 1fr); gap: 2px 16px; margin-top: 2px; } .dm-rec.re-people dl > div { display: contents; }
+.dm-rec.re-people dd:not(.dm-sub) { font-weight: 400; } .dm-rec.re-people .re-why { grid-column: 1 / -1; margin: 0 0 6px; }
+
+/* Updated beside created: two columns at every width. Four in a row: two by two where there is no room. */
+.dm-rec:is(.re-duo, .re-pair) dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; } .dm-rec.re-duo .by { white-space: normal; }
+@container (min-width: 560px) { .dm.dm.dm .re-side.row dl { grid-template-columns: repeat(4, minmax(0, 1fr)); } .dm .re-side.row dl > div:nth-child(-n + 4) { padding-bottom: 0; } }

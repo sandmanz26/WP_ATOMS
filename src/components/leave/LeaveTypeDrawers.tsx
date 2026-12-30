@@ -75,7 +75,7 @@ export function LeaveTypeDetailsDrawer({
   const when = (iso: string) => dayjs(iso).format('D MMM YYYY, h:mm A')
   return (
     // Biz req 2 — Edit is allowed on every leave type, system ones included.
-    <DetailDrawer open={!!t} onClose={onClose} title={t?.name} onEdit={() => t && onEdit(t)}>
+    <DetailDrawer facts={t ? [{ label: 'Entitlement', value: entitlementLabel(t) }, { label: 'Validity Period', value: validityLabelOf(t) }] : undefined} open={!!t} onClose={onClose} title={t?.name} onEdit={() => t && onEdit(t)}>
       {t && (
         <>
           <DetailSection title="Basic Information">

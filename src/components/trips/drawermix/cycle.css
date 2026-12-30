@@ -1,0 +1,11 @@
+/* Repeat and active days in the head of a schedule (./cycle.tsx). Colours: Ant Design neutrals and blue. */
+.cyc { display: grid; gap: 4px; min-width: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; } .cyc:is(.short) { display: block; } .cyc i { font-style: normal; }
+.cyc.cyc :is(.wk, .ev, .ph), .cyc.short { color: #595959; } .cyc.cyc b { font-weight: 500; color: #1f1f1f; } .cyc .nb { white-space: nowrap; } .cyc.short .ph { display: block; }
+.cyc .ls { display: grid; gap: 2px; } .cyc .ls > span { display: flex; flex-wrap: wrap; gap: 0 12px; align-items: center; } .cyc .ls .wk { flex: 0 0 auto; min-width: 72px; } .cyc.fact .ls > span { display: grid; }
+.cyc.pair { display: flex; flex-wrap: wrap; gap: 4px 32px; } .cyc.pair > span { display: grid; align-content: start; }
+.cyc .cols { display: flex; flex-wrap: wrap; gap: 4px 24px; } .cyc .cols > span { display: grid; } .cyc.strip .cols { gap: 4px 12px; margin-top: 4px; }
+.cyc .tg { display: flex; flex-wrap: wrap; gap: 4px; } .cyc .tg > span { display: inline-flex; flex-wrap: wrap; gap: 0 8px; padding: 0 8px; border-radius: 6px; background: #f0f0f0; line-height: 24px; }
+.cyc.days .ls { gap: 4px; } .cyc .ds { display: flex; gap: 2px; } .cyc .ds i { min-width: 32px; border-radius: 4px; text-align: center; font-size: 12px; line-height: 22px; color: #8c8c8c; } .cyc .ds .on { background: #e6f4ff; color: #003a8c; font-weight: 500; }
+.cyc .bar { display: flex; gap: 2px; } .cyc .bar i { width: 7px; height: 12px; border-radius: 1px; background: #e8e8e8; } .cyc .bar .on { background: #1677ff; } .cyc.strip .cols .wk { font-size: 12px; line-height: 18px; }
+.cyc .more { border-bottom: 1px dashed #bfbfbf; }
+.dm-cap > .cyc, .dm-schedcard .top > .cyc { flex: 1 0 100%; } .sc-in > .cyc { margin-top: 4px; } .sc-fold .txt > .cyc { margin-top: 2px; }

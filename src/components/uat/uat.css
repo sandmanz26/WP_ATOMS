@@ -4,7 +4,7 @@
 .u-stats { display: grid; grid-template-columns: repeat(auto-fill, 130.75px); gap: 16px; margin-bottom: 24px; }
 .u-stats.fill { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .u-stat { display: flex; flex-direction: column; min-height: 120px; padding: 20px; border: 0; border-radius: 8px; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 1px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px rgba(0, 0, 0, 0.02); font-family: inherit; text-align: left; color: inherit; cursor: pointer; }
-.u-stat > span { font-size: 36px; line-height: 40px; font-weight: 600; }
+.u-stat > span:not(.anticon) { font-size: 36px; line-height: 40px; font-weight: 600; }
 .u-stat p { margin: 12px 0 0; padding-bottom: 12px; font-size: 12px; line-height: 16px; font-weight: 700; color: #697d95; }
 .u-stat[aria-pressed='true'] { box-shadow: inset 0 0 0 1px #1677ff; }
 .u-stat:focus-visible { outline: 2px solid #1677ff; outline-offset: 2px; }

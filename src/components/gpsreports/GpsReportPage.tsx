@@ -132,7 +132,7 @@ export default function GpsReportPage({ toast }: { toast: MessageInstance }) {
             <Select aria-label="Driver Start Time" options={opts([...DRIVER_START_OPTIONS])} value={filters.driverStart} onChange={(v) => patch({ driverStart: v as DriverStart })} />
           </FilterField>
           {single('Status', 'status', [...TRIP_STATUSES])}
-          <FilterField label="Average speed (km/h)" span={2}>
+          <FilterField label="Average speed (km/h)" span={2} on={filters.speed[0] > 0 || filters.speed[1] < SPEED_MAX} clear={() => patch({ speed: [0, SPEED_MAX] })}>
             <div className="gps-speed">
               <InputNumber aria-label="Average speed minimum" min={0} max={filters.speed[1]} value={filters.speed[0]} onChange={(v) => patch({ speed: [v ?? 0, filters.speed[1]] })} />
               <Slider range min={0} max={SPEED_MAX} value={filters.speed} onChange={(v) => patch({ speed: v as [number, number] })} />

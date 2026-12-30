@@ -5,7 +5,7 @@
 import { useRef, useState, type CSSProperties } from 'react'
 import { useUrlPage } from '@/url'
 import { App, Button } from 'antd'
-import { CheckCircleFilled, CloseCircleFilled, RollbackOutlined } from '@ant-design/icons'
+import { CheckCircleFilled, CloseCircleFilled, EditOutlined, HistoryOutlined, RollbackOutlined } from '@ant-design/icons'
 import AppLayout from '@/components/layout/AppLayout'
 import type { AppPage } from '@/App'
 import type { ModuleKey } from '@/components/modules'
@@ -107,6 +107,13 @@ export default function ModuleRoot({ module, onNavigate, initialView = { page: '
       <ListingPage
         version={version} only={view.only} memory={listMemory}
         initialSearch={story?.search} initialFilters={story?.filters}
+        rowActs={(p) => ({
+          name: p.description,
+          items: [
+            { key: 'edit', label: 'Edit', icon: <EditOutlined />, onClick: () => go({ page: 'edit', id: p.id, from: 'list' }) },
+            { key: 'history', label: 'View Change History', icon: <HistoryOutlined />, onClick: () => go({ page: 'history', id: p.id }) },
+          ],
+        })}
         onRow={(p) => setDrawer(p.id)} onCreate={() => go({ page: 'create' })}
       />
       <PointDrawer

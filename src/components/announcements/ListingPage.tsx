@@ -1,7 +1,7 @@
 // Listing (APM-01 / APM-05 passenger, APM-02 / DAN-01 driver). Opens on the default Date filter
 // 01–31 Dec 2026, which production shows as a tag with Clear All. Sizes: UAT_SPEC.md.
 
-import { useMemo } from 'react'
+import { useMemo, type Dispatch, type SetStateAction } from 'react'
 import { Button, DatePicker, Select, Tag } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import dayjs from 'dayjs'
@@ -27,12 +27,12 @@ export default function ListingPage({ cfg, rows: all, state, setState, onOpen, o
   cfg: KindConfig
   rows: Announcement[]
   state: ListState
-  setState: (s: ListState) => void
+  setState: Dispatch<SetStateAction<ListState>>
   onOpen: (a: Announcement) => void
   onCreate: () => void
   onTemplates: () => void
 }) {
-  const patch = (p: Partial<ListState>) => setState({ ...state, ...p })
+  const patch = (p: Partial<ListState>) => setState((s) => ({ ...s, ...p }))
 
   const rows = useMemo(() => {
     const q = state.search.trim().toLowerCase()

@@ -35,12 +35,17 @@ Why this exists: several redesign rounds of the Trip details page and drawer wer
 
 7. **Table headers are always one line** (22 Dec 2026: "user tidak mau adanya 2 line di table header"). No stacked labels and no second header row for groups; a column with two data reads "Driver · Vehicle".
 
-8. **Never bring back what was removed** (22 Dec 2026: "ingat ketika nanti saya minta kamu membuat jangan gunakan yang sudah kita hapus"). Before making new options, read this list. Do not rebuild these, rename them, or make a near copy.
+8. **A label and its value never have the same color** (28 Dec 2026): label grey, value dark, in every look. **Never bring back what was removed** (22 Dec 2026: "ingat ketika nanti saya minta kamu membuat jangan gunakan yang sudah kita hapus"). Before making new options, read this list. Do not rebuild these, rename them, or make a near copy.
    - All earlier Trip drawer and page designs (F2 to F6, Ticket, When who where, Split, Drawer A to C, D1 to D4, E1 to E4, C1 to C7, A1 to A4, O and P drawers), removed 23 Dec 2026. Only Default, the product team's own design (Product, asked back the same day to compare) and the mix stay.
 
-   **Kept table looks:** Soft card, Inset, Sky (Trips, `tables/mix.ts`), plus the original table as Default. New table work starts from these three.
+   **Listing table, locked (user, 28 Dec 2026):** `LOCKED` in `trips/tables/mix.ts`, for every module: Clean columns, blue tint header, bold header text, radius 16, border, lines, compact rows, blue hover, pill status, Status and Last Updated On frozen; on Trips also highlight cards with the share of all trips and a shadow on hover, pages inside the table. New table work starts from it. Do not change it unasked.
 
    **Removed:**
+   - Trips details page (28 Dec 2026): tabs over the whole page. Tabs stand inside the Schedule section.
+   - Design panel (28 Dec 2026): the row of 17 ready-made themes. Only Default, Default 2, UAT and Product are offered.
+   - Key facts in the header (28 Dec 2026). Kept only: Details section. Gone: Icon row, One line, Strip, Tiles, Columns, Big numbers, Label rows, Two columns, Value first, Labels in line, Divided, Ruled rows, Rows in a box, First one bigger, and the header layouts Facts on the edge and Floating facts.
+   - Drawer and page header (28 Dec 2026). Kept only: header models Title, Two boxes, Start to end, One box, Two calendars; header colors Blue, Geek blue, Grey, Orange; title colors Blue, Geek blue; row colors White, Soft blue, Blue, Soft grey, Grey; outer padding 16, 20, 24, 32. Gone: every other header model (Sentence, Slim, When and who, Calendar tile, Initials, Three boxes, Three columns, Text lines, Rows with icons, Line above), backgrounds Two colors and Light two colors, title buttons Below the title and Below full width, outer padding 8 and 12.
+   - Listing table, 28 Dec 2026: ready-made looks Soft card, Sky, Sky frozen, Inset; columns O2, O8, P1, P5, P10; radius 0, 4, 8; frame Grey plate. (Soft, Sky and Inset stay as looks of tables inside a drawer or page.)
    - Trips drawer and page, 28 Dec 2026: headlines From and to, Next run; orders Route first, Coming up first; Schedule card 6 and Text; Driver cards 2, 4 and 6; "Show more" at the end of the drawer.
    - Trip drawer options Route (Journey, Stop line, First and last, One line, Code only) and Coming up (Rows, One line), 24 Dec 2026. The drawer keeps Stop list and Columns, without a choice.
    - Trip drawer schedules (24 Dec 2026): Driver rows, Day blocks, Avatar dots, Cycle grid, This week, Next runs, Today and next, Next run 1 to 4, Day ranges, Week bar, Driver table. Removed from the drawer only; the Trip details page still has them.
@@ -63,6 +68,7 @@ Why this exists: several redesign rounds of the Trip details page and drawer wer
     - a title of two or three lines, and one long word without spaces; long customer, stop, vehicle and driver names;
     - all chips and all buttons at once (To Review plus Set as Reviewed); nothing filled in; many items; overnight times; no end date;
     - 1440, 1280, 1024 and 768 px wide.
+    - a section button with icon and text, with text only, and with the icon only (29 Dec 2026): build it with `SecAct`;
     A chip follows the last word of the title and never floats beside it; buttons are never pushed out, overlapped or touched; a time never breaks over two lines; a layout too narrow for long text falls back to a wider one. Check that the long data really reached the screen before trusting a pass.
 
 14. **The same styles in every module** (23 Dec 2026: "misal ada calm ya di semua itu wajib ada calm juga jadi tidak beda beda"). Names and finish come from `src/components/detailmix/styles.ts`; a module fills in its content only. Compare the modules side by side.

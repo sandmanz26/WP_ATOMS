@@ -110,7 +110,7 @@ export default function HrClaimsPage() {
   return (
     <ListPage>
       {messageHolder}
-      <StatCards items={HIGHLIGHTS.map((status) => ({
+      <StatCards total={HR_CLAIMS.length} items={HIGHLIGHTS.map((status) => ({
         label: status, value: HR_CLAIMS.filter((c) => c.status === status).length,
         active: activeHighlight === status, onClick: () => toggleHighlight(status),
       }))} />

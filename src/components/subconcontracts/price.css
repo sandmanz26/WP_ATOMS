@@ -64,10 +64,10 @@
 .cp-root:is([data-font='system'], [data-font='humanist'], [data-font='verdana'], [data-font='trebuchet']) :is(.cp-title, .cp-body) { font-family: var(--ff); } .cp-root[data-font='serif'] :is(.cp-title b, h3) { font-family: Georgia, 'Times New Roman', serif; }
 
 /* ── The design panel: bottom left with a dialog, so its buttons stay free; the dialog moves aside while it is open ── */
-.cp-dock { pointer-events: auto; font-weight: 400; } .cp-dock .dmx:has(.tt-panel) { width: 448px; max-width: calc(100vw - 32px); } .cp-dock .dmx .tt-panel { width: 100%; max-width: none; } .cp-dock .tt-bar { gap: 4px; }
+.cp-dock { pointer-events: auto; font-weight: 400; } .cp-dock .dmx:has(.tt-panel) { width: var(--dock-w); max-width: calc(100vw - 32px); } .cp-dock .dmx .tt-panel { width: 100%; max-width: none; } .cp-dock .tt-bar { gap: 4px; }
 .cp-dock.dialog > .dmx-page { left: 16px; right: auto; z-index: 1110; } .cp-dock.dialog .tt-panel { max-height: calc(100vh - 88px); }
-.cp-dock.drawer > .dmx-page { position: absolute; right: calc(100% + 12px); width: max-content; }
-@media (min-width: 1100px) { body:has(> .cp-dock .tt-panel) .ant-modal:not(.side) { margin-inline: 476px 16px; max-width: calc(100vw - 492px); } body:has(> .cp-dock .tt-panel) .cp.side.ant-modal { max-width: calc(100vw - 476px); } }
+.cp-dock.drawer > .dmx-page { position: absolute; right: calc(100% + 12px); width: max-content; } .cp-dock.drawer > .dmx-page:has(.tt-panel) { width: min(var(--mix-w, 520px), 100vw - 628px); }
+@media (min-width: 1100px) { body:has(> .cp-dock .tt-panel) .ant-modal:not(.side) { margin-inline: calc(var(--dock-w) + 28px) 16px; max-width: calc(100vw - var(--dock-w) - 44px); } body:has(> .cp-dock .tt-panel) .cp.side.ant-modal { max-width: calc(100vw - var(--dock-w) - 28px); } }
 /* A narrow window: the bar and the buttons would meet */
 @media (max-width: 1099px) { .cp:not(.side) .cp-root .ant-modal-content { max-height: calc(100vh - 112px); } }
 /* On the listing: room to scroll the page numbers clear of it */

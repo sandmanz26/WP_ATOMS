@@ -1,49 +1,47 @@
 // Trip pieces used by both the mixed drawer (MixBody) and the mixed details page (PageBody).
+import { Cut } from '../../detailmix/Cut'
 import { HEAD_DATA, type HeadKey } from './headstore'
 import type { ReactNode } from 'react'
 import dayjs from 'dayjs'
 import { Tag, Tooltip } from 'antd'
 import {
-  ArrowRightOutlined, CalendarOutlined, CarOutlined, ClockCircleOutlined, EnvironmentOutlined, FileTextOutlined, ForwardOutlined,
+  CalendarOutlined, CarOutlined, ClockCircleOutlined, EnvironmentOutlined, FileTextOutlined, ForwardOutlined,
   HistoryOutlined, ScheduleOutlined, TagOutlined, TeamOutlined, UserOutlined,
 } from '@ant-design/icons'
 import { everyLabel } from '../pattern'
-import { OPEN, fmtDate, fmtEnd, fmtTime, periodOf, pointTime, tripStatus, type Schedule, type Trip } from '../tripsData'
+import { Cycle, useCycle } from './cycle'
+import { OPEN, agoLabel, fmtDate, fmtEnd, fmtTime, periodOf, pointTime, tripStatus, type Schedule, type Trip } from '../tripsData'
 import { TripTag } from '../TripParts'
 import { WeekStrip, timeWindow, weekTitle } from '../drawerux3/kit'
 import { CycleGrid } from '../drawerux3/ScheduleSection'
 import { DotGrid } from '../drawerux5'
 import { Ava, crewOf, dates, nextEdit } from '../sets2/kit'
 import { RouteLink, daysText, duration, mainSchedule, place, progress, stampText } from '../view'
-import { DateLine, Leaf, Model, Mono, Slim, isModel, takeUnder, useCap, type Fact, type FieldItem, type HeadFacts } from '../../detailmix/blocks'
+import { DateLine, Model, isModel, takeUnder, useCap, type Fact, type FieldItem, type HeadFacts } from '../../detailmix/blocks'
 import { hasStops, type DrawerMix, type ScheduleName } from './mix'
 import { DayBlocks, DriverMatrix } from './boards'
 import { DayRanges, DriverTable, NextRuns, TodayNext, WeekBar } from './looks'
 import { NextRun } from './nextrun'
+import type { RecEvent } from '../../detailmix/Record'
+import { agoShown } from '../../detailmix/theme'
 import { NOTE_LABELS } from './notes'
 import { COMPACT, Compact, CompactBody, type CompactLook } from './compact'
 import { Cards, SCARDS, type CardLook } from './cards'
 import { Inside, type InsideLook } from './inside'
 import { Roster } from './roster'
-import { dateNote, sameDates, upNext } from './view'
+import { dateNote, sameDates } from './view'
 
 export const ICON: Record<string, ReactNode> = {
   schedule: <ScheduleOutlined />, driver: <CarOutlined />, route: <EnvironmentOutlined />, next: <ForwardOutlined />, detail: <FileTextOutlined />, edits: <HistoryOutlined />, info: <FileTextOutlined />,
 }
-
-const repeat = (t: Trip) => { const s = mainSchedule(t); return s ? everyLabel(s.pattern) : 'No Active Day' }
 
 /** Chips are the module's own: TripTag for the status, the same AntD Tag as before for To Review. */
 export const Chips = ({ trip }: { trip: Trip }) => <><TripTag status={tripStatus(trip)} />{trip.needsReview && <Tag color="warning" style={{ margin: 0 }}>To Review</Tag>}</>
 
 /** The key facts, minus what the headline already says. How often it repeats is told by the schedule. */
 export function factsOf(trip: Trip, headline: DrawerMix['headline'], route?: boolean): Fact[] {
-  const all5 = ['customer', 'time', 'pax', 'booking', 'dates']
   const said: Record<DrawerMix['headline'], string[]> = {
-    name: [], sentence: ['time', 'pax', 'dates', 'booking'],
-    slim: all5, duo: all5, pair: ['time', 'dates'], track: ['time'], dates: ['dates'], leaf: ['time'], customer: ['customer'],
-    three: ['time', 'dates', 'customer'], trio: ['time', 'dates', 'customer'], rows: ['time', 'dates', 'customer'], banner: ['time', 'dates'],
-    text: ['time', 'dates', 'customer'], tiles: ['dates'], above: ['customer', 'time', 'dates'],
+    name: [], pair: ['time', 'dates'], track: ['time'], dates: ['dates'], banner: ['time', 'dates'], tiles: ['dates'],
   }
   const note = dateNote(trip)
   const all: Fact[] = [
@@ -91,19 +89,11 @@ export function detailsOf(trip: Trip, headline: DrawerMix['headline'], /** False
 
 const minutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5))
 const howLong = (t: Trip) => `${duration(t)}${minutes(t.endTime) <= minutes(t.startTime) ? ', ends the next day' : ''}`
-const Note = ({ trip }: { trip: Trip }) => { const n = dateNote(trip); return n ? <span className="dm-now">{n}</span> : null }
 
 /** How far the trip is between its first and last day. Without a last day there is no share to show. */
 function DateProgress({ trip }: { trip: Trip }) {
   const { headline, share, open } = progress(trip)
   return <DateLine from={['Start Date', fmtDate(trip.start)]} to={['End Date', fmtEnd(trip.end)]} text={headline} now={!!dateNote(trip)} share={share} state={open ? 'open' : tripStatus(trip) === 'Inactive' ? 'over' : undefined} />
-}
-
-/** The next run as a calendar page; without one, the trip's first or last day. */
-function leafOf(trip: Trip) {
-  const up = upNext(trip)
-  const over = tripStatus(trip) === 'Inactive' && trip.end !== OPEN
-  return { date: up?.date ?? dayjs(over ? trip.end : trip.start), text: up ? `Next run, ${up.when.toLowerCase()}` : over ? 'Last day' : 'First day' }
 }
 
 /** What the shared header models show of a trip. */
@@ -120,36 +110,9 @@ function modelOf(trip: Trip): HeadFacts {
   }
 }
 
-/** What a headline puts at the title itself: a line above it, a picture before it, a line under it. */
-export function headOf(trip: Trip, look: DrawerMix['headline']): { kicker?: ReactNode; media?: ReactNode; lead?: ReactNode } {
-  if (look === 'above') return { kicker: trip.customerCode && <><span className="sr">Customer Code: </span>{trip.customerCode}</>, lead: <><b>{timeWindow(trip)}</b><span>{dates(trip)}<Note trip={trip} /></span></> }
-  if (look === 'leaf') {
-    const { date, text } = leafOf(trip)
-    return {
-      media: <Leaf date={date} />,
-      lead: <><b>{text}</b><span>{timeWindow(trip)}</span><span className="dm-sub">{howLong(trip)}</span></>,
-    }
-  }
-  if (look === 'customer') {
-    return { media: <Mono name={trip.customerCode} icon={<UserOutlined />} />, lead: <><span className="dm-sub">Customer Code</span><b>{trip.customerCode ?? '-'}</b></> }
-  }
-  return {}
-}
-
 export function Headline({ trip, look }: { trip: Trip; look: DrawerMix['headline'] }) {
   if (isModel(look)) return <Model look={look} f={modelOf(trip)} />
   const pts = hasStops(trip) ? trip.route!.points : undefined
-  if (look === 'slim') {
-    return <Slim list={factsOf(trip, 'name')} />
-  }
-  if (look === 'duo') {
-    return (
-      <div className="dm-duo">
-        <div><span className="dm-lab">When</span><p className="dm-strong">{timeWindow(trip)}{' '}<span className="dm-sub">{howLong(trip)}</span></p><p>{dates(trip)}<Note trip={trip} /></p></div>
-        <div><span className="dm-lab">Who</span><p className="dm-strong"><span className="sr">Customer Code: </span>{trip.customerCode ?? 'No Customer Code'}</p><p>{trip.capacity} pax{trip.bookingType && <span className="also"><span className="dm-sub">Booking Type:</span> {trip.bookingType}</span>}</p></div>
-      </div>
-    )
-  }
   if (look === 'pair') {
     return (
       <dl className="dm-pair">
@@ -169,27 +132,21 @@ export function Headline({ trip, look }: { trip: Trip; look: DrawerMix['headline
     )
   }
   if (look === 'dates') return <DateProgress trip={trip} />
-  if (look === 'sentence') {
-    const ends = pts ? [place(pts[0]).name.trim(), place(pts[pts.length - 1]).name.trim()] : []
-    return (
-      <p className="dm-sentence">
-        {/* One thing stands out, the time; dates and times never break in the middle. "Not applicable" says nothing. */}
-        {mainSchedule(trip) ? <>Runs {repeat(trip).replace(/^Every/, 'every')}</> : <>No Active Day yet, planned</>}, <b className="dm-nb">{timeWindow(trip)}</b>, <span className="dm-nb">{trip.end === OPEN ? `from ${fmtDate(trip.start)}` : `${fmtDate(trip.start)} – ${fmtDate(trip.end)}`}</span>.
-        {' '}<span className="dm-nb">{trip.capacity} pax</span>{pts && (ends[0] === ends[1] ? <>, starts and ends at {ends[0]}</> : <> from {ends[0]} to {ends[1]}</>)}.
-        {trip.bookingType && trip.bookingType !== 'Not applicable' && ` ${trip.bookingType} booking.`}
-      </p>
-    )
-  }
   return null
 }
 
 /** Who created and last changed the trip. */
-export const recordOf = (trip: Trip): FieldItem[] => [['Last Updated On', stampText(trip.updated)], ['Last Updated By', trip.updated.by], ['Created On', stampText(trip.created)], ['Created By', trip.created.by]]
+export const recordOf = (trip: Trip): FieldItem[] => [['Last Updated On', stampText(trip.updated, agoShown())], ['Last Updated By', trip.updated.by], ['Created On', stampText(trip.created, agoShown())], ['Created By', trip.created.by]]
 
+export const recEvents = (trip: Trip): RecEvent[] => ([['Last Updated', trip.updated], ['Created', trip.created]] as const).map(([name, r]) => ({ name, at: dayjs(r.on).format('DD MMM YYYY, h:mma'), ago: agoLabel(r.on).toLowerCase(), by: r.by }))
+
+/** Looks with the active days in words above them. */
+const SAYS_DAYS: string[] = ['runs', 'now', 'n1', 'n2', 'n3', 'n4', 'plain']
 /** Period chip only when it is not the current one, dates only when they differ from the trip's. */
-export const Caption = ({ trip, s, children, told }: { trip: Trip; s: Schedule; children?: ReactNode; /** Status and dates stand right above. */ told?: boolean }) => (
-  <p className="dm-cap">{!told && periodOf(s) !== 'Current' && !sameDates(trip, s) && <TripTag status={periodOf(s)} />}<b>{everyLabel(s.pattern)}</b>{!told && !sameDates(trip, s) && <span className="dm-sub">{fmtDate(s.start)} – {fmtEnd(s.end)}</span>}{children}</p>
-)
+export const Caption = ({ trip, s, children, told, days }: { trip: Trip; s: Schedule; children?: ReactNode; /** Status and dates stand right above. */ told?: boolean; /** The active days in words too. */ days?: boolean }) => {
+  const own = useCycle() !== 'text' && days
+  return <p className="dm-cap">{!told && periodOf(s) !== 'Current' && !sameDates(trip, s) && <TripTag status={periodOf(s)} />}{own ? <Cycle s={s} /> : <b>{everyLabel(s.pattern)}</b>}{!told && !sameDates(trip, s) && <span className="dm-sub">{fmtDate(s.start)} – {fmtEnd(s.end)}</span>}{days && !own && <span className="dm-sub">{daysText(s, s.pattern.slots)}</span>}{children}</p>
+}
 
 export function ScheduleLook({ trip, look, inside, page, onFix, caption, told, holiday }: { told?: boolean; /** Cards name the Public Holiday rule themselves. */ holiday?: boolean; trip: Trip; look: ScheduleName; inside: InsideLook; page?: boolean; onFix: () => void; caption?: ReactNode }) {
   const s = mainSchedule(trip)
@@ -201,7 +158,7 @@ export function ScheduleLook({ trip, look, inside, page, onFix, caption, told, h
   if (look === 'card') return <>{caption && <p className="dm-cap">{caption}</p>}<Roster s={s} look="card" page={page} holiday={holiday}>{inside !== 'rows' && drivers}</Roster></>
   return (
     <>
-      <Caption trip={trip} s={s} told={told}>{['runs', 'now', 'n1', 'n2', 'n3', 'n4', 'plain'].includes(look) && <span className="dm-sub">{daysText(s, s.pattern.slots)}</span>}{caption}</Caption>
+      <Caption trip={trip} s={s} told={told} days={SAYS_DAYS.includes(look)}>{caption}</Caption>
       {look === 'plain' && drivers}
       {look === 'matrix' && <DriverMatrix trip={trip} s={s} page={page} />}
       {look === 'blocks' && <DayBlocks trip={trip} s={s} />}
@@ -233,11 +190,11 @@ export function Crew({ trip, look, days = true, full }: { trip: Trip; look: stri
           <li key={d.id}>
             {look !== 'inline' && <Ava name={d.name} size={32} />}
             {look === 'contact' || full ? (
-              <span><span className="top"><b>{d.name}</b>{look === 'contact' && d.phone && tel(d.phone)}</span><span className="dm-sub">{line}</span>{full && <span className="dm-sub">{d.owner}{look !== 'contact' && d.phone && <> · {tel(d.phone)}</>}</span>}</span>
-            ) : <span><b>{d.name}</b><span className="dm-sub">{line}</span></span>}
+              <span><span className="top"><Cut bold name={d.name} />{look === 'contact' && d.phone && tel(d.phone)}</span><span className="dm-sub">{line}</span>{full && <span className="dm-sub">{d.owner}{look !== 'contact' && d.phone && <> · {tel(d.phone)}</>}</span>}</span>
+            ) : <span><b className="dm-cut">{d.name}</b><span className="dm-sub">{line}</span></span>}
           </li>
         )
-        return look === 'contact' || full ? item : <Tooltip key={d.id} title={`${d.owner}${d.phone && ` · ${d.phone}`}`} placement="topLeft">{item}</Tooltip>
+        return look === 'contact' || full ? item : <Tooltip key={d.id} title={`${d.name} · ${d.owner}${d.phone && ` · ${d.phone}`}`} placement="topLeft">{item}</Tooltip>
       })}
     </ul>
     {more}

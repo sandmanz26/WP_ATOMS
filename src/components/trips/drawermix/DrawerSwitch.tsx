@@ -9,10 +9,10 @@ import { factsOf, underOf } from './sections'
 import { DesignPanel } from '../../detailmix/MixPanel'
 import { drawerAudit, pageAudit } from './audit'
 import { TRIP_SAMPLES } from '../samples'
-import { ALERTS, DRAWER, LINK } from './mix'
+import { ALERTS, DRAWER, LINK, PAGE_ALERTS } from './mix'
 
 /** Hidden for this module is the same as off in the theme, for the audit. */
-function heard<M extends { problems: string }>(m: M): M { return ALERTS.get().length === Object.keys(ALERTS.kinds).length ? { ...m, problems: 'none' } : m }
+function heard<M extends { problems: string }>(m: M, alerts = ALERTS): M { return alerts.get().length === Object.keys(alerts.kinds).length ? { ...m, problems: 'none' } : m }
 const KEYS = Object.keys(HEAD_DATA.data) as HeadKey[]
 /** What stands below the header of this trip. */
 function HeadRows({ trip, headline, facts }: { trip: Trip; headline: Parameters<typeof underOf>[1]; facts: string }) {
@@ -31,7 +31,7 @@ export function PageSwitch({ trip, onNavigate }: { trip: Trip; onNavigate: (p: A
   const { mix } = LINK.use()
   return (
     <DesignPanel
-      def={DRAWER} link={LINK} product audit={pageAudit(heard(mix))} store="trips.page.panel" samples={TRIP_SAMPLES}
+      def={DRAWER} link={LINK} product audit={pageAudit(heard(mix, PAGE_ALERTS))} store="trips.page.panel" samples={TRIP_SAMPLES}
       top={<>
         <div className="dmx-ready">
           <span>Trip</span>

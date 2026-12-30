@@ -4,26 +4,30 @@
 
 import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { useUrlDrawer } from '@/url'
-import { Button, Checkbox, DatePicker, Select, Tooltip, Typography, message } from 'antd'
+import { Button, Checkbox, DatePicker, Popover, Select, Tooltip, Typography, message } from 'antd'
+import { CalendarOutlined, DownloadOutlined, EditOutlined, FileSearchOutlined, FilterOutlined, HistoryOutlined, PlusOutlined, StopOutlined, UserAddOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
 import dayjs, { type Dayjs } from 'dayjs'
 import type { AppPage } from '@/App'
 import DataTable from '../common/DataTable'
 import PaginationBar from '../leave/PaginationBar'
 import {
-  BOOKING_TYPES, HIGHLIGHTS, ROUTE_TYPES, TRIPS, TRIP_TYPES, addBlackouts, agoLabel, fmtDate, fmtTime, listedDrivers, nextFutureEdit, tripStatus,
+  BOOKING_TYPES, HIGHLIGHTS, ROUTE_TYPES, TRIPS, TRIP_TYPES, addBlackouts, agoLabel, deleteTrip, fmtDate, fmtRange, fmtTime, listedDrivers, nextFutureEdit, tripName, tripStatus,
   type HighlightKey, type Range, type Trip, tripTitle } from './tripsData'
+import { setReviewed } from './drawerux/parts'
 import { TripTag } from './TripParts'
 import TripDrawer from './TripDrawer'
 import { BlackoutRangesModal } from './TripModals'
 import { freezeEnd, LAYOUT_TABLE, TableFrame, TableSwitch, useTableMix } from './tables'
-import { Cards } from './list/Cards'
-import { emptyOf } from './list/Empty'
-import { LIST } from './list/listMix'
-import { Pager } from './list/Pager'
-import { actionsColumn } from './list/RowActions'
-import { Toolbar } from './list/Toolbar'
-import type { DateRange, FilterField } from './list/types'
+import { Cards } from '../listmix/Cards'
+import { emptyOf } from '../listmix/Empty'
+import { useFilters } from '../listmix/Filters'
+import { LIST } from '../listmix/listMix'
+import { counted, useTell } from '../listmix/now'
+import { Pager } from '../listmix/Pager'
+import { actionsColumn } from '../listmix/RowActions'
+import { PageButtons, Toolbar } from '../listmix/Toolbar'
+import type { FilterField, RowActs } from '../listmix/types'
 import { SOFT_SCROLL_X, StatusPill, softTripColumns } from './tables/cells'
 
 const { Text } = Typography
@@ -43,6 +47,10 @@ const SELECTS: Record<SelectKey, { label: string; of: (t: Trip) => string[]; opt
   status: { label: 'Trip Status', of: (t) => [tripStatus(t)], options: ['Active', 'Ending', 'Inactive', 'Upcoming', 'Cancelled'] },
 }
 const SELECT_KEYS = Object.keys(SELECTS) as SelectKey[]
+
+type DateRange = [Dayjs, Dayjs] | null
+const CARD_ICON: Record<HighlightKey, ReactNode> = { unassigned: <UserAddOutlined />, review: <FileSearchOutlined />, ending: <CalendarOutlined /> }
+const FILTER_GROUPS = [['Trip', ['customer', 'booking', 'tripType', 'routeType', 'status']], ['Schedule', ['start', 'futureEdit']], ['People and vehicle', ['owner', 'vehicle', 'driver']]] as const
 
 interface Filters { selects: Partial<Record<SelectKey, string[]>>; start: DateRange; futureEdit: DateRange }
 const NO_FILTERS: Filters = { selects: {}, start: null, futureEdit: null }
@@ -154,6 +162,25 @@ export function TripBlackoutPage({ onNavigate }: { onNavigate: (page: AppPage) =
   )
 }
 
+/** The filter button as in the Figma file. */
+function TripFilter({ fields, active, onClear }: { fields: FilterField[]; active: boolean; onClear: () => void }) {
+  const [open, setOpen] = useState(false)
+  const content = (
+    <div style={{ width: 700 }}>
+      <Text strong style={{ fontSize: 16, display: 'block', marginBottom: 16 }}>Filter</Text>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12, minmax(0, 1fr))', gap: 16, marginBottom: 16 }}>
+        {fields.map((f) => <div key={f.key} style={{ gridColumn: `span ${f.date ? 6 : 3}`, minWidth: 0 }}><Text style={{ fontSize: 13, display: 'block', marginBottom: 6 }}>{f.label}</Text>{f.control}</div>)}
+      </div>
+      <Button onClick={onClear}>Clear all filters</Button>
+    </div>
+  )
+  return (
+    <Popover content={content} trigger="click" open={open} onOpenChange={setOpen} placement="bottomRight" arrow={false}>
+      <Button aria-label="Filter" icon={<FilterOutlined />} style={open || active ? { borderColor: '#1677ff', color: '#1677ff' } : undefined} />
+    </Popover>
+  )
+}
+
 export default function TripsPage({ onNavigate, only: initialOnly }: {
   onNavigate: (page: AppPage) => void
   /** Shows only these trips, after a batch change. */
@@ -179,7 +206,7 @@ export default function TripsPage({ onNavigate, only: initialOnly }: {
   const [mix, setMix] = useTableMix()
   const LayoutTable = LAYOUT_TABLE[mix.layout]
   const clean = mix.layout === 'clean'
-  // Everything around the table (24 Dec 2026), mixed in the same panel (list/listMix.ts).
+  // Everything around the table (24 Dec 2026), mixed in the same panel (../listmix/listMix.ts).
   const list = LIST.use()
 
   const filtered = useMemo(() => {
@@ -219,7 +246,27 @@ export default function TripsPage({ onNavigate, only: initialOnly }: {
 
   const onSort = (s: Sort) => { setSort(s); setPage(1) }
   const own = [...freezeEnd(clean ? softTripColumns(sort) : tripColumns(sort), mix.freeze, { sort, onSort }, clean ? undefined : (t) => <StatusPill t={t} own={<TripTag status={tripStatus(t)} />} />)]
-  const actions = actionsColumn(list.actions, { onNavigate, confirm: list.confirm, onChanged: () => setVersion((n) => n + 1), onDeleted: () => { setVersion((n) => n + 1); setPage(1) } })
+  const refresh = () => setVersion((n) => n + 1)
+  const acts = (t: Trip): RowActs => {
+    const drivers = unique(t.schedules.flatMap((x) => x.drivers.map((d) => d.name)))
+    return {
+      name: tripName(t),
+      items: [
+        { key: 'edit', label: 'Edit', icon: <EditOutlined />, onClick: () => onNavigate({ type: 'trip-edit', tripId: t.id }) },
+        { key: 'history', label: 'View Change History', icon: <HistoryOutlined />, onClick: () => onNavigate({ type: 'trip-history', tripId: t.id }) },
+      ],
+      more: t.needsReview ? [{ key: 'review', label: 'Set as Reviewed', onClick: () => setReviewed(t, { trip: t, onChanged: refresh, onNavigate } as Parameters<typeof setReviewed>[1], () => {}) }] : [],
+      remove: {
+        gone: 'This trip will be permanently deleted.',
+        run: () => { deleteTrip(t.id); message.success(`${tripName(t)} has been deleted`); refresh(); setPage(1) },
+        facts: [
+          ['Customer Code', t.customerCode ?? '-'], ['Route Code', t.route?.code ?? '-'], ['Dates', fmtRange(t)], ['Start Time', fmtTime(t.startTime)],
+          ['Schedules', t.schedules.length], ['Driver', drivers.length > 2 ? `${drivers.slice(0, 2).join(', ')}, +${drivers.length - 2} more` : drivers.join(', ') || 'Unassigned'],
+        ],
+      },
+    }
+  }
+  const actions = actionsColumn(list.actions, list.confirm, acts)
   const columns = list.actions === 'front' ? [...actions, ...own] : [...own, ...actions]
   const listed = list.try === 'none' ? [] : list.try === 'few' ? filtered.slice(0, 3) : filtered
   const pageRows = listed.slice(list.pager === 'more' ? 0 : (page - 1) * pageSize, page * pageSize)
@@ -237,23 +284,42 @@ export default function TripsPage({ onNavigate, only: initialOnly }: {
   const clearSearch = () => { setSearch(''); setUpdated(null); clearAll() }
   const deleted = () => { openDrawer(null); setVersion((n) => n + 1); setPage(1) }
   const create = () => onNavigate({ type: 'trip-create' })
+  const createButton = <Button type="primary" icon={<PlusOutlined />} onClick={create}>Create Trip</Button>
   const empty = emptyOf({
-    look: list.empty, onCreate: create, onClearAll: anyFilter ? clearSearch : undefined,
+    look: list.empty, noun: 'trips', create: createButton, onClearAll: anyFilter ? clearSearch : undefined,
     tags: [...(search ? [{ text: `Search: ${search}`, clear: () => setSearch('') }] : []), ...(updated ? [{ text: `Last Updated: ${rangeText(updated)}`, clear: () => setUpdated(null) }] : []), ...tags],
   })
-  const pager = <Pager look={list.pager} page={page} pageSize={pageSize} total={listed.length} onPage={setPage} onPageSize={(n) => { setPageSize(n); setPage(1) }} />
-  const cards = <Cards look={list.cards} hover={list.hover} items={HIGHLIGHTS.map((h) => ({ key: h.key, label: h.label, count: TRIPS.filter(h.match).length, first: ((t) => t && tripTitle(t))(TRIPS.find(h.match)) }))} total={TRIPS.length} active={highlight} onPick={toggleHighlight} />
+  const toPage = (n: number) => { setPageSize(n); setPage(1) }
+  const pager = list.pager
+    ? <Pager look={list.pager} page={page} pageSize={pageSize} total={listed.length} viewing={(range) => `Trip ${range}`} onPage={setPage} onPageSize={toPage} />
+    : <PaginationBar noun="Trip" page={page} pageSize={pageSize} total={listed.length} onPageChange={setPage} onPageSizeChange={toPage} />
+  useTell({ listing: true, noun: 'trips', total: listed.length, cards: true, first: true, acts: true, deletes: true })
+  const cards = <Cards look={list.cards} hover={list.hover} items={HIGHLIGHTS.map((h) => ({ key: h.key, label: h.label, icon: CARD_ICON[h.key], count: TRIPS.filter(h.match).length, first: ((t) => t && tripTitle(t))(TRIPS.find(h.match)) }))} total={TRIPS.length} active={highlight} onPick={(k) => toggleHighlight(k as HighlightKey)} />
+
+  const filter = useFilters({
+    filter: list.filter, fields, count: fields.filter((f) => f.on).length, onClearFields: () => patch(NO_FILTERS), always: ['customer', 'booking', 'driver', 'status'], groups: FILTER_GROUPS,
+    original: <TripFilter fields={fields} active={tags.length > 0} onClear={() => patch(NO_FILTERS)} />,
+  })
 
   return (
-    <div className="tl" data-cards={list.cards} data-bar={list.bar} data-pager={list.pager} style={{ padding: '0 16px 24px' }}>
+    <div className="tl" style={{ padding: '0 16px 24px' }}>
       {list.cards !== 'bar' && cards}
       <TableSwitch mix={mix} onChange={setMix} />
       <Toolbar
-        look={list.bar} filter={list.filter} buttons={list.buttons} lead={list.cards === 'bar' ? cards : undefined} total={listed.length}
-        updated={updated} onUpdated={(r) => { setUpdated(r); setPage(1) }} search={search} onSearch={(q) => { setSearch(q); setPage(1) }}
-        fields={fields} onClearFields={() => patch(NO_FILTERS)} tags={tags} only={!!only} onClearAll={clearAll}
-        canDownload={!!filtered.length} onDownload={() => downloadCsv(filtered)} onBlackout={() => onNavigate({ type: 'trips-blackout' })} onCreate={create}
-      />
+        look={list.bar} filter={filter} lead={list.cards === 'bar' ? cards : undefined} title={counted(listed.length, 'trips')}
+        dates={{ label: 'Last Updated', value: updated, placeholder: ['Start of time', dayjs().format('DD MMM YYYY')], onChange: (v) => { setUpdated(v as DateRange); setPage(1) } }}
+        search={{ value: search, placeholder: 'Search for Trips', onChange: (q) => { setSearch(q); setPage(1) } }}
+        // Filters added one by one already show their value and a remove button.
+        tags={list.filter === 'add' ? tags.filter((t) => !fields.some((f) => f.on && t.text.startsWith(`${f.label}: `))) : tags} only={!!only} onClearAll={clearAll}
+      >
+        <PageButtons
+          look={list.buttons} primary={createButton}
+          actions={[
+            { key: 'download', label: 'Download Trip', icon: <DownloadOutlined />, quiet: true, disabled: !filtered.length, onClick: () => downloadCsv(filtered) },
+            { key: 'blackout', label: 'Add Blackout Days', icon: <StopOutlined />, onClick: () => onNavigate({ type: 'trips-blackout' }) },
+          ]}
+        />
+      </Toolbar>
 
       {list.pager === 'top' && pager}
       <TableFrame mix={mix}>{LayoutTable ? (

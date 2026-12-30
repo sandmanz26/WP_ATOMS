@@ -22,22 +22,20 @@ export default function ActivityTab({ accounts, activities }: { accounts: Accoun
     .sort((a, b) => b.on.localeCompare(a.on)), [activities, who, modules, events, range])
   return (
     <>
-      <div style={{ paddingBottom: 8 }}>
-        <ListToolbar before={(
-          <Select
-            showSearch allowClear placeholder="Select account" aria-label="Select account" style={{ width: 240 }} optionFilterProp="label" value={who} onChange={setWho}
-            options={accounts.map((a) => ({ value: a.id, label: fullName(a) }))}
-          />
-        )}>
-          <FilterButton count={[modules.length, events.length, range].filter(Boolean).length}>
-            <FilterPanel onClear={() => { setModules([]); setEvents([]); setRange(null) }}>
-              <MultiFilter label="Module" value={modules} options={MODULES} onChange={setModules} />
-              <MultiFilter label="Event Type" value={events} options={EVENT_TYPES} onChange={setEvents} />
-              <FilterField label="Date"><DatePicker.RangePicker format="DD MMM YYYY" value={range} onChange={setRange} /></FilterField>
-            </FilterPanel>
-          </FilterButton>
-        </ListToolbar>
-      </div>
+      <ListToolbar gap={16} before={(
+        <Select
+          showSearch allowClear placeholder="Select account" aria-label="Select account" style={{ width: 240 }} optionFilterProp="label" value={who} onChange={setWho}
+          options={accounts.map((a) => ({ value: a.id, label: fullName(a) }))}
+        />
+      )}>
+        <FilterButton count={[modules.length, events.length, range].filter(Boolean).length}>
+          <FilterPanel onClear={() => { setModules([]); setEvents([]); setRange(null) }}>
+            <MultiFilter label="Module" value={modules} options={MODULES} onChange={setModules} />
+            <MultiFilter label="Event Type" value={events} options={EVENT_TYPES} onChange={setEvents} />
+            <FilterField label="Date"><DatePicker.RangePicker format="DD MMM YYYY" value={range} onChange={setRange} /></FilterField>
+          </FilterPanel>
+        </FilterButton>
+      </ListToolbar>
       {!who
         ? <div className="amx-empty">Please select an account to view the account activity</div>
         : (

@@ -15,6 +15,8 @@ import { DetailBody, FormHead, useLast, type Facts } from '../fleet/formPage'
 import { FilterTitle, ReturnButton, inRange } from '../subcontractors/ui'
 import { ago, fmtDate } from '../subconpayments/paymentsData'
 import { SelectFilter, TripLines, uniq } from '../subconpayments/ui'
+import { useHeadRow } from '../detailmix/Quick'
+import { THEME } from '../detailmix/theme'
 import { DetailDrawer, DetailGrid, DetailSection, FilterButton, FilterField, ListPage, ListTable, ListToolbar, StatCards, TwoLine, type DateRange } from '../uat'
 import {
   CONTRACT_STATUSES, HIGHLIGHTS, NOW, SEED_CONTRACTS, mergeOf, mergeProblem, priceText,
@@ -79,6 +81,8 @@ export default function ModuleRoot({ module, onNavigate }: { module: ModuleKey; 
   const [range, setRange] = useState<DateRange>(null)
   const [search, setSearch] = useState('')
   const [filters, setFilters] = useState<Filters>({})
+  const themed = THEME.use().on
+  const row = useHeadRow()
   const [openId, setOpenId] = useUrlParam('open')
   const [details, setDetails] = useUrlFlag('details')
   /** The open dialog, part of the address: `price=add|edit` for the open contract, `price=merge` with `ids`. */
@@ -194,10 +198,10 @@ export default function ModuleRoot({ module, onNavigate }: { module: ModuleKey; 
     <AppLayout activeKey={module} breadcrumbLabel="Sub-contractor Contracts" pageTitle="Sub-contractor Contracts" onNavigate={onNavigate}>
       {holder}
       <ListPage top={2}>
-        <StatCards items={HIGHLIGHTS.map((h) => ({
+        <StatCards total={contracts.length} items={HIGHLIGHTS.map((h) => ({
           label: h.label, value: contracts.filter(h.match).length, active: highlight === h.key, onClick: () => setHighlight(highlight === h.key ? null : h.key),
         }))} />
-        <ListToolbar date={range} onDate={setRange} search={search} onSearch={setSearch} searchPlaceholder="Search Customers">
+        <ListToolbar picking={!!picked} date={range} onDate={setRange} search={search} onSearch={setSearch} searchPlaceholder="Search Customers">
           <FilterButton width={656} count={Object.values(filters).filter(Boolean).length} onClear={() => setFilters({})}>
             <FilterTitle space={10} />
             <SelectFilter label="Sub-contractor" options={uniq(contracts.map((c) => c.subcon))} value={filters.subcon} onChange={(subcon) => patch({ subcon })} />
@@ -222,9 +226,13 @@ export default function ModuleRoot({ module, onNavigate }: { module: ModuleKey; 
       </ListPage>
       <DetailDrawer
         open={!!open} onClose={() => setOpenId(null)} onFull={() => { setDetails(true); window.scrollTo?.(0, 0) }}
-        title={title} status={shown && <Status s={shown.status} />} actions={actions} dock={now ? undefined : panel('drawer')}
+        title={title} status={shown && <><Status s={shown.status} />{themed && <>{' '}<Status s={shown.priceStatus} /></>}</>} actions={actions}
+        said={['Contract Status', 'Price Status', 'Contract ID']}
+        facts={shown && [{ label: 'Contract Period', value: `${fmtDate(shown.startDate)} - ${fmtDate(shown.endDate)}`, of: ['Start Date', 'End Date'] }, { label: 'Contract Price', value: priceText(shown) }]}
+        dock={now ? undefined : panel('drawer')}
       >
-        {shown && facts(shown).map((s) => <DetailSection key={s.key} title={s.title}><DetailGrid items={s.items} /></DetailSection>)}
+        {/* The header row has the price. */}
+        {shown && facts(shown).filter((s) => !row || s.key !== 'price').map((s) => <DetailSection key={s.key} title={s.title}><DetailGrid items={s.items} /></DetailSection>)}
       </DetailDrawer>
       {priceModal}
       {now ? panel('dialog') : !open && panel('page')}

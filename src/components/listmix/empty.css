@@ -1,0 +1,23 @@
+/* A listing's table without rows (Empty.tsx). 208 px and the cell's own padding make 240. */
+.tl-no { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; min-height: 208px; padding: 0 16px; color: #595959; }
+.tl-no-line { margin: 0; font-size: 14px; line-height: 22px; }
+.tl-no-strong .tl-no-line { color: rgba(0, 0, 0, .88); font-weight: 500; }
+.tl-no-icon { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: -4px; border-radius: 50%; background: #f5f5f5; font-size: 20px; }
+.tl-no-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 720px; }
+.tl-no-tags .ant-tag { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; margin: 0; padding: 4px 4px 4px 8px; background: #fafafa; font-size: 13px; line-height: 20px; white-space: normal; text-align: start; }
+.tl-no-tags .ant-tag > span { min-width: 0; overflow-wrap: anywhere; }
+.tl-no-tags .ant-tag button { display: grid; flex: none; place-items: center; width: 20px; height: 20px; margin: 0; padding: 0; border: 0; border-radius: 4px; background: none; color: #595959; font-size: 10px; cursor: pointer; }
+.tl-no-tags .ant-tag button:hover { background: #f0f0f0; color: rgba(0, 0, 0, .88); }
+.tl-no-tags .ant-tag button:focus-visible { outline: 2px solid #1677ff; outline-offset: 0; }
+
+/* Short: one line at the left, 120 px with the cell's padding */
+.tl-no-left { flex-flow: row wrap; justify-content: flex-start; gap: 4px 16px; min-height: 88px; padding: 0; }
+.tl-no-left .ant-btn { padding: 0; }
+
+/* Faint rows behind, fading out downwards and around the sentence */
+.tl-no-ghost { position: relative; isolation: isolate; }
+.tl-no-rows { position: absolute; z-index: -1; inset: 0; display: grid; grid-template-rows: repeat(3, 1fr); -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent); }
+.tl-no-rows > div { display: grid; grid-template-columns: repeat(6, 1fr); gap: 32px; align-items: center; border-bottom: 1px solid #f0f0f0; }
+.tl-no-rows i { height: 12px; border-radius: 4px; background: #f0f0f0; }
+.tl-no-rows i:nth-child(even) { width: 64%; }
+.tl-no-rows::after { content: ''; position: absolute; inset: 0; background: radial-gradient(closest-side, #fff 45%, transparent); }

@@ -1,5 +1,6 @@
 // Two ways to read a repeating week, added 23 Dec 2026: one row per driver, or one block per day.
 // Patterns that do not repeat by week fall back to words.
+import { Cut } from '../../detailmix/Cut'
 import type { ReactNode } from 'react'
 import { Tooltip } from 'antd'
 import { ExclamationCircleFilled, WarningFilled } from '@ant-design/icons'
@@ -11,6 +12,7 @@ import { Ava } from '../sets2/kit'
 import { useCap } from '../../detailmix/blocks'
 import { daysText } from '../view'
 import { soloDriver } from './view'
+import { useNoDriver } from './saying'
 
 export const iso = () => ((dayjs().day() + 6) % 7) + 1
 const weeksOf = (s: Schedule) => Array.from({ length: s.pattern.every }, (_, i) => i + 1)
@@ -31,6 +33,7 @@ export function DriverMatrix({ s, page }: { trip: Trip; s: Schedule; page?: bool
   // From the week that runs now; a long cycle with many drivers keeps its later weeks behind a button.
   const list = runWeeks(s), now = Math.max(0, list.indexOf(weekNow(s)))
   const [weeks, more] = useCap([...list.slice(now), ...list.slice(0, now)], new Set(s.drivers.map((d) => d.name)).size > 6 ? 1 : 99, 'weeks')
+  const says = useNoDriver() || !s.drivers.length
   if (s.pattern.unit !== 'week') return <Words s={s} />
   const told = new Set<string>()
   return (
@@ -53,12 +56,12 @@ export function DriverMatrix({ s, page }: { trip: Trip; s: Schedule; page?: bool
               told.add(name)
               return (
                 <div role="row" key={name}>
-                  <span role="rowheader"><Ava name={name} size={24} /><span><span className="n">{name}</span>{first && !page && <span className="dm-sub">{own[0].vehicle}</span>}</span></span>
+                  <span role="rowheader"><Ava name={name} size={24} /><span><Cut name={name} />{first && !page && <span className="dm-sub">{own[0].vehicle}</span>}</span></span>
                   {bar(slots.map((x) => own.some((d) => d.slots.includes(x))), '', slots.map((x) => slotState(s, x).clash))}
                 </div>
               )
             })}
-            {gaps.some(Boolean) && <div role="row"><span role="rowheader" className="gap"><WarningFilled className="warn" /><span className="n">No driver</span></span>{bar(gaps, 'none')}</div>}
+            {says && gaps.some(Boolean) && <div role="row"><span role="rowheader" className="gap"><WarningFilled className="warn" /><span className="n">No driver</span></span>{bar(gaps, 'none')}</div>}
           </Week>
         )
       })}
@@ -72,7 +75,7 @@ export function DriverMatrix({ s, page }: { trip: Trip; s: Schedule; page?: bool
 export function DayBlocks({ s }: { trip: Trip; s: Schedule }) {
   if (s.pattern.unit !== 'week') return <Words s={s} />
   const solo = soloDriver(s)
-  const names = (x: string) => { const st = slotState(s, x); return st.empty ? 'No driver' : [...new Set(st.drivers.map((p) => p.name))].join(', ') }
+  const names = (x: string) => { const st = slotState(s, x); return st.empty ? 'No driver' : [...new Set(st.drivers.map((p) => p.name))].map((n) => <Cut key={n} name={n} />) }
   // A cycle of several weeks: day names once, one slim row per week, empty days stay empty.
   if (s.pattern.every > 1) {
     return (

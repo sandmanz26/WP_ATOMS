@@ -1,0 +1,14 @@
+/* The full route on the details page, see ./fullroute. A timeline is the one of start and end with more stops: same columns. */
+.rl.rl .re.full li { padding-bottom: 12px; } .rl.rl .re.full li:last-child { padding-bottom: 0; }
+.rl.rl .re.rail.full:not(.at-marks) li:not(:last-child)::after { content: ''; position: absolute; left: calc(var(--dc) / 2 - 1px); top: 19px; bottom: -3px; width: 2px; background: #d9d9d9; }
+.rl.rl .re.down.full li:not(:last-child)::after { content: ''; position: absolute; left: 87px; top: 19px; bottom: -3px; width: 2px; background: #d9d9d9; }
+/* The stops in between are quieter than the first and the last one. */
+.rl.rl .re.full:not(.at-marks) li:not(:first-child, :last-child)::before { border-color: #8c8c8c; }
+.rl.rl .re.full li.rf-fold::before { display: none; }
+.rl.rl .re.full:not(.at-marks) li.rf-fold.shut::after { top: 0; background: repeating-linear-gradient(#8c8c8c 0 2px, transparent 2px 6px); } .rl.rl .re.full:not(.at-marks) li.rf-fold:not(.shut)::after { top: -3px; }
+.rl .re.down .rf-fold .p { grid-column: 2; }
+
+.ant-btn.ant-btn.rf-more { height: auto; min-height: 24px; padding: 0; margin-inline-start: -1px; font-size: inherit; line-height: 22px; white-space: normal; text-align: start; justify-self: start; }
+.rf-more .anticon { font-size: 12px; transition: transform .15s; } .rf-more[aria-expanded='true'] .anticon { transform: rotate(180deg); }
+.rf-under { margin-top: 12px; } .rf-top { margin-bottom: 8px; } .rf { min-width: 0; }
+@media (prefers-reduced-motion: reduce) { .rf-more .anticon { transition: none; } }

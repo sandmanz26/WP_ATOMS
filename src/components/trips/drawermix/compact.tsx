@@ -10,7 +10,7 @@ import { fmtDate, fmtEnd, OPEN, periodOf, type Schedule } from '../tripsData'
 import { TripTag } from '../TripParts'
 import { Ava } from '../sets2/kit'
 import { Act } from '../../detailmix/blocks'
-import { Face, Name, rowsOf, type Row } from './roster'
+import { Face, Name, rowsOf, useRowsOf, type Row } from './roster'
 
 export const COMPACT = { k1: 'Short lines', k2: 'One at a time', k3: 'Per week', k4: 'Tiles', k5: 'Open days first', k6: 'Numbers' } as const
 export type CompactLook = keyof typeof COMPACT
@@ -59,7 +59,7 @@ function Everyone({ s, rows, label }: { s: Schedule; rows: Row[]; label: string 
   )
 }
 
-const Faces = ({ names, max, size = 24 }: { names: string[]; max: number; size?: number }) => <span className="cc-faces" role="img" aria-label={names.join(', ')}>{names.slice(0, max).map((n) => <Ava key={n} name={n} size={size} />)}{names.length > max && <span className="n">+{names.length - max}</span>}</span>
+const Faces = ({ names, max, size = 24 }: { names: string[]; max: number; size?: number }) => <span className="cc-faces" role="img" aria-label={names.join(', ')}>{names.slice(0, max).map((n) => <Ava key={n} name={n} size={size} must />)}{names.length > max && <span className="n">+{names.length - max}</span>}</span>
 
 /** The chosen driver below the faces; the box is as high for everyone. */
 function OneOpen({ s, rows }: { s: Schedule; rows: Row[] }) {
@@ -69,7 +69,7 @@ function OneOpen({ s, rows }: { s: Schedule; rows: Row[] }) {
   const r = shown.find((x) => x.key === key) ?? shown[0]
   return (
     <div className="cc-pick">
-      <div role="group" aria-label="Drivers">{shown.map((x) => <button key={x.key} type="button" aria-pressed={x === r} aria-label={x.d?.name ?? 'No driver'} onClick={() => setKey(x.key)}><Face r={x} size={28} /></button>)}</div>
+      <div role="group" aria-label="Drivers">{shown.map((x) => <button key={x.key} type="button" aria-pressed={x === r} aria-label={x.d?.name ?? 'No driver'} onClick={() => setKey(x.key)}><Face r={x} size={28} must /></button>)}</div>
       <p aria-live="polite"><span className="cut"><Name r={r} /></span><span className="dm-sub cut">{r.d ? `${r.d.vehicle} · ${r.d.owner}` : 'Not assigned yet'}</span><span className="cut" title={r.days}>{tiny(s, r.slots)}</span></p>
     </div>
   )
@@ -77,7 +77,7 @@ function OneOpen({ s, rows }: { s: Schedule; rows: Row[] }) {
 
 /** The drivers in as little room as possible, one answer each. */
 export function CompactBody({ s, look }: { s: Schedule; look: CompactLook }) {
-  const rows = rowsOf(s)
+  const rows = useRowsOf(s), full = !rowsOf(s).some((r) => !r.d)
   const people = rows.filter((r) => r.d), gap = rows.find((r) => !r.d)
   const names = [...new Set(people.map((r) => r.d!.name))]
   const every = !groups(s, s.pattern.slots).length
@@ -88,7 +88,7 @@ export function CompactBody({ s, look }: { s: Schedule; look: CompactLook }) {
   if (look === 'k1' || look === 'k4') {
     return (
       <ul className={look === 'k1' ? 'cc-lines' : 'cc-tiles'}>
-        {[...some, ...(gap ? [gap] : [])].map((r) => <li key={r.key}><Face r={r} size={look === 'k1' ? 20 : 24} /><span className="cut" title={r.d?.name}><Name r={r} /></span><span className={`dm-sub ${look === 'k1' ? 'cut' : 'cut2'}`} title={r.days}>{tiny(s, r.slots)}</span></li>)}
+        {[...some, ...(gap ? [gap] : [])].map((r) => <li key={r.key}><Face r={r} size={look === 'k1' ? 20 : 24} /><span className="cut"><Name r={r} /></span><span className={`dm-sub ${look === 'k1' ? 'cut' : 'cut2'}`} title={r.days}>{tiny(s, r.slots)}</span></li>)}
       </ul>
     )
   }
@@ -111,7 +111,7 @@ export function CompactBody({ s, look }: { s: Schedule; look: CompactLook }) {
   if (look === 'k5') {
     return (
       <div className="cc-cover">
-        {openText ?? <span className="open"><CheckCircleFilled className="ok" aria-hidden /> <span>All days have a driver</span></span>}
+        {openText ?? (full && <span className="open"><CheckCircleFilled className="ok" aria-hidden /> <span>All days have a driver</span></span>)}
         {names.length > 0 && <p className="cut2">{names.slice(0, 2).map(two).join(', ')}{names.length > 2 && ` and ${names.length - 2} more`}</p>}
       </div>
     )
@@ -121,13 +121,13 @@ export function CompactBody({ s, look }: { s: Schedule; look: CompactLook }) {
       <dl className="cc-nums">
         <div><dt>Drivers</dt><dd>{names.length}</dd></div>
         <div><dt>Active Days</dt><dd>{every ? 'All' : s.pattern.slots.length}</dd></div>
-        <div className={gap ? 'bad' : undefined}><dt>No driver</dt><dd>{left ?? 'All'}</dd></div>
+        {(gap || full) && <div className={gap ? 'bad' : undefined}><dt>No driver</dt><dd>{left ?? 'All'}</dd></div>}
       </dl>
     )
 }
 /** Opens the full list, for the bodies above. */
 export function AllDrivers({ s }: { s: Schedule }) {
-  const rows = rowsOf(s)
+  const rows = useRowsOf(s)
   const n = new Set(rows.filter((r) => r.d).map((r) => r.d!.name)).size
   return n > 0 && <Everyone s={s} rows={rows} label={n === 1 ? 'Driver details' : `All ${n} drivers`} />
 }

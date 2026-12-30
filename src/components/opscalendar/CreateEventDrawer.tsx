@@ -84,7 +84,7 @@ export default function CreateEventDrawer({ open, events, message, onClose, onCr
   })
 
   return (
-    <DetailDrawer open={open} onClose={close} title="Create Event" extra={<Button type="primary" onClick={save}>Save</Button>}>
+    <DetailDrawer plain open={open} onClose={close} title="Create Event" extra={<Button type="primary" onClick={save}>Save</Button>}>
       <Form<FormValues> form={form} layout="vertical" requiredMark={false} className="opc-form" initialValues={{ fullDay: false }}>
         <Form.Item name="title" label="Title" rules={[{ required: true, whitespace: true, message: 'Event Title is required to save event' }]}>
           <Input />

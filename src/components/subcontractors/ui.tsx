@@ -76,7 +76,7 @@ export function HistoryDrawer({ open, name, entries, onClose, onEdit }: {
     .filter((e) => inRange(e.on, range))
     .filter((e) => !by.length || by.includes(e.by))
   return (
-    <DetailDrawer open={open} onClose={onClose} onEdit={onEdit} title={`${name}'s Change History`}>
+    <DetailDrawer plain open={open} onClose={onClose} onEdit={onEdit} title={`${name}'s Change History`}>
       <div style={{ display: 'flex', gap: 8, marginBottom: 24 }}>
         <Input prefix={<SearchOutlined />} placeholder="Search for changes" style={{ width: 241 }} value={q} onChange={(e) => setQ(e.target.value)} allowClear />
         <DatePicker.RangePicker placeholder={['Start Date', 'End Date']} style={{ width: 263 }} value={range} onChange={(v) => setRange(v)} />

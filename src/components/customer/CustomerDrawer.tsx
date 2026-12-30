@@ -1,8 +1,10 @@
 
-import { LookTable as Table } from '../common/LookTable'// Customer details drawer (CUS-14 top, CUS-15 bottom): code + status tag + Edit, then
+// Customer details drawer (CUS-14 top, CUS-15 bottom): code + status tag + Edit, then
 // Basic Information, Person In Charge table, Billing Information, Additional Information.
 
 
+import { DrawerTable } from '../detailmix/Quick'
+import { THEME } from '../detailmix/theme'
 import { DetailDrawer, DetailGrid, DetailSection, TwoLine } from '../uat'
 import { agoLabel, fmtStamp, joinAddress, type Customer, type Pic } from './customerData'
 import { CustomerStatusTag } from './CustomerListPage'
@@ -15,8 +17,11 @@ export default function CustomerDrawer({ customer: c, open, onClose, onEdit }: {
   onClose: () => void
   onEdit: (c: Customer) => void
 }) {
+  const { on } = THEME.use()
   return (
-    <DetailDrawer titleGap={0} open={open} onClose={onClose} title={c?.code} status={c && <CustomerStatusTag status={c.status} />} onEdit={() => c && onEdit(c)}>
+    <DetailDrawer titleGap={0} subtitle={on && c && c.companyName !== c.code && c.companyName} said={['Company Name']}
+      facts={c && [{ label: 'Office Contact Number', value: c.officePhone && `+65 ${c.officePhone}${c.officeExt ? ` ext. ${c.officeExt}` : ''}` }, { label: 'UEN', value: c.uen }]}
+      open={open} onClose={onClose} title={c?.code} status={c && <CustomerStatusTag status={c.status} />} onEdit={() => c && onEdit(c)}>
       {c && (
         <>
           <DetailSection title="Basic Information">
@@ -33,7 +38,7 @@ export default function CustomerDrawer({ customer: c, open, onClose, onEdit }: {
             ]} />
           </DetailSection>
           <DetailSection title="Person In Charge">
-            <Table<Pic>
+            <DrawerTable<Pic> noun="people"
               bordered size="small" pagination={false} rowKey={(p) => `${p.name}-${p.phone}`} dataSource={c.pics}
               columns={[
                 { title: 'Role', width: 112, dataIndex: 'role' },

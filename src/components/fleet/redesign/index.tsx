@@ -7,6 +7,7 @@ import { Select } from 'antd'
 import type { AppPage } from '@/App'
 import { readStore, styleChanged, styleParam, writeStore } from '@/url'
 import Switcher, { type SwitchGroup } from '../../common/DesignSwitcher'
+import { THEME } from '../../detailmix/theme'
 import { FLEET, type Vehicle } from '../fleetData'
 import { Cards, Clean, OneSheet, Profile, Summary, type OptionProps } from './options'
 import { ByPriority, ByQuestion, ByTeam, ByTimeline, RenewalsFirst } from './structures'
@@ -35,13 +36,14 @@ const STRUCTURES: Option[] = [
 const GROUPS: SwitchGroup<OptionKey>[] = [{ label: 'Product', options: PRODUCT }, { label: 'Look', options: LOOKS }, { label: 'Structure', options: STRUCTURES }]
 export const DESIGN_OPTIONS = [...PRODUCT, ...LOOKS, ...STRUCTURES]
 
-/** One choice for every vehicle; part of the address on the details page (`design=b`). */
+/** One choice for every vehicle; part of the address on the details page (`design=b`). They show with "UAT" in the design
+ *  panel, starting with the page of production; a link that names one turns the theme off. */
 const STORE = 'fleet.design'
 const known = (o: string | null): o is OptionKey => DESIGN_OPTIONS.some((x) => x.key === o)
-let now: OptionKey = (() => { const o = readStore(STORE); return known(o) ? o : 'k' })()
+let now: OptionKey = (() => { const o = readStore(STORE); return known(o) ? o : 'now' })()
 const listeners = new Set<() => void>()
 const setOption = (o: OptionKey) => { now = o; writeStore(STORE, o); listeners.forEach((l) => l()); styleChanged() }
-styleParam({ name: 'design', on: /^fleet\/(?!create)[^/]+$/, get: () => now, set: (o) => { if (known(o)) setOption(o) } })
+styleParam({ name: 'design', on: /^fleet\/(?!create)[^/]+$/, get: () => (THEME.get().on ? null : now), set: (o) => { if (known(o)) { THEME.off(); setOption(o) } } })
 export function useDesignOption() {
   return [useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, () => now), setOption] as const
 }

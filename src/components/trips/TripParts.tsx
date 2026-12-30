@@ -266,11 +266,12 @@ export function TripCalendar({ plan, range }: { plan: Plannable; range: Range })
   )
 }
 
-export function PreviewButton({ plan, range }: { plan: Plannable; range?: Range }) {
+export function PreviewButton({ plan, range, as }: { plan: Plannable; range?: Range; /** Draws the button another way. */ as?: (now: ReactNode, open: () => void, disabled: boolean) => ReactNode }) {
   const [open, setOpen] = useState(false)
+  const button = <Button icon={<CalendarOutlined />} disabled={!range} onClick={() => setOpen(true)}>Schedule Preview</Button>
   return (
     <>
-      <Button icon={<CalendarOutlined />} disabled={!range} onClick={() => setOpen(true)}>Schedule Preview</Button>
+      {as ? as(button, () => setOpen(true), !range) : button}
       {/* Mounted on open, so it always starts on the right month. */}
       {open && range && (
         <Modal open onCancel={() => setOpen(false)} footer={null} width={1150} title="Schedule Preview" style={{ top: 40 }}>

@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useUrlDrawer } from '@/url'
 import { Button, DatePicker, Select, Tag, Tooltip } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
-import { PlusOutlined } from '@ant-design/icons'
+import { EditOutlined, ExpandAltOutlined, PlusOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import { FilterButton, FilterField, ListPage, ListTable, ListToolbar, TwoLine, type DateRange } from '../uat'
 import FilterPanel from '../employees/FilterPanel'
@@ -104,7 +104,9 @@ export default function DaaListPage({ accounts, onCreate, onEdit, toastError }: 
       </ListToolbar>
       <FilterTags tags={tags} onClear={() => patch(NO_FILTERS)} />
 
-      <ListTable<DriverAppAccount> noun="records" rowKey="id" columns={columns} dataSource={rows} onRowClick={(a) => { openDrawer(a.id) }} />
+      <ListTable<DriverAppAccount>
+        rowActs={(a) => ({ name: a.driver, items: [a.status === 'Active' ? { key: 'edit', label: 'Edit', icon: <EditOutlined />, onClick: () => onEdit(a) } : { key: 'open', label: 'See details', icon: <ExpandAltOutlined />, onClick: () => openDrawer(a.id) }] })}
+        noun="records" rowKey="id" columns={columns} dataSource={rows} onRowClick={(a) => { openDrawer(a.id) }} />
 
       <DaaDetailDrawer
         account={accounts.find((a) => a.id === drawerId)} open={drawerOpen && accounts.some((a) => a.id === drawerId)} onClose={() => openDrawer(null)}

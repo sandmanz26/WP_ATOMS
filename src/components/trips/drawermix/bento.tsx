@@ -5,7 +5,10 @@ import { BentoArea, defineBento, type MapRows } from '../../detailmix/bentomap'
 import { Nothing, Sec, type SecDef } from '../../detailmix/blocks'
 
 /** The user's own map of this page. */
-export const BOXES = defineBento({ store: 'trips.page.bento', url: /^trips(?!\/(create|[^/]+\/edit)$)/ })
+export const BOXES = defineBento({ store: 'trips.page.bento', url: /^trips(?!\/(create|[^/]+\/edit)$)/, start: {
+  // What the user sent as the default (28 Dec 2026: "simpan ini sebagai default di trip detail ya").
+  default: [[{ w: 8, keys: ['schedule', 'edits'] }, { w: 4, keys: ['about', 'driver', 'notes', 'route', 'info'] }], [{ w: 12, keys: ['detail'] }]],
+} })
 
 export const BENTO = { same: 'As the page layout', b1: 'Bento 1', b2: 'Bento 2', b3: 'Bento 3', b4: 'Bento 4' } as const
 type Cell = [width: number, ...keys: string[]]

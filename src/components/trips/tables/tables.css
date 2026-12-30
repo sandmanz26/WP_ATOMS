@@ -16,6 +16,12 @@
 .ts .ant-table-cell-fix-left-last::after { box-shadow: none !important; }
 .ts .ant-table-ping-left .ant-table-cell-fix-left-last::after { box-shadow: inset 8px 0 8px -8px rgba(0,0,0,.08) !important; }
 
-
-/* Merged column headers: always one line (heads.tsx widens the column to fit) */
-.tt-h { white-space: nowrap; }
+/* Two sort buttons in one header (freeze.tsx, Both in one column) */
+.p-sorts { display: inline-flex; white-space: nowrap; align-items: baseline; gap: 0 6px; }
+.p-sorts-i { display: inline-flex; gap: 6px; align-items: baseline; }
+.p-sorts-i i { font-style: normal; color: #bfbfbf; }
+.p-sort { all: unset; cursor: pointer; display: inline-flex; gap: 4px; align-items: center; font-size: 12px; font-weight: 500; color: #595959; border-radius: 4px; padding: 0 2px; }
+.p-sort:hover { color: #1677ff; }
+.p-sort.on { color: #1677ff; }
+.p-sort:focus-visible { outline: 2px solid #1677ff; }
+.p-nosort { font-size: 12px; color: #595959; font-weight: 500; }

@@ -2,7 +2,7 @@
 // sections scroll beside a scroll-following index (production screenshots,
 // 21 Dec 2026).
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Result, Typography } from 'antd'
 import { PaperClipOutlined } from '@ant-design/icons'
 import type { AppPage } from '@/App'
@@ -11,6 +11,9 @@ import { VehicleSectionBlock, vehicleSections } from './VehicleFields'
 import VehicleActions from './VehicleActions'
 import { FormHead } from './formPage'
 import { PillTabs, useSectionScroll } from './sectionNav'
+import { FleetMixPage, PagePanel } from './fleetmix/FleetMix'
+import { drawerMix } from './fleetmix/mix'
+import { FLEET_SAMPLES } from './samples'
 import { DESIGN_OPTIONS, DesignSwitcher, useDesignOption } from './redesign'
 
 const { Text, Title } = Typography
@@ -43,14 +46,22 @@ function SideIndex({ items, active, onSelect }: { items: { key: string; title: s
 export default function FleetDetailPage({ vehicleId, onNavigate }: { vehicleId: string; onNavigate: (page: AppPage) => void }) {
   const [option, setOption] = useDesignOption()
   const [version, refresh] = useState(0)
-  const vehicle = FLEET.find((v) => v.id === vehicleId)
+  const mixed = drawerMix.use().on
+  const real = FLEET.find((v) => v.id === vehicleId)
+  // An action changes the record itself, so the copy is taken again.
+  const vehicle = FLEET_SAMPLES.useShown(useMemo(() => real && { ...real }, [real, version]))
   if (!vehicle) return <Result status="404" title="Vehicle not found" />
 
+  const changed = () => refresh((n) => n + 1)
+  if (mixed) return <><FleetMixPage key={vehicleId} v={vehicle} onNavigate={onNavigate} onChanged={changed} /><PagePanel v={vehicle} /></>
+
+  // UAT in the panel: the page of production, with the earlier options in the bar next to it.
   const Option = DESIGN_OPTIONS.find((o) => o.key === option)?.Component ?? CurrentDesign
   return (
     <>
-      <Option key={`${vehicleId}-${version}`} vehicle={vehicle} onNavigate={onNavigate} onChanged={() => refresh((n) => n + 1)} />
-      <DesignSwitcher option={option} onOption={setOption} vehicle={vehicle} onNavigate={onNavigate} />
+      <Option key={`${vehicleId}-${version}`} vehicle={vehicle} onNavigate={onNavigate} onChanged={changed} />
+      <div className="fx-earlier"><DesignSwitcher option={option} onOption={setOption} vehicle={vehicle} onNavigate={onNavigate} /></div>
+      <PagePanel v={vehicle} />
     </>
   )
 }

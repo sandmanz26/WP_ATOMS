@@ -3,10 +3,24 @@
 import type { ReactNode } from 'react'
 import type { ColumnsType } from 'antd/es/table'
 import type { Trip } from '../tripsData'
-import { Sorts } from '../sets3/tables'
+import { ArrowDownOutlined, ArrowUpOutlined } from '@ant-design/icons'
 import { DateCell, StatusPill } from './cells'
 import type { TableMix } from './mix'
-import type { TripTableProps } from './shared'
+import type { SortKey, TripTableProps } from './shared'
+
+/** Sort label for a column that holds two or three data: each label sorts on its own. */
+function SortBtn({ p, k, label }: { p: Pick<TripTableProps, 'sort' | 'onSort'>; k: SortKey; label: string }) {
+  const on = p.sort?.key === k ? p.sort.order : null
+  const next = () => p.onSort(on === 'ascend' ? { key: k, order: 'descend' } : on === 'descend' ? null : { key: k, order: 'ascend' })
+  return (
+    <button type="button" className={`p-sort${on ? ' on' : ''}`} onClick={(e) => { e.stopPropagation(); next() }} aria-label={`Sort by ${label}`}>
+      {label}{on === 'ascend' ? <ArrowUpOutlined /> : on === 'descend' ? <ArrowDownOutlined /> : null}
+    </button>
+  )
+}
+const Sorts = ({ p, items }: { p: Pick<TripTableProps, 'sort' | 'onSort'>; items: [SortKey | null, string][] }) => (
+  <span className="p-sorts">{items.map(([k, l], i) => <span key={l} className="p-sorts-i">{k ? <SortBtn p={p} k={k} label={l} /> : <span className="p-nosort">{l}</span>}{i < items.length - 1 && <i>·</i>}</span>)}</span>
+)
 
 /** Freezes the last two of the twelve columns, as they are (`two`) or as one narrower column (`one`). */
 export function freezeEnd(columns: ColumnsType<Trip>, how: TableMix['freeze'], p: Pick<TripTableProps, 'sort' | 'onSort'>, status: (t: Trip) => ReactNode = (t) => <StatusPill t={t} />): ColumnsType<Trip> {

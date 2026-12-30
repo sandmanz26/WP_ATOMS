@@ -45,13 +45,14 @@ function Streets() {
 function Fit({ points, size }: { points: LatLng[]; size: string }) {
   const map = useMap()
   const sig = points.map((p) => p.join(',')).join('|')
-  useEffect(() => {
+  const fit = () => {
     if (points.length > 1) map.fitBounds(L.latLngBounds(points), { padding: [50, 50] })
     else if (points.length === 1) map.setView(points[0], 15)
     else map.setView(SG, 12)
-  }, [sig])
+  }
+  useEffect(fit, [sig])
   useEffect(() => {
-    const t = [0, 300, 700].map((ms) => window.setTimeout(() => map.invalidateSize(), ms))
+    const t = [0, 300, 700].map((ms) => window.setTimeout(() => { map.invalidateSize(); fit() }, ms))
     return () => t.forEach(clearTimeout)
   }, [size])
   return null

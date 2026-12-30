@@ -18,6 +18,7 @@ import { fmtBlackout,
   FIELD_LABEL, OPEN, TRIPS, assignmentProblem, clashElsewhere, createTrip, fieldText, fmtDate, fmtRange, newId, periodOf, routeMinutes, scheduleProblems, tripName, tripTitle, updateTrip,
   type EditableField, type FutureEdit, type Period, type Blackout, type Range, type Route, type Schedule, type TripInput,
 } from './tripsData'
+import { sortSlots } from './pattern'
 import { ConfirmDelete, PreviewButton, RouteTable, ScheduleBlock, splitFooter } from './TripParts'
 import { ActiveDaysModal, BlackoutModal, DATE_FORMAT, EditFieldModal, FieldInput, Item, LinkRouteModal, Tall, ThemeSize, dayOf, isoOf } from './TripModals'
 import { AssignDriver } from './assign'
@@ -152,13 +153,15 @@ export default function TripFormPage({ tripId, onNavigate }: { tripId?: string; 
     message.error('Please add Start Date first')
     return true
   }
-  const addDays = () => {
+  /** The next active days, without a pattern yet: from the start of the trip or right after the last ones. */
+  const nextDays = (): Schedule | undefined => {
     if (needsStart()) return
     const last = schedules[schedules.length - 1]
     if (last && last.end >= draft.end) { message.error('Active days already run until the end of the trip. Shorten the last ones first.'); return }
     const start = last ? dayjs(last.end).add(1, 'day').format('YYYY-MM-DD') : draft.start!
-    setDialog({ type: 'days', schedule: { id: newId(), start, end: draft.end, pattern: { unit: 'week', every: 1, slots: [], holiday: 'None' }, drivers: [] } })
+    return { id: newId(), start, end: draft.end, pattern: { unit: 'week', every: 1, slots: [], holiday: 'None' }, drivers: [] }
   }
+  const addDays = () => { const schedule = nextDays(); if (schedule) setDialog({ type: 'days', schedule }) }
   const saveDays = (s: Schedule) => {
     const exists = schedules.some((x) => x.id === s.id)
     const next = exists ? schedules.map((x) => (x.id === s.id ? s : x)) : [...schedules, s]
@@ -167,6 +170,13 @@ export default function TripFormPage({ tripId, onNavigate }: { tripId?: string; 
     if (scheduleProblems(next, { start: draft.start, end: draft.end }).length || s.drivers.some((d) => assignmentProblem(s, d))) message.error('There is a problem in the active days, please check the schedule')
     if (editing) setPeriod(periodOf(s))
     close()
+  }
+  /** A click in the week of the form: the same change as in the dialog, by the same rules. */
+  const toggleDay = (slot: string, s = nextDays()) => {
+    if (!s) return
+    const slots = s.pattern.slots.includes(slot) ? s.pattern.slots.filter((x) => x !== slot) : sortSlots([...s.pattern.slots, slot])
+    if (!slots.length) { message.error('Select at least one active day'); return }
+    saveDays({ ...s, pattern: { ...s.pattern, slots } })
   }
   const saveBlackout = (r: Blackout, old?: Blackout) => { patch({ blackouts: byStart([...draft.blackouts.filter((b) => b !== old), r]) }); if (editing) setPeriod(periodOf(r)); close() }
 
@@ -360,7 +370,7 @@ export default function TripFormPage({ tripId, onNavigate }: { tripId?: string; 
         title: trip ? tripTitle(trip) : 'Create Trip', editing, running, draft, patch, auto: draft.route ? auto : undefined, setStart, tried, attempt, problems, clashes, schedules, period, setPeriod, control, controls,
         // UAT only says this one in the message.
         wrong: { ...wrong, endTime: wrong.endTime ?? (tried && draft.startTime && draft.startTime === draft.endTime ? SAME_TIME : undefined) },
-        onAddDays: addDays, onAddBlackout: addBlackout, onEditBlackout: (b) => setDialog({ type: 'blackout', range: b }), onDeleteBlackout: dropBlackout, onLinkRoute: openRoutes, onCancel: cancel, onSave: save,
+        onAddDays: addDays, onDay: toggleDay, onAddBlackout: addBlackout, onEditBlackout: (b) => setDialog({ type: 'blackout', range: b }), onDeleteBlackout: dropBlackout, onLinkRoute: openRoutes, onCancel: cancel, onSave: save,
       }}
     />
   )

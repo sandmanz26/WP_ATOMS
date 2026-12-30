@@ -5,11 +5,12 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { Select, Tooltip } from 'antd'
 import { DownOutlined, WarningFilled } from '@ant-design/icons'
 import { everyLabel } from '../pattern'
-import { fmtBlackout, fmtDate, fmtEnd, periodOf, type Schedule, type Trip } from '../tripsData'
+import { fmtDate, fmtEnd, periodOf, type Schedule, type Trip } from '../tripsData'
 import { TripTag } from '../TripParts'
-import { Fields, useCap } from '../../detailmix/blocks'
+import { useCap } from '../../detailmix/blocks'
 import { daysText, gapsOf, mainSchedule } from '../view'
-import { Faces, othersOf } from './others'
+import { othersOf } from './others'
+import { Named, useNoDriver } from './saying'
 
 /** `periods` options that open one schedule at a time. */
 export { ONE_AT_A_TIME as PICKS } from './mix'
@@ -17,7 +18,7 @@ export { ONE_AT_A_TIME as PICKS } from './mix'
 const dates = (s: Schedule) => `${fmtDate(s.start)} – ${fmtEnd(s.end)}`
 const days = (s: Schedule) => { const t = daysText(s, s.pattern.slots); return t.length <= 44 ? t : `${s.pattern.slots.length} days per cycle` }
 const open = (s: Schedule) => periodOf(s) !== 'Passed' && (!s.drivers.length || gapsOf(s).length > 0)
-const Warn = ({ s }: { s: Schedule }) => (open(s) ? <Tooltip title={s.drivers.length ? 'No Driver Assigned on some days' : 'No Driver Assigned'}><WarningFilled className="warn" aria-label="No Driver Assigned" /></Tooltip> : null)
+const Warn = ({ s }: { s: Schedule }) => (useNoDriver() && open(s) ? <Tooltip title={s.drivers.length ? 'No Driver Assigned on some days' : 'No Driver Assigned'}><WarningFilled className="warn" aria-label="No Driver Assigned" /></Tooltip> : null)
 
 function DatesLine({ list, sel, onSel }: { list: Schedule[]; sel: Schedule; onSel: (id: string) => void }) {
   const box = useRef<HTMLDivElement>(null)
@@ -60,7 +61,7 @@ export function Several({ trip, how, sel, onSel, children }: { trip: Trip; how: 
     return (
       <>
         <div className="ms-cards" role="group" aria-label="Schedules">
-          {list.map((s) => <button key={s.id} {...row(s)}><span className="st"><TripTag status={periodOf(s)} /><Warn s={s} /></span><b>{dates(s)}</b><span className="dm-sub">{everyLabel(s.pattern)}</span><Faces s={s} /></button>)}
+          {list.map((s) => <button key={s.id} {...row(s)}><span className="st"><TripTag status={periodOf(s)} /><Warn s={s} /></span><b>{dates(s)}</b><span className="dm-sub">{everyLabel(s.pattern)}</span><Named s={s} /></button>)}
         </div>
         {more}
         <div className="ms-body">{children}</div>
@@ -76,7 +77,7 @@ export function Several({ trip, how, sel, onSel, children }: { trip: Trip; how: 
             <tbody>
               {list.map((s) => (
                 <tr key={s.id} className={s === sel ? 'on' : undefined} onClick={() => onSel(s.id)}>
-                  <td><button {...row(s)}>{dates(s)}</button></td><td><TripTag status={periodOf(s)} /></td><td>{everyLabel(s.pattern)}</td><td>{days(s)}</td><td><span className="st"><Faces s={s} /><Warn s={s} /></span></td>
+                  <td><button {...row(s)}>{dates(s)}</button></td><td><TripTag status={periodOf(s)} /></td><td>{everyLabel(s.pattern)}</td><td>{days(s)}</td><td><span className="st"><Named s={s} /><Warn s={s} /></span></td>
                 </tr>
               ))}
             </tbody>
@@ -94,7 +95,7 @@ export function Several({ trip, how, sel, onSel, children }: { trip: Trip; how: 
           {list.map((s) => (
             <li key={s.id} className={s === sel ? 'on' : undefined}>
               {/* One stays open, so the Driver section always has a schedule to follow. */}
-              <button type="button" aria-expanded={s === sel} onClick={() => onSel(s.id)}><DownOutlined className={s === sel ? 'up' : ''} /><b>{dates(s)}</b><span className="dm-sub what">{everyLabel(s.pattern)}, {days(s)}</span><Faces s={s} /><Warn s={s} /><TripTag status={periodOf(s)} /></button>
+              <button type="button" aria-expanded={s === sel} onClick={() => onSel(s.id)}><DownOutlined className={s === sel ? 'up' : ''} /><b>{dates(s)}</b><span className="dm-sub what">{everyLabel(s.pattern)}, {days(s)}</span><Named s={s} /><Warn s={s} /><TripTag status={periodOf(s)} /></button>
               {s === sel && <div className="ms-body">{children}</div>}
             </li>
           ))}
@@ -109,11 +110,4 @@ export function Several({ trip, how, sel, onSel, children }: { trip: Trip; how: 
       <div className="ms-body">{children}</div>
     </div>
   )
-}
-
-/** Blackout days belong to the trip, not to one schedule: always below. */
-export function Blackouts({ trip }: { trip: Trip }) {
-  const [off, more] = useCap(trip.blackouts, 3, 'blackout periods')
-  if (!off.length) return null
-  return <Fields look="left" items={[['Blackout Days', off.length === 1 ? fmtBlackout(off[0]) : <><ul className="dm-off">{off.map((b, i) => <li key={i}>{fmtBlackout(b)}</li>)}</ul>{more}</>]]} />
 }

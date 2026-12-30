@@ -45,7 +45,7 @@ export function updateContracts(ids: string[], patch: Partial<ContractRecord>) {
 }
 
 /** Sample dates come as "18 Aug 2026", "31 Mar 2027 15:45" and "27 Sep 2024, 2:03pm". */
-export const parse = (s: string) => dayjs(s, ['D MMM YYYY, h:mma', 'D MMM YYYY HH:mm', 'D MMM YYYY'], true)
+export const parse = (s: string) => dayjs(s, ['D MMM YYYY, h:mma', 'D MMM YYYY HH:mm', 'D MMM YYYY', 'DD MMM YYYY'], true)
 export const fmtDate = (s: string) => parse(s).format('DD MMM YYYY')
 export const fmtStamp = (s: string) => parse(s).format('DD MMM YYYY, h:mm a')
 export const ago = (s: string) => parse(s).from(NOW)

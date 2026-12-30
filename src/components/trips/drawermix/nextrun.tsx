@@ -4,6 +4,7 @@
 //   2  who takes over: runs in a row with the same driver are one step
 //   3  a sentence, for who only wants to know
 //   4  a board of the next runs, a row each, to compare them
+import { Cut } from '../../detailmix/Cut'
 import type { ReactNode } from 'react'
 import { Tooltip } from 'antd'
 import { ExclamationCircleFilled, WarningFilled } from '@ant-design/icons'
@@ -28,7 +29,7 @@ function One({ trip, runs }: { trip: Trip; runs: Run[] }) {
     <div className="nr1">
       <div className="top"><span className="dm-lab">Next run</span><b>{away(up.date)}</b><span>{day(up, true)}</span></div>
       <ul>
-        {on.map((d) => <li key={d.id}><Ava name={d.name} size={32} /><span><b>{d.name}</b><span className="dm-sub">{d.vehicle}{d.phone && <> · {tel(d.phone)}</>}</span></span></li>)}
+        {on.map((d) => <li key={d.id}><Ava name={d.name} size={32} /><span><Cut bold name={d.name} /><span className="dm-sub">{d.vehicle}{d.phone && <> · {tel(d.phone)}</>}</span></span></li>)}
         {!on.length && <li><Open /><b>No driver</b></li>}
         {on.length > 1 && <li className="note"><Clash /> Schedule Clashed</li>}
       </ul>
@@ -51,7 +52,7 @@ function Steps({ trip, runs }: { trip: Trip; runs: Run[] }) {
         const [a, z] = [s.runs[0], s.runs[s.runs.length - 1]]
         return (
           <li key={i} className={i ? undefined : 'on'}>
-            <span className="face">{s.on.length ? s.on.slice(0, 2).map((d) => <Ava key={d.id} name={d.name} size={28} />) : <Open size={28} />}</span>
+            <span className="face">{s.on.length ? s.on.slice(0, 2).map((d) => <Ava key={d.id} name={d.name} size={28} must />) : <Open size={28} />}</span>
             <span className="who"><span className="dm-lab">{i ? 'Then' : 'Next run'}</span><b>{s.key || 'No driver'}{s.on.length > 1 && <> <Clash /></>}</b></span>
             <span className="when"><b>{day(a)}{a !== z && ` – ${day(z)}`}</b><span className="dm-sub">{i ? '' : away(a.date)}{s.runs.length > 1 && `${i ? '' : ', '}${s.runs.length} runs`}</span></span>
           </li>
@@ -84,7 +85,7 @@ function Board({ trip, runs }: { trip: Trip; runs: Run[] }) {
         return (
           <li key={r.date.valueOf()} className={i ? undefined : 'on'}>
             <b>{away(r.date)}</b><span className="date">{day(r)}</span>
-            <span className="who">{on.length ? on.map((d) => <span key={d.id}><span>{d.name}</span> <span className="dm-sub">{d.vehicle}</span></span>) : <span><WarningFilled className="warn" /> No driver</span>}</span>
+            <span className="who">{on.length ? on.map((d) => <span key={d.id}><Cut name={d.name} /> <span className="dm-sub">{d.vehicle}</span></span>) : <span><WarningFilled className="warn" /> No driver</span>}</span>
             {on.length > 1 && <Clash />}
           </li>
         )

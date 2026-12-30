@@ -8,6 +8,7 @@ import type { ColumnsType } from 'antd/es/table'
 import dayjs from 'dayjs'
 import { PlusOutlined } from '@ant-design/icons'
 import { FilterButton, FilterField, ListPage, ListTable, ListToolbar, TwoLine, type DateRange } from '../uat'
+import type { RowActs } from '../listmix/types'
 import { LANDMARK_TYPES, POINTS, agoLabel, fmtDate, type RoutePoint } from './routePointData'
 import { LinkedRoutesModal } from './PointParts'
 
@@ -21,13 +22,14 @@ export interface ListingProps {
   initialSearch?: string
   initialFilters?: ListFilters
   onRow: (p: RoutePoint) => void
+  rowActs?: (p: RoutePoint) => RowActs
   onCreate: () => void
   /** Search, dates and filters kept by the module while the user is on another page. */
   memory?: { current?: ListMemory }
 }
 export interface ListMemory { search: string; range: DateRange; filters: ListFilters; only?: string[] }
 
-export default function ListingPage({ version, only: initialOnly, initialSearch = '', initialFilters = NO_FILTERS, onRow, onCreate, memory }: ListingProps) {
+export default function ListingPage({ version, only: initialOnly, initialSearch = '', initialFilters = NO_FILTERS, onRow, onCreate, memory, rowActs }: ListingProps) {
   const kept = initialOnly ? undefined : memory?.current
   const [only, setOnly] = useState(initialOnly ?? kept?.only)
   const [search, setSearch] = useState(kept?.search ?? initialSearch)
@@ -94,7 +96,9 @@ export default function ListingPage({ version, only: initialOnly, initialSearch 
       )}
 
       {active
-        ? <ListTable<RoutePoint> noun="route points" rowKey="id" columns={columns} dataSource={rows} locale={{ emptyText: 'No route points found' }} onRowClick={onRow} />
+        ? <ListTable<RoutePoint>
+        rowActs={rowActs}
+        noun="route points" rowKey="id" columns={columns} dataSource={rows} locale={{ emptyText: 'No route points found' }} onRowClick={onRow} />
         : <div className="rp-prompt">Please select or filter to view route points</div>}
       <LinkedRoutesModal point={routesOf} onClose={() => setRoutesOf(null)} />
     </ListPage>

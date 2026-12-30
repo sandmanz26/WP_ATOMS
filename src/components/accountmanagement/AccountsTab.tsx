@@ -51,19 +51,17 @@ export default function AccountsTab({ items, onOpen }: { items: Account[]; onOpe
   return (
     <>
       {/* UAT leaves 16 between the toolbar and the table on this page. */}
-      <div style={{ paddingBottom: 8 }}>
-        <ListToolbar date={updated} onDate={setUpdated} dateWidth={236} search={search} onSearch={setSearch} searchPlaceholder="Search Accounts" searchWidth={170}>
-          <FilterButton width={600} count={count}>
-            <FilterPanel heading="Filter" pad={12} headGap={24} onClear={() => setFilters(NONE)}>
-              <MultiFilter label="Full Name" value={filters.names} options={items.map((a) => ({ value: a.id, label: fullName(a) }))} onChange={(names) => patch({ names })} />
-              <MultiFilter label="Access Roles" value={filters.roles} options={ROLES} onChange={(roles) => patch({ roles })} />
-              <FilterField label="Account Type"><Select allowClear aria-label="Account Type" value={filters.type} onChange={(type) => patch({ type })} options={ACCOUNT_TYPES.map((r) => ({ value: r, label: r }))} /></FilterField>
-              <MultiFilter label="Account Status" value={filters.status} options={ACCOUNT_STATUSES} onChange={(status) => patch({ status })} />
-              <FilterField label="Last Login"><DatePicker.RangePicker format="DD MMM YYYY" value={filters.login} onChange={(login) => patch({ login })} /></FilterField>
-            </FilterPanel>
-          </FilterButton>
-        </ListToolbar>
-      </div>
+      <ListToolbar gap={16} date={updated} onDate={setUpdated} dateWidth={236} search={search} onSearch={setSearch} searchPlaceholder="Search Accounts" searchWidth={170}>
+        <FilterButton width={600} count={count}>
+          <FilterPanel heading="Filter" pad={12} headGap={24} onClear={() => setFilters(NONE)}>
+            <MultiFilter label="Full Name" value={filters.names} options={items.map((a) => ({ value: a.id, label: fullName(a) }))} onChange={(names) => patch({ names })} />
+            <MultiFilter label="Access Roles" value={filters.roles} options={ROLES} onChange={(roles) => patch({ roles })} />
+            <FilterField label="Account Type"><Select allowClear aria-label="Account Type" value={filters.type} onChange={(type) => patch({ type })} options={ACCOUNT_TYPES.map((r) => ({ value: r, label: r }))} /></FilterField>
+            <MultiFilter label="Account Status" value={filters.status} options={ACCOUNT_STATUSES} onChange={(status) => patch({ status })} />
+            <FilterField label="Last Login"><DatePicker.RangePicker format="DD MMM YYYY" value={filters.login} onChange={(login) => patch({ login })} /></FilterField>
+          </FilterPanel>
+        </FilterButton>
+      </ListToolbar>
       <ListTable<Account> noun="accounts" rowKey="id" columns={columns} dataSource={rows} onRowClick={(a) => onOpen(a.id)} />
     </>
   )

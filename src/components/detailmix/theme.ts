@@ -3,15 +3,21 @@
 // not theme; it lives in that module's own mix (./engine).
 import { useSyncExternalStore } from 'react'
 import { readStore, slug, styleChanged, styleParam, writeStore } from '@/url'
-import { BAND, BOTTOM, DETAIL, DRAWER_LAYOUT, FACTS, FIELD, FIELD_SIZE, HEAD, PAGE_LAYOUT, PAGE_STICK, PAGE_TOP, PROBLEMS, ACTS_AS, ACTS_AT, CHIPS_AT, KEEP, NAV, OLD_TONES, ROW_HUE, ROW_TONE, SPACE, STYLE, TABLE, TELLS_ALL, UNDER, type MixOf } from './parts'
+import { BAND, BOTTOM, DETAIL, DRAWER_LAYOUT, FACTS, FIELD, FIELD_INK, FIELD_SIZE, HEAD, PAGE_JUMP, PAGE_LAYOUT, PAGE_STICK, PAGE_TOP, PROBLEMS, REC, REC_AGO, ACTS_AS, ACTS_AT, CHIPS_AT, KEEP, KEEP_PAD, NAV, OLD_HEADS, OLD_TONES, ROW_HUE, ROW_LINES, ROW_NOTE, ROW_TONE, SEC_AS, SEC_ICON, SEC_AT, SEC_HEAD, SEC_INFO, SPACE, STYLE, TABLE, TABLE_COLS, TABLE_RADIUS, UNDER, WAYS, WAYS_SHOW, type MixOf } from './parts'
 import { LOOKS, OLD_NAMES, STYLE_NAMES, type StyleName } from './styles'
 
 const { paint, type, font, ...STYLE_FIRST } = STYLE
-/** The order is the order in the address: new parts go last, and `MIN_PARTS` stays. */
+/** The order is the order in the address: new parts go last, and `MIN_PARTS` stays. `nav` only keeps its place there: the
+ *  breadcrumb is one choice for every page now (../layout/globalMix.ts). */
 export const THEME_PARTS = { layout: DRAWER_LAYOUT, head: HEAD, band: BAND, facts: FACTS, problems: PROBLEMS, ...STYLE_FIRST, detail: DETAIL, under: UNDER, table: TABLE, paint, type, font, rowtone: ROW_TONE, bottom: BOTTOM,
   spSec: SPACE.sec, spPad: SPACE.pad, spHead: SPACE.head, spRows: SPACE.rows, spLabel: SPACE.label, rowhue: ROW_HUE,
-  actsAt: ACTS_AT, actsAs: ACTS_AS, chipsAt: CHIPS_AT, nav: NAV, keep: KEEP, field: FIELD, fieldSize: FIELD_SIZE } as const
+  actsAt: ACTS_AT, actsAs: ACTS_AS, chipsAt: CHIPS_AT, nav: NAV, keep: KEEP, field: FIELD, fieldSize: FIELD_SIZE, rowline: ROW_LINES, rec: REC, inks: FIELD_INK, ways: WAYS,
+  secAt: SEC_AT, secAs: SEC_AS, secInfo: SEC_INFO, secHead: SEC_HEAD, tcols: TABLE_COLS, recAgo: REC_AGO, secIcon: SEC_ICON, waysShow: WAYS_SHOW, tabRad: TABLE_RADIUS, rowNote: ROW_NOTE, keepPad: KEEP_PAD } as const
 const AS_SPACING = { spSec: 'auto', spPad: 'auto', spHead: 'auto', spRows: 'auto', spLabel: 'auto' } as const
+/** The title row of a section, and the columns of a table, as they always were. */
+const SEC_NOW = { secAt: 'now', secAs: 'now', secInfo: 'right', secHead: 'plain', tcols: 'fit', recAgo: 'show', secIcon: 'now', waysShow: 'both', tabRad: 'style', rowNote: 'label', keepPad: 'now' } as const
+/** "17 days ago" beside the dates of Additional Information. */
+export const agoShown = () => THEME.get().mix.recAgo !== 'hide'
 /** Space per element as attributes for the frame; ./spacing.css reads them. */
 export const spaceOf = (m: ThemeMix) => {
   const set = ([['sec', m.spSec], ['pad', m.spPad], ['head', m.spHead], ['rows', m.spRows], ['label', m.spLabel]] as const).filter(([, v]) => v !== 'auto')
@@ -20,20 +26,20 @@ export const spaceOf = (m: ThemeMix) => {
 /** Parts in the first links that were shared. */
 const MIN_PARTS = 10
 /** How a details page is set out. Follows the version until one is picked by hand. */
-export const PAGE_PARTS = { layout: PAGE_LAYOUT, top: PAGE_TOP, stick: PAGE_STICK } as const
+export const PAGE_PARTS = { layout: PAGE_LAYOUT, top: PAGE_TOP, stick: PAGE_STICK, jump: PAGE_JUMP } as const
 export type ThemeMix = MixOf<typeof THEME_PARTS>
 export type PageSet = MixOf<typeof PAGE_PARTS>
 export type ThemeKey = keyof ThemeMix
 type Any = Record<string, string>
 
 /** The arrangement of each page version, the same in every module. */
-const VERSIONS: ((m: ThemeMix) => Omit<PageSet, 'stick'>)[] = [
+const VERSIONS: ((m: ThemeMix) => Omit<PageSet, 'stick' | 'jump'>)[] = [
   // v1 is the closest to the drawer: titles on the left stay there.
   (m) => ({ layout: m.layout === 'rail' ? 'sheet' : 'side', top: 'below' }),
   () => ({ layout: 'bento', top: 'below' }),
-  () => ({ layout: 'left', top: 'docked' }),
+  () => ({ layout: 'left', top: 'below' }),
   () => ({ layout: 'halves', top: 'beside' }),
-  () => ({ layout: 'bento', top: 'overlap' }),
+  () => ({ layout: 'bento', top: 'slim' }),
   () => ({ layout: 'side', top: 'cards' }),
 ]
 export const VERSION_COUNT = VERSIONS.length
@@ -139,21 +145,22 @@ interface State {
   saved: Record<string, Saved>
 }
 type Saved = Pick<State, 'style' | 'mix' | 'version' | 'page'>
-export const lookOf = (style: StyleName): ThemeMix => ({ gutter: '16', tone: 'blue', ink: 'black', inkat: 'head', detail: 'lines', under: 'none', table: 'lines', paint: 'plain', type: 'standard', font: 'helvetica', rowtone: 'light', rowhue: 'white', actsAt: 'beside', actsAs: 'all', chipsAt: 'after', nav: 'bar', keep: 'none', field: 'outline', fieldSize: 'middle', bottom: 'auto', ...AS_SPACING, ...LOOKS[style] })
+export const lookOf = (style: StyleName): ThemeMix => ({ gutter: '16', tone: 'blue', ink: 'blue', inkat: 'head', detail: 'lines', under: 'none', table: 'inset', paint: 'plain', type: 'standard', font: 'helvetica', rowtone: 'light', rowhue: 'white', actsAt: 'beside', actsAs: 'all', chipsAt: 'after', nav: 'bar', keep: 'none', field: 'outline', fieldSize: 'middle', rowline: 'full', rec: 'fields', inks: 'auto', ways: 'link', ...SEC_NOW, bottom: 'auto', ...AS_SPACING, ...LOOKS[style] })
 /** The design every module starts with (user, 24 Dec 2026: "jadikan ini sebagai default"), and what the Default button
- *  brings back. Each module shows the content suggested for this style, which for Trips is what the user chose. */
+ *  brings back. Each module shows the content suggested for this style, which for Trips is what the user chose. The user
+ *  sent the theme again on 29 Dec 2026 ("simpan ini untuk theme"). */
 const DEFAULT_STYLE: StyleName = 'Sky cards'
 export const DEFAULT_MIX: ThemeMix = {
-  layout: 'bento', head: 'title', band: 'fade', facts: 'details', problems: 'none', surface: 'cards', titles: 'bold', radius: '16', density: 'medium', gutter: '24',
-  tone: 'geekblue', ink: 'match', inkat: 'all', detail: 'lines', under: 'strip', table: 'soft', paint: 'fills', type: 'small', font: 'helvetica', rowtone: 'light', rowhue: 'white', actsAt: 'beside', actsAs: 'join', chipsAt: 'after', nav: 'bar', keep: 'none', field: 'outline', fieldSize: 'middle', bottom: 'auto',
+  layout: 'bento', head: 'title', band: 'lfade', facts: 'details', problems: 'none', surface: 'cards', titles: 'bold', radius: '16', density: 'medium', gutter: '16',
+  tone: 'geekblue', ink: 'navy', inkat: 'all', detail: 'lines', under: 'strip', table: 'main', paint: 'plain', type: 'small', font: 'helvetica', rowtone: 'light', rowhue: 'white', actsAt: 'beside', actsAs: 'join', chipsAt: 'own', nav: 'bar', keep: 'facts', field: 'outline', fieldSize: 'middle', rowline: 'full', rec: 'name', inks: 'auto', ways: 'link', ...SEC_NOW, recAgo: 'hide', keepPad: 'text', bottom: 'auto',
   spSec: 'x12', spPad: 'x16', spHead: 'x12', spRows: 'x24', spLabel: 'auto',
 }
 const DEFAULT: State = { on: true, product: false, style: DEFAULT_STYLE, mix: DEFAULT_MIX, version: 0, page: {}, slot: 'default', saved: {} }
 /** A second one to choose from (user, 24 Dec 2026: "simpan ini sebagai default 2 ya"). Every module shows the content
  *  suggested for Tiles; for Trips that is what the user sent. */
 const DEFAULT_2: State = { ...DEFAULT, slot: 'default-2', style: 'Tiles', mix: {
-  layout: 'bento', head: 'title', band: 'white', facts: 'strip', problems: 'list', surface: 'gap', titles: 'icon', radius: '8', density: 'compact', gutter: '16',
-  tone: 'blue', ink: 'black', inkat: 'head', detail: 'lines', under: 'none', table: 'inset', paint: 'plain', type: 'small', font: 'helvetica', rowtone: 'light', rowhue: 'white', actsAt: 'beside', actsAs: 'small', chipsAt: 'after', nav: 'bar', keep: 'none', field: 'outline', fieldSize: 'middle', bottom: 'one',
+  layout: 'bento', head: 'title', band: 'white', facts: 'details', problems: 'list', surface: 'gap', titles: 'icon', radius: '8', density: 'compact', gutter: '16',
+  tone: 'blue', ink: 'blue', inkat: 'head', detail: 'lines', under: 'none', table: 'inset', paint: 'plain', type: 'small', font: 'helvetica', rowtone: 'light', rowhue: 'white', actsAt: 'beside', actsAs: 'small', chipsAt: 'after', nav: 'bar', keep: 'none', field: 'outline', fieldSize: 'middle', rowline: 'full', rec: 'fields', inks: 'auto', ways: 'link', ...SEC_NOW, bottom: 'one',
   spSec: 'x8', spPad: 'auto', spHead: 'x8', spRows: 'auto', spLabel: 'auto',
 } }
 /** The Default buttons, in order. The slug is the word in the address (`style=default-2`). */
@@ -161,8 +168,20 @@ export const DEFAULTS = [{ name: 'Default', slug: 'default', state: DEFAULT }, {
 const KEYS = Object.keys(THEME_PARTS) as ThemeKey[]
 const valid = (parts: Record<string, { options: Record<string, string> }>, m: Any = {}) => Object.fromEntries(Object.entries(m).filter(([k, v]) => k in parts && v in parts[k].options))
 /** Grey was a background before it became a colour. */
-export const greyed = (m: Any): Any => rowed(renamed(m.band === 'grey' ? { ...m, band: 'tint', tone: 'grey' } : m))
-const renamed = (m: Any): Any => ({ ...m, ...(m.tone in OLD_TONES && { tone: OLD_TONES[m.tone] }), ...(m.rowhue in OLD_TONES && { rowhue: OLD_TONES[m.rowhue] }) })
+export const greyed = (m: Any): Any => renamed(rowed(m.band === 'grey' ? { ...m, band: 'tint', tone: 'grey' } : m))
+/** Options that are gone (user, 28 Dec 2026), in links and saved designs: the nearest one that is left. A colour of the row
+ *  below the header was blue, grey or another one, or "As the header". */
+const OLD: Record<string, Record<string, string>> = {
+  head: OLD_HEADS, tone: OLD_TONES, band: { duo: 'side', lduo: 'lside' }, gutter: { 8: '16', 12: '16' }, actsAt: { below: 'beside', wide: 'beside' },
+  ink: { black: 'blue', teal: 'blue', green: 'blue', brown: 'blue', slate: 'blue', purple: 'navy', plum: 'navy' },
+}
+function renamed(m: Any): Any {
+  const out: Any = { ...m, facts: 'details' }
+  for (const k of Object.keys(OLD)) if (out[k] in OLD[k]) out[k] = OLD[k][out[k]]
+  if (out.ink === 'match') out.ink = out.tone === 'geekblue' ? 'navy' : 'blue'
+  if (out.rowhue && !(out.rowhue in ROW_HUE.options)) out.rowhue = (out.rowhue === 'same' ? out.tone : out.rowhue) === 'grey' || out.rowhue === 'stone' ? 'grey' : 'blue'
+  return out
+}
 /** Until 24 Dec 2026 the row below the header had its colour in the shape ("White strip") and in the fill ("Grey") too.
  *  Links and saved themes from then keep their look, except the grey nobody chose: that is white now. */
 function rowed(m: Any): Any {
@@ -173,18 +192,17 @@ function rowed(m: Any): Any {
   if (under === 'tone') return { ...shape, rowhue, rowtone: 'deep' }
   return { ...shape, rowhue: 'white', rowtone: 'light' }
 }
-/** A row below the header needs facts to show, so a header model that tells them all gives way to the plain title. */
-const settle = (m: ThemeMix): ThemeMix => (m.under !== 'none' && TELLS_ALL.includes(m.head) ? { ...m, head: 'title' } : m)
 const known = (n: unknown): n is StyleName => STYLE_NAMES.includes(n as StyleName)
 const theme = store<State>('app.theme', (raw) => {
   if (!raw) return DEFAULT
   const s = raw as Partial<State>
-  const read = (x: Partial<Saved>): Saved => {
+  const read = (x: Partial<Saved>, slot?: string): Saved => {
     const style = known(x.style) ? x.style : 'Calm'
-    return { style, mix: settle({ ...lookOf(style), ...valid(THEME_PARTS, greyed((x.mix ?? {}) as Any)) }), version: VERSIONS[x.version ?? 0] ? x.version ?? 0 : 0, page: valid(PAGE_PARTS, x.page) }
+    // The second part: remembered from before `keepPad` was there.
+    return { style, mix: { ...lookOf(style), ...(slot === 'default' && { keepPad: DEFAULT_MIX.keepPad }), ...valid(THEME_PARTS, greyed((x.mix ?? {}) as Any)) } as ThemeMix, version: VERSIONS[x.version ?? 0] ? x.version ?? 0 : 0, page: valid(PAGE_PARTS, x.page) }
   }
-  const now = read(s)
-  return { on: !!s.on, product: !!s.product, ...now, slot: s.slot ?? DEFAULTS.find((d) => d.state.style === now.style)?.slug ?? slug(now.style), saved: Object.fromEntries(Object.entries(s.saved ?? {}).map(([k, x]) => [k, read(x)])) }
+  const now = read(s, s.slot)
+  return { on: !!s.on, product: !!s.product, ...now, slot: s.slot ?? DEFAULTS.find((d) => d.state.style === now.style)?.slug ?? slug(now.style), saved: Object.fromEntries(Object.entries(s.saved ?? {}).map(([k, x]) => [k, read(x, k)])) }
 })
 const edited = (s: State) => KEYS.some((k) => s.mix[k] !== lookOf(s.style)[k])
 /** Opens another design as it was left, or `first` when it was never changed. */
@@ -195,7 +213,7 @@ const open = (slot: string, first: Saved) => {
   theme.put({ ...s, on: true, ...(saved[slot] ?? first), slot, saved })
 }
 const defaultOf = (s: State) => DEFAULTS.find((d) => s.slot === d.slug && KEYS.every((k) => s.mix[k] === d.state.mix[k]))
-const view = (s: State) => ({ ...s, /** Which default is on, its name; a module's own changes do not count. */ default: s.on ? defaultOf(s)?.name : undefined, name: defaultOf(s)?.name ?? (edited(s) ? `${DEFAULTS.find((d) => d.slug === s.slot)?.name ?? s.style}, changed` : s.style as string), page: { stick: 'none', ...VERSIONS[s.version](s.mix), ...s.page } as PageSet, pageEdited: Object.keys(s.page).length > 0 })
+const view = (s: State) => ({ ...s, /** Which default is on, its name; a module's own changes do not count. */ default: s.on ? defaultOf(s)?.name : undefined, name: defaultOf(s)?.name ?? (edited(s) ? `${DEFAULTS.find((d) => d.slug === s.slot)?.name ?? s.style}, changed` : s.style as string), page: { stick: 'none', jump: 'none', ...VERSIONS[s.version](s.mix), ...s.page } as PageSet, pageEdited: Object.keys(s.page).length > 0, /** The page layout was picked by hand. */ laid: 'layout' in s.page })
 const random = (parts: Record<string, { options: Record<string, string> }>) => Object.fromEntries(Object.entries(parts).map(([k, p]) => { const l = Object.keys(p.options); return [k, l[Math.floor(Math.random() * l.length)]] }))
 
 export const THEME = {
@@ -215,20 +233,20 @@ export const THEME = {
     if (s.on && s.slot === slug(style)) theme.put({ ...s, style, mix: lookOf(style) })
     else open(slug(style), { style, mix: lookOf(style), version: s.version, page: s.page })
   },
-  set: (m: Partial<ThemeMix>) => theme.put({ ...theme.get(), on: true, mix: settle({ ...theme.get().mix, ...m }) }),
+  set: (m: Partial<ThemeMix>) => theme.put({ ...theme.get(), on: true, mix: { ...theme.get().mix, ...m } }),
   setVersion: (version: number) => theme.put({ ...theme.get(), on: true, version, page: {} }),
   setPage: (p: Partial<PageSet>) => theme.put({ ...theme.get(), on: true, page: { ...theme.get().page, ...p } }),
   shuffle: (page?: boolean) => {
     const s = theme.get()
     const mix = random(THEME_PARTS) as ThemeMix
     // Square corners only without boxes.
-    theme.put({ ...s, on: true, mix: settle({ ...mix, radius: mix.radius === '0' ? '8' : mix.radius, gutter: s.mix.gutter, nav: s.mix.nav, spSec: s.mix.spSec, spPad: s.mix.spPad, spHead: s.mix.spHead, spRows: s.mix.spRows, spLabel: s.mix.spLabel }), ...(page && { page: random(PAGE_PARTS) as PageSet }) })
+    theme.put({ ...s, on: true, mix: { ...mix, radius: mix.radius === '0' ? '8' : mix.radius, gutter: s.mix.gutter, nav: s.mix.nav, spSec: s.mix.spSec, spPad: s.mix.spPad, spHead: s.mix.spHead, spRows: s.mix.spRows, spLabel: s.mix.spLabel }, ...(page && { page: random(PAGE_PARTS) as PageSet }) })
   },
-  text: () => { const s = theme.get(); return `Theme: ${KEYS.map((k) => `${THEME_PARTS[k].label} ${(THEME_PARTS[k].options as Any)[s.mix[k]]}`).join(' · ')}` },
+  text: () => { const s = theme.get(); return `Theme: ${KEYS.filter((k) => k !== 'nav').map((k) => `${THEME_PARTS[k].label} ${(THEME_PARTS[k].options as Any)[s.mix[k]]}`).join(' · ')}` },
 }
 
 /** Pages with a themed screen: the address carries the theme there. */
-const THEMED = /^(trips|incident$|customer-contract|subcontractors$|subcon-contracts$)/
+export const THEMED = /^(trips|incident$|customer-contract|(subcontractors|subcon-contracts|subcon-drivers|subcon-fleet|subcon-payments|customer|quotation|staff|employees|routes|route-point|driver-app-accounts|account-management|leave|leave\/[^/]+|claims|personal-dashboard)$|fleet$|fleet\/(?!create)[^/]+$)/
 export const styleOf = (v: string) => STYLE_NAMES.find((n) => slug(n) === v) ?? STYLE_NAMES.find((n) => slug(n) === OLD_NAMES[v])
 styleParam({
   name: 'style', on: THEMED,
@@ -245,12 +263,13 @@ styleParam({
     const base = DEFAULTS.find((d) => d.slug === name)?.state
     const style = base?.style ?? styleOf(name)
     if (style && !rest.length) theme.put({ ...theme.get(), on: true, style, mix: lookOf(style), slot: slug(style), saved: leave(theme.get()) })
-    else if (style && rest.length >= MIN_PARTS) theme.put({ ...theme.get(), on: true, style, slot: base ? name : slug(style), saved: leave(theme.get()), mix: settle({ ...lookOf(style), ...valid(THEME_PARTS, greyed(Object.fromEntries(KEYS.map((k, i) => [k, rest[i]])))) }) })
+    else if (style && rest.length >= MIN_PARTS) theme.put({ ...theme.get(), on: true, style, slot: base ? name : slug(style), saved: leave(theme.get()), mix: { ...lookOf(style), ...valid(THEME_PARTS, greyed(Object.fromEntries(KEYS.map((k, i) => [k, rest[i]])))) } as ThemeMix })
   },
 })
 styleParam({ name: 'v', on: THEMED, get: () => { const s = theme.get(); return s.on && s.version ? String(s.version + 1) : null }, set: (v) => theme.put({ ...theme.get(), version: VERSIONS[Number(v) - 1] ? Number(v) - 1 : 0, page: {} }), missing: () => theme.put({ ...theme.get(), version: 0, page: {} }) })
 styleParam({
   name: 'arrange', on: THEMED,
-  get: () => { const { on, page, pageEdited } = THEME.get(); return on && pageEdited ? `${page.layout}.${page.top}${page.stick === 'none' ? '' : `.${page.stick}`}` : null },
-  set: (v) => { const [layout, top, stick] = v.split('.'); theme.put({ ...theme.get(), page: valid(PAGE_PARTS, { layout, top, stick }) }) },
+  // Only what was picked by hand: a layout in the address would put a module's own default map aside.
+  get: () => { const { on, page } = theme.get(); const l = (['layout', 'top', 'stick', 'jump'] as const).map((k) => page[k] ?? '').join('.').replace(/\.+$/, ''); return on && l ? l : null },
+  set: (v) => { const [layout, top, stick, jump] = v.split('.'); theme.put({ ...theme.get(), page: valid(PAGE_PARTS, { layout, top, stick, jump }) }) },
 })

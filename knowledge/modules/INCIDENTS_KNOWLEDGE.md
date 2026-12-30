@@ -159,3 +159,13 @@ view incident (base) · create incident · edit incident · manage taxi claims �
 1. Full-details page wording "Open only / Revert" vs drawer "Open/Reopened / Reopen".
 2. Clearing a voucher number on a Paid claim (reverts to Unpaid?) and how CR MOVE-4311 changes delete → cancel.
 3. Whether "Incidents This Month" should exclude Cancelled incidents (ticket counts all non-accident).
+
+## Details page: own default, tabs that scroll, more looks (28 Dec 2026)
+
+- **Default map.** `BOXES = defineBento({ start: { default: … } })` in `incmix/mix.ts` holds the map the user sent. `start` is keyed by design slot, so Default 2 never gets it. It applies to v1 only while no page layout was picked by hand; "Back to ready-made" writes `bento=off` in the address. The record on their screenshot had no Related Schedule and no notes section, so those follow Incident Details in the wide column (our choice, open to change).
+- **Tabs that scroll.** Theme part `jump` for every details page (`ScrollTabs` in `detailmix/blocks.tsx`, read from the sections on screen, so a new module has it for free). Default none. The part Tabs of this page is something else: it shows one group at a time. `tabsDo` only keeps its place in the address.
+- **Incident Details.** Part `blocks`: `split` (as before), `stack`, `left`, `tabs`, `folds`, `strip`, `boxes`. The look of each block stays its own row.
+- **Additional Information.** Always the theme part `rec`; `RECORD` in `mix.ts` only holds a place in the address.
+- **More (same day).** `blocks` also has `aside`, `first`, `columns`, `index`, `brief`, `frame`. The whole page has ready-made maps: `presets` of `defineBento`, row "Arrangement" in the bento map; picking one replaces the user's own map of this design.
+
+**Other Parties Involved (28 Dec 2026).** Part `others`, shared by drawer and page, `incmix/Parties.tsx`: `text` (default), `lines`, `columns`, `short`, `tags`, `people`, `types` (grouped as in the form's list: Sub-contractor, Sub-contractor Driver, Tenant Staff). Names are always bold; one name looks the same everywhere; more than seven names (three with `short`) fold behind "Show more", not in `types`. Only in Basic Information: the header facts keep one text.

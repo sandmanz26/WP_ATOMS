@@ -1,0 +1,30 @@
+/* Stops as a timeline: time, rail, stop, pax. The first text line is 22px high, so every dot sits 11px from the top. */
+.stl { list-style: none; margin: 0; padding: 0; font-size: 14px; line-height: 22px; color: #1f1f1f; max-width: 720px; }
+.stl .stl-stop { display: grid; grid-template-columns: 64px 10px minmax(0, 1fr) auto; column-gap: 12px; margin: 0; padding: 0 0 12px; border: 0; }
+.stl .stl-stop:last-child { padding-bottom: 0; }
+.stl .stl-time { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* The line runs from this dot to the next one: past the row (11px) and the space under it (12px). */
+.stl .stl-rail { position: relative; }
+.stl .stl-rail::before { content: ''; position: absolute; left: 4.5px; top: 11px; bottom: -23px; width: 1px; background: #d9d9d9; }
+.stl .stl-stop:last-child .stl-rail::before { display: none; }
+.stl .stl-rail::after { content: ''; position: absolute; left: 0; top: 6px; box-sizing: border-box; width: 10px; height: 10px; border: 2px solid #1677ff; border-radius: 50%; background: #fff; }
+.stl .stl-stop:first-child .stl-rail::after, .stl .stl-stop:last-child .stl-rail::after { background: #1677ff; }
+
+.stl .stl-body { min-width: 0; overflow-wrap: anywhere; }
+.stl .stl-name { font-weight: 600; }
+.stl .stl-about { font-size: 13px; line-height: 20px; color: #595959; }
+.stl .stl-wait { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 13px; line-height: 20px; }
+.stl .stl-pax { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+
+/* The stops in between: no dot, and a dotted line while they are hidden. The solid line of the stop above ends where the row starts. */
+.stl .stl-fold .stl-rail::after { display: none; }
+.stl .stl-fold .stl-rail::before { top: 0; }
+.stl .stl-fold.shut .stl-rail::before { width: 2px; left: 4px; bottom: -16px; background: repeating-linear-gradient(#8c8c8c 0 2px, transparent 2px 6px); }
+.stl .stl-stop:has(+ .stl-fold) .stl-rail::before { bottom: -12px; }
+.stl .stl-stop:has(+ .stl-fold.shut) .stl-rail::before { bottom: -9px; }
+.stl.stl .stl-fold .ant-btn { height: auto; min-height: 24px; padding: 0; margin: -1px 0; font-size: 14px; line-height: 24px; white-space: normal; text-align: start; }
+.stl .stl-fold .anticon { font-size: 12px; transition: transform .15s; }
+.stl .stl-fold [aria-expanded='true'] .anticon { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .stl .stl-fold .anticon { transition: none; } }

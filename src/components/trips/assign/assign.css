@@ -102,8 +102,8 @@
 .ad-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Switcher: bottom left, so Save stays free. While its panel is open the dialog moves aside. */
-.ad-dock { pointer-events: auto; font-weight: 400; } .ad-dock > .dmx-page { left: 16px; right: auto; bottom: 16px; z-index: 10; } .ad-dock .dmx:has(.tt-panel) { width: 448px; } .ad-dock .dmx .tt-panel { width: 100%; max-height: calc(100vh - 88px); } .ad-dock .tt-bar { gap: 4px; }
-@media (min-width: 1200px) { .ant-modal-wrap:has(.ad-dock .tt-panel) .ant-modal:not(.side) { margin-inline: 476px 16px; max-width: calc(100vw - 492px); } .ant-modal-wrap:has(.ad-dock .tt-panel) .ad.side.ant-modal { max-width: calc(100vw - 476px); } }
+.ad-dock { pointer-events: auto; font-weight: 400; } .ad-dock > .dmx-page { left: 16px; right: auto; bottom: 16px; z-index: 10; } .ad-dock .dmx:has(.tt-panel) { width: var(--dock-w); } .ad-dock .dmx .tt-panel { width: 100%; max-height: calc(100vh - 88px); } .ad-dock .tt-bar { gap: 4px; }
+@media (min-width: 1200px) { .ant-modal-wrap:has(.ad-dock .tt-panel) .ant-modal:not(.side) { margin-inline: calc(var(--dock-w) + 28px) 16px; max-width: calc(100vw - var(--dock-w) - 44px); } .ant-modal-wrap:has(.ad-dock .tt-panel) .ad.side.ant-modal { max-width: calc(100vw - var(--dock-w) - 28px); } }
 /* Month dates make the driver rows wider than the dialog: names and actions stay put, the days scroll. */
 .ad-x .act { position: sticky; right: 0; background: #fff; z-index: 1; } .ad-x tr.editing .act { background: #e6f4ff; } [data-surface='soft'] .ad-x tr:not(.editing) .act, [data-surface='soft'] .ad-table thead th { background: var(--g1, #f5f5f5); } .ad-x thead .act { z-index: 2; }
 .ant-modal:not(.ad):has(.ad-dock) { padding-bottom: 76px; } /* Default: room to scroll its buttons clear of the switcher */

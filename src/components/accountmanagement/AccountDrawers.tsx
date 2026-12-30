@@ -4,6 +4,7 @@
 import { useState, type ReactNode } from 'react'
 import { Button, Drawer, Dropdown, Input, Modal, Select, Space, Tooltip } from 'antd'
 import { DownOutlined } from '@ant-design/icons'
+import { THEME } from '../detailmix/theme'
 import { DetailDrawer, DetailGrid, DetailSection, TwoLine } from '../uat'
 import { ACCOUNT_TYPES, ROLES, ago, fmtDateTime, fullName, type Account, type AccountType } from './amData'
 import { AccountStatusTag } from './AccountsTab'
@@ -14,6 +15,7 @@ export type AccountAction = 'reset' | 'suspend' | 'unsuspend' | 'history'
 export function AccountDetailDrawer({ account, open, onClose, onEdit, onAction }: {
   account?: Account; open: boolean; onClose: () => void; onEdit: () => void; onAction: (a: AccountAction) => void
 }) {
+  const { on } = THEME.use()
   const a = account
   const deact = a?.status === 'Deactivated'
   // MOVE-4455 action rules; disabled items carry a tooltip (copy master list: "Tooltip: disable … button").
@@ -29,6 +31,8 @@ export function AccountDetailDrawer({ account, open, onClose, onEdit, onAction }
   return (
     <DetailDrawer
       open={open} onClose={onClose} title={a && fullName(a)} status={a && <AccountStatusTag status={a.status} />}
+      facts={a && [{ label: 'Account Type', value: a.type }, { label: 'Mobile Number', value: `${a.country} ${a.mobile.slice(0, 4)} ${a.mobile.slice(4)}` }]}
+      actions={on ? { items, onClick: ({ key }) => onAction(key as AccountAction) } : undefined} onEdit={on ? onEdit : undefined} editOff={deact}
       extra={(
         <>
           <Dropdown trigger={['click']} placement="bottomRight" menu={{ items, onClick: ({ key }) => onAction(key as AccountAction) }}>

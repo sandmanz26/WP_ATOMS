@@ -15,8 +15,8 @@ const LOOKS: Record<string, TableSet> = {
   sky: set({ head: 'tint' }), soft: set({ head: 'grey', frame: 'shadow', radius: '16', density: 'roomy' }), inset: set({ head: 'inset' }),
   tone: set({ head: 'tone' }), bar: set({ head: 'tonebar', frame: 'none' }), grey: UAT_TABLE, box: set({}), key: set({ lines: 'key' }),
 }
-/** Attributes for the frame; none for "Lines", which is the tables as they were. */
-export function tableAttrs(look: string, main: TableSet = UAT_TABLE) {
+/** `radius`: the theme part `tabRad`. Attributes for the frame; none for "Lines", which is the tables as they were. */
+export function tableAttrs(look: string, main: TableSet = UAT_TABLE, radius = 'style') {
   const s = look === 'main' ? main : LOOKS[look]
-  return s && { 'data-th': s.head, 'data-tt': s.text, 'data-tf': s.frame, 'data-tl': s.lines, 'data-tr': s.radius, 'data-td': s.density }
+  return s && { 'data-th': s.head, 'data-tt': s.text, 'data-tf': s.frame, 'data-tl': s.lines, 'data-tr': radius === 'style' ? s.radius : radius.replace('r', ''), 'data-trown': radius === 'style' ? undefined : '', 'data-td': s.density }
 }

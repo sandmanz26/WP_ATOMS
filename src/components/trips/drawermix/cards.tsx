@@ -9,9 +9,11 @@ import { describe, everyLabel } from '../pattern'
 import { fmtDate, fmtEnd, periodOf, type Schedule } from '../tripsData'
 import { TripTag } from '../TripParts'
 import { Ava } from '../sets2/kit'
+import { RowList } from './driverrow'
+import { DriverNames, Saying, useDayWidth, useNames, useNoDriver } from './saying'
 import { useCap } from '../../detailmix/blocks'
-import { daysText } from '../view'
-import { Face, Name, rowsOf, type Row } from './roster'
+import { Cycle } from './cycle'
+import { Face, Name, useRowsOf, type Row } from './roster'
 
 export const SCARDS = { s2: 'Schedule card 2', s3: 'Schedule card 3', s4: 'Schedule card 4', s5: 'Schedule card 5' } as const
 export const DCARDS = { d3: 'Driver cards 3', d5: 'Driver cards 5', d7: 'Driver cards 7' } as const
@@ -45,13 +47,15 @@ function Week({ s, g, rows }: { s: Schedule; g: { of: string; days: string }; ro
 const sub = (r: Row) => r.d && <span className="dm-sub">{r.d.vehicle} · {r.d.owner}</span>
 /** The first drivers; days without one are never behind the button. */
 function useRows(s: Schedule, page?: boolean) {
-  const all = rowsOf(s)
+  const all = useRowsOf(s)
   const [some, more] = useCap(all.filter((r) => r.d), page ? 8 : 6, 'drivers')
   return [[...some, ...all.filter((r) => !r.d)], more] as const
 }
 export function DriverRows({ s, page }: { s: Schedule; page?: boolean }) {
   const [rows, more] = useRows(s, page)
-  return <><ul className="sc-rows">{rows.map((r) => <li key={r.key}><Face r={r} size={32} /><span className="who"><Name r={r} />{sub(r)}</span><Cycles s={s} r={r} /></li>)}</ul>{more}</>
+  const all = useRowsOf(s), width = useDayWidth()
+  if (useContext(Saying).row !== 'now') return <RowList s={s} all={all} cap={page ? 8 : 6} size={32} sub={sub} />
+  return <><ul className="sc-rows" {...width}>{rows.map((r) => <li key={r.key}><Face r={r} size={32} /><span className="who"><Name r={r} />{sub(r)}</span><Cycles s={s} r={r} /></li>)}</ul>{more}</>
 }
 
 /** Several cards that open: one at a time (user, 24 Dec 2026: "konsepnya accordion buka 1 tutup lainnya"). Without it a card opens on its own. */
@@ -59,9 +63,10 @@ export const OneOpen = createContext<{ id?: string; set: (id?: string) => void }
 
 /** The card around the drivers. */
 export function Cards({ s, look, holiday, children }: { s: Schedule; look: CardLook; holiday?: boolean; children: ReactNode }) {
-  const all = rowsOf(s)
+  const all = useRowsOf(s)
   const group = useContext(OneOpen)
   const [alone, setAlone] = useState(false)
+  const names = useNames(), says = useNoDriver()
   const open = group ? group.id === s.id : alone
   const toggle = (el: HTMLElement) => {
     if (!group) return setAlone(!open)
@@ -70,8 +75,8 @@ export function Cards({ s, look, holiday, children }: { s: Schedule; look: CardL
     if (!open) requestAnimationFrame(() => el.scrollIntoView({ block: 'nearest' }))
   }
   const gaps = all.filter((r) => !r.d)
-  const rule = holiday ? ` · Public Holiday: ${s.pattern.holiday}` : ''
-  const facts: [string, ReactNode][] = [['Repeats', everyLabel(s.pattern)], ['Active Days', daysText(s, s.pattern.slots)], ['Public Holiday', s.pattern.holiday]]
+  const rule = holiday ? s.pattern.holiday : undefined
+  const facts: [string, ReactNode][] = [['Repeats', everyLabel(s.pattern)], ['Active Days', <Cycle s={s} fact />], ['Public Holiday', s.pattern.holiday]]
   const dl = (l: [string, ReactNode][]) => <dl>{l.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
 
   if (look === 's2') return (
@@ -82,7 +87,7 @@ export function Cards({ s, look, holiday, children }: { s: Schedule; look: CardL
         <span><span className="dm-sub">End Date</span><b>{fmtEnd(s.end)}</b></span>
         <Tag s={s} />
       </div>
-      <div className="sc-in"><p className="dm-sub">{everyLabel(s.pattern)}, {daysText(s, s.pattern.slots)}{rule}</p>{children}</div>
+      <div className="sc-in"><Cycle s={s} rule={rule} />{children}</div>
     </div>
   )
   if (look === 's3') return (
@@ -96,12 +101,12 @@ export function Cards({ s, look, holiday, children }: { s: Schedule; look: CardL
     return <div className={`sc-weeks${groups.length === 1 ? ' one' : ''}`}>{groups.map((g) => <Week key={g.of + g.days} s={s} g={g} rows={all} />)}</div>
   }
   const crew = [...new Map(all.filter((r) => r.d).map((r) => [r.d!.name, r.d!])).values()]
-  const openDays = gaps.length > 0
+  const openDays = says && gaps.length > 0
   return (
     <div className="sc sc-fold">
       <button type="button" aria-expanded={open} onClick={(e) => toggle(e.currentTarget)}>
-        <span className="txt"><span className="line"><b>{fmtDate(s.start)} – {fmtEnd(s.end)}</b><Tag s={s} /></span><span className="dm-sub">{everyLabel(s.pattern)}, {daysText(s, s.pattern.slots)}{rule}</span>{openDays && <span className="gap"><WarningFilled className="warn" /> No driver: {gaps[0].days}</span>}</span>
-        <span className="faces" aria-label={plural(crew.length, 'driver')}>{crew.slice(0, 4).map((d) => <Ava key={d.name} name={d.name} size={28} />)}{crew.length > 4 && <span className="n">+{crew.length - 4}</span>}</span>
+        <span className="txt"><span className="line"><b>{fmtDate(s.start)} – {fmtEnd(s.end)}</b><Tag s={s} /></span><Cycle s={s} rule={rule} />{names === 'under' && <DriverNames people={crew} look="under" />}{openDays && <span className="gap"><WarningFilled className="warn" /> No driver: {gaps[0].days}</span>}</span>
+        {names === 'faces' ? <span className="faces" role="img" aria-label={plural(crew.length, 'driver')}>{crew.slice(0, 4).map((d) => <Ava key={d.name} name={d.name} size={28} head />)}{crew.length > 4 && <span className="n">+{crew.length - 4}</span>}</span> : names !== 'under' && <DriverNames people={crew} look={names} />}
         <DownOutlined className="chev" aria-hidden />
       </button>
       {open && <div className="sc-in">{children}</div>}

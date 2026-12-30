@@ -14,7 +14,9 @@ export default function DaaDetailDrawer({ account: a, open, onClose, onEdit }: {
   onEdit: (a: DriverAppAccount) => void
 }) {
   return (
-    <DetailDrawer open={open} onClose={onClose} title={a?.driver} status={a && <DaaStatusTag status={a.status} />} onEdit={a?.status === 'Active' ? () => onEdit(a) : undefined}>
+    <DetailDrawer
+      facts={a && [{ label: 'Account Type', value: a.accountType }, { label: 'Phone Number', value: fmtPhone(a.phone) }]} said={['Driver Status']}
+      open={open} onClose={onClose} title={a?.driver} status={a && <DaaStatusTag status={a.status} />} onEdit={a?.status === 'Active' ? () => onEdit(a) : undefined}>
       {a && (
         <>
           <DetailSection title="Basic Information">

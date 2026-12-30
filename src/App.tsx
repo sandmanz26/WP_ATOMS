@@ -40,7 +40,7 @@ import { Button } from 'antd'
 import { useContracts } from '@/components/contracts/contractStore'
 import { HOME, navigate, pageAt } from './routes'
 import { startUrl, useUrlPath } from './url'
-import { ArrowLeftOutlined, RollbackOutlined } from '@ant-design/icons'
+import { ArrowLeftOutlined } from '@ant-design/icons'
 
 export type AppPage =
   | { type: 'listing' }
@@ -399,9 +399,7 @@ export default function App() {
       <AppLayout
         activeKey="fleet"
         breadcrumbItems={['Fleet', 'Fleet Details']}
-        topBarRight={
-          <Button icon={<RollbackOutlined />} onClick={() => navigate({ type: 'fleet' })}>Return to Listing</Button>
-        }
+        back={{ label: 'Return to Listing', onClick: () => navigate({ type: 'fleet' }), inHead: true }}
         onNavigate={navigate}
       >
         <FleetDetailPage vehicleId={page.vehicleId} onNavigate={navigate} />

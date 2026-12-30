@@ -452,3 +452,63 @@ User: "lakukan analisa secara UX coba buatkan 5 opsi redesign, work as head of p
 ## Product option "K Product" (22 Dec 2026)
 Product team's wireframe for the vehicle details page (reference in the session scratchpad `product-ref/fleet-wireframe.jpg`), built as `fleet/redesign/product.tsx`, first in the switcher ("Product" group) and the option the page opens on. Header with status tag, Actions and Edit; four summary cards (Approval Status, Driver, Fleet Owner, Next to Expire); left: Basic Information, Certificates & Permits (table incl. Road Tax, COE, VPC, permits with expiry tags), Financial Data, Images & Documents; right: In-Vehicle Equipment (check rows), Specifications, Additional Information (Created, Last Updated, Approved / Rejected / Suspended / Deactivated with reasons). Production labels kept; every fact of "Now" present (checked on 5 vehicles at 1440 and 1920).
 Departs from production: no tabs or section index (documents are a section, as the wireframe shows); Edit shows as a button and still also in the Actions menu.
+
+## Mix and match, drawer and details page (29 Dec 2026)
+
+User: "fleet detail harusnya ada opsi variant juga mix and match harus lengkap juga dan pastikan konsistensi dengan yang lain. baik drawer dan detail page". Local, not committed.
+
+**Files** (`src/components/fleet/`): `fleetmix/mix.ts` (parts, groups, 17 styles, bento map), `view.ts` (data rules), `parts.tsx` (header, alerts, fields of Basic Information), `looks.tsx` (looks of the sections), `FleetMix.tsx` (drawer, page, panels), `audit.ts` (UX audit in the panel), `headstore.ts` (row below the header), `fleetmix.css`; `samples.ts`. Hooked into `FleetPage.tsx` and `FleetDetailPage.tsx`. The theme comes from `detailmix/` unchanged.
+
+**URLs:** `#/fleet?open=v12&style=default`, `#/fleet/v12?style=default`, the same with `style=default-2` or `style=uat`; `v=1` to `v=6` for the page; `content=`, `parts=`, `arrange=`, `under=`; `data=empty`, `data=due`, `data=many`, `data=all`; `design=b` for an earlier option (turns the theme off).
+
+**Data rules**
+- Six kinds of dates suspend a vehicle once passed (MOVE-792): road tax, fire extinguisher, COE, VPC, permits, insurance. "Next to Expire" is the first of them; 30 days or less counts as due. Once that date has passed the label reads "Expired" and the note only how long ago.
+- Certificates & Permits, Specifications and Financial Data exist for own vehicles only (MOVE-606). An own vehicle without them says "Not filled in yet" in one line.
+- Driver, capacity and next expiry stand below the header. What the header says leaves Basic Information; dates always stay in their section, unless "Expiry dates" gathers them.
+- The reason for a suspension, deactivation or rejection stands under the title (or in the alerts, or in a section of its own) and stays in Additional Information.
+- A deactivated vehicle has no alerts about dates, checks or a missing driver.
+- There is no change history in the data beyond the status records, so there is no history option.
+
+**Customize, Fleet only**
+
+| Group | Rows and choices |
+|---|---|
+| Header | Headline: License Plate, Plate and vehicle type, Plate and driver. Below the header: 0 to 4 of 8 items |
+| Status and approval | Status: chips in the header, one chip, in Basic Information, both. Status and approval: in Additional Information, reason under the title too, own section as rows, cards or table |
+| Basic Information | One list, in groups, main fields and show more, label rows, table. Carpark and diesel tag: a field each, together. Diesel Tag Pin: shown, on click. Time ago. Vehicle photo: none, above the sections, in Basic Information. Fields on or off, empty fields |
+| Owner and driver | In Basic Information, or own section as rows, cards, with initials, table. Fleet owners: one text, one per line, first two, tags, with initials. Phone numbers: hidden, below, beside. Long names: cut, in full |
+| Remarks | In Basic Information, own section |
+| Certificates and expiry dates | Expiry dates: in their own sections, all in one. Looks: fields, table, label rows, cards, soonest first, time left. Valid and Expired: every date, only when expired or due, tag and time left, date only |
+| In-Vehicle Equipment | Fields, label rows, table, tiles, pending first, one line |
+| Specifications and Financial Data | Specifications: fields, rows, table, one line, make and model first. Financial Data: fields, rows, table, vehicle and insurance apart, amounts first. Drawer: shown, show more, on the page |
+| Images & Documents | List, table, tiles, with previews, images and documents apart |
+| Page layout, Sections, Alerts | Drawer order: as UAT, expiry dates, owner and driver or equipment first. Tabs (the two of UAT), bento map with six presets, order and hide or show of sections, six kinds of alerts |
+
+- The drawer has the same Edit and Actions as the details page (user, 30 Dec 2026). UAT has none there; the 29 Dec decision to follow UAT is replaced. With "Full details: In the actions menu" the link stands below the title there.
+- "Phone numbers" also rules the header (Two boxes, One box). A date and time breaks after the date, never inside the time.
+
+**Open questions**
+1. "Expiry Dates", "Fleet Owner and Driver", "Vehicle and Approval Status" and "Next to Expire" are not UAT words; they only name a new place for UAT fields. Does product agree?
+2. Owner and driver phone numbers are in the listing but not in UAT's drawer or page; they start hidden.
+3. Default and Default 2 start from suggested content for Fleet; the user has not chosen it yet.
+
+## Not valid only (29 Dec 2026)
+
+`fleetmix/notvalid.tsx`, section key `invalid`, first in drawer and page. Not valid = expiry date has passed (also on a deactivated vehicle, whose tag says Expired too). Due soon = within 30 days, pending checks = Bus Check, CCTV, GPS, Safety Belt Check, First Aid Kit; both only for a vehicle in use. The title names what is inside: "Not Valid", "Not Valid and Pending". An item stands in one place unless "Shown there too" is picked; hiding the section under Sections puts the items back. The title "Not Valid" is ours, UAT has no such section: needs product's approval.
+
+## Fleet drawer and details page, Default: the pattern of Trips and Customer Contract (user, 30 Dec 2026)
+
+User: "km sudah tau pattern yang akan kita pakai jadi kamu bisa sesuaikan lagi yang fleet detail … termasuk juga fleet drawer". **The pattern:** a drawer is short (identity in a few fields, the main table, Additional Information, then "Also on the details page: …"); a page has a wide column with the tables people work with and a narrow one that starts with Basic Information and ends with Additional Information.
+
+- **Page:** map `HOUSE` in `fleetmix/mix.ts`: 8 = Expiry Dates, In-Vehicle Equipment, Financial Data, Images & Documents; 4 = Basic Information, Specifications, Additional Information. `Not Valid`, when on, on top. This replaces the bento by rows made earlier the same day.
+- **Drawer:** Basic Information short (`basic: 'brief'`: Fleet Owner, Chassis Number, Vehicle Type, Bus Check, Remarks; Driver and Passenger Capacity when the header does not say them), Expiry Dates, In-Vehicle Equipment, Additional Information. Diesel tag, carpark, registration, Specifications, Financial Data and files are named in the last line and stand on the page, which shows every field.
+- **Expiry Dates:** every date in one table, soonest first, with time left, on both. They stood in four sections.
+- New options: `basic` "Main fields, the rest on the page"; `order` "Basic Information, then dates"; page part `datesHere` "Expiry dates on this page" (now "As the drawer").
+- Default 2 is unchanged. Open: the title "Expiry Dates" and the group names "Carpark and diesel tag" and "Registration" in the last line are not UAT's; product should approve.
+
+## In-Vehicle Equipment as a checklist (30 Dec 2026)
+
+- `equip` has seven looks starting with `check`; code in `fleetmix/checklist.tsx`. Items: CCTV, GPS, Safety Belt Check, First Aid Kit, Electronic Display System, Speaker System, and Bus Check with `busAt: 'list'`.
+- State from UAT's own word, which stays visible: "Pending" is open, "Not …" is a no, empty is "Not filled in", the rest is in place. "One line" hides the word only for items in place.
+- Numbers and dates (ICCID, On-board Unit Number, Fire Extinguisher date) are no checks and follow as fields.
+- "Open", "In place" and "Not filled in" are not UAT's words; product should confirm.

@@ -58,7 +58,8 @@ interface Props {
   onNavigate: (page: AppPage) => void
 }
 
-export default function VehicleActions({ vehicle, onChanged, onNavigate }: Props) {
+/** The actions this vehicle has, and the dialog behind them; the header of the mix has buttons of its own. */
+export function useVehicleActions({ vehicle, onChanged, onNavigate }: Props) {
   const [action, setAction] = useState<VehicleAction | null>(null)
   const [form] = Form.useForm<{ reason: string }>()
   // Both open the form: sending needs the approve-flow fields, which only the form can check (MOVE-601).
@@ -100,19 +101,6 @@ export default function VehicleActions({ vehicle, onChanged, onNavigate }: Props
     else setAction(key)
   }
 
-  const menu = (
-    <Dropdown
-      trigger={['click']}
-      placement="bottomRight"
-      menu={{
-        items: items.length ? items : [{ key: 'none', label: 'No actions available', disabled: true }],
-        onClick: ({ key }) => run(key as VehicleAction | 'edit' | 'send'),
-      }}
-    >
-      <Button>Actions <DownOutlined style={{ fontSize: 10 }} /></Button>
-    </Dropdown>
-  )
-
   const modal = (
       <Modal
         open={!!action}
@@ -146,5 +134,19 @@ export default function VehicleActions({ vehicle, onChanged, onNavigate }: Props
       </Modal>
   )
 
-  return <>{menu}{modal}</>
+  return { items, run: (key: string) => run(key as VehicleAction | 'edit' | 'send'), modal }
+}
+
+export const NO_ACTIONS = [{ key: 'none', label: 'No actions available', disabled: true }]
+
+export default function VehicleActions(props: Props) {
+  const { items, run, modal } = useVehicleActions(props)
+  return (
+    <>
+      <Dropdown trigger={['click']} placement="bottomRight" menu={{ items: items.length ? items : NO_ACTIONS, onClick: ({ key }) => run(key) }}>
+        <Button>Actions <DownOutlined style={{ fontSize: 10 }} /></Button>
+      </Dropdown>
+      {modal}
+    </>
+  )
 }

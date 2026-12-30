@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 // Design sets O6–O10 (22 Dec 2026, TRIPS_KNOWLEDGE "Design sets O1–O10 — brief (O6–O10)").
 // Shared atoms for the five sets: what the drawer says about a trip (derived once),
 // the header, the crew list, the problem lines and the page-only depth. Every set
@@ -9,7 +9,7 @@ import { useState } from 'react'
 import { Act } from '../../detailmix/blocks'
 import type { ReactNode } from 'react'
 import { Button, Avatar, Descriptions, Tag, Tooltip, Typography } from 'antd'
-import { ExclamationCircleFilled, WarningFilled } from '@ant-design/icons'
+import { ExclamationCircleFilled, UserOutlined, WarningFilled } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import type { AppPage } from '@/App'
 import { everyLabel } from '../pattern'
@@ -24,6 +24,7 @@ import { RouteStops } from '../drawerux2/kit'
 import { FutureEdits } from '../figmaclean/F1-parts'
 import { allFacts } from '../drawerux3/compact'
 import type { DrawerBodyProps } from '../figmaclean/F1'
+import { FaceLook, faceIn } from './face'
 import './sets2.css'
 
 void PUBLIC_HOLIDAYS
@@ -60,9 +61,18 @@ export const nextEdit = (t: Trip) => { const e = nextFutureEdit(t); return e && 
 const PALETTE = ['#1677ff', '#08979c', '#722ed1', '#d4380d', '#389e0d', '#c41d7f', '#ad6800']
 export const hue = (name: string) => PALETTE[[...name].reduce((n, c) => n + c.charCodeAt(0), 0) % PALETTE.length]
 export const initials = (name: string) => name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()
-export const Ava = ({ name, size = 28, mono }: { name: string; size?: number; mono?: boolean }) => (
-  <Avatar size={size} style={{ background: mono ? '#f0f0f0' : hue(name), color: mono ? 'rgba(0,0,0,0.88)' : '#fff', fontSize: Math.round(size * 0.4), flex: 'none', fontWeight: 600 }}>{initials(name)}</Avatar>
-)
+/** Light step and text step of each color above, for the soft looks. */
+const SOFT: Record<string, [string, string]> = { '#1677ff': ['#bae0ff', '#003eb3'], '#08979c': ['#b5f5ec', '#006d75'], '#722ed1': ['#efdbff', '#531dab'], '#d4380d': ['#ffd8bf', '#ad2102'], '#389e0d': ['#d9f7be', '#237804'], '#c41d7f': ['#ffd6e7', '#9e1068'], '#ad6800': ['#fff1b8', '#874d00'] }
+/** `head`: in the head of a schedule. `must`: nothing else tells who it is, so it never goes. */
+export function Ava({ name, size = 28, mono, head, must }: { name: string; size?: number; mono?: boolean; head?: boolean; must?: boolean }) {
+  const chosen = faceIn(useContext(FaceLook), head)
+  const look = mono ? 'grey' : must && ['icon', 'dot', 'none'].includes(chosen) ? 'color' : chosen
+  if (look === 'none') return <span className="no-ava" aria-hidden />
+  if (look === 'dot') return <span className="dot-ava" style={{ height: size }} aria-hidden><i style={{ background: hue(name) }} /></span>
+  const [bg, ink] = look === 'soft' || look === 'tile' ? SOFT[hue(name)] : look === 'blue' ? ['#bae0ff', '#003eb3'] : look === 'line' ? ['#fff', '#434343'] : look === 'grey' || look === 'icon' ? ['#f0f0f0', '#262626'] : [hue(name), '#fff']
+  const square = look === 'square' || look === 'tile'
+  return <Avatar size={size} className={look === 'line' ? 'line-ava' : undefined} icon={look === 'icon' ? <UserOutlined /> : undefined} style={{ background: bg, color: ink, fontSize: Math.round(size * (look === 'icon' ? 0.5 : 0.4)), flex: 'none', fontWeight: 600, ...(square && { borderRadius: size > 24 ? 8 : 6 }), ...(look === 'line' && { border: '1px solid #bfbfbf', boxSizing: 'border-box' }) }}>{look === 'icon' ? null : initials(name)}</Avatar>
+}
 
 /** Who drives: one line per driver, avatar + name, plate and days muted. */
 export function CrewList({ trip, mono, days = true }: { trip: Trip; mono?: boolean; days?: boolean }) {

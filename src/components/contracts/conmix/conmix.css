@@ -1,6 +1,5 @@
 /* Customer Contract mix: only what ../../detailmix does not have. Scope .conmix. */
 .conmix .cmx-nb { white-space: nowrap; } .conmix .cmx-warn { color: #ad4e00; font-size: 13px; line-height: 20px; } .conmix .dm-sentence .cmx-warn { font-size: inherit; }
-.conmix .dm-facts:is(.icons, .line) .cmx-left { display: inline; margin-inline-start: 6px; }
 .conmix .cmx-build small { font-weight: 400; }
 .conmix .cmx-hint { color: var(--mut); font-size: 13px; cursor: help; }
 .conmix .cmx-price { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; white-space: nowrap; }
@@ -10,10 +9,6 @@
 .conmix .cmx-void-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .conmix.dm-drawer .cmx-void-grid .why { grid-column: 1 / -1; } .conmix.dm-page .cmx-void-grid { grid-template-columns: 1fr 1fr 2fr; }
 
 /* Key facts that do not fill three columns share the row evenly */
-.conmix.dm-drawer .dm-facts:is(.tiles, .columns, .big)[data-n='2'] > div { grid-column: span 3; }
-.conmix.dm-drawer .dm-facts:is(.tiles, .columns, .big)[data-n='1'] > div { grid-column: span 6; }
-.conmix.dm-drawer .dm-facts.strip > div { padding: 8px 12px; } .conmix.dm-drawer .dm-facts.strip[data-n='4'] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.conmix:not([data-band='white'], [data-band='card']) .dm-facts.tiles > div { background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .06); }
 .conmix.dm-page .dm-sentence { max-width: 104ch; }
 
 /* Period with a thin line */
@@ -28,6 +23,9 @@
 
 /* Lists */
 .conmix .cmx-same { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 16px; margin-bottom: 8px !important; } .conmix .cmx-same > span { display: flex; flex-wrap: wrap; gap: 0 16px; } .conmix .cmx-same b { font-weight: 500; }
+.conmix .cmx-same[data-look='below'] { margin: 10px 0 0 !important; }
+.conmix .cmx-same[data-look='strip'] { margin-bottom: 12px !important; padding: 8px 12px; border-radius: min(var(--r), 8px); background: #fafafa; }
+.conmix .cmx-same[data-look='fields'] { display: block; margin-bottom: 12px !important; } .conmix .cmx-same[data-look='fields'] > b { display: none; } .conmix .cmx-same[data-look='fields'] > span { gap: 8px 32px; } .conmix .cmx-same[data-look='fields'] > span > span { font-weight: 600; } .conmix .cmx-same[data-look='fields'] .dm-sub { display: block; font-weight: 400; }
 .conmix .cmx-bits > span { white-space: nowrap; } .conmix .dz-sec-head { flex-wrap: wrap; gap: 0 12px; } .conmix:not([data-layout='rail']) .dz-sec-head h2 { white-space: nowrap; }
 .conmix .cmx-wrap { container-type: inline-size; }
 .conmix .cmx-rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; padding: 8px 0; align-items: baseline; } .conmix .cmx-rows li + li { border-top: 1px solid var(--line); } .conmix .cmx-rows li:first-child { padding-top: 4px; } .conmix .cmx-rows li:last-child { padding-bottom: 0; }
@@ -51,19 +49,14 @@
 .conmix .cmx-one { grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); }
 
 /* Price build-up */
-.conmix .cmx-receipt { max-width: 640px; }
-.conmix .cmx-receipt > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 6px 0; } .conmix .cmx-receipt dd { white-space: nowrap; font-variant-numeric: tabular-nums; } .conmix .cmx-receipt dt { color: var(--mut); } .conmix .cmx-receipt small { font-size: 13px; }
-.conmix .cmx-receipt .sum { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 12px; } .conmix .cmx-receipt .total { border-top: 1px solid #d9d9d9; margin-top: 6px; padding: 12px 0 0; } .conmix .cmx-receipt .total:first-child { border: 0; margin: 0; padding: 0; } .conmix .cmx-receipt .total dt { color: var(--ink); font-weight: 500; } .conmix .cmx-receipt .total dd { font-size: 20px; line-height: 28px; font-weight: 600; }
 .conmix .cmx-build { display: flex; flex-wrap: wrap; gap: 16px 40px; align-items: flex-start; } .conmix .cmx-build .total { display: grid; } .conmix .cmx-build .total b { font-size: 28px; line-height: 36px; font-variant-numeric: tabular-nums; }
 .conmix .cmx-build dl { flex: 1 1 min(100%, 620px); min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 90px), 1fr)); gap: 16px; } .conmix .cmx-build dl > div { border-inline-start: 1px solid #d9d9d9; padding-inline-start: 16px; } .conmix .cmx-build dt { font-size: 13px; line-height: 20px; color: var(--mut); } .conmix .cmx-build dd { font-variant-numeric: tabular-nums; font-weight: 500; }
 
 /* Page */
 .conmix .cmx-bento { display: grid; gap: var(--gap); } .conmix .cmx-bento > .dm-col { grid-template-rows: auto; align-content: stretch; } .conmix .cmx-bento > .dm-col > .dm-sec:last-child { height: 100%; }
 .conmix .cmx-bento .dm-grid.left > div { grid-template-columns: 144px minmax(0, 1fr); gap: 12px; }
-.conmix .cmx-history { scroll-margin-top: calc(var(--shell-top, 105px) + 64px); } .conmix .cmx-history .ant-table-content > table { width: 100% !important; } .conmix .cmx-history .ant-table, .conmix .cmx-history .ant-table-cell { background: transparent !important; } .conmix .cmx-history .ant-table-cell { padding-inline: 0 12px !important; } .conmix .cmx-history th.ant-table-cell { white-space: nowrap; color: var(--mut) !important; font-weight: 500 !important; font-size: 13px; } .conmix .cmx-history th.ant-table-cell::before { display: none; } .conmix .cmx-history .ant-pagination { margin-bottom: 0; }
-.conmix.dm-page .dm-facts.big { display: flex; flex-wrap: wrap; gap: 12px 16px; } .conmix.dm-page .dm-facts.big > div { flex: 1 1 auto; }
+.conmix .cmx-history { scroll-margin-top: calc(var(--shell-top, 105px) + 64px); }
 .conmix[data-layout='sheet'] .dm-body > .dm-sec { grid-template-columns: 216px minmax(0, 1fr); }
-.conmix .dm-facts.table small { display: inline-block; white-space: nowrap; }
 .conmix[data-surface='lines'] .dm-body > .dm-sec + .dm-cols { border-top: 1px solid var(--line); padding-top: var(--gap); }
 @media (max-width: 1360px) { .conmix .cmx-bento .dm-grid.left > div { grid-template-columns: 122px minmax(0, 1fr); gap: 8px; } }
 @media (max-width: 1360px) { .conmix[data-layout='sheet'] .dm-body > .dm-sec { grid-template-columns: 172px minmax(0, 1fr); } .conmix[data-layout='sheet'] .dm-body > .dm-sec > .dz-sec-head h2 { white-space: normal; } }
@@ -79,7 +72,7 @@
 .conmix .tv-seats li { display: flex; gap: 12px; align-items: center; padding: 8px 0; } .conmix .tv-seats li + li { border-top: 1px solid var(--line); } .conmix .tv-seats .n { flex: none; display: grid; justify-items: center; align-content: center; min-width: 48px; min-height: 44px; padding: 2px 6px; border-radius: 8px; background: var(--g1, #f5f5f5); font-size: 12px; line-height: 16px; color: var(--mut); } .conmix .tv-seats .n b { font-size: 16px; line-height: 20px; font-weight: 600; color: var(--ink); } .conmix[data-surface='soft'] .tv-seats .n { background: #fff; } .conmix .tv-seats .w { flex: 1 1 0; min-width: 0; }
 .conmix .tv-sum { display: grid; grid-template-columns: auto 1fr auto; gap: 0; margin: 0 0 12px; padding: 12px 0; border-radius: max(calc(var(--r) - 4px), 4px); background: var(--g1, #f5f5f5); } .conmix[data-surface='soft'] .tv-sum { background: #fff; } .conmix .tv-sum > div { padding: 0 16px; } .conmix .tv-sum > div + div { border-inline-start: 1px solid #d9d9d9; } .conmix .tv-sum dt { font-size: 13px; line-height: 20px; color: var(--mut); } .conmix .tv-sum dd { margin: 0; font-size: 18px; line-height: 26px; font-weight: 600; }
 .conmix .tv-names { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 232px), 1fr)); gap: 4px 24px; } .conmix :is(.tv-names, .tv-kind) li { display: flex; justify-content: space-between; gap: 12px; } .conmix :is(.tv-names, .tv-kind) li > span:first-child { min-width: 0; overflow-wrap: anywhere; } .conmix :is(.tv-names, .tv-kind) li .dm-sub { white-space: nowrap; }
-.conmix .tv-fold li + li { border-top: 1px solid var(--line); } .conmix .tv-fold button { display: flex; gap: 12px; align-items: baseline; width: 100%; padding: 8px 0; border: 0; background: none; font: inherit; color: inherit; text-align: start; cursor: pointer; } .conmix .tv-fold button:focus-visible { outline: 2px solid #1677ff; } .conmix .tv-fold button b { flex: 1 1 0; min-width: 0; } .conmix .tv-fold button .anticon { font-size: 12px; color: var(--mut); transform: rotate(-90deg); transition: transform .15s; } .conmix .tv-fold [aria-expanded='true'] .anticon { transform: none; } .conmix .tv-fold dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px 16px; margin: 0; padding: 4px 0 12px 24px; } .conmix .tv-fold .full { grid-column: 1 / -1; } .conmix .tv-fold dt { font-size: 13px; line-height: 20px; color: var(--mut); } .conmix .tv-fold dd { margin: 0; overflow-wrap: anywhere; }
+.conmix .tv-fold li + li { border-top: 1px solid var(--line); } .conmix .tv-fold li > button { display: flex; gap: 12px; align-items: baseline; width: 100%; padding: 8px 0; border: 0; background: none; font: inherit; color: inherit; text-align: start; cursor: pointer; } .conmix .tv-fold li > button:focus-visible { outline: 2px solid #1677ff; } .conmix .tv-fold li > button b { flex: 1 1 0; min-width: 0; } .conmix .tv-fold li > button .anticon { font-size: 12px; color: var(--mut); transform: rotate(-90deg); transition: transform .15s; } .conmix .tv-fold [aria-expanded='true'] .anticon { transform: none; } .conmix .tv-fold dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px 16px; margin: 0; padding: 4px 0 12px 24px; } .conmix .tv-fold .full { grid-column: 1 / -1; } .conmix .tv-fold dt { font-size: 13px; line-height: 20px; color: var(--mut); } .conmix .tv-fold dd { margin: 0; overflow-wrap: anywhere; }
 .conmix .tv-two { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 232px), 1fr)); gap: 12px 24px; } .conmix .tv-two li { display: grid; align-content: start; }
 .conmix .tv-kind { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 168px), 1fr)); gap: 8px; } .conmix .tv-kind section { padding: 12px; border: 1px solid #d9d9d9; border-radius: max(var(--r), 4px); background: #fff; min-width: 0; } .conmix .tv-kind ul { display: grid; gap: 4px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
 /* A long day pattern gets its own line; no dot is left hanging before it. */
@@ -126,7 +119,7 @@
 /* Trips as a table (./tripviews.tsx, TripTable): names may wrap, figures stay on one line */
 .conmix .tv-table .grow { overflow-wrap: anywhere; } .conmix .tv-table td:not(.grow) .dm-sub { white-space: nowrap; }
 .conmix.dm.dm.dm .tv-table .grp th { padding-block: 10px 4px; background: none; border-bottom: 0; color: var(--ink, #1f1f1f); font-weight: 600; text-align: start; } .conmix .tv-table .grp span { margin-inline-start: 4px; font-weight: 400; color: var(--mut); }
-.conmix .tv-table .grow:first-child { min-width: 120px; }
+.conmix .tv-table .grow:first-child { min-width: 120px; } .conmix .tv-t-tall .grow { min-width: 180px; }
 
 /* Extra chips beside the status, and their rows in the design panel (./headstore.ts) */
 .conmix .cmx-kick { flex-wrap: wrap; row-gap: 4px; } .conmix .cmx-chip { max-width: 260px; margin: 0; overflow: clip; /* hidden would lift it off the line of the status chip */ text-overflow: ellipsis; white-space: nowrap; }
@@ -152,3 +145,6 @@
 .conmix .cb .dt li { justify-items: center; } .conmix .cb .mo.dt i { width: 10px; height: 10px; margin: 3px; border-radius: 50%; background: #d9d9d9; } .conmix .cb .mo.dt .past i { background: var(--am, #1677ff); } .conmix .cb .mo.dt .now i { width: 16px; height: 16px; margin: 0; border: 4px solid var(--am, #1677ff); background: #fff; } .conmix .cb .dt span { font-size: 12px; line-height: 18px; color: var(--mut); } .conmix .cb .dt .now span { color: var(--ink, #1f1f1f); font-weight: 600; }
 .conmix .cb .lf { display: grid; gap: 3px; } .conmix .cb .lf > * { padding: 3px 10px; border-radius: 4px; background: var(--al, #bae0ff); white-space: nowrap; line-height: 20px; } .conmix .cb .lf > b { background: rgba(0, 0, 0, .04); text-align: end; }
 .conmix .cb-duo .nb { margin: 4px 0; } .conmix .cb .stack > .p + .w, .conmix .cb .stack > .t + .w { margin-top: 4px; }
+/* A tab per trip type */
+.tv-tabs > .dm-tabs.dm-tabs { margin-bottom: 12px; }
+.tv-tabs .tv-cards { row-gap: 8px !important; }
