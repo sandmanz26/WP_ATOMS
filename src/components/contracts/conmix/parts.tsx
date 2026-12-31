@@ -1,5 +1,8 @@
 // Looks of the contract's own content: header, trips, charges, price build-up, price history.
 // Facts and rules come from ./view, frame and sections from ../../detailmix.
+import { stamp } from '../../detailmix/wording'
+import { SubRow, WithSubtotal } from './subtotal'
+import { usePages } from '../../detailmix/rows'
 import { useAllCols } from '../../detailmix/AllCols'
 import { Fragment, createContext, useContext, useState, type ReactNode } from 'react'
 import { Button, Dropdown, Tag, Tooltip, type MenuProps } from 'antd'
@@ -8,12 +11,12 @@ import type { Trip } from '@/types/contract'
 import { Long, DateLine, Head, Issues, Model, Pair, isModel, takeUnder, type Fact, type FieldItem, type HeadFacts, type Side } from '../../detailmix/blocks'
 import { HeadActs } from '../../detailmix/acts'
 import { onTop } from '../../detailmix/parts'
-import { THEME } from '../../detailmix/theme'
+import { THEME, useNoSub } from '../../detailmix/theme'
 import { ContractStatusTag } from '../ContractParts'
-import { PRICE_HINT, fmtDate, fmtStamp, money, parse, period, type ContractRecord } from '../contractStore'
+import { PRICE_HINT, fmtDate, money, parse, period, type ContractRecord, tripsTotal } from '../contractStore'
 import { F, canGroup, chargesText, firstOf, issuesOf, periodNow, periodShare, periodRun, priceEdits, priceLines, splitFields, tripCount, type PriceLine } from './view'
 import { BelowPrice } from './belowprice'
-import { ChargeLook, inChargeLooks } from './chargelooks'
+import { ChargeLook, inChargeLooks, isChargeTable } from './chargelooks'
 import { NowBar, type Run as PeriodRun } from './period'
 import { PRICES, PriceHead, isPrice } from './pricehead'
 import { TripActs, TripName, TripStatusTag, useCanAct } from './tripacts'
@@ -43,7 +46,7 @@ function Run({ run, note }: { run: PeriodRun; note?: { text: string; urgent?: bo
 /** Who voided it, when and why: calm fields on top, or one line in the header. */
 function Voided({ c, line }: { c: ContractRecord; line?: boolean }) {
   if (!c.voided) return null
-  const [on, by, why] = [fmtStamp(c.voided.on), c.voided.by, c.voided.reason]
+  const [on, by, why] = [stamp(parse(c.voided.on)), c.voided.by, c.voided.reason]
   if (line) return <p className="cmx-void"><InfoCircleFilled /><span><b>Voided On {on}</b> <span className="dm-sub">Voided By {by}. Reason for Voiding: {why}</span></span></p>
   return <dl className="dm-grid cmx-void-grid"><div><dt>Voided On</dt><dd>{on}</dd></div><div><dt>Voided By</dt><dd>{by}</dd></div><div className="why"><dt>Reason for Voiding</dt><dd>{why}</dd></div></dl>
 }
@@ -81,6 +84,8 @@ export function detailsOf(c: ContractRecord, m: HeadMix, { page, remarks = true 
   const chips = chipsOf(c, m, page)
   const below = [...underOf(c, m, page).under.map((f) => f.label), ...chips.map(([k]) => DATA[k])]
   const all: FieldItem[] = [
+    // The subtitle is hidden: the title of the contract stands here, as in UAT.
+    ...(THEME.get().mix.subAt === 'hide' && look !== 'title' ? [['Contract Title', c.contractTitle, true]] as FieldItem[] : []),
     ...(told.code ? [] : [['Customer Code', c.customerCode]] as FieldItem[]), ...(told.type ? [] : [['Booking Type', c.bookingType]] as FieldItem[]),
     ...(told.price ? [] : page ? [['Price Type', c.priceType]] as FieldItem[] : [['Price', c.price != null && <><span className="cmx-price">{money(c.price)}<Hint /></span>{c.priceType && !typeApart() && <small>{c.priceType}</small>}</>]] as FieldItem[]),
     ...(told.period ? [] : [['Contract Period', <>{period(c)}{now && !(now.urgent && onTop(m.problems)) && <small className={now.urgent ? 'now' : undefined}>{now.text}</small>}</>]] as FieldItem[]),
@@ -180,6 +185,7 @@ export function ContractHead({ c, mix: m, bar, actions, page, remarks }: {
 
 
   const title = look === 'title'
+  const noSub = useNoSub()
   const left = now && <span className={now.urgent ? 'dm-now first' : 'dm-sub'}>{now.text}</span>
   const share = periodShare(c)
   const status = <><ContractStatusTag status={c.status} /><HeadChips list={chipsOf(c, m, page)} /></>
@@ -187,7 +193,7 @@ export function ContractHead({ c, mix: m, bar, actions, page, remarks }: {
     <Head
       bar={bar} actions={actions} status={!title && status}
       // A long title keeps the full line, so the number and status stand above it.
-      kicker={title && <span className="cmx-kick">{c.contractNo}{status}</span>} title={title ? c.contractTitle : c.contractNo} sub={!title && c.contractTitle}
+      kicker={title && <span className="cmx-kick">{c.contractNo}{status}</span>} title={title ? c.contractTitle : c.contractNo} sub={!title && !noSub && c.contractTitle}
     >
       {isModel(look) && <Model look={look} f={modelOf(c, left, page)} />}
       {two && <Pair list={[
@@ -239,17 +245,19 @@ const Rest = ({ n, onClick }: { n: number; onClick: () => void }) => (n > 0 ? <B
 interface Col { label: string; num?: boolean; grow?: boolean; cells: ReactNode[] }
 function Grid({ cols, keys, max }: { cols: Col[]; keys: string[]; max?: number }) {
   const [all, setAll] = useState(false)
-  const shown = all ? keys : firstOf(keys, max)
+  const paged = usePages(keys, max)
+  const shown = paged ? paged[0] : all ? keys : firstOf(keys, max)
   const cls = (c: Col) => [c.num && 'num', c.grow && 'grow'].filter(Boolean).join(' ') || undefined
   return (
     <>
       <div className="cmx-scroll">
         <table className="dm-table">
           <thead><tr>{cols.map((c) => <th key={c.label} scope="col" className={cls(c)}>{c.label}</th>)}</tr></thead>
-          <tbody>{shown.map((k, i) => <tr key={k}>{cols.map((c) => <td key={c.label} className={cls(c)}>{c.cells[i] ?? '-'}</td>)}</tr>)}</tbody>
+          <tbody>{shown.map((k) => <tr key={k}>{cols.map((c) => <td key={c.label} className={cls(c)}>{c.cells[keys.indexOf(k)] ?? '-'}</td>)}</tr>)}</tbody>
+          <SubRow cols={cols.length} at={cols.findIndex((c) => c.label === F.price.label || c.label === 'Amount')} />
         </table>
       </div>
-      <Rest n={keys.length - shown.length} onClick={() => setAll(true)} />
+      {paged ? paged[1] : <Rest n={keys.length - shown.length} onClick={() => setAll(true)} />}
     </>
   )
 }
@@ -269,8 +277,9 @@ export const Bits = ({ text }: { text: string }) => <span className="dm-sub cmx-
 const tripsByType = (c: ContractRecord, look: string) => { const t = look === 'sum' || look === 'tsum' ? '' : tripCount(c.trips, !['type', 'kind', 'tkind', ...TYPE_TABS].includes(look)); return t && <Bits text={t} /> }
 /** The small text at the right of a section title is a choice (user, 24 Dec 2026: "variant apakah mau ada semacam text
  *  kecil di pojok kanan atas"). Null: the user wants none, so no other text may take its place either. */
-export const tripsExtra = (c: ContractRecord, look: string, note: string) => (note === 'none' ? null : note === 'count' ? <Bits text={tripCount(c.trips, false)} /> : tripsByType(c, look))
-export const chargesExtra = (c: ContractRecord, note: string) => (note === 'none' ? null : <Bits text={chargesText(c.otherCharges, note !== 'count', note !== 'total')} />)
+/** The total is what Price Summary has as Trips. Without prices only the number is left, if asked for. */
+export const tripsExtra = (c: ContractRecord, look: string, note: string) => (note === 'none' ? null : note === 'total' ? c.trips.some((t) => t.tripPrice != null) && <Bits text={`Total: ${money(tripsTotal(c))}`} /> : note === 'all' ? <Bits text={[note === 'all' && tripCount(c.trips, false), c.trips.some((t) => t.tripPrice != null) && money(tripsTotal(c))].filter(Boolean).join(', ')} /> : note === 'count' ? <Bits text={tripCount(c.trips, false)} /> : tripsByType(c, look))
+export const chargesExtra = (c: ContractRecord, note: string) => (note === 'none' ? null : <Bits text={`${note === 'total' ? 'Total: ' : ''}${chargesText(c.otherCharges, note !== 'count', note !== 'total')}`} />)
 
 /** The days as chosen, any other field as its text. */
 const cellOf = (f: { key: string; of: (t: Trip) => string | undefined }, t: Trip): ReactNode => (f.key === 'days' ? <ActiveDays text={f.of(t)} /> : f.of(t))
@@ -278,7 +287,7 @@ const cellOf = (f: { key: string; of: (t: Trip) => string | undefined }, t: Trip
 /** MOVE-2593: no Trip Price where the price is per day or a lump sum. */
 const priced = (c: ContractRecord): ContractRecord => (/day|lump/i.test(c.priceType ?? '') ? { ...c, trips: c.trips.map((t) => ({ ...t, tripPrice: undefined })) } : c)
 
-export const Trips = ({ days = 'text', same = 'line', ...rest }: { days?: DaysAs; same?: SameAs } & Parameters<typeof TripsBody>[0]) => <DaysLook.Provider value={days}><SameLook.Provider value={same}><TripsBody {...rest} c={priced(rest.c)} /></SameLook.Provider></DaysLook.Provider>
+export const Trips = ({ days = 'text', same = 'line', ...rest }: { days?: DaysAs; same?: SameAs } & Parameters<typeof TripsBody>[0]) => { const all = useAllCols(); return <DaysLook.Provider value={days}><SameLook.Provider value={same}><WithSubtotal of="trips" table={(rest.look === 'table' || rest.look in TABLES) && !TYPE_TABS.includes(rest.look) && (rest.c.trips.length > 1 || all)}><TripsBody {...rest} c={priced(rest.c)} /></WithSubtotal></SameLook.Provider></DaysLook.Provider> }
 function TripsBody({ c, look, page, max, tight }: { c: ContractRecord; look: string; page?: boolean; max?: number; /** Page: a box narrower than the page, for the tables. */ tight?: boolean }) {
   const every = useAllCols(), acts = useCanAct()
   // Grouped by type, each group has a limit of its own.
@@ -335,7 +344,12 @@ function TripsBody({ c, look, page, max, tight }: { c: ContractRecord; look: str
   )
 }
 
-export function Charges({ c, look, page, max, tight }: { c: ContractRecord; look: string; page?: boolean; max?: number; /** Half the page or less: a table has fewer columns. */ tight?: boolean }) {
+/** "With total" has its own last row. */
+export function Charges(p: Parameters<typeof ChargesBody>[0]) {
+  const table = isChargeTable(p.look)
+  return p.look === 'ttotal' ? <ChargesBody {...p} /> : <WithSubtotal of="charges" table={table}><ChargesBody {...p} /></WithSubtotal>
+}
+function ChargesBody({ c, look, page, max, tight }: { c: ContractRecord; look: string; page?: boolean; max?: number; /** Half the page or less: a table has fewer columns. */ tight?: boolean }) {
   const every = useAllCols()
   max ??= page ? PAGE_MAX : undefined
   const l = c.otherCharges
@@ -376,6 +390,6 @@ export function BuildUp({ lines, total, type, bare }: Price & { type?: string; /
 }
 
 export function HistoryRows({ c }: { c: ContractRecord }) {
-  return <Rows max={5} list={priceEdits(c).map((e) => ({ key: e.id, name: `${e.editType}: ${e.editMade}`, meta: [e.reason, `Added By ${e.addedBy}`], value: <span className="cmx-date">{fmtDate(e.effectiveDate)}</span> }))} />
+  return <Rows max={5} list={priceEdits(c).map((e) => ({ key: e.id, name: `${e.editType}: ${e.editMade}${e.why ? ` ${e.why}` : ''}`, meta: [e.reason, `Added By ${e.addedBy}`], value: <span className="cmx-date">{fmtDate(e.effectiveDate)}</span> }))} />
 }
 

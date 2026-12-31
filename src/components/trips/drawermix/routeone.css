@@ -14,7 +14,7 @@
 .ro[data-tips='down'] .ro-top { grid-template-columns: 88px minmax(0, 1fr); }
 .ro[data-as='line'] > .ro-top { border-radius: max(var(--r), 4px); background: var(--box); }
 .ro:is([data-as='one'], [data-as='rule']) { border-radius: max(var(--r), 4px); background: var(--box); } .ro:is([data-as='one'], [data-as='rule']) > .ro-stops { padding-bottom: 14px; }
-.ro[data-as='one'] > .ro-stops { padding-top: 4px; } .ro[data-as='rule'] > .ro-stops { margin-inline: var(--in); padding: 14px 0; border-top: 1px solid rgba(5, 5, 5, .1); }
+.ro[data-as='one'] > .ro-stops { padding-top: 4px; } .ro[data-as='rule'] > .ro-stops { margin-inline: var(--in); padding: 14px 0; border-top: 1px solid #d9d9d9; }
 .ro:is([data-as='open'], [data-as='path']) { --in: 0px; } .ro:is([data-as='open'], [data-as='path']) .ico { background: var(--a1, #e6f4ff); } .ro:is([data-as='open'], [data-as='path']) > .ro-top { padding-top: 0; }
 .ro[data-as='open'] > .ro-stops { padding-top: 14px; border-top: 1px solid var(--line, #f0f0f0); }
 /* The line of the stops goes on up to the icon. */

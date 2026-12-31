@@ -1,4 +1,6 @@
 // The parts of the Customer Contract drawer and details page, and their ready-made mixes (23 Dec 2026).
+import { ADJUST, ADJUST_SUM } from './adjust'
+import { SUBTOTAL } from './subtotal'
 import { defineMix, linkPage, switches } from '../../detailmix/engine'
 import { DAYS_AS } from './activedays'
 import { BELOW } from './belowprice'
@@ -13,7 +15,7 @@ import { TABLES, VIEWS } from './tripviews'
 import { defineFields } from '../../detailmix/fields'
 import { defineSections } from '../../detailmix/sections'
 import { THEME } from '../../detailmix/theme'
-import { BAND, DRAWER_LAYOUT, EXTRAS, FACTS, MODELS, OLD_HEADLINES, PAGE_LAYOUT, PAGE_TOP, PROBLEMS, STYLE, TABS, flat, type MixOf } from '../../detailmix/parts'
+import { BAND, DRAWER_LAYOUT, EXTRAS, FACTS, MODELS, OLD_HEADLINES, PAGE_LAYOUT, PAGE_TOP, PROBLEMS, STYLE, TABS, flat, type MixOf, PER_ROW } from '../../detailmix/parts'
 
 const HEADLINE = { label: 'Headline', options: { number: 'Contract number', title: 'Contract title', price: 'Price', ...PRICES, pair: 'Two boxes', dates: 'Date progress', ...MODELS } } as const
 /** Headlines that already show the Contract Period: no second one below. */
@@ -26,7 +28,7 @@ const { type: _type, cards: _cards, line: _line, tall: _tall, ...DRAWER_TRIPS } 
 const ACTIVE_DAYS = { label: 'Active Days', options: DAYS_AS } as const
 /** Where the days stand as a value of their own; the other looks have them in a line of text. */
 /** What is the same for every trip, drawer and page (user, 29 Dec 2026: "opsi show hide si all trips start time itu"). */
-const SAME_AS = { label: 'Same for all trips', options: { line: 'One line above', below: 'One line below', fields: 'Label above value', strip: 'Grey strip', each: 'With each trip', hide: 'Hidden' } } as const
+const SAME_AS = { label: 'Same for all trips', options: { line: 'One line above', below: 'One line below', fields: 'Label above value', strip: 'gray-2 strip', each: 'With each trip', hide: 'Hidden' } } as const
 export type SameAs = keyof typeof SAME_AS.options
 const TELLS_DAYS = (trips: string) => trips === 'table' || trips === 'fold' || trips in TABLES
 /** In the drawer a table has room for them in some looks only, or with all columns. */
@@ -38,7 +40,7 @@ const withRow = <M extends { headline: string; below: string; period: string }>(
 const PERIOD = { label: 'Period', options: { text: 'Text', progress: 'Progress line' } } as const
 
 /** The small text at the right of the section title. */
-const TRIPS_NOTE = { label: 'Text beside Trips', options: { type: 'Number per type', count: 'Number', none: 'None' } } as const
+const TRIPS_NOTE = { label: 'Text beside Trips', options: { type: 'Number per type', count: 'Number', total: 'Total price', all: 'Number and total price', none: 'None' } } as const
 const CHARGES_NOTE = { label: 'Text beside Charges', options: { all: 'Number and total', count: 'Number', total: 'Total', none: 'None' } } as const
 
 /** Labels of the details section, see `detailsOf`. */
@@ -49,20 +51,22 @@ export const SECTIONS = defineSections({
   start: { 'Sky cards': ['charges', 'record'] },
   kinds: {
     basic: { label: 'Basic Information' }, trips: { label: 'Trips' }, charges: { label: 'Other Charges' }, who: { label: 'Customer Details', only: 'drawer', extra: true }, record: { label: 'Additional Information', only: 'drawer', extra: true },
-    price: { label: 'Price Summary', only: 'page' }, contact: { label: 'Customer Details', only: 'page' }, payment: { label: 'Payment Details', only: 'page' }, history: { label: 'Price Change History', only: 'page' }, audit: { label: 'Additional Information', only: 'page' },
+    price: { label: 'Price Summary', only: 'page' }, adjust: { label: 'Discount and Surcharge', only: 'page' }, contact: { label: 'Customer Details', only: 'page' }, payment: { label: 'Payment Details', only: 'page' }, history: { label: 'Price Change History', only: 'page' }, audit: { label: 'Additional Information', only: 'page' },
   },
 })
 export const DRAWER = defineMix({
-  since: ['below', 'tripsNote', 'chargesNote', 'daysAs', 'sameAs'], before: () => ({ tripsNote: 'type', chargesNote: 'all' }), after: { tripsNote: 'trips', chargesNote: 'charges', daysAs: 'tripsNote', sameAs: 'trips' }, removed: { trips: PAGE_TRIPS, headline: OLD_HEADLINES }, sections: SECTIONS, more: { use: () => HEAD_DATA.isSet(HEAD_DATA.use()), reset: HEAD_DATA.reset, text: HEAD_DATA.text },
+  since: ['below', 'tripsNote', 'chargesNote', 'daysAs', 'sameAs', 'aboutPer', 'contactPer'], before: () => ({ tripsNote: 'type', chargesNote: 'all' }), after: { tripsNote: 'trips', chargesNote: 'charges', daysAs: 'tripsNote', sameAs: 'trips' }, removed: { trips: PAGE_TRIPS, headline: OLD_HEADLINES }, sections: SECTIONS, more: { use: () => HEAD_DATA.isSet(HEAD_DATA.use()), reset: HEAD_DATA.reset, text: HEAD_DATA.text },
   fields: FIELDS,
   // A section that is off has nothing to choose.
-  idle: (m) => [...(['trips', 'charges'] as const).flatMap((k) => (SECTIONS.shown(SECTIONS.get('drawer'), k) ? [] : [k, `${k}Note` as const])), ...(SECTIONS.shown(SECTIONS.get('drawer'), 'trips') ? [] : ['sameAs' as const]), ...(DRAWER_DAYS(m.trips) && SECTIONS.shown(SECTIONS.get('drawer'), 'trips') ? [] : ['daysAs' as const])],
+  idle: (m) => [...(['trips', 'charges'] as const).flatMap((k) => (SECTIONS.shown(SECTIONS.get('drawer'), k) ? [] : [k, `${k}Note` as const])), ...(SECTIONS.shown(SECTIONS.get('drawer'), 'trips') ? [] : ['sameAs' as const]), ...(DRAWER_DAYS(m.trips) && SECTIONS.shown(SECTIONS.get('drawer'), 'trips') ? [] : ['daysAs' as const]),
+    ...(SECTIONS.shown(SECTIONS.get('drawer'), 'basic') ? [] : ['aboutPer' as const]), ...(SECTIONS.shown(SECTIONS.get('drawer'), 'contact') ? [] : ['contactPer' as const])],
   url: /^customer-contract/, store: 'contracts.drawer.content', module: 'Customer Contract', heads: { track: 'dates' },
   groups: [
     { label: 'Header', keys: ['headline', 'period', 'below'] },
-    { label: 'Basic Information', keys: ['notes', '@fields'] },
+    { label: 'Basic Information', keys: ['aboutPer', 'notes', '@fields'] },
     { label: 'Trips', keys: ['trips', 'sameAs', 'daysAs', 'tripsNote'] },
     { label: 'Other Charges', note: 'The look is the same on the page.', keys: ['charges', 'chargesNote'] },
+    { label: 'Customer Details', keys: ['contactPer'] },
     { label: 'Additional Information', keys: ['extras', '@rec'] },
   ],
   parts: {
@@ -71,27 +75,27 @@ export const DRAWER = defineMix({
     trips: { label: 'Trips', options: DRAWER_TRIPS },
     charges: { label: 'Charges', options: { rows: 'Rows', table: 'Table', line: 'One line', ...CHARGE_TABLES, ...CHARGE_VIEWS } },
     notes: { label: 'Remarks', options: { section: 'Own section', header: 'In the header' } },
-    extras: EXTRAS, below: BELOW_HEADER, tripsNote: TRIPS_NOTE, chargesNote: CHARGES_NOTE, daysAs: ACTIVE_DAYS, sameAs: SAME_AS, ...STYLE,
+    extras: EXTRAS, below: BELOW_HEADER, tripsNote: TRIPS_NOTE, chargesNote: CHARGES_NOTE, daysAs: ACTIVE_DAYS, sameAs: SAME_AS, aboutPer: PER_ROW, contactPer: PER_ROW, ...STYLE,
   },
   suggested: {
-    Calm: { headline: 'number', period: 'text', order: 'trips', trips: 'rows', charges: 'line', notes: 'section', extras: 'page', below: 'none', tripsNote: 'type', chargesNote: 'all', daysAs: 'text', sameAs: 'line' },
+    Calm: { headline: 'number', period: 'text', order: 'trips', trips: 'rows', charges: 'line', notes: 'section', extras: 'page', below: 'none', tripsNote: 'type', chargesNote: 'all', daysAs: 'text', sameAs: 'line', aboutPer: 'auto', contactPer: 'auto' },
     // The default design as well: what the user sent as the default (24 Dec 2026).
-    'Sky cards': { headline: 'number', period: 'text', order: 'trips', trips: 'table', charges: 'table', notes: 'section', extras: 'page', below: 'none', tripsNote: 'none', chargesNote: 'all', daysAs: 'text', sameAs: 'line' },
-    Airy: { headline: 'number', period: 'text', order: 'trips', trips: 'rows', charges: 'line', notes: 'section', extras: 'page', below: 'none', tripsNote: 'type', chargesNote: 'all', daysAs: 'text', sameAs: 'line' },
-    Blue: { headline: 'price', period: 'text', order: 'price', trips: 'rows', charges: 'table', notes: 'header', extras: 'expand', below: 'none', tripsNote: 'type', chargesNote: 'all', daysAs: 'text', sameAs: 'line' },
-    Numbers: { headline: 'title', period: 'progress', order: 'price', trips: 'table', charges: 'line', notes: 'section', extras: 'page', below: 'none', tripsNote: 'type', chargesNote: 'all', daysAs: 'text', sameAs: 'line' },
-    'Grey top': { headline: 'number', period: 'text', order: 'trips', trips: 'table', charges: 'line', notes: 'section', extras: 'page', below: 'none', tripsNote: 'type', chargesNote: 'all', daysAs: 'text', sameAs: 'line' },
-    Soft: { headline: 'number', period: 'text', order: 'customer', trips: 'rows', charges: 'line', notes: 'section', extras: 'expand', below: 'none', tripsNote: 'type', chargesNote: 'all', daysAs: 'text', sameAs: 'line' },
-    Story: { headline: 'number', period: 'text', order: 'trips', trips: 'rows', charges: 'line', notes: 'section', extras: 'page', below: 'none', tripsNote: 'type', chargesNote: 'all', daysAs: 'text', sameAs: 'line' },
-    Inset: { headline: 'number', period: 'text', order: 'trips', trips: 'rows', charges: 'rows', notes: 'section', extras: 'page', below: 'none', tripsNote: 'type', chargesNote: 'all', daysAs: 'text', sameAs: 'line' },
-    'Side titles': { headline: 'number', period: 'text', order: 'price', trips: 'table', charges: 'table', notes: 'section', extras: 'expand', below: 'none', tripsNote: 'type', chargesNote: 'all', daysAs: 'text', sameAs: 'line' },
-    Tiles: { headline: 'number', period: 'text', order: 'trips', trips: 'rows', charges: 'rows', notes: 'section', extras: 'page', below: 'none', tripsNote: 'type', chargesNote: 'all', daysAs: 'text', sameAs: 'line' },
-    Grouped: { headline: 'title', period: 'progress', order: 'trips', trips: 'rows', charges: 'line', notes: 'header', extras: 'expand', below: 'none', tripsNote: 'type', chargesNote: 'all', daysAs: 'text', sameAs: 'line' },
-    Ticket: { headline: 'title', period: 'text', order: 'trips', trips: 'rows', charges: 'line', notes: 'section', extras: 'page', below: 'none', tripsNote: 'type', chargesNote: 'all', daysAs: 'text', sameAs: 'line' },
-    Outline: { headline: 'number', period: 'progress', order: 'price', trips: 'table', charges: 'table', notes: 'section', extras: 'expand', below: 'none', tripsNote: 'type', chargesNote: 'all', daysAs: 'text', sameAs: 'line' },
-    Lean: { headline: 'number', period: 'text', order: 'trips', trips: 'rows', charges: 'line', notes: 'header', extras: 'expand', below: 'none', tripsNote: 'type', chargesNote: 'all', daysAs: 'text', sameAs: 'line' },
-    'Two up': { headline: 'number', period: 'text', order: 'trips', trips: 'rows', charges: 'rows', notes: 'section', extras: 'page', below: 'none', tripsNote: 'type', chargesNote: 'all', daysAs: 'text', sameAs: 'line' },
-    Classic: { headline: 'number', period: 'text', order: 'trips', trips: 'rows', charges: 'line', notes: 'section', extras: 'page', below: 'none', tripsNote: 'type', chargesNote: 'all', daysAs: 'text', sameAs: 'line' },
+    'Sky cards': { headline: 'number', period: 'text', order: 'trips', trips: 'table', charges: 'table', notes: 'section', extras: 'page', below: 'none', tripsNote: 'none', chargesNote: 'all', daysAs: 'text', sameAs: 'line', aboutPer: 'auto', contactPer: 'auto' },
+    Airy: { headline: 'number', period: 'text', order: 'trips', trips: 'rows', charges: 'line', notes: 'section', extras: 'page', below: 'none', tripsNote: 'type', chargesNote: 'all', daysAs: 'text', sameAs: 'line', aboutPer: 'auto', contactPer: 'auto' },
+    Blue: { headline: 'price', period: 'text', order: 'price', trips: 'rows', charges: 'table', notes: 'header', extras: 'expand', below: 'none', tripsNote: 'type', chargesNote: 'all', daysAs: 'text', sameAs: 'line', aboutPer: 'auto', contactPer: 'auto' },
+    Numbers: { headline: 'title', period: 'progress', order: 'price', trips: 'table', charges: 'line', notes: 'section', extras: 'page', below: 'none', tripsNote: 'type', chargesNote: 'all', daysAs: 'text', sameAs: 'line', aboutPer: 'auto', contactPer: 'auto' },
+    'Grey top': { headline: 'number', period: 'text', order: 'trips', trips: 'table', charges: 'line', notes: 'section', extras: 'page', below: 'none', tripsNote: 'type', chargesNote: 'all', daysAs: 'text', sameAs: 'line', aboutPer: 'auto', contactPer: 'auto' },
+    Soft: { headline: 'number', period: 'text', order: 'customer', trips: 'rows', charges: 'line', notes: 'section', extras: 'expand', below: 'none', tripsNote: 'type', chargesNote: 'all', daysAs: 'text', sameAs: 'line', aboutPer: 'auto', contactPer: 'auto' },
+    Story: { headline: 'number', period: 'text', order: 'trips', trips: 'rows', charges: 'line', notes: 'section', extras: 'page', below: 'none', tripsNote: 'type', chargesNote: 'all', daysAs: 'text', sameAs: 'line', aboutPer: 'auto', contactPer: 'auto' },
+    Inset: { headline: 'number', period: 'text', order: 'trips', trips: 'rows', charges: 'rows', notes: 'section', extras: 'page', below: 'none', tripsNote: 'type', chargesNote: 'all', daysAs: 'text', sameAs: 'line', aboutPer: 'auto', contactPer: 'auto' },
+    'Side titles': { headline: 'number', period: 'text', order: 'price', trips: 'table', charges: 'table', notes: 'section', extras: 'expand', below: 'none', tripsNote: 'type', chargesNote: 'all', daysAs: 'text', sameAs: 'line', aboutPer: 'auto', contactPer: 'auto' },
+    Tiles: { headline: 'number', period: 'text', order: 'trips', trips: 'rows', charges: 'rows', notes: 'section', extras: 'page', below: 'none', tripsNote: 'type', chargesNote: 'all', daysAs: 'text', sameAs: 'line', aboutPer: 'auto', contactPer: 'auto' },
+    Grouped: { headline: 'title', period: 'progress', order: 'trips', trips: 'rows', charges: 'line', notes: 'header', extras: 'expand', below: 'none', tripsNote: 'type', chargesNote: 'all', daysAs: 'text', sameAs: 'line', aboutPer: 'auto', contactPer: 'auto' },
+    Ticket: { headline: 'title', period: 'text', order: 'trips', trips: 'rows', charges: 'line', notes: 'section', extras: 'page', below: 'none', tripsNote: 'type', chargesNote: 'all', daysAs: 'text', sameAs: 'line', aboutPer: 'auto', contactPer: 'auto' },
+    Outline: { headline: 'number', period: 'progress', order: 'price', trips: 'table', charges: 'table', notes: 'section', extras: 'expand', below: 'none', tripsNote: 'type', chargesNote: 'all', daysAs: 'text', sameAs: 'line', aboutPer: 'auto', contactPer: 'auto' },
+    Lean: { headline: 'number', period: 'text', order: 'trips', trips: 'rows', charges: 'line', notes: 'header', extras: 'expand', below: 'none', tripsNote: 'type', chargesNote: 'all', daysAs: 'text', sameAs: 'line', aboutPer: 'auto', contactPer: 'auto' },
+    'Two up': { headline: 'number', period: 'text', order: 'trips', trips: 'rows', charges: 'rows', notes: 'section', extras: 'page', below: 'none', tripsNote: 'type', chargesNote: 'all', daysAs: 'text', sameAs: 'line', aboutPer: 'auto', contactPer: 'auto' },
+    Classic: { headline: 'number', period: 'text', order: 'trips', trips: 'rows', charges: 'line', notes: 'section', extras: 'page', below: 'none', tripsNote: 'type', chargesNote: 'all', daysAs: 'text', sameAs: 'line', aboutPer: 'auto', contactPer: 'auto' },
   },
   // Side by side starts with rows; a table picked there takes the full width. The default design has tables there.
   fit: (c, look, style) => (look.layout === 'bento' && style !== 'Sky cards' ? { ...c, ...(c.trips === 'table' && { trips: 'rows' }), ...(c.charges === 'table' && { charges: 'rows' }) } : c),
@@ -129,6 +133,11 @@ const P_PARTS = {
    *  "Section title" says where the button stands and how it looks. */
   edits: { label: 'Edit in the sections', options: { none: 'None', page: 'One per edit page', all: 'Every section with an edit page' } },
   record: { label: 'Look on this page', options: RECORDS },
+  subRow: SUBTOTAL,
+  adjust: ADJUST, adjustSum: ADJUST_SUM,
+  /** The line "Not filled in: ..." below Additional Information (user, 31 Dec 2026, asked why it is there). */
+  gaps: { label: 'Not filled in, line below', options: { hide: 'Hidden', show: 'Shown' } },
+  aboutPer: PER_ROW, contactPer: PER_ROW, paymentPer: PER_ROW,
   daysAs: ACTIVE_DAYS, sameAs: SAME_AS,
   ...STYLE,
 } as const
@@ -137,8 +146,8 @@ export type PageMix = MixOf<typeof P_PARTS>
 
 /** The rows of the panel per section of the page. */
 const PAGE_ROWS: Record<string, string[]> = {
-  basic: ['about', 'remarks'], trips: ['trips', 'sameAs', 'daysAs', 'tripsNote'], charges: ['charges', 'chargesNote'], price: ['priceSum'],
-  contact: ['contact'], payment: ['payment'], history: ['priceLog'], audit: ['record'],
+  basic: ['about', 'aboutPer', 'remarks'], trips: ['trips', 'sameAs', 'daysAs', 'tripsNote', 'subRow'], charges: ['charges', 'chargesNote', 'subRow'], price: ['priceSum'], adjust: ['adjust', 'adjustSum'],
+  contact: ['contact', 'contactPer'], payment: ['payment', 'paymentPer'], history: ['priceLog'], audit: ['record', 'gaps'],
 }
 /** The page is always a version of the drawer's style. */
 export const LINK = linkPage({
@@ -151,8 +160,10 @@ export const LINK = linkPage({
   store: 'contracts.page.content', url: /^customer-contract/, drawer: DRAWER, parts: P_PARTS, bento: BOXES,
   // User, 29 Dec 2026: the shared Default theme with a bento page, "gunakan ini sebagai default untuk customer contract".
   laidOut: { default: 'bento' },
-  base: { headline: 'title', period: 'text', trips: 'rows', charges: 'rows', tabs: 'none', grid: 'same', below: 'none', tripsNote: 'type', chargesNote: 'count', about: 'fields', remarks: 'in', contact: 'fields', payment: 'fields', priceLog: 'table', edits: 'none', record: 'theme' },
-  address: ['price', 'history', 'tabs', 'grid', 'trips', 'tripsNote', 'chargesNote', 'about', 'remarks', 'contact', 'payment', 'priceSum', 'priceLog', 'edits', 'record'], pins: ['grid'],
+  // The content the user sent for this page in the Default design (31 Dec 2026). Default 2 keeps `base`.
+  starts: { default: { contact: 'basic', payment: 'basic', priceSum: 'band', adjust: 'below', chargesNote: 'total', tripsNote: 'total', gaps: 'hide', subRow: 'none', aboutPer: '2', contactPer: '3' } },
+  base: { headline: 'title', period: 'text', trips: 'rows', charges: 'rows', tabs: 'none', grid: 'same', below: 'none', tripsNote: 'type', chargesNote: 'count', about: 'fields', remarks: 'in', contact: 'fields', payment: 'fields', priceLog: 'table', edits: 'none', record: 'theme', subRow: 'lump', adjust: 'below', adjustSum: 'hide', gaps: 'show', aboutPer: 'auto', contactPer: 'auto', paymentPer: 'auto' },
+  address: ['price', 'history', 'tabs', 'grid', 'trips', 'tripsNote', 'chargesNote', 'about', 'remarks', 'contact', 'payment', 'priceSum', 'priceLog', 'edits', 'record', 'subRow', 'adjust', 'adjustSum', 'gaps', 'aboutPer', 'contactPer', 'paymentPer'], pins: ['grid'],
   // Tabs show one group of sections at a time, so there is nothing to lay out as a bento.
   onSet: (next, was) => ({
     ...next,
@@ -189,6 +200,8 @@ export const LINK = linkPage({
     // The price stands in the header or the row below it, or in the total box these arrangements have.
     ...(isPrice(m.headline) || m.below !== 'none' ? ['priceSum'] : []),
     ...(TELLS_DAYS(m.trips) ? [] : ['daysAs']),
+    // Only looks made of fields have fields per row.
+    ...(['fields', 'period'].includes(m.about) ? [] : ['aboutPer']), ...(['contact', 'payment'] as const).flatMap((k) => (['fields', 'basic'].includes(m[k]) ? [] : [`${k}Per`])),
   ],
   // One heading per section, in the order of the page (user, 28 Dec 2026: "rapikan lagi variant selection dan berikan grouping").
   groups: [
@@ -196,8 +209,9 @@ export const LINK = linkPage({
     { label: 'Page layout', keys: ['grid', 'tabs', 'edits'] },
     { label: 'Basic Information', keys: [...PAGE_ROWS.basic, '@fields'] },
     { label: 'Trips', keys: PAGE_ROWS.trips },
-    { label: 'Other Charges', note: 'The look is the same in the drawer.', keys: PAGE_ROWS.charges },
+    { label: 'Other Charges', note: 'The look is the same in the drawer. The sub-total row is set under Trips.', keys: ['charges', 'chargesNote'] },
     { label: 'Price Summary', keys: PAGE_ROWS.price },
+    { label: 'Discount and Surcharge', note: 'Shows when the contract has a discount or a surcharge.', keys: PAGE_ROWS.adjust },
     { label: 'Customer Details', keys: PAGE_ROWS.contact },
     { label: 'Payment Details', keys: PAGE_ROWS.payment },
     { label: 'Price Change History', keys: PAGE_ROWS.history },

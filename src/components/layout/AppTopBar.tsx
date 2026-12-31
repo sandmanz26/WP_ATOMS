@@ -53,7 +53,7 @@ export default function AppTopBar({ collapsed, onToggle, onNavigate, nav, title 
           popupRender={(menu) => (
             <div className="shell-user-menu">
               <header>
-                <Avatar style={{ background: 'rgba(37, 42, 49, 0.25)' }}>{USER.initials}</Avatar>
+                <Avatar style={{ background: 'rgba(0, 0, 0, 0.25)' }}>{USER.initials}</Avatar>
                 <div><b>{USER.name}</b><small>{USER.email}</small></div>
               </header>
               {menu}
@@ -61,7 +61,7 @@ export default function AppTopBar({ collapsed, onToggle, onNavigate, nav, title 
           )}
         >
           <button type="button" className="shell-user" aria-label="Account menu">
-            <Avatar style={{ background: 'rgba(37, 42, 49, 0.25)', fontSize: 14 }}>{USER.initials}</Avatar>
+            <Avatar style={{ background: 'rgba(0, 0, 0, 0.25)', fontSize: 14 }}>{USER.initials}</Avatar>
             {items === 'name' && <span>{USER.name}</span>}
             <DownOutlined />
           </button>

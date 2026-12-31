@@ -24,7 +24,7 @@ export const EVENT_TYPES: EventTypeDef[] = [
   { key: 'service', label: 'Service & Maintenance', color: '#ffd591' },
   { key: 'training', label: 'Driver Training', color: '#d3adf7' },
   { key: 'company', label: 'Company Event', color: '#ff7875' },
-  { key: 'weekend', label: 'Weekend Shift', color: '#fff1a8' },
+  { key: 'weekend', label: 'Weekend Shift', color: '#fff1b8' },
   { key: 'subcon', label: 'Sub-con Contract', color: '#adc6ff' },
   { key: 'customer', label: 'Customer Contract', color: '#87e8de' },
   { key: 'others', label: 'Others', color: '#d9d9d9' },

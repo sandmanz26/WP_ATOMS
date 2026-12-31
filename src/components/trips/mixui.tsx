@@ -9,8 +9,6 @@ const words = (s: string) => s.toLowerCase().replace(/colour/g, 'color').replace
 const holds = (text: string, q: string[]) => { const t = words(text).join(' '); return q.every((w) => t.includes(w)) }
 /** The words searched for; empty when nobody searches. */
 const Find = createContext<string[]>([])
-/** Search shows all tabs at once; a row that stands in two of them needs two names for its radios. */
-const Tab = createContext('')
 /** Says whether a text belongs to the search; everything does when nobody searches. */
 export function useHit() {
   const q = useContext(Find)
@@ -23,13 +21,15 @@ export function Findable({ text, children }: { text?: string; children: ReactNod
 }
 
 export interface MixTab { value: string; label: string; body: ReactNode }
-/** The tabs, with a search over all of them (user, 28 Dec 2026: "tambahkan search di switcher itu agar lebih cepat"). */
+/** The tabs, with a search (user, 28 Dec 2026: "tambahkan search di switcher itu agar lebih cepat") in the open tab only
+ *  (31 Dec 2026: "search per tab item bukan global"). The words stay when another tab is opened. */
 export function MixTabs({ tabs, value, onTab, head }: { tabs: MixTab[]; value: string; onTab: (v: string) => void; /** Above the open tab, whichever it is. */ head?: ReactNode }) {
   const [text, setText] = useState('')
   const [height, setHeight] = useState<number>()
   const box = useRef<HTMLDivElement>(null)
   const size = usePanelSize(box)
   const q = words(text)
+  const now = tabs.find((t) => t.value === value)
   const find = (next: string) => {
     // The panel stands on its bottom edge: with fewer rows the search field would jump down while typing.
     if (!q.length) setHeight(box.current?.offsetHeight)
@@ -47,19 +47,14 @@ export function MixTabs({ tabs, value, onTab, head }: { tabs: MixTab[]; value: s
         />
       </div>
       <Find.Provider value={q}>
+        <Segmented block value={value} onChange={onTab} options={tabs.map((t) => ({ value: t.value, label: t.label }))} />
         {q.length ? (
           <div className="tt-found">
             {head}
-            {tabs.map((t) => <section key={t.value}><h3>{t.label}</h3><Tab.Provider value={`${t.value}-`}>{t.body}</Tab.Provider></section>)}
-            <p className="tt-none" role="status">Nothing found for "{text.trim()}" on this screen.</p>
+            <section key={value}>{now?.body}</section>
+            <p className="tt-none" role="status">Nothing found for "{text.trim()}" in {now?.label}.{tabs.filter((t) => t !== now).map((t) => <Button key={t.value} type="link" size="small" onClick={() => onTab(t.value)}>Search in {t.label}</Button>)}</p>
           </div>
-        ) : (
-          <>
-            <Segmented block value={value} onChange={onTab} options={tabs.map((t) => ({ value: t.value, label: t.label }))} />
-            {head}
-            {tabs.find((t) => t.value === value)?.body}
-          </>
-        )}
+        ) : <>{head}{now?.body}</>}
       </Find.Provider>
     </div>
     </>
@@ -118,7 +113,6 @@ export function MixRow<K extends string>({ label, name, value, options, onChange
   barred?: (k: string) => boolean
 }) {
   const q = useContext(Find)
-  const tab = useContext(Tab)
   const all: [string | undefined, string][] = [...(off ? [[undefined, off] as [undefined, string]] : []), ...Object.entries(options)]
   const named = holds(label, q)
   // The whole row stays, so what is chosen now can be seen; the option that was found is marked.
@@ -129,7 +123,7 @@ export function MixRow<K extends string>({ label, name, value, options, onChange
       <div>
         {all.map(([k, text]) => { const out = k !== undefined && k !== value && !!barred?.(k); return (
           <label key={text} className={`tt-opt${k === undefined ? ' off' : ''}${out ? ' barred' : ''}`} title={out ? 'Does not go with the other choices' : undefined}>
-            <input type="radio" name={tab + name} checked={value === k} disabled={out} onChange={() => onChange(k as K | undefined)} />
+            <input type="radio" name={name} checked={value === k} disabled={out} onChange={() => onChange(k as K | undefined)} />
             <span>{k !== undefined && mark?.(k)}{q.length > 0 && !named && holds(`${label} ${text}`, q) ? <mark>{text}</mark> : text}</span>
           </label>
         ) })}

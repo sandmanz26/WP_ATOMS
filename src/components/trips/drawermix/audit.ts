@@ -57,7 +57,9 @@ export const drawerAudit = (m: DrawerMix): Check[] => [
   { need: 'Upcoming and Passed are hidden in tabs', how: OTHERS[m.others], slow: m.others === 'page' || m.others === 'count' }, notes(m.notes),
   fields('drawer', m.facts, 'left out'), ...items(),
 ]
+const PREVIEWS: Record<Exclude<PageMix['preview'], 'now'>, string> = { short: 'Even rows, long names cut', people: 'Even rows, all drivers of the month beside it', bars: 'A driver once per run of days', list: 'In full, one date below the other', roster: 'A row per driver, days across', week: 'In full, seven days at a time', quarter: 'Three months, one day in full on click' }
 export const pageAudit = (m: PageMix): Check[] => [
+  { need: 'Schedule Preview: long names stretch the month, no blackout reason', how: m.preview === 'now' ? 'As it was' : `${PREVIEWS[m.preview]}; reasons shown`, slow: m.preview === 'now' },
   open(m.problems), m.wide === 'same' ? who(m) : { need: 'Hard to see who drives which day', how: WIDE_WHO[m.wide] }, off(pageOff(m, DRAWER.get().mix)),
   { need: 'Upcoming and Passed are hidden in tabs', how: SEVERAL[m.periods], slow: ['line', 'pills', 'bar', 'card', 'side', 'select'].includes(m.periods) },
   ...(m.route === 'code' ? [{ need: 'Route Details is empty for trips without a route', how: 'Route code only, it opens the stops', slow: true }] : []),

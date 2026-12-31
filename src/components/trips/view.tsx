@@ -4,16 +4,18 @@
 import { useState } from 'react'
 import { Button } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
+import { sampleNow } from '../../sampleDay'
 import { describe, everyLabel, isEveryDate, sortSlots } from './pattern'
 import {
   OPEN, agoLabel, periodOf, planFor, within,
   type DayPlan, type DriverAssignment, type Range, type RoutePoint, type Schedule, type Trip,
+  type Period,
 } from './tripsData'
 import { RoutePointsModal } from './TripParts'
 
 /* ── Time ── */
 
-const today = () => dayjs().startOf('day')
+const today = () => sampleNow().startOf('day')
 export const days = (n: number) => `${n} day${n === 1 ? '' : 's'}`
 
 export function duration(t: Trip) {
@@ -40,7 +42,7 @@ export interface Run { date: Dayjs; plan: DayPlan; blackout?: Range }
 
 /** The next days the trip runs. With `blackouts`, a blackout range that cancels runs is one entry. Looks a year ahead. */
 export function comingRuns(t: Trip, count: number, blackouts = false): Run[] {
-  const now = dayjs()
+  const now = sampleNow()
   const from = dayjs(t.start).isAfter(now) ? dayjs(t.start) : now.format('HH:mm') < t.startTime ? now : now.add(1, 'day')
   const out: Run[] = []
   for (let i = 0; i < 366 && out.length < count; i++) {
@@ -59,8 +61,11 @@ export const nextRun = (t: Trip): Run | undefined => comingRuns(t, 1)[0]
 
 /* ── Schedule ── */
 
-/** The schedule a short view shows: the current one, else the upcoming one, else the first. */
-export const mainSchedule = (t: Trip) => t.schedules.find((s) => periodOf(s) === 'Current') ?? t.schedules.find((s) => periodOf(s) === 'Upcoming') ?? t.schedules[0]
+/** The schedule a short view shows: the current one, else the nearest upcoming one, else the latest passed one. */
+export const mainSchedule = (t: Trip): Trip['schedules'][number] | undefined => {
+  const by = (p: Period) => t.schedules.filter((s) => periodOf(s) === p).sort((a, b) => a.start.localeCompare(b.start))
+  return by('Current')[0] ?? by('Upcoming')[0] ?? by('Passed').pop()
+}
 
 /** Two drivers can share a day of the pattern, one after the other. */
 export const driversOn = (s: Schedule, slot: string): DriverAssignment[] => s.drivers.filter((d) => d.slots.includes(slot))

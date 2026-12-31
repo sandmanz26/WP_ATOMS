@@ -1,6 +1,6 @@
 /* Create / edit / detail pages of Customer, Quotation, Customer Contract, Customer Notification,
    Announcements and Passenger App Settings: UAT_SPEC.md "Form page". */
-.pg { padding: 0 16px 40px; color: rgba(37, 42, 49, 0.88); font-size: 14px; line-height: 22px; }
+.pg { padding: 0 16px 40px; color: rgba(0, 0, 0, 0.88); font-size: 14px; line-height: 22px; }
 .pg-title { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-weight: 700; }
 .pg-title > span { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .pg-title > span:last-child:not(:first-child) { flex: none; gap: 4px; font-size: 14px; line-height: 22px; font-weight: 400; letter-spacing: normal; }
@@ -10,7 +10,7 @@
 .pg-card + .pg-card, .pg-card + .pg-row, .pg-row + .pg-card { margin-top: 32px; }
 .pg-row { display: grid; gap: 12px; align-items: stretch; }
 .pg-row > .pg-card { margin-top: 0; }
-.pg-h { display: flex; align-items: center; justify-content: space-between; margin: 0 0 24px; font-size: 20px; line-height: 28px; font-weight: 600; color: rgba(37, 42, 49, 0.88); }
+.pg-h { display: flex; align-items: center; justify-content: space-between; margin: 0 0 24px; font-size: 20px; line-height: 28px; font-weight: 600; color: rgba(0, 0, 0, 0.88); }
 .pg-h > small { font-size: 14px; font-weight: 600; }
 .pg-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 12px; }
 
@@ -27,7 +27,7 @@
 /* Label over value; the line sits above every row but the first. */
 .pg-info { display: grid; margin: -24px 0; clip-path: inset(1px 0 0); }
 .pg-info > div { min-width: 0; padding: 24px 16px 24px 0; border-top: 1px solid rgba(5, 5, 5, 0.06); }
-.pg-info dt { margin-bottom: 9px; font-size: 12px; line-height: 16px; color: rgba(37, 42, 49, 0.45); }
+.pg-info dt { margin-bottom: 9px; font-size: 12px; line-height: 16px; color: rgba(0, 0, 0, 0.45); }
 .pg-info dd { margin: 0; font-size: 13px; line-height: 16px; font-weight: 600; overflow-wrap: anywhere; }
 .pg-info dd .u-sub, .u-grid dd .u-sub { display: block; margin-top: 2px; font-weight: 400; }
 

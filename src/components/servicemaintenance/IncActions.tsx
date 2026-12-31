@@ -10,6 +10,10 @@ import { ConfirmDialog } from './SmParts'
 import { HistoryDrawer } from './ui'
 import { UNRESOLVED, claimStatusOf, type Incident, type TaxiClaim } from './incData'
 import { fmtDate } from './smData'
+import { INC_SAMPLES } from './samples'
+import { ClaimsDialog, ClaimsPanel } from './incmix/claims'
+import { CLAIMS_MIX } from './incmix/claimsmix'
+import { newClaim, dateOf, timeOf, saved, type Draft } from './incmix/claimsdata'
 
 export type IncAction = 'resolve' | 'reopen' | 'cancel' | 'claims'
 export interface IncActionState { dialog?: IncAction; historyOpen?: boolean }
@@ -18,7 +22,11 @@ export interface IncActionState { dialog?: IncAction; historyOpen?: boolean }
 export function useIncActions(inc: Incident, onAct: (action: IncAction, claims?: TaxiClaim[]) => void, initial?: IncActionState, onHistory?: () => void) {
   const [dialog, setDialog] = useState<IncAction | undefined>(initial?.dialog)
   const [historyOpen, setHistoryOpen] = useState(!!initial?.historyOpen)
-  const [claims, setClaims] = useState<TaxiClaim[]>(inc.taxiClaims)
+  // With a sample on, the popup shows the claims the screen shows; those are never written into the record.
+  const seen = INC_SAMPLES.useShown(inc).taxiClaims
+  const [claims, setClaims] = useState<Draft[]>(seen)
+  const { on, mix } = CLAIMS_MIX.use()
+  const look = on ? mix.look : 'now'
   const open = UNRESOLVED.includes(inc.status)
 
   const download = () => {
@@ -34,7 +42,7 @@ export function useIncActions(inc: Incident, onAct: (action: IncAction, claims?:
   }
 
   const items: MenuProps['items'] = [
-    { key: 'claims', label: 'Manage Taxi Claims', onClick: () => { setClaims(inc.taxiClaims); setDialog('claims') } },
+    { key: 'claims', label: 'Manage Taxi Claims', onClick: () => { setClaims(seen); setDialog('claims') } },
     { key: 'resolve', label: 'Mark as Resolved', disabled: !open, onClick: () => setDialog('resolve') },
     { key: 'reopen', label: 'Reopen', disabled: open, onClick: () => setDialog('reopen') },
     { type: 'divider' },
@@ -44,8 +52,8 @@ export function useIncActions(inc: Incident, onAct: (action: IncAction, claims?:
   ]
 
   const close = () => setDialog(undefined)
-  const done = (a: IncAction) => { close(); onAct(a, a === 'claims' ? claims : undefined) }
-  const claim = (i: number, p: Partial<TaxiClaim>) => setClaims(claims.map((c, j) => (j === i ? { ...c, ...p } : c)))
+  const done = (a: IncAction) => { close(); if (a === 'claims' && seen !== inc.taxiClaims) { message.info('Sample claims are not saved'); return } onAct(a, a === 'claims' ? claims.map(saved) : undefined) }
+  const claim = (i: number, p: Partial<Draft>) => setClaims(claims.map((c, j) => (j === i ? { ...c, ...p } : c)))
 
   const modals = (
     <>
@@ -55,13 +63,15 @@ export function useIncActions(inc: Incident, onAct: (action: IncAction, claims?:
         text={`Please confirm if you would like to reopen ${inc.no}.`} onCancel={close} onConfirm={() => done('reopen')} />
       <ConfirmDialog open={dialog === 'cancel'} danger title={`Cancel ${inc.no}`}
         text={`This action cannot be undone. Please confirm if you would like to cancel ${inc.no}.`} onCancel={close} onConfirm={() => done('cancel')} />
-      <Modal open={dialog === 'claims'} title="Manage Taxi Claims" width={1240} okText="Save" onCancel={close} onOk={() => done('claims')}>
-        <Table<TaxiClaim>
-          size="small" pagination={false} rowKey={(c) => String((c as TaxiClaim & { _k: number })._k)} dataSource={claims.map((c, k) => ({ ...c, _k: k }))}
+      {dialog === 'claims' && look !== 'now' && <ClaimsDialog mix={mix} claims={claims} setClaims={setClaims} onCancel={close} onSave={() => done('claims')} />}
+      {dialog === 'claims' && <ClaimsPanel />}
+      <Modal open={dialog === 'claims' && look === 'now'} rootClassName="tc-root" destroyOnHidden title="Manage Taxi Claims" width={1240} okText="Save" onCancel={close} onOk={() => done('claims')}>
+        <Table<Draft>
+          size="small" pagination={false} rowKey={(c) => String((c as Draft & { _k: number })._k)} dataSource={claims.map((c, k) => ({ ...c, _k: k }))}
           columns={[
-            { title: 'Claim Date', render: (_, c, i) => <DatePicker format="DD MMM YYYY" value={dayjs(c.claimDate)} allowClear={false} onChange={(d) => d && claim(i, { claimDate: d.format('YYYY-MM-DD') })} /> },
-            { title: 'Receipt Date', render: (_, c, i) => <DatePicker format="DD MMM YYYY" value={dayjs(c.receipt)} allowClear={false} onChange={(d) => d && claim(i, { receipt: `${d.format('YYYY-MM-DD')}${c.receipt.slice(10)}` })} /> },
-            { title: 'Receipt Time', render: (_, c, i) => <TimePicker format="h:mm A" use12Hours value={dayjs(c.receipt)} allowClear={false} onChange={(d) => d && claim(i, { receipt: `${c.receipt.slice(0, 10)}T${d.format('HH:mm')}:00` })} /> },
+            { title: 'Claim Date', render: (_, c, i) => <DatePicker format="DD MMM YYYY" value={c.claimDate ? dayjs(c.claimDate) : null} allowClear={false} onChange={(d) => d && claim(i, { claimDate: d.format('YYYY-MM-DD') })} /> },
+            { title: 'Receipt Date', render: (_, c, i) => <DatePicker format="DD MMM YYYY" value={dateOf(c)} allowClear={false} onChange={(d) => d && claim(i, { receipt: `${d.format('YYYY-MM-DD')}${c.receipt.slice(10)}` })} /> },
+            { title: 'Receipt Time', render: (_, c, i) => <TimePicker format="h:mm A" use12Hours value={timeOf(c)} allowClear={false} onChange={(d) => d && claim(i, { receipt: `${c.receipt.slice(0, 10)}T${d.format('HH:mm')}:00` })} /> },
             { title: 'Amount', render: (_, c, i) => <InputNumber prefix="$" min={0} value={c.amount} onChange={(n) => claim(i, { amount: Number(n ?? 0) })} /> },
             {
               title: 'Attachment', width: 170,
@@ -78,7 +88,7 @@ export function useIncActions(inc: Incident, onAct: (action: IncAction, claims?:
           ]}
         />
         <Button type="dashed" block icon={<PlusOutlined />} style={{ marginTop: 12 }}
-          onClick={() => setClaims([...claims, { claimDate: '2026-12-07', receipt: '2026-12-07T08:00:00', amount: 0, attachment: '-', remarks: '', voucher: '-', status: 'Unpaid' }])}>
+          onClick={() => setClaims([...claims, newClaim('today')])}>
           Add Taxi Claim
         </Button>
       </Modal>

@@ -1,5 +1,5 @@
 /* Create, edit and detail pages: sizes from knowledge/modules/UAT_SPEC.md ("Form page"). */
-.fp { padding: 16px 16px 24px; color: rgba(37, 42, 49, 0.88); }
+.fp { padding: 16px 16px 24px; color: rgba(0, 0, 0, 0.88); }
 .fp.full { height: calc(100vh - var(--shell-top, 105px)); padding-bottom: 0; display: flex; flex-direction: column; }
 .fp-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 38px; margin-bottom: 16px; }
 .fp-head > div { display: flex; align-items: center; gap: 12px; min-width: 0; }

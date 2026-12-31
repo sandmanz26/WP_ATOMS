@@ -17,13 +17,12 @@
 .tt-fold > .body { padding: 0 6px 12px 24px; }
 .tt-fold > .body[hidden] { display: none; }
 .tt-fold > .body > .dmx-note:first-child { margin-top: 0; }
-.dmx .tt-fold .body :is(h4, h5) { margin: 10px 0 2px; font-size: 13px; font-weight: 600; line-height: 20px; color: #003a8c; }
+.dmx .tt-fold .body :is(h4, h5) { margin: 10px 0 2px; font-size: 13px; font-weight: 600; line-height: 20px; color: #002c8c; }
 .tt-fold .body > :is(div, section):first-child > :is(h4, h5):first-child { margin-top: 0; }
 .tt-fold .dmx-audit { margin: 0; }
 /* While searching the heading is plain text and everything found is open. */
 .tt-found .tt-fold { border: 0 !important; }
 .tt-found .tt-fold > h4 { margin: 8px 0 2px !important; font-size: 13px !important; font-weight: 600 !important; color: #1f1f1f; }
-.tt-found section > h3 { margin-top: 16px; font-size: 14px; }
 .dmx .tt-panel:not(:has(.tt-found)) .dmx-samples > .cases.shut { display: none; }
 .dmx-samples > .dmx-note { margin: 2px 0; } .dmx-samples > .dmx-note .ant-btn { padding-inline: 0; }
 .tt-found .tt-fold > .body { padding: 0 0 4px; }
@@ -50,6 +49,7 @@
 .tt-fold .dmx-ready { margin-block: 4px 8px; }
 /* As wide as the bar below it, also without a grip (forms). */
 .dmx-page:has(.tt-panel) .tt-panel { width: 0; min-width: 100%; }
-.dmx-head .line > span:first-child { font-weight: 600; color: #003a8c; }
+.dmx-head .line > span:first-child { font-weight: 600; color: #002c8c; }
 /* Section titles: pick a section, then its rows (./ownheads) */
 .dmx-heads .pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; } .dmx-heads .pick button { padding: 3px 10px; border: 1px solid #d9d9d9; border-radius: 6px; background: #fff; color: #1f1f1f; font: inherit; line-height: 20px; cursor: pointer; } .dmx-heads .pick button:hover { border-color: #4096ff; } .dmx-heads .pick button[aria-pressed='true'] { border-color: #0958d9; background: #e6f4ff; color: #0958d9; font-weight: 600; } .dmx-heads .pick button:focus-visible { outline: 2px solid #0958d9; outline-offset: 1px; } .dmx-heads .pick small { color: #595959; font-weight: 400; }
+.dmx .tt-legend { width: 128px; padding-inline-end: 12px; box-sizing: border-box; padding-block: 3px; }

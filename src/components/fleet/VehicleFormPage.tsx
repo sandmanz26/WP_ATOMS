@@ -11,6 +11,7 @@ import {
   type FormItemProps, type UploadFile,
 } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
+import { sampleNow } from '../../sampleDay'
 import { DeleteOutlined, PlusOutlined, QuestionCircleOutlined, RollbackOutlined, UploadOutlined } from '@ant-design/icons'
 import type { AppPage } from '@/App'
 import AppLayout from '../layout/AppLayout'
@@ -122,8 +123,8 @@ const text = (v?: string) => v?.trim() || undefined
 const pick = (value?: string, other?: string) => (value === OTHERS ? text(other) : value)
 const answer = (v: YesNo | undefined, yes: string, no: string) => (v === 'yes' ? yes : v === 'no' ? no : undefined)
 
-const noFuture = (d: Dayjs) => d.isAfter(dayjs(), 'day')
-const noPast = (d: Dayjs) => d.isBefore(dayjs(), 'day')
+const noFuture = (d: Dayjs) => d.isAfter(sampleNow(), 'day')
+const noPast = (d: Dayjs) => d.isBefore(sampleNow(), 'day')
 
 const toFile = (f: UploadFile): VehicleFile => ({
   name: f.name, size: f.size ?? 0, url: f.originFileObj ? URL.createObjectURL(f.originFileObj) : f.url ?? '',
@@ -250,7 +251,7 @@ export default function VehicleFormPage({ ownership, vehicleId, send: sendOnOpen
   const strict = useRef(approved)
   const [initialValues] = useState<Partial<FormValues>>(() => vehicle ? toFormValues(vehicle) : {
     owners: own ? [TENANT.name] : [], vehicleType: 'Bus', country: 'Singapore', permits: [{}], otherDocuments: [{}],
-    manufacturingYear: own ? dayjs() : undefined, paymentPlan: 'Per Year',
+    manufacturingYear: own ? sampleNow() : undefined, paymentPlan: 'Per Year',
   })
   const [confirm, setConfirm] = useState<'expired' | 'draft' | 'send' | null>(null)
   /** Where to go once the user agrees to discard. */
@@ -622,7 +623,7 @@ export default function VehicleFormPage({ ownership, vehicleId, send: sendOnOpen
       <>
         <Cell>
           <Form.Item name="manufacturingYear" label="Manufacturing Year">
-            <DatePicker picker="year" disabledDate={(d) => d.isAfter(dayjs(), 'year')} style={{ width: '100%' }} />
+            <DatePicker picker="year" disabledDate={(d) => d.isAfter(sampleNow(), 'year')} style={{ width: '100%' }} />
           </Form.Item>
         </Cell>
         <Cell>

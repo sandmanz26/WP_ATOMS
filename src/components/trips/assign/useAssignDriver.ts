@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { message } from 'antd'
 import dayjs from 'dayjs'
+import { sampleNow } from '../../../sampleDay'
 import { ALL, isEveryDate, slotOn, slotWeekday, sortSlots, trimSlots } from '../pattern'
 import { FLEET_OWNERS, OPEN, clashElsewhere, newId, overlaps, toPerson, type DriverAssignment, type Plannable, type Range, type Schedule } from '../tripsData'
 
@@ -83,7 +84,7 @@ const after = (iso: string) => dayjs(iso).add(1, 'day').format('YYYY-MM-DD')
 
 /** Dates of the schedule, from today on, on which nobody has this day. Stretches without such a day are left out. */
 export function openDates(s: Schedule, slot: string): Range[] {
-  const today = dayjs().format('YYYY-MM-DD')
+  const today = sampleNow().format('YYYY-MM-DD')
   let from = s.start < today && s.end >= today ? today : s.start
   const out: Range[] = []
   for (const d of s.drivers.filter((x) => x.slots.includes(slot)).sort((a, b) => a.start.localeCompare(b.start))) {
@@ -107,7 +108,7 @@ export interface Coverage { total: number; full: string[]; part: string[]; none:
 export function coverageOf(s: Schedule): Coverage {
   const all = trimSlots(s.pattern.unit, s.pattern.every, s.pattern.slots)
   const out: Coverage = { total: all.length, full: [], part: [], none: [], open: [] }
-  const today = dayjs().format('YYYY-MM-DD')
+  const today = sampleNow().format('YYYY-MM-DD')
   for (const slot of all) {
     const open = openDates(s, slot)
     const anyone = s.drivers.some((d) => d.slots.includes(slot) && (d.end >= today || s.end < today))

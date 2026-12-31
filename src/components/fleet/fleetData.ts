@@ -6,6 +6,7 @@
 // numbers and staff names are made up.
 
 import dayjs from 'dayjs'
+import { sampleNow } from '../../sampleDay'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import { CURRENT_USER } from '../leave/leaveData'
 import { completeVehicle } from './sampleData'
@@ -133,7 +134,7 @@ export const DRIVERS: { name: string; phone: string; owner: string; status: Vehi
 
 const at = (iso: string): StatusRecord => ({ on: iso, by: CURRENT_USER })
 /** Expiry dates are relative to today so the "≤ 30 days" highlights keep their counts. */
-const inDays = (n: number) => dayjs().add(n, 'day').format('YYYY-MM-DD')
+const inDays = (n: number) => sampleNow().add(n, 'day').format('YYYY-MM-DD')
 
 const blank = {
   vehicleType: 'Bus',
@@ -271,14 +272,14 @@ export const fmtDate = (iso: string) => dayjs(iso).format('DD MMM YYYY')
 export const fmtDateTime = (iso: string) => dayjs(iso).format('DD MMM YYYY, h:mm a')
 export const agoLabel = (iso: string) => {
   // Date-only values (registration date) read as a day count, never "14 hours ago".
-  if (dayjs(iso).isSame(dayjs(), 'day')) return 'Today'
-  return dayjs(iso).fromNow()
+  if (dayjs(iso).isSame(sampleNow(), 'day')) return 'Today'
+  return dayjs(iso).from(sampleNow())
 }
 
 /** MOVE-790 — "Expired" once the date has passed, "Valid" today or later. */
-export const isExpired = (iso?: string) => !!iso && dayjs(iso).isBefore(dayjs(), 'day')
+export const isExpired = (iso?: string) => !!iso && dayjs(iso).isBefore(sampleNow(), 'day')
 /** MOVE-607/789 — counts dates within 30 days and those already expired. */
-export const isExpiring = (iso?: string) => !!iso && dayjs(iso).startOf('day').diff(dayjs().startOf('day'), 'day') <= 30
+export const isExpiring = (iso?: string) => !!iso && dayjs(iso).startOf('day').diff(sampleNow().startOf('day'), 'day') <= 30
 
 /** COE, VPC, permits and insurance: the dates behind the Certificate/Permit highlight (MOVE-607). */
 const certificateDates = (v: Pick<Vehicle, 'certificates' | 'financial'>) =>
@@ -327,7 +328,7 @@ export function availableActions(v: Vehicle): VehicleAction[] {
 export function applyVehicleAction(id: string, action: VehicleAction, reason?: string) {
   const v = FLEET.find((x) => x.id === id)
   if (!v || !availableActions(v).includes(action)) return
-  const record: StatusRecord = { on: dayjs().format('YYYY-MM-DDTHH:mm:ss'), by: CURRENT_USER, reason }
+  const record: StatusRecord = { on: sampleNow().format('YYYY-MM-DDTHH:mm:ss'), by: CURRENT_USER, reason }
   switch (action) {
     case 'approve': v.approvalStatus = 'Approved'; v.approved = record; break
     case 'reject': v.approvalStatus = 'Rejected'; v.rejected = record; break
@@ -360,7 +361,7 @@ function suspensionFor(input: VehicleInput, on: string): StatusRecord | undefine
 
 /** MOVE-600 / 792 — a new vehicle is Active, or Suspended by the system when an expiry date has passed. */
 export function createVehicle(input: VehicleInput, sendForApproval: boolean): Vehicle {
-  const on = dayjs().format('YYYY-MM-DDTHH:mm:ss')
+  const on = sampleNow().format('YYYY-MM-DDTHH:mm:ss')
   const autoSuspension = suspensionFor(input, on)
   const vehicle: Vehicle = {
     ...input,
@@ -384,7 +385,7 @@ export const canEdit = (v: Vehicle) => operational(v) && v.approvalStatus !== 'P
  * lifts only a suspension the system made, never a manual one.
  */
 export function updateVehicle(vehicle: Vehicle, input: VehicleInput, sendForApproval: boolean) {
-  const on = dayjs().format('YYYY-MM-DDTHH:mm:ss')
+  const on = sampleNow().format('YYYY-MM-DDTHH:mm:ss')
   Object.assign(vehicle, input)
   const manual = vehicle.vehicleStatus === 'Suspended' && vehicle.suspended?.by !== SYSTEM
   if (!manual) {

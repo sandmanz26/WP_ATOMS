@@ -9,7 +9,7 @@ import { listNow } from './now'
 
 export const LIST_PARTS = {
   cards: { label: 'Highlight cards', options: { uat: 'Small, as UAT', row: 'Number beside label', icon: 'With icon', strip: 'One strip', slim: 'Slim buttons', bar: 'In the toolbar', share: 'With share of all', peek: 'With the first record', lead: 'First one large', tabs: 'As tabs, with All', line: 'One line of text' } },
-  hover: { label: 'Card hover', options: { shadow: 'Shadow', line: 'Blue outline', tint: 'Light blue', lift: 'Lifts up', arrow: 'Arrow appears', grey: 'Light grey' } },
+  hover: { label: 'Card hover', options: { shadow: 'Shadow', line: 'blue-6 outline', tint: 'blue-1', lift: 'Lifts up', arrow: 'Arrow appears', grey: 'gray' } },
   bar: { label: 'Toolbar', options: { split: 'Search left, buttons right', card: 'In a card', joined: 'Joined to the table', two: 'Two rows', search: 'Large search first', count: 'With the number of records', compact: 'Icons that open', sticky: 'Stays while scrolling' } },
   filter: { label: 'Filter', options: { drawer: 'Side drawer', panel: 'Opens above the table', row: 'Always visible', pills: 'A button per filter', add: 'Add one by one', groups: 'Popover in groups', dialog: 'In a dialog' } },
   buttons: { label: 'Page buttons', options: { menu: 'Create and a menu', joined: 'Create with arrow', text: 'Second as link', icons: 'Others as icons', group: 'Others grouped', float: 'Create floats at the corner' } },

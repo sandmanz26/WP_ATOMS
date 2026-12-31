@@ -126,7 +126,7 @@ export default function AddTripDrawer({ open, contractStart, initial, onCancel, 
 
         <div className="quo-sub-label" style={{ marginTop: -2 }}>Active Days</div>
         {oneDay && startDate ? (
-          <div style={{ border: '1px solid #e8e8e8', borderRadius: 8, padding: '16px 16px 15px', marginBottom: 16 }}>
+          <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: '16px 16px 15px', marginBottom: 16 }}>
             <div style={{ fontSize: 16, lineHeight: '24px', fontWeight: 700, color: '#262626' }}>{fmtDate(startDate.format('YYYY-MM-DD'))} - {fmtDate(startDate.format('YYYY-MM-DD'))}</div>
             <div style={{ fontSize: 12, color: '#8c8c8c', marginTop: 8 }}>Public Holiday : None</div>
           </div>

@@ -1,14 +1,14 @@
 /* Sub-contractor Drivers / Fleet: pieces the UAT kit and fleet/formPage.css do not cover. */
-.sc-help { font-size: 12px; line-height: 16.5px; color: #697d95; margin-top: 4px; }
+.sc-help { font-size: 12px; line-height: 16.5px; color: #595959; margin-top: 4px; }
 .sc-licence { margin-bottom: 16px; border: 1px solid #f0f0f0; border-radius: 8px; padding: 12px 12px 0; }
 
 /* Change history timeline */
 .sc-history .ant-timeline-item { padding-bottom: 14px; }
-.sc-history .ant-timeline-item-label { font-size: 12px; line-height: 18px; color: #697d95; }
-.sc-history .ant-timeline-item-label b { font-weight: 600; color: rgba(37, 42, 49, 0.88); }
+.sc-history .ant-timeline-item-label { font-size: 12px; line-height: 18px; color: #595959; }
+.sc-history .ant-timeline-item-label b { font-weight: 600; color: rgba(0, 0, 0, 0.88); }
 .sc-history-title { font-size: 14px; line-height: 22px; font-weight: 700; }
-.sc-history-line { font-size: 12px; line-height: 24px; color: #697d95; }
-.sc-history-line b { font-weight: 400; color: rgba(37, 42, 49, 0.88); }
+.sc-history-line { font-size: 12px; line-height: 24px; color: #595959; }
+.sc-history-line b { font-weight: 400; color: rgba(0, 0, 0, 0.88); }
 
 /* Confirmation dialogs */
 .sc-dialog .ant-modal-title { display: flex; align-items: center; gap: 12px; }

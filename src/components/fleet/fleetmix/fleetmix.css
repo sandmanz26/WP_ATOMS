@@ -4,7 +4,7 @@
 .fleetmix a { color: #0958d9; } .fleetmix small { font-weight: 400; } .fleetmix ul { list-style: none; margin: 0; padding: 0; }
 .fleetmix .dm-h1 h1 { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .fleetmix .fx-nb { white-space: nowrap; } .fleetmix .fx-sum { color: var(--mut); font-variant-numeric: tabular-nums; }
-.fleetmix .fx-line, .fleetmix .fx-why { display: block; } .fleetmix .fx-why { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: 14px; line-height: 22px; color: var(--ink); overflow-wrap: anywhere; }
+.fleetmix .fx-line { display: block; }
 .fleetmix .fx-stack, .fleetmix .fx-groups, .fleetmix .fx-parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; } .fleetmix .fx-groups { gap: 20px; }
 .fleetmix .fx-parts > * + * { border-top: 1px solid var(--line); padding-top: 12px; }
 
@@ -27,7 +27,7 @@
 @container (min-width: 720px) { .fleetmix .fx-rows .dm-grid.left { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; } .fleetmix .fx-rows .dm-grid.left > .wide { grid-column: 1 / -1; } }
 .fleetmix .fx-rows dd small { display: block; }
 .fleetmix .dm-table td { overflow-wrap: anywhere; } .fleetmix .fx-table td:first-child { width: 42%; } .fleetmix .fx-table td > .dm-sub, .fleetmix .fx-table td small { display: block; } .fleetmix .dm-table td .fx-exp small { display: inline; }
-.fleetmix .fx-inline { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; } .fleetmix .fx-inline > div { display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; } .fleetmix .fx-inline dt { color: var(--mut); white-space: nowrap; } .fleetmix .fx-inline dd { margin: 0; font-weight: 500; min-width: 0; overflow-wrap: anywhere; } .fleetmix .fx-inline small { display: block; color: var(--mut); }
+.fleetmix .fx-inline { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; } .fleetmix .fx-inline > div { display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; } .fleetmix .fx-inline dt { color: var(--mut); white-space: nowrap; } .fleetmix .fx-inline dd { margin: 0; font-weight: 600; min-width: 0; overflow-wrap: anywhere; } .fleetmix .fx-inline small { display: block; color: var(--mut); }
 .fleetmix .fx-big { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px 24px; margin: 0; } .fleetmix .fx-big dt { color: var(--mut); font-size: 13px; line-height: 20px; } .fleetmix .fx-big dd { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .fleetmix .fx-cards, .fleetmix .fx-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); gap: 10px; margin: 0; }
 .fleetmix .fx-cards li, .fleetmix .fx-people.cards li, .fleetmix .fx-tiles > div, .fleetmix .fx-ftiles li { border: 1px solid #d9d9d9; border-radius: max(calc(var(--r) - 4px), 0px); background: #fff; min-width: 0; }
@@ -72,7 +72,54 @@
 .fleetmix .fx-checks .nm { font-weight: 600; overflow-wrap: anywhere; } .fleetmix .fx-checks .nm small { display: block; font-size: 13px; line-height: 20px; font-weight: 400; color: var(--mut); }
 .fleetmix .fx-checks .wd { color: var(--mut); } .fleetmix .fx-checks .wd.wait { color: #ad4e00; } .fleetmix .fx-checks .wd.no { color: #cf1322; }
 .fleetmix .fx-checks:is(.check, .checkbox) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 14px 20px; }
+/* In the narrow column of the page (user, 30 Dec 2026) the cells stay two beside each other. */
+@container (min-width: 280px) and (max-width: 459px) { .fleetmix.fleetmix :is(.fx-checks:is(.check, .checkbox), .fx-icons) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .fleetmix.fleetmix .fx-checks:is(.check, .checkbox) li { column-gap: 8px; } .fleetmix.fleetmix .fx-icons > div { grid-template-columns: 28px minmax(0, 1fr); gap: 0 8px; } .fleetmix.fleetmix .fx-icons .fx-ic { width: 28px; height: 28px; font-size: 16px; border-radius: 6px; } .fleetmix.fleetmix .fx-icons > div:has(small) { grid-column: 1 / -1; } .fleetmix .fx-table td:first-child { width: 50%; } }
 .fleetmix .fx-checks:is(.check, .checkbox) li { grid-template-columns: 16px minmax(0, 1fr); align-content: start; padding: 0; border: 0; } .fleetmix .fx-checks .wd small { display: block; font-size: 13px; color: var(--mut); } .fleetmix .fx-checks:is(.check, .checkbox) .wd { grid-column: 2; font-size: 13px; line-height: 20px; }
 .fleetmix .fx-checks.checkline { display: flex; flex-wrap: wrap; gap: 8px 20px; } .fleetmix .fx-checks.checkline li { display: inline-flex; gap: 6px; padding: 0; border: 0; } .fleetmix .fx-checks.checkline .nm { font-weight: 400; } .fleetmix .fx-checks.checkline small, .fleetmix .fx-checks.checkline .wd.yes { display: none; }
 .fleetmix .fx-progress { display: grid; gap: 6px; } .fleetmix .fx-progress > i { display: block; height: 6px; border-radius: 3px; background: #f0f0f0; overflow: hidden; } .fleetmix .fx-progress > i > i { display: block; height: 100%; background: #52c41a; }
 .fleetmix .fx-checktable .st { display: inline-flex; gap: 8px; }
+/* Plain ticks. */
+.fleetmix .fx-mark.tick { font-size: 14px; } .fleetmix .fx-mark.tick svg { stroke: currentColor; stroke-width: 40; } .fleetmix .fx-checktable .wd.no { color: #cf1322; }
+.fleetmix .fx-checktable.cols :is(th, td):not(:first-child) { text-align: center; width: 18%; } .fleetmix .fx-checks .nm small.wd.wait { color: #ad4e00; } .fleetmix .fx-checks .nm small.wd.no { color: #cf1322; }
+
+/* Pending (./pending), with the lines of the checklist. */
+.fleetmix .fx-pend h3 { margin-bottom: 8px; } .fleetmix .fx-pend .fx-checks li { border-top: 0; padding: 4px 0; } .fleetmix .fx-cards .wd { color: var(--mut); } .fleetmix .wd.wait { color: #ad4e00; }
+.fleetmix .fx-pendnames { display: grid; gap: 10px; margin: 0; } .fleetmix .fx-pendnames > div { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 2px 16px; } .fleetmix .fx-pendnames dt { color: var(--mut); } .fleetmix .fx-pendnames dd { margin: 0; }
+@container (max-width: 479px) { .fleetmix .fx-pendnames > div { grid-template-columns: minmax(0, 1fr); } }
+.fleetmix .fx-pendbars { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px 32px; } .fleetmix .fx-pendbars p { margin: 6px 0 0; color: var(--mut); }
+
+/* Reason under the title (./reason). Label grey, text dark; orange for suspended, red for deactivated and rejected. */
+.fleetmix .fx-reasons { --soft: #fff1f0; --edge: #ffccc7; --tone: #cf1322; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; font-size: 14px; line-height: 22px; color: var(--ink); }
+.fleetmix .fx-reasons .suspended { --soft: #fffbe6; --edge: #ffe58f; --tone: #ad6800; }
+.fleetmix .fx-reasons :is(.one, .tx, .tx > span) { display: block; } .fleetmix .fx-reasons .tx > span { overflow-wrap: anywhere; } .fleetmix .fx-reasons .tx > .cut { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; } .fleetmix .fx-reasons .cut.more { -webkit-line-clamp: 2; }
+.fleetmix .fx-reasons .ant-btn { display: block; height: 22px; padding: 0; } .fleetmix .fx-reasons .nm { color: var(--mut); } .fleetmix .fx-reasons .ic { color: var(--tone); }
+.fleetmix .fx-reasons .one { min-width: 0; } .fleetmix .fx-reasons.text { gap: 0; }
+.fleetmix .fx-reasons.label .one { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 0 12px; }
+.fleetmix .fx-reasons:is(.above, .cols, .when) :is(.nm, .by) { display: block; font-size: 12px; line-height: 18px; color: var(--mut); }
+.fleetmix .fx-reasons.cols { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 8px 32px; }
+.fleetmix .fx-reasons:is(.icon, .soft, .outline) .one { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 0 8px; } .fleetmix .fx-reasons:is(.icon, .soft, .outline) .tx { grid-column: 2; }
+.fleetmix .fx-reasons:is(.soft, .outline) { margin-top: 6px; } .fleetmix .fx-reasons:is(.soft, .outline) .one { padding: 8px 12px; border-radius: 8px; } .fleetmix .fx-reasons.soft .one { background: var(--soft); } .fleetmix .fx-reasons.outline .one { background: #fff; border: 1px solid var(--edge); }
+/* Looks that leave out the status the chip already says. */
+.fleetmix .fx-reasons.nu { margin-top: 6px; } .fleetmix .fx-reasons.nu .lb { display: block; font-size: 12px; line-height: 18px; color: var(--mut); }
+.fleetmix .fx-reasons:is(.halves, .panel) { grid-template-columns: fit-content(560px) auto; justify-content: start; gap: 10px 0; } .fleetmix .fx-reasons:is(.halves, .panel) .one { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; }
+.fleetmix .fx-reasons:is(.halves, .panel) :is(.a, .b) { min-width: 0; } .fleetmix .fx-reasons:is(.halves, .panel) .a { padding-inline-end: 24px; } .fleetmix .fx-reasons:is(.halves, .panel) .b { padding-inline-start: 24px; border-inline-start: 1px solid #d9d9d9; white-space: nowrap; } .fleetmix .fx-reasons:is(.halves, .panel) .b > span { display: block; }
+.fleetmix .fx-reasons.panel .one { padding: 12px 16px; border: 1px solid #d9d9d9; border-radius: 8px; background: #fff; } .fleetmix .fx-reasons.panel .a { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 0 10px; }
+.fleetmix .fx-reasons.first .tx { font-size: 16px; line-height: 24px; font-weight: 500; }
+.fleetmix .fx-reasons.line .one { display: flex; flex-wrap: wrap; gap: 0 12px; align-items: baseline; } .fleetmix .fx-reasons.line .tx { max-width: 100%; }
+.fleetmix .fx-reasons.comment .one { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 0 10px; } .fleetmix .fx-reasons.comment .hd { display: flex; flex-wrap: wrap; gap: 0 8px; align-items: baseline; } .fleetmix .fx-reasons.comment b { font-weight: 500; }
+.fleetmix .fx-reasons .av { display: grid; place-items: center; width: 32px; height: 32px; margin-top: 4px; border-radius: 50%; background: #f0f0f0; font-size: 12px; font-style: normal; font-weight: 600; }
+.fleetmix .fx-reasons.table { grid-template-columns: auto fit-content(480px) auto auto; justify-content: start; gap: 0; border: 1px solid #d9d9d9; border-radius: 8px; background: #fff; overflow: hidden; font-size: 13px; }
+.fleetmix .fx-reasons.table .tx { font-size: 13px; line-height: 22px; } .fleetmix .fx-reasons.table .one { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; } .fleetmix .fx-reasons.table .one + .one { border-top: 1px solid #f0f0f0; } .fleetmix .fx-reasons.table .one > span { min-width: 0; padding: 6px 12px; } .fleetmix .fx-reasons.table .head { background: #fafafa; color: var(--mut); } .fleetmix .fx-reasons.table .one > span:not(:nth-child(2)) { white-space: nowrap; }
+/* The reason stands to the right of the chips, on the empty half of the header. */
+.fleetmix.fleetmix div:has(> .dm-chips):has(> .dm-sub > .fx-reasons.beside) { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0 16px; align-items: start; } .fleetmix div:has(> .dm-sub > .fx-reasons.beside) > .dm-h1 { grid-column: 1 / -1; }
+.fleetmix .fx-reasons.beside { margin-top: 0; padding-inline-start: 16px; border-inline-start: 1px solid #d9d9d9; } .fleetmix div:has(> .dm-chips) > .dm-sub:has(> .fx-reasons.beside) { margin-top: 3px; }
+
+/* Fields in 3 columns, also where a wide place would take 4. A narrow one keeps 2. */
+@container (min-width: 420px) { .fleetmix.fleetmix .fx-three .dm-detail.dm-detail dl { grid-template-columns: repeat(3, minmax(0, 1fr)); } .fleetmix .fx-three .dm-detail dl > div:last-child:nth-child(3n + 1) { grid-column: 1 / -1; } }
+
+/* Icon of a piece of equipment (./item). */
+.fleetmix .fx-item { display: inline-grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 8px; align-items: start; }
+.fleetmix .fx-ic { display: inline-flex; align-items: center; justify-content: center; height: 22px; font-size: 16px; color: #595959; }
+.fleetmix .fx-ic.tile { width: 28px; height: 28px; margin-block: -3px; border-radius: 6px; font-size: 16px; color: #0958d9; background: #e6f4ff; }
+.fleetmix .fx-icons { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 16px 20px; } .fleetmix .fx-icons > div { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 0 12px; align-content: start; }
+.fleetmix .fx-icons .fx-ic { grid-row: 1 / 3; width: 36px; height: 36px; margin: 2px 0 0; border-radius: 8px; font-size: 18px; } .fleetmix .fx-icons dt { font-size: 13px; line-height: 20px; color: var(--mut); } .fleetmix .fx-icons dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; } .fleetmix .fx-icons dd small { display: block; font-size: 13px; line-height: 20px; color: var(--mut); }

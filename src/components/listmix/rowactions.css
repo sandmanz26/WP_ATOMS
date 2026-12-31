@@ -15,7 +15,7 @@
 .tm.tm .ant-table.ant-table-ping-right:not(.ant-table-ping-left) .ant-table-container .ant-table-cell.tl-actions::after,
 .tm.tm .ant-table.ant-table-ping-right .ant-table-container .ant-table-cell.tl-actions.ant-table-cell-fix-right-first::after {
   content: ''; position: absolute; inset: 0 auto -1px 0; width: 30px; transform: translateX(-100%); pointer-events: none;
-  background: transparent !important; box-shadow: inset -8px 0 8px -8px rgba(16, 24, 40, .16) !important;
+  background: transparent !important; box-shadow: inset -8px 0 8px -8px rgba(0, 0, 0, .16) !important;
 }
 
 /* Hidden, not removed: keyboard focus still reaches them and nothing moves. Stays while its menu or question is open. */

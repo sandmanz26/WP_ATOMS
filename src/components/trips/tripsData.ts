@@ -4,6 +4,7 @@
 // The trips themselves are the ones on UAT (./uatTrips.ts), with their real dates.
 
 import dayjs, { type Dayjs } from 'dayjs'
+import { sampleNow } from '../../sampleDay'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import { CURRENT_USER } from '../leave/leaveData'
 import { ROUTES_SEED, ROUTE_TYPES, type RouteStatus } from '../routes/routesData'
@@ -166,7 +167,7 @@ export const fmtEnd = (iso: string) => (iso === OPEN ? 'Ongoing' : fmtDate(iso))
 export const fmtRange = (r: Range) => `${fmtDate(r.start)} - ${fmtEnd(r.end)}`
 export const fmtBlackout = (b: Blackout) => `${fmtRange(b)}${b.reason ? ` (${b.reason})` : ''}`
 export const fmtTime = (hhmm: string) => dayjs(`2026-01-01T${hhmm}`).format('h:mm A')
-export const agoLabel = (iso: string) => (dayjs(iso).isSame(dayjs(), 'day') ? 'Today' : dayjs(iso).fromNow())
+export const agoLabel = (iso: string) => (dayjs(iso).isSame(sampleNow(), 'day') ? 'Today' : dayjs(iso).from(sampleNow()))
 export const pointTime = (startTime: string, p: RoutePoint) => dayjs(`2026-01-01T${startTime}`).add(p.offset, 'minute').format('h:mm A')
 export const tripName = (t: Pick<Trip, 'route' | 'customerCode'>) => t.route?.code ?? t.customerCode ?? 'Untitled trip'
 /** UAT's title in the drawer and on the page: "WP1 (6:00 PM)", or "(4:00 AM)" without a linked route. */
@@ -177,7 +178,7 @@ export const fieldText = (field: EditableField, value: string | number | undefin
 
 /* ── Rules ── */
 
-const today = () => dayjs().startOf('day')
+const today = () => sampleNow().startOf('day')
 
 export function periodOf(r: Range): Period {
   if (dayjs(r.end).isBefore(today())) return 'Passed'
@@ -297,7 +298,7 @@ export type TripInput = Pick<
   Trip,
   'customerCode' | 'contractId' | 'bookingType' | 'tripType' | 'capacity' | 'startTime' | 'endTime' | 'start' | 'end' | 'instructions' | 'route' | 'schedules' | 'blackouts' | 'futureEdits'
 >
-const now = () => ({ on: dayjs().format('YYYY-MM-DDTHH:mm:ss'), by: CURRENT_USER })
+const now = () => ({ on: sampleNow().format('YYYY-MM-DDTHH:mm:ss'), by: CURRENT_USER })
 const scheduleText = (s: Schedule) => `${fmtRange(s)}, ${[everyLabel(s.pattern), ...describe(s.pattern, s.pattern.slots)].join(', ')}, public holiday: ${s.pattern.holiday.toLowerCase()}`
 const driverText = (s: Schedule, d: DriverAssignment) => `${d.name}, ${d.vehicle}, ${fmtRange(d)}${d.slots.includes(ALL) ? '' : `, ${describe(s.pattern, d.slots).join(', ')}`}`
 

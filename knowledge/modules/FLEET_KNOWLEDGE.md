@@ -512,3 +512,78 @@ User: "km sudah tau pattern yang akan kita pakai jadi kamu bisa sesuaikan lagi y
 - State from UAT's own word, which stays visible: "Pending" is open, "Not …" is a no, empty is "Not filled in", the rest is in place. "One line" hides the word only for items in place.
 - Numbers and dates (ICCID, On-board Unit Number, Fire Extinguisher date) are no checks and follow as fields.
 - "Open", "In place" and "Not filled in" are not UAT's words; product should confirm.
+
+## Pending section on the details page (30 Dec 2026)
+
+- Options `pend` (nine looks) and `pendWhat` (Marked Pending, Also missing for approval, Every empty field), page only. Code in `fleetmix/pending.tsx`; required fields follow `FLEET_JIRA_RULES.md` chapter 3, column A, and differ for own and sub-contractor vehicles.
+- Words: "Pending" for checks and for Road Tax and Fire Extinguisher without a date (as UAT), "Not filled in" for empty fields, "Not uploaded" for Log Card and Inspection Certificate. The last two and the title are ours; product should confirm.
+
+## Fleet drawer in Figma, file "Untitled" (30 Dec 2026)
+
+**31 Dec 2026: the parts named below were moved, renamed and partly merged. Current names and ids: FIGMA_SECTION_COMPONENTS.md.** The state frames are the same.
+
+File `p1VutRj3s8FIbt2oJ7r7C8`, page `0:1`, section "Fleet drawer" `29:107865`. Source: the running app, `#/fleet?open=v12&style=default`, 600 wide at full height. Restore point "Before Fleet screens and Trips components (30 Dec 2026)", finished version "Fleet screens and Trips components, checked (30 Dec 2026)".
+
+| State | Node | App |
+|---|---|---|
+| Normal | `30:109182` | `data=own` |
+| Actions menu open | `30:117131` | click the dots |
+| Sub-con vehicle | `30:111056` | `data=subcon` |
+| No driver | `30:111655` | `data=noDriver` |
+| Expired / Due soon / Checks pending | `30:109768` / `30:112247` / `30:112860` | `data=expired`, `soon`, `pending` |
+| Rejected / Deactivated | `30:113474` / `30:115307` | `data=rejected`, `out` |
+| Pending Approval / Suspended | `30:114068` / `30:114691` | records v11, v15 |
+| Long text / A lot of data / Little data | `30:115918` / `30:110399` / `30:116510` | `data=names`, `many`, `empty` |
+| Suspend / Deactivate / Unable to Suspend dialog, 1440 x 1000 | `30:117875` / `30:118674` / `30:119466` | from the Actions menu |
+
+**Parts,** section `29:107867`: `Fleet / Body` `30:108907` (the stack, a "Show …" property per section), `Fleet / Basic Information` `30:108527`, `Fleet / Expiry Dates` `30:108730`, `Fleet / In-Vehicle Equipment` `30:108584`, `Fleet / Additional Information` `30:108766`, `Fleet / Also On Details Page` `30:108777`, `Fleet / Header` `30:108887` (Edit On, Off), `Fleet / Key Facts` `30:108779`, `Fleet / Actions Menu` `30:108888`, `Fleet / Dialog` `30:117874` and `Fleet / Dialog Content` `30:117749`. Used by drawer and page: `Fleet / Field Row` `29:107985` (Two, Four columns), `Fleet / Expiry Table` `30:108467`, its Header `30:108145` and Row `30:108055` (Valid, Due soon, Expired). Shared: Drawer Shell, Drawer Section, Field Pair (new types Attention, Note, Flag), `Incident / Two People`, `Incident / Full Text`.
+
+**How to change the structure.** Order, new or removed section in every drawer: `Fleet / Body`. One drawer only: its "Show …" properties. Inside a section: its main component. Card look: Drawer Section.
+
+**Differences from the app.** Expiry Date stays in one place; in the app it moves with the content (6 px in Expired, about 75 px in short tables). The X and the three dots are COMPASS icons, a little smaller; tags are 2 to 4 px wider. The Fleet listing is not in Figma, so the area behind the dialogs is empty. Fictional names.
+
+## Fleet details page in Figma, file "Untitled" (30 Dec 2026)
+
+Section "Fleet details page" `29:107866`, 1440 wide, at least 1212 high so the side navigation shows. Source: `#/fleet/v12?style=default`.
+
+| State | Node |
+|---|---|
+| Normal / Actions menu open / Sub-con vehicle | `30:121663` / `30:129291` / `30:124282` |
+| Expired / Checks pending | `30:122466` / `30:125100` |
+| Checks pending with the optional Pending section, look "By section" | `30:125935` |
+| Rejected / Deactivated | `30:126770` / `30:127583` |
+| A lot of data / Little data | `30:123316` / `30:128411` |
+
+The look of the Pending section is not chosen yet: it is in this one frame only, off in `Fleet page / Body`.
+
+**Parts,** section `29:107868`: `Fleet page / Body` `30:121044` (Pending on top, wide column 764, narrow column 382, a "Show …" property per section), `Fleet page / Header` `30:121031` (Edit On, Off; reason line), `Fleet page / Expiry Dates` `30:120762`, `Fleet page / In-Vehicle Equipment` `30:120275`, `Fleet page / Financial Data` `30:120330`, `Fleet page / Images & Documents` `30:120865`, `Fleet page / Basic Information` `30:120431`, `Fleet page / Specifications` `30:120517`, `Fleet page / Additional Information` `30:120550`, `Fleet page / Pending` `30:120930`, `Fleet page / Pending Item` `30:120893`, `Fleet page / File` `30:120772`, `Fleet page / Icon` `30:120230`. App frame and Actions menu as in Trips and the Fleet drawer.
+
+**How to change the structure.** Move a section between the columns or up and down in `Fleet page / Body`: every page follows. One page only: its "Show …" properties.
+
+**Differences from the app.** Table columns stay in one place (app: up to 6 px to the left in A lot of data; wider first column in Sub-con vehicle). Title, tags and table text sit 1 px lower. Page grey is the COMPASS value `#f5f5f5`, app `#f5f7f9`. Breadcrumb text starts 4 px further left, as in Trips.
+
+**Still local although COMPASS has a part (both Fleet sections).** The library did not load on 30 Dec 2026 (two rounds, no error), so these are drawn locally; swap them after the plugin was reopened: the text field in `Fleet / Dialog Content` (Input / Textarea `cc68fda28b588cd76050193ab1bcd2f2ed64fd4d`), the icons in `Fleet page / Icon` (FileText `90fd8b59bbb9f56489345851f78939ea5603752a`, FileImage `1b330813f13ee254c1bde889c8941bc8d67f07bb`, ClockCircleFilled `4798590c64e176c90ceb044c79ebbcebf03c7490`) and the breadcrumb of the Top Bar (`545741c7c73f64611bccd24ed4c73c8698dbda9a`). Table rows stay local: the COMPASS cell has no date with tag and time left. `#ad4e00` and `#d46b08` are plain values.
+
+## Reason under the title (30 Dec 2026)
+
+- The user calls these header lines "remark"; they are the reasons for suspension, rejection and deactivation, not the field Remarks. Options `whyLook` and `whyLong`, only when "Status and approval" is "Reason under the title too". Code: `fleetmix/reason.tsx`.
+
+## Default of the details page (user, 30 Dec 2026)
+
+- Owners one per line, phones below the name, tag on every date, equipment and documents as tables, no time ago at Registration Date, reason with an icon, no country flag; set in `starts` of `fleetLink`. What is listed in `HERE` belongs to the page, so the drawer keeps one text, no phones, tag with time left and equipment as fields.
+
+**Reason under the title, 30 Dec 2026:** eight looks added after the user found the icon look weak: `halves`, `beside`, `panel` (two columns), `first`, `bare`, `line`, `comment`, `table`. The chip already says "Rejected", so they do not repeat it unless there are two reasons (suspended and rejected).
+**On-board Unit Number** comes from MOVE-666 (Vehicle Fields: In-vehicle Equipment), row 6: exactly 10 digits, required to approve an own vehicle. The numbers shown in the app are made up.
+
+**Rejection details, 30 Dec 2026 (product request):** on the details page Rejected, its user, date and reason can be one field in Additional Information (`oneWhy`, `fleetmix/onefield.tsx`). Page only; the drawer is as it was. Off while the status has a section of its own.
+
+### Details page Default (user, 31 Dec 2026)
+
+Set in `fleetmix/mix.ts`: `starts.default` and the map `OWN`. Wide column: Basic Information (3 per row), Expiry Dates, Financial Data, Images & Documents. Narrow: Specifications, In-Vehicle Equipment (tick per status, icons), Additional Information. `why` is page-own, so the drawer still shows the reason under the title. The fire extinguisher is in both Expiry Dates and In-Vehicle Equipment (part `fire`).
+
+### Figma equal to the app (31 Dec 2026)
+
+Every Figma state has a sample in the app, on vehicle `v12`: Expired page `expired,saidNo` (drawer `expired`), Sub-con `subcon`, Checks pending page `noEquip` (drawer `pending`), Rejected `rejected`, Deactivated `out`, Due soon `soon`, Little data = set `empty`, A lot of data = set `all` (drawer `own,owners,permits,files`). Open with `#/fleet/v12?data=<sample>` or `#/fleet?open=v12&data=<sample>`. Pending Approval is `v11`, Suspended `v15`. Dates in the app move with today; Figma shows 31 Dec 2026.
+Seen in the app, not changed: with three equipment columns "Extinguisher" breaks in the middle of the word.
+
+**Sample day (31 Dec 2026).** "Today" in this module is `sampleNow()` from `src/sampleDay.ts`, fixed on 31 Dec 2026 so the app and Figma show the same dates. Do not call `dayjs()` without a value here.

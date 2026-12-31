@@ -17,7 +17,7 @@ export const appTheme: ThemeConfig = {
             headerBg: '#fafafa',
             headerColor: 'rgba(0,0,0,0.88)',
             headerSplitColor: '#f0f0f0',
-            rowHoverBg: '#f5f9ff',
+            rowHoverBg: '#f0f5ff',
             borderColor: '#f0f0f0',
           },
           Menu: {

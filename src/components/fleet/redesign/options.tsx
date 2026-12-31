@@ -8,6 +8,7 @@
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { Tag } from 'antd'
 import dayjs from 'dayjs'
+import { sampleNow } from '../../../sampleDay'
 import { FileTextOutlined } from '@ant-design/icons'
 import type { AppPage } from '@/App'
 import { agoLabel, fmtDate, fmtDateTime, type StatusRecord, type Vehicle } from '../fleetData'
@@ -31,7 +32,7 @@ export type Fact = [label: string, value: ReactNode, source?: string]
 export interface Block { title?: string; facts: Fact[] }
 export interface Section { key: string; title: string; blocks: Block[] }
 
-export const daysTo = (iso: string) => dayjs(iso).startOf('day').diff(dayjs().startOf('day'), 'day')
+export const daysTo = (iso: string) => dayjs(iso).startOf('day').diff(sampleNow().startOf('day'), 'day')
 const money = (n: number) => `$${n.toLocaleString('en-SG', { minimumFractionDigits: 2 })}`
 const amount = (n: number | undefined, unit: string) => (n === undefined ? undefined : `${n.toLocaleString('en-SG')} ${unit}`)
 

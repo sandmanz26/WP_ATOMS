@@ -39,6 +39,11 @@ export interface SmRecord {
   status: SmStatus
   /** Checklist category → ticked items. */
   checklist: Record<string, string[]>
+  /** Tyre name → what the form asks per tyre. */
+  tyres?: Record<string, { depth?: string; condition?: string }>
+  /** The descriptions typed under Damage and Replacement in the form. */
+  damage?: string[]
+  replacement?: string[]
   created: { on: string; by: string }
   updated: { on: string; by: string }
   reviewed?: { on: string; by: string }

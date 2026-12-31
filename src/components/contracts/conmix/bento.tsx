@@ -10,8 +10,8 @@ export const BENTO = { same: 'As the page layout', b1: 'Bento 1', b2: 'Bento 2',
 export type Cell = [span: number, secs: SecDef[]]
 /** The user's own map of this page. */
 export const BOXES = defineBento({ store: 'contracts.page.bento', url: /^customer-contract/, start: {
-  // What the user sent as the default (30 Dec 2026: "gunakan ini"). Remarks have a box only when they stand outside Basic Information.
-  default: [[{ w: 6, keys: ['payment', 'trips', 'charges', 'history'] }, { w: 3, keys: ['basic'] }, { w: 3, keys: ['about', 'price', 'contact', 'audit'] }]],
+  // What the user sent as the default (30 Dec 2026, again on 31 Dec 2026). Remarks have a box only when they stand outside Basic Information.
+  default: [[{ w: 8, keys: ['trips', 'contact', 'charges', 'history'] }, { w: 4, keys: ['about', 'price', 'payment', 'adjust', 'audit'] }], [{ w: 12, keys: ['basic'] }]],
 } })
 /** What the map needs: every section, and how one looks at another width. */
 export interface ByHand { list: SecDef[]; adapt: (s: SecDef, w: number) => SecDef; /** Sections the page puts above the bento. */ first?: string[] }
@@ -39,7 +39,7 @@ const Line = ({ l }: { l: PriceLine }) => <div><dt>{l.label}</dt><dd>{l.value}</
 /** The total on top, the parts as a list below. */
 export const PriceTall = ({ lines, total, type }: Price) => <div className="pb-tall"><Total total={total} type={type} /><dl>{lines.map((l) => <Line key={l.label} l={l} />)}</dl></div>
 
-type Key = 'trips' | 'charges' | 'contact' | 'payment' | 'basic' | 'history' | 'audit' | 'about'
+type Key = 'trips' | 'charges' | 'contact' | 'payment' | 'basic' | 'history' | 'audit' | 'about' | 'adjust'
 /** `wideTrips`: a table with many columns has a row of its own. `amount`: what trips or charges add up to. */
 export function PageBento({ look, s, price, build, showPrice, wideTrips, manyTrips, auditWide, amount, own, tall: narrow, acts }: {
   /** Buttons of the Price Summary. */ acts?: ReactNode;
@@ -58,17 +58,17 @@ export function PageBento({ look, s, price, build, showPrice, wideTrips, manyTri
   const [beside, below]: SecDef[][] = manyTrips && !wideTrips ? [[s.history], []] : [[], [s.history]]
   const PLANS: Record<string, Cell[][]> = {
     // The total leads over the full width, work and money below it.
-    b1: [[[12, [boxes]]], [[7, [s.trips, ...info]], [5, [s.charges, ...beside]]], [[4, [s.contact]], [4, [s.payment]], [4, [s.audit]]], [[12, below]]],
+    b1: [[[12, [boxes, s.adjust]]], [[7, [s.trips, ...info]], [5, [s.charges, ...beside]]], [[4, [s.contact]], [4, [s.payment]], [4, [s.audit]]], [[12, below]]],
     // A tall column with money and people, the work beside it.
-    b2: [[[4, [tall, ...info, s.contact, s.payment]], [8, [s.trips, s.charges]]], [[8, [s.history]], [4, [s.audit]]]],
+    b2: [[[4, [tall, s.adjust, ...info, s.contact, s.payment]], [8, [s.trips, s.charges]]], [[8, [s.history]], [4, [s.audit]]]],
     // Three equal boxes to look things up, then the trips over the full width.
-    b3: [[[4, [tall]], [4, [s.contact, ...info]], [4, [s.payment]]], [[12, [s.trips]]], [[5, [s.charges, s.audit]], [7, [s.history]]]],
+    b3: [[[4, [tall, s.adjust]], [4, [s.contact, ...info]], [4, [s.payment]]], [[12, [s.trips]]], [[5, [s.charges, s.audit]], [7, [s.history]]]],
     // The trips lead, what is agreed stands beside them.
-    b4: [[[8, [s.trips, ...(manyTrips ? [] : [s.charges])]], [4, [tall, s.payment, ...(manyTrips ? info : [])]]], [[4, [s.contact, ...(manyTrips ? [] : info)]], [8, manyTrips ? [s.charges] : [s.history]]], [[8, manyTrips ? [s.history] : []], [4, [s.audit]]]],
+    b4: [[[8, [s.trips, ...(manyTrips ? [] : [s.charges])]], [4, [tall, s.adjust, s.payment, ...(manyTrips ? info : [])]]], [[4, [s.contact, ...(manyTrips ? [] : info)]], [8, manyTrips ? [s.charges] : [s.history]]], [[8, manyTrips ? [s.history] : []], [4, [s.audit]]]],
     // Every amount where it comes from: trips and charges with their sum, then how they become the total.
-    b5: [[[7, [sum('trips'), ...info]], [5, [sum('charges'), ...beside]]], [[12, [boxes]]], [[4, [s.contact]], [4, [s.payment]], [4, [s.audit]]], [[12, below]]],
+    b5: [[[7, [sum('trips'), ...info]], [5, [sum('charges'), ...beside]]], [[12, [boxes, s.adjust]]], [[4, [s.contact]], [4, [s.payment]], [4, [s.audit]]], [[12, below]]],
     // The total, then who and how they pay beside the trips.
-    b6: [[[12, [boxes]]], [[5, [s.contact, s.payment, ...info, ...beside]], [7, [s.trips]]], [[7, [s.charges]], [5, [s.audit]]], [[12, below]]],
+    b6: [[[12, [boxes, s.adjust]]], [[5, [s.contact, s.payment, ...info, ...beside]], [7, [s.trips]]], [[7, [s.charges]], [5, [s.audit]]], [[12, below]]],
   }
   const plan = PLANS[look] ?? PLANS.b1
   /** Alone in a row its fields stand next to each other. */

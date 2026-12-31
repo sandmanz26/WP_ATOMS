@@ -22,11 +22,11 @@
 /* The strip draws the line, so the last row does not */
 .tm:not([data-lines]):has(+ .tl-pg-inside) .ant-table-tbody > tr.ant-table-row:last-child > td { border-bottom: 0 !important; }
 .tm[data-radius='0'] + .tl-pg-inside { --r: 0px; } .tm[data-radius='4'] + .tl-pg-inside { --r: 4px; } .tm[data-radius='12'] + .tl-pg-inside { --r: 12px; } .tm[data-radius='16'] + .tl-pg-inside { --r: 16px; }
-.tm[data-frame='border'] + .tl-pg-inside { border-color: #e8eaed; }
+.tm[data-frame='border'] + .tl-pg-inside { border-color: #f0f0f0; }
 .tm[data-frame='none'] + .tl-pg-inside { border-width: 1px 0 0; }
 /* Same shadow as the table, cut at the top so it does not fall on the rows */
-.tm[data-frame='shadow'] + .tl-pg-inside { border-width: 1px 0 0; clip-path: inset(0 -32px -32px); box-shadow: 0 0 0 1px rgba(16, 24, 40, .04), 0 1px 2px rgba(16, 24, 40, .05), 0 6px 20px rgba(16, 24, 40, .07); }
-.tm[data-frame='plate'] + .tl-pg-inside { border: 0; background: #eceef1; }
+.tm[data-frame='shadow'] + .tl-pg-inside { border-width: 1px 0 0; clip-path: inset(0 -32px -32px); box-shadow: 0 0 0 1px rgba(0, 0, 0, .04), 0 1px 2px rgba(0, 0, 0, .05), 0 6px 20px rgba(0, 0, 0, .07); }
+.tm[data-frame='plate'] + .tl-pg-inside { border: 0; background: #f0f0f0; }
 /* Rows as loose cards have no frame to join */
 .tm[data-lines='cards'] + .tl-pg-inside { border: 0; padding-inline: 0; background: none; box-shadow: none; }
 

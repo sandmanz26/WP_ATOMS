@@ -3,9 +3,10 @@
 // statuses, expired dates and inactive drivers used for demos stay as they are.
 
 import dayjs from 'dayjs'
+import { sampleNow } from '../../sampleDay'
 import type { Vehicle } from './fleetData'
 
-const inDays = (n: number) => dayjs().add(n, 'day').format('YYYY-MM-DD')
+const inDays = (n: number) => sampleNow().add(n, 'day').format('YYYY-MM-DD')
 const svgUrl = (svg: string) => URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }))
 
 const SPECS = [

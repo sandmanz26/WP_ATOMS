@@ -1,26 +1,37 @@
 // Service & Maintenance listing (SM-LST-01..03, SM-CRT-05, SM-EDT-03, SM-DEL-02; sizes and columns from UAT_SPEC.md).
 
 import { useMemo, useState } from 'react'
+import { useUrlDrawer } from '@/url'
 import { Button, DatePicker, Select } from 'antd'
 import { EditOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
 import dayjs from 'dayjs'
 import { FilterButton, FilterField, ListPage, ListTable, ListToolbar, TwoLine, type DateRange } from '../uat'
-import { StatusTag, by, selectOptions, within } from './ui'
+import { HistoryDrawer, StatusTag, by, selectOptions, within } from './ui'
 import { DRIVERS, JOB_TYPES, NOW, SM_STATUSES, VEHICLES, ago, fmtDate, type SmRecord } from './smData'
+import SmDrawer from './SmDrawer'
+import { drawerMix } from './smmix/mix'
 
 interface Filters { job: string[]; driver: string[]; status: string[]; vehicle: string[]; start: DateRange }
 const NO_FILTERS: Filters = { job: [], driver: [], status: [], vehicle: [], start: null }
 
 export interface SmListInitial { search?: string }
 
-export default function SmListPage({ records, onOpen, onCreate, onEdit, onDelete, initial }: {
+export default function SmListPage({ records, onOpen, onCreate, onEdit, onDelete, onStatus, initial }: {
+  onStatus: (sno: string, status: 'Reviewed' | 'Draft') => void
   onEdit: (sno: string) => void; onDelete: (sno: string) => void
   records: SmRecord[]; onOpen: (sno: string) => void; onCreate: () => void; initial?: SmListInitial
 }) {
   const [updated, setUpdated] = useState<DateRange>([dayjs('2026-01-01'), dayjs(NOW)])
   const [search, setSearch] = useState(initial?.search ?? '')
   const [filters, setFilters] = useState<Filters>(NO_FILTERS)
+
+  const [selected, drawerOpen, openDrawer] = useUrlDrawer()
+  const [historyOf, setHistoryOf] = useState<string>()
+  // UAT has no drawer: there a row opens the details page.
+  const mixed = drawerMix.use().on
+  const current = records.find((r) => r.sno === selected)
+  const past = records.find((r) => r.sno === historyOf)
 
   const rows = useMemo(() => {
     const q = search.trim().toLowerCase()
@@ -65,7 +76,15 @@ export default function SmListPage({ records, onOpen, onCreate, onEdit, onDelete
       </ListToolbar>
       <ListTable<SmRecord>
         rowActs={(r) => ({ name: r.sno, items: [{ key: 'edit', label: 'Edit', icon: <EditOutlined />, onClick: () => onEdit(r.sno) }], remove: { gone: 'This action cannot be undone.', run: () => onDelete(r.sno) } })}
-        noun="records" rowKey="sno" columns={columns} dataSource={rows} onRowClick={(r) => onOpen(r.sno)} />
+        noun="records" rowKey="sno" columns={columns} dataSource={rows} onRowClick={(r) => (mixed ? openDrawer(r.sno) : onOpen(r.sno))} />
+
+      {current && (
+        <SmDrawer
+          key={current.sno} record={current} open={drawerOpen} onClose={() => openDrawer(null)} onFull={() => onOpen(current.sno)} onEdit={() => onEdit(current.sno)}
+          onStatus={(s) => onStatus(current.sno, s)} onDelete={() => { openDrawer(null); onDelete(current.sno) }} onHistory={() => { openDrawer(null); setHistoryOf(current.sno) }}
+        />
+      )}
+      <HistoryDrawer open={!!past} width={640} title={past ? `${past.jobType} - ${past.vehicle} Change History` : ''} items={past?.history ?? []} onClose={() => setHistoryOf(undefined)} />
     </ListPage>
   )
 }

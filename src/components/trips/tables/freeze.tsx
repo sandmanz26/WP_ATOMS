@@ -24,7 +24,7 @@ const Sorts = ({ p, items }: { p: Pick<TripTableProps, 'sort' | 'onSort'>; items
 
 /** Freezes the last two of the twelve columns, as they are (`two`) or as one narrower column (`one`). */
 export function freezeEnd(columns: ColumnsType<Trip>, how: TableMix['freeze'], p: Pick<TripTableProps, 'sort' | 'onSort'>, status: (t: Trip) => ReactNode = (t) => <StatusPill t={t} />): ColumnsType<Trip> {
-  if (!how) return columns
+  if (how !== 'two' && how !== 'one') return columns
   const rest = columns.slice(0, -2)
   if (how === 'two') return [...rest, ...columns.slice(-2).map((c) => ({ ...c, fixed: 'right' as const }))]
   return [...rest, {

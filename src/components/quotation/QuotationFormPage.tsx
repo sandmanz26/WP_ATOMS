@@ -519,7 +519,7 @@ export function SummaryCard({ t, kind, style }: { t: ReturnType<typeof totals>; 
   const row = (label: string, value: number, last = false) => (
     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, lineHeight: '22px', padding: '12px 0', borderBottom: last ? undefined : '1px solid #f0f0f0' }}>
       <span style={{ color: 'rgba(0,0,0,0.75)' }}>{label}</span>
-      <span style={{ fontWeight: 700, color: '#393e46' }}>{money(value)}</span>
+      <span style={{ fontWeight: 700, color: '#434343' }}>{money(value)}</span>
     </div>
   )
   return (
@@ -531,8 +531,8 @@ export function SummaryCard({ t, kind, style }: { t: ReturnType<typeof totals>; 
         {row('GST (9%)', t.gst)}
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 16 }}>
-        <span style={{ fontSize: 14, fontWeight: 700, color: '#393e46' }}>{kind === 'term' ? 'Actual Total for 1st Full Month of Service' : 'Actual Total'}</span>
-        <span style={{ fontSize: 18, fontWeight: 700, color: '#393e46', whiteSpace: 'nowrap', marginLeft: 4 }}>{money(t.total)}</span>
+        <span style={{ fontSize: 14, fontWeight: 700, color: '#434343' }}>{kind === 'term' ? 'Actual Total for 1st Full Month of Service' : 'Actual Total'}</span>
+        <span style={{ fontSize: 18, fontWeight: 700, color: '#434343', whiteSpace: 'nowrap', marginLeft: 4 }}>{money(t.total)}</span>
       </div>
     </div>
   )

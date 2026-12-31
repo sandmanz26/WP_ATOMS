@@ -16,7 +16,7 @@
 .conmix .sl-period > .rest { border-top: 1px solid var(--line); padding-top: 14px; }
 
 /* Told in words */
-.conmix .sl-say { margin: 0; max-width: 88ch; font-size: 15px; line-height: 24px; color: var(--mut); } .conmix .sl-say b { font-weight: 500; color: var(--ink, #1f1f1f); } .conmix .sl-says { display: grid; gap: 4px; }
+.conmix .sl-say { margin: 0; max-width: 88ch; font-size: 15px; line-height: 24px; color: var(--mut); } .conmix .sl-say b { font-weight: 600; color: var(--ink, #1f1f1f); } .conmix .sl-says { display: grid; gap: 4px; }
 
 /* One record as a table */
 .conmix .sl-table th { width: 38%; white-space: normal !important; vertical-align: top; } .conmix .sl-table td { overflow-wrap: anywhere; white-space: normal !important; }

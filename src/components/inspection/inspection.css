@@ -13,9 +13,9 @@
 
 /* Label over value. */
 .insx-grid { display: grid; }
-.insx-label { margin-bottom: 9px; font-size: 12px; line-height: 16px; color: rgba(37, 42, 49, 0.45); }
+.insx-label { margin-bottom: 9px; font-size: 12px; line-height: 16px; color: rgba(0, 0, 0, 0.45); }
 .insx-value { padding-right: 16px; font-size: 13px; line-height: 16px; font-weight: 600; overflow-wrap: anywhere; }
-.insx-ago { font-weight: 400; color: #697d95; }
+.insx-ago { font-weight: 400; color: #595959; }
 
 /* Form fields. */
 .insx-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 12px; }
@@ -23,7 +23,7 @@
 .insx-field-label { margin-bottom: 8px; font-size: 14px; line-height: 24px; }
 .insx-field-label .req { margin-right: 4px; color: #ff4d4f; }
 .insx-field-error { font-size: 14px; line-height: 22px; color: #ff4d4f; }
-.insx-hint { margin-top: 4px; font-size: 12px; line-height: 16px; color: rgba(37, 42, 49, 0.45); }
+.insx-hint { margin-top: 4px; font-size: 12px; line-height: 16px; color: rgba(0, 0, 0, 0.45); }
 
 /* Linked Schedules table inside a card. */
 .insx-inner .ant-table-tbody > tr > td { border-right: 1px solid #f0f0f0; }

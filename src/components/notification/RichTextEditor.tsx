@@ -53,7 +53,7 @@ export default function RichTextEditor({ defaultHtml, onChange, minHeight = 140 
               width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center',
               border: 'none', background: 'none', borderRadius: 4, cursor: 'pointer', color: '#595959', fontSize: 13,
             }}
-            onMouseOver={(e) => (e.currentTarget.style.background = '#eee')}
+            onMouseOver={(e) => (e.currentTarget.style.background = '#f0f0f0')}
             onMouseOut={(e) => (e.currentTarget.style.background = 'none')}
           >
             {b.icon}
@@ -66,7 +66,7 @@ export default function RichTextEditor({ defaultHtml, onChange, minHeight = 140 
             width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center',
             border: 'none', background: 'none', borderRadius: 4, cursor: 'pointer', color: '#595959', fontSize: 13,
           }}
-          onMouseOver={(e) => (e.currentTarget.style.background = '#eee')}
+          onMouseOver={(e) => (e.currentTarget.style.background = '#f0f0f0')}
           onMouseOut={(e) => (e.currentTarget.style.background = 'none')}
         >
           <LinkOutlined />

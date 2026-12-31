@@ -158,11 +158,13 @@ Create Incident, tabs Basic Information, Incident Details, Penalties. The lists 
 
 Assumed: a claim is Paid once it has a voucher number; the form has no status field. Not opened: Cancel, Reopen, Resolve.
 
-Default 2 (user, 24 Dec 2026): the content of the style Tiles, with Category and Offence Details as a table, Related Schedule as label rows and all alerts on. The alerts above the sections can be hidden for Incidents alone: Customize, Alerts, Hidden.
+No alert for "Action(s) Taken: Pending" (user, 31 Dec 2026): it was our addition, do not bring it back; the value stands in Penalties. Default 2 (user, 24 Dec 2026): the content of the style Tiles, with Category and Offence Details as a table, Related Schedule as label rows and all alerts on. The alerts above the sections can be hidden for Incidents alone: Customize, Alerts, Hidden.
 
 Default (user, 24 Dec 2026): style Sky cards with Related Schedule as columns, Category and Offence Details as a table, two items below the header.
 
 ## Incident drawer in Figma (30 Dec 2026)
+
+**31 Dec 2026: the parts named below were moved, renamed and partly merged. Current names and ids: FIGMA_SECTION_COMPONENTS.md.** The state frames are the same.
 
 File "Untitled" `p1VutRj3s8FIbt2oJ7r7C8`, section `23:54843`. The agreed drawer (style Default), built from the running app. Local parts are in `24:54859` inside that section; `Drawer Section` `23:54846` and `Drawer Shell` `23:54855` are shared by drawers, in "Shared drawer parts" `23:54845`.
 
@@ -190,3 +192,21 @@ Not in the app drawer, so not drawn: tabs, collapsibles, a schedule that opens, 
 - New section: place a `Drawer Section`, fill its slot, make it a component `Incident / <Name>`, put an instance in `Incident / Body` and give it a "Show …" property. Deleting a section in the main also drops the texts typed for it in the drawers; hide it if it may come back.
 
 **Differences from the app.** Fictional names in place of the app's sample people. The Actions menu is 170 wide (app 162). "Resolved 07 Dec 2026" sits 3 px higher. The three dots and the X are the COMPASS icons, a little lighter. Status tags are 2 px wider. The divider after Incident Date has one width per variant; in the app it follows the text (Cancelled: 14 px to the left).
+
+## Manage Taxi Claims popup looks (31 Dec 2026)
+
+User: "buatkan variasi untuk multiple data add ini di incident, mix and match muncul ketika pop up ini muncul". Files `incmix/claims.tsx`, `claims.css`, `claimsmix.ts`, `claimsdata.ts`; store `incidents.claims.content`, address `claimform`; one choice for drawer and page. "As now" stays in Default, Default 2 and UAT until the user picks one.
+
+Faults of the present popup: nine columns with cut-off dates, today and $0 look filled in, no total, a missing receipt is saved without a word, Save scrolls away with many claims.
+
+| Look | Reason | Trade-off |
+|---|---|---|
+| Table, receipt first | typed in the order of the paper receipt | needs a wide dialog |
+| Two-line rows | room for remarks and file names | about 3 claims in view |
+| Card per claim | easiest for 1 to 3 | long with 12 |
+| One open at a time (recommended) | many claims stay short | one click to change another |
+| Paid ones closed | unpaid in full | numbers jump |
+| List and form | list and one full claim side by side | two places to look |
+| Form on top, table below | compare all while changing one | one at a time |
+
+Rows beside it: Opens as, Add Taxi Claim, New claim starts with, Duplicate a claim, Total, Errors after Save. The new looks stop at Save when a required field is empty and go to it.

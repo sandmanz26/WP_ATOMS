@@ -1,7 +1,7 @@
 // Price and Contract Period in the row below the header (user, 24 Dec 2026, about Price 4: "saya suka ini tapi kalau kita
 // taruh di header nanti bisa jadi tidak konsisten"). The header keeps what every module has there: number, title, status and
 // buttons. The row takes the theme's Row color; the key facts of the theme's own row follow under the price.
-import { rowAttrs } from '../../detailmix/parts'
+import { rowAttrs, rowVars } from '../../detailmix/parts'
 import type { CSSProperties, ReactNode } from 'react'
 import type { Fact } from '../../detailmix/blocks'
 import { THEME } from '../../detailmix/theme'
@@ -49,7 +49,7 @@ export function BelowPrice({ look, label, hint, amount, type, dates, note, urgen
               : look === 'duo' ? [...(price ? [<div key="a">{price}{sub}</div>] : []), <div key="b">{run ? <div className="w"><small>Contract Period</small><b>{dates}</b>{bar}{left}</div> : when}</div>]
                 : [<div className="stack" key="a">{stack}</div>]
   return (
-    <div className={`dm-under cb cb-${look}`} data-under={FRAME[look] ?? 'own'} {...rowAttrs(theme)} style={{ '--n': look === 'duo' ? cells.length : 1 } as CSSProperties}>
+    <div className={`dm-under cb cb-${look}`} data-under={FRAME[look] ?? 'own'} {...rowAttrs(theme)} style={{ ...rowVars(theme), '--n': look === 'duo' ? cells.length : 1 } as CSSProperties}>
       {cells}
       {children && <div className="full">{children}</div>}
       {facts.length > 0 && <div className="full facts"><dl>{facts.map((f) => <div key={f.key}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl></div>}

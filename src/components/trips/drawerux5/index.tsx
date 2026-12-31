@@ -13,6 +13,7 @@ import { Avatar, Badge, Button, Collapse, Descriptions, List, Progress, Segmente
 import type { DescriptionsProps } from 'antd'
 import { ArrowRightOutlined, CheckCircleFilled, ExclamationCircleFilled, UserOutlined, WarningFilled } from '@ant-design/icons'
 import dayjs, { type Dayjs } from 'dayjs'
+import { sampleNow } from '../../../sampleDay'
 import type { AppPage } from '@/App'
 import { WEEKDAYS, describe, everyLabel } from '../pattern'
 import { OPEN, agoLabel, fmtDate, fmtEnd, nextFutureEdit, periodOf, type DriverAssignment, type Schedule, type Trip } from '../tripsData'
@@ -127,7 +128,7 @@ export function DotGrid({ trip, s, size = 24 }: { trip: Trip; s: Schedule; size?
     const lines = describe(s.pattern, s.pattern.slots)
     return <div className="ax-plist"><span>{lines.length ? lines.join(' · ') : 'All active days'}</span>{s.drivers.length ? <Crew list={s.drivers} size={20} /> : <Badge status="warning" text="No Driver Assigned" />}</div>
   }
-  const today = dayjs().startOf('day')
+  const today = sampleNow().startOf('day')
   const iso = (d: Dayjs) => ((d.day() + 6) % 7) + 1
   const live = periodOf(s) === 'Current'
   const mon = (d: Dayjs) => d.startOf('day').subtract(iso(d) - 1, 'day')
@@ -177,7 +178,7 @@ function Issues({ trip, s, onFix }: { trip: Trip; s: Schedule; onFix: () => void
 
 /** What changes next: next future edit, next new schedule, next blackout, end date (≤ 60 days). */
 function nextChanges(trip: Trip, all?: boolean) {
-  const today = dayjs().startOf('day')
+  const today = sampleNow().startOf('day')
   const out: { when: string; title: string; text: ReactNode; tone: string }[] = []
   const edits = [...trip.futureEdits].sort((a, b) => a.effectiveOn.localeCompare(b.effectiveOn))
   for (const e of all ? edits : edits.slice(0, 1)) out.push({ when: e.effectiveOn, title: 'Future Edit', text: e === edits[0] ? editText(trip) : `${e.field}: to ${e.value}`, tone: 'blue' })
@@ -192,7 +193,7 @@ function nextChanges(trip: Trip, all?: boolean) {
   return out.sort((a, b) => a.when.localeCompare(b.when))
 }
 
-const when = (iso: string) => <><b>{fmtDate(iso)}</b><Text type="secondary"> · {dayjs(iso).isAfter(dayjs()) ? away(dayjs(iso)) : 'Now'}</Text></>
+const when = (iso: string) => <><b>{fmtDate(iso)}</b><Text type="secondary"> · {dayjs(iso).isAfter(sampleNow()) ? away(dayjs(iso)) : 'Now'}</Text></>
 
 /* ── A1 — Descriptions sheet ── */
 
@@ -343,8 +344,8 @@ export function A4Days({ trip, onFix, page }: { trip: Trip; onFix: () => void; p
   const mon = (d: Dayjs) => d.startOf('day').subtract((d.day() + 6) % 7, 'day')
   for (const r of runs) { const k = mon(r.date).format('YYYY-MM-DD'); if (!weeks.has(k)) weeks.set(k, []); weeks.get(k)!.push(r) }
   const keys = [...weeks.keys()].slice(0, page ? 6 : 2)
-  const thisMon = mon(dayjs()).format('YYYY-MM-DD')
-  const weekLabel = (k: string) => k === thisMon ? 'This week' : k === mon(dayjs()).add(7, 'day').format('YYYY-MM-DD') ? 'Next week' : `Week of ${dayjs(k).format('DD MMM')}`
+  const thisMon = mon(sampleNow()).format('YYYY-MM-DD')
+  const weekLabel = (k: string) => k === thisMon ? 'This week' : k === mon(sampleNow()).add(7, 'day').format('YYYY-MM-DD') ? 'Next week' : `Week of ${dayjs(k).format('DD MMM')}`
   const problemsIn = (list: typeof runs) => list.filter((r) => !r.blackout && ['gap', 'clash'].includes(dayState(trip, r.date).state)).length
   const row = (r: (typeof runs)[number]) => {
     if (r.blackout) return (

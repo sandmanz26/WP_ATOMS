@@ -1,18 +1,18 @@
 /* Passenger / Driver Announcements. Listing and cards come from uat.css and customer/page.css. */
 .an-clip { overflow: hidden; white-space: nowrap; }
 .an-attach-label { margin-bottom: 8px; line-height: 24px; }
-.an-help { margin-top: 4px; font-size: 12px; line-height: 16px; color: #697d95; }
-.an-modal-hint { margin: 16px 0; font-size: 12px; color: #697d95; }
+.an-help { margin-top: 4px; font-size: 12px; line-height: 16px; color: #595959; }
+.an-modal-hint { margin: 16px 0; font-size: 12px; color: #595959; }
 
 /* Message editor */
-.an-editor { border: 1px solid #ececec; border-radius: 4px; overflow: hidden; }
+.an-editor { border: 1px solid #f0f0f0; border-radius: 4px; overflow: hidden; }
 .an-editor-error { border-color: #ff4d4f; }
-.an-editor-bar { display: flex; align-items: center; gap: 6px; height: 55px; padding: 0 9px; background: #fafafa; border-bottom: 1px solid #f3f3f3; }
+.an-editor-bar { display: flex; align-items: center; gap: 6px; height: 55px; padding: 0 9px; background: #fafafa; border-bottom: 1px solid #f5f5f5; }
 .an-editor-bar button {
   min-width: 29px; height: 29px; padding: 0 4px; display: inline-flex; align-items: center; justify-content: center;
-  border: none; border-radius: 4px; background: #fdfdfd; color: #262626; font-size: 16px; cursor: pointer;
+  border: none; border-radius: 4px; background: #fafafa; color: #262626; font-size: 16px; cursor: pointer;
 }
-.an-editor-bar button.an-chip { background: #e8e8e8; font-size: 15px; color: #3a3b3d; padding: 0 5px; }
+.an-editor-bar button.an-chip { background: #f0f0f0; font-size: 15px; color: #434343; padding: 0 5px; }
 .an-editor-bar button:disabled { cursor: not-allowed; opacity: 0.6; }
 .an-editor-body { min-height: 285px; padding: 12px 15px; font-size: 14px; line-height: 1.6; outline: none; }
 .an-editor-disabled .an-editor-body { background: rgba(0, 0, 0, 0.02); color: rgba(0, 0, 0, 0.6); }

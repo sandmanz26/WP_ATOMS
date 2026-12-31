@@ -1,12 +1,24 @@
 // The parts a mix is made of and that every module shares. Which of them are theme is decided in ./theme.
 
+import type { CSSProperties } from 'react'
+import { ANT_LIGHT_NAMES, ANT_NAMES, shadesOf } from '@/antPalette'
+
 export type Parts = Record<string, { label: string; options: Record<string, string>; /** Ticks instead of one choice; an option is the letters of what is ticked. */ checks?: Record<string, string> }>
 export type MixOf<P extends Parts> = { [K in keyof P]: `${keyof P[K]['options'] & (string | number)}` }
 
-/** Colour of the header background (user, 23 Dec 2026: "tambahkan lebih banyak untuk header untuk warna"). Light tones
- *  only: text, links and status chips keep their own colours on it. No red, which reads as an error; no dark header, a
- *  look the user removed from the tables. Values: detailmix.css, `data-tone`. */
-export const TONE = { label: 'Color', options: { blue: 'Blue', geekblue: 'Geek blue', grey: 'Grey', orange: 'Orange' } } as const
+/** Colour of the header background: any light step of Ant Design's palettes (user, 31 Dec 2026: "warna ini juga sama, ambil
+ *  dari ant design system"). Light only: text, links and status chips keep their own colours on it, and a dark header is a
+ *  look the user removed. The other shades follow from it, `shadesOf`. */
+export const TONE = { label: 'Color', options: ANT_LIGHT_NAMES } as const
+/** Until 31 Dec 2026 these colours had short names; links and saved designs keep opening them. */
+export const NAMED: Record<string, Record<string, string>> = {
+  tone: { blue: 'blue-1', geekblue: 'geekblue-1', orange: 'orange-1', grey: 'gray-4' },
+  ink: { blue: 'blue-8', navy: 'geekblue-9' },
+  rowhue: { white: 'gray-1', softblue: 'geekblue-1', softgrey: 'gray-2', blue: 'blue-1', grey: 'gray-4' },
+}
+const PAIR: Record<string, string> = { grey: 'gray-8', blue: 'blue-8', navy: 'geekblue-8', black: 'colorText', dark: 'gray-9' }
+/** "Label and value" was one list of pairs, `grey-blue`; now two choices. */
+export const pairOf = (v: string) => { const [l, o] = v.split('-'); return { labInk: PAIR[l] ?? 'auto', valInk: PAIR[o] ?? 'auto' } }
 /** Names from before they were Ant Design's palettes (24 Dec 2026), for older links. */
 /** Colours the user took out (28 Dec 2026) and older names: links and saved designs get the nearest one that is left. */
 export const OLD_TONES: Record<string, string> = { sky: 'blue', teal: 'blue', cyan: 'blue', green: 'blue', lime: 'blue', lilac: 'geekblue', indigo: 'geekblue', purple: 'geekblue', magenta: 'geekblue', sand: 'orange', gold: 'orange', peach: 'orange', volcano: 'orange', stone: 'grey' }
@@ -21,15 +33,14 @@ export const LOOK_MORE = {
 } as const
 /** The style parts every drawer and page shares, so they look the same in each module. */
 export const STYLE = {
-  surface: { label: 'Sections', options: { cards: 'Cards', outline: 'Outline', soft: 'Soft grey', lines: 'Lines', space: 'Space only', wide: 'Wide space', rule: 'Edge to edge line', gap: 'Grey gap', trail: 'Line beside title' } },
+  surface: { label: 'Sections', options: { cards: 'Cards', outline: 'Outline', soft: 'gray-3 fill', lines: 'Lines', space: 'Space only', wide: 'Wide space', rule: 'Edge to edge line', gap: 'gray-4 gap', trail: 'Line beside title' } },
   titles: { label: 'Titles', options: { bold: 'Bold', quiet: 'Quiet', icon: 'With icon' } },
   radius: { label: 'Section radius', options: { 0: '0', 8: '8', 12: '12', 16: '16' } },
   density: { label: 'Spacing', options: { compact: 'Compact', medium: 'Medium', roomy: 'Roomy' } },
   /** Space between the content and the edge of the drawer or page (23 Dec 2026: 32 px was "terlalu besar"). */
   gutter: { label: 'Outer padding', options: { 16: '16', 20: '20', 24: '24', 32: '32' } },
   tone: TONE,
-  /** Colour of the title. Blue and Geek blue only (user, 28 Dec 2026); both are 4.5:1 or better on every header colour. */
-  ink: { label: 'Title color', options: { blue: 'Blue', navy: 'Geek blue' } },
+  ink: { label: 'Title color', options: ANT_NAMES },
   inkat: { label: 'Color on', options: { head: 'Main title', all: 'Section titles too' } },
   ...LOOK_MORE,
 } as const
@@ -53,21 +64,23 @@ export const UNDER = { label: 'Below header', options: { none: 'None', strip: 'S
  *  then "saya pilih white strip tapi tidak bisa pilih color pun juga white tidak ada"). The shape above never carries a
  *  colour: this is the only place that decides it, and the fill below says how it is used. */
 /* White first: grey beside the grey sheet runs into it (user, 24 Dec 2026). */
-/* Soft is the lightest step Ant Design has: geekblue 1 and gray 2. The others keep the fills below. */
-export const ROW_HUE = { label: 'Row color', options: { white: 'White', softblue: 'Soft blue', blue: 'Blue', softgrey: 'Soft grey', grey: 'Grey' } } as const
+export const ROW_HUE = { label: 'Row color', options: ANT_LIGHT_NAMES } as const
 /** Lines between the items of the strip (user, 28 Dec 2026: with full lines people think the row scrolls sideways). */
 /** The small text of an item in the row below the header: "Ends in 4 months", "3 hr 6 min", "Per Trip" (user, 29 Dec 2026:
  *  "view option juga show keterangan", "bisa jadi 1 line"). */
 export const ROW_NOTE = { label: 'Row small text', options: { label: 'Beside the label', value: 'Beside the value', below: 'Below the value', now: 'Only when urgent', hide: 'Hidden' } } as const
 export const ROW_LINES = { label: 'Row lines', options: { full: 'Full height', short: 'Short', dash: 'Short, dashed', dots: 'Dots', none: 'No lines', box: 'Closed box', split: 'Closed box, full lines' } } as const
 /** One flat colour each, so "Row fill" does not count. */
-export const FLAT_HUES: string[] = ['white', 'softblue', 'softgrey']
 export const ROW_TONE = { label: 'Row fill', options: { light: 'Light', deep: 'Deeper', strong: 'Strong', second: 'Second color', fade: 'Fade right', down: 'Fade down', blend: 'Two colors', alt: 'Every other box', each: 'Each box another', values: 'Colored values', labels: 'Colored labels', first: 'First box colored' } } as const
-/** The row's attributes; detailmix.css reads them. The flat colours, and light grey, leave the text and small icons as they are. */
-const rowPaint = ({ rowhue, rowtone }: { rowhue: string; rowtone: string }) => FLAT_HUES.includes(rowhue) ? { 'data-row': rowhue } : rowhue === 'grey' && rowtone === 'light' ? { 'data-row': 'grey' } : { 'data-row': rowtone, 'data-tone': rowhue }
+/** The row's attributes; detailmix.css reads them. "Light" is the colour itself and leaves the text and small icons as they are. */
+const rowPaint = ({ rowhue, rowtone }: { rowhue: string; rowtone: string }) => (rowtone === 'light'
+  ? { 'data-row': 'flat', 'data-edge': ['gray-1', 'gray-2', 'geekblue-1'].includes(rowhue) ? undefined : '', 'data-white': rowhue === 'gray-1' ? '' : undefined }
+  : { 'data-row': rowtone, 'data-tone': rowhue.startsWith('gray') ? 'grey' : 'color' })
+/** Goes on the element of `rowAttrs`, as style. A flat row has no shades of its own: its icons take the header's. */
+export const rowVars = ({ rowhue, rowtone }: { rowhue: string; rowtone: string }): CSSProperties => { const v = shadesOf(rowhue); return rowtone === 'light' ? { '--rb': v['--t1'], '--re': v['--t2'] } as CSSProperties : v as CSSProperties }
 export const rowAttrs = (m: { rowhue: string; rowtone: string; rowline: string }) => ({ ...rowPaint(m), 'data-lines': m.rowline })
 /** The row shows the header's colour, in its small icons. */
-export const rowTakesTone = (m: { rowhue: string; rowtone: string; under: string }) => m.under === 'icons' && !rowPaint(m)['data-tone']
+export const rowTakesTone = (m: { rowhue: string; rowtone: string; under: string }) => m.under === 'icons' && m.rowtone === 'light'
 /** Where the header's buttons stand and how they look, and where the status chips stand (user, 24 Dec 2026: "terutama
  *  untuk action nya ... long name action nya terhambat"). See ./acts.tsx. */
 export const ACTS_AT = { label: 'Buttons', options: { beside: 'Beside the title', bar: 'In the top bar', foot: 'Bottom of the drawer' } } as const
@@ -77,23 +90,33 @@ export const CHIPS_AT = { label: 'Status chips', options: { after: 'After the ti
 export const NAV = { label: 'Breadcrumb and back', options: { bar: 'In the navbar', chev: 'Navbar, with home', path: 'Navbar, with menu group', name: 'Navbar, with the name', button: 'Navbar, back button only', title: 'In front of the title', acts: 'Back beside the buttons', arrow: 'Arrow beside the title', head: 'Above the title', row: 'Row of its own, as UAT' } } as const
 /** Drawn by the page's own header; the others stand in the top bar. */
 export const NAV_IN_HEAD: string[] = ['title', 'acts', 'arrow', 'head']
+/** Colour names are Ant Design's own, here and in every other part (user, 31 Dec 2026: "kan di ant design system sudah ada
+ *  color naming nya"): palette and step, `colorText` for its main text, only the palette where a choice uses several steps. */
 /** Colours of a field: label, then value (user, 28 Dec 2026). One choice for both, so the two are never the same colour. */
-export const FIELD_INK = { label: 'Label and value', options: { auto: 'As content color', 'grey-blue': 'Grey, blue', 'grey-navy': 'Grey, geek blue', 'blue-black': 'Blue, black', 'blue-dark': 'Blue, dark grey', 'navy-black': 'Geek blue, black', 'navy-dark': 'Geek blue, dark grey', 'blue-grey': 'Blue, grey', 'navy-grey': 'Geek blue, grey', 'black-dark': 'Black, dark grey', 'black-grey': 'Black, grey', 'black-blue': 'Black, blue', 'black-navy': 'Black, geek blue' } } as const
+/** Only for older links; `labInk` and `valInk` took its place. */
+export const FIELD_INK = { label: 'Label and value', options: { auto: 'As content color', 'grey-blue': 'gray-8, blue-8', 'grey-navy': 'gray-8, geekblue-8', 'blue-black': 'blue-8, colorText', 'blue-dark': 'blue-8, gray-9', 'navy-black': 'geekblue-8, colorText', 'navy-dark': 'geekblue-8, gray-9', 'blue-grey': 'blue-8, gray-8', 'navy-grey': 'geekblue-8, gray-8', 'black-dark': 'colorText, gray-9', 'black-grey': 'colorText, gray-8', 'black-blue': 'colorText, blue-8', 'black-navy': 'colorText, geekblue-8' } } as const
 /** Drawer and page: what stays in view after the header has scrolled away, see ./pin. */
 export const KEEP = { label: 'Header stays', options: { none: 'Nothing', title: 'Title and buttons', facts: 'Title and key facts', links: 'Title and section links', tabs: 'Section links only', full: 'Whole header' } } as const
 /** Drawer: "See full details" and the close cross, see ./ways. They stay in reach while scrolling, whatever `KEEP` says. */
 export const WAYS = { label: 'Full details and close', options: { link: 'Link left, cross right', icons: 'Icons on the right', title: 'Icons in the title row', text: 'Text with arrow', outline: 'Outlined buttons', bottom: 'Button at the bottom',
   // User, 28 Dec 2026: "berikan lebih banyak lagi variasi terkait see full detail ini".
-  left: 'Icon left, cross right', tint: 'Light blue button', strip: 'Bar across the top', name: 'Click the title', under: 'Link below the title', end: 'Link after the last section', menu: 'In the actions menu',
+  left: 'Icon left, cross right', tint: 'blue-2 button', strip: 'Bar across the top', name: 'Click the title', under: 'Link below the title', end: 'Link after the last section', menu: 'In the actions menu',
   joined: 'One group with the action buttons', beside: 'Full details beside the actions', same: 'Same buttons as the actions' } } as const
 /** One of the two alone (user, 29 Dec 2026: "variant hanya salah satu saja yang mau di show"). */
 export const WAYS_SHOW = { label: 'Full details and close, show', options: { both: 'Both', full: 'Only full details', close: 'Only close' } } as const
 /** Tables inside a drawer or details page, see tableLook.ts. Shows only where a section is a table. */
-export const TABLE = { label: 'Tables inside', options: { lines: 'Lines', main: 'Same as main table', sky: 'Sky', soft: 'Soft card', inset: 'Inset', tone: 'Header color', bar: 'Color bar', grey: 'Grey header', box: 'Outline', key: 'First column bold' } } as const
+export const TABLE = { label: 'Table style', options: { lines: 'Lines', main: 'Same as main table', sky: 'Sky', soft: 'Soft card', inset: 'Inset', tone: 'Header color', bar: 'Color bar', grey: 'gray-2 header', box: 'Outline', key: 'First column bold' } } as const
 /** The corners of those tables, apart from the sections around them and from the main table (user, 29 Dec 2026: with the same
  *  radius inside and outside "akan sedikit membingungkan"). */
 export const TABLE_RADIUS = { label: 'Table radius, inside', options: { style: 'As the table style', half: 'Half of the section', r0: '0', r4: '4', r8: '8', r12: '12', r16: '16' } } as const
 /** A table without room for its columns, see ./AllCols.tsx. */
+/** Columns that stay while a table scrolls sideways (user, 30 Dec 2026), see ./allcols.css. The listings have the same in their panel. */
+export const TABLE_FIX = { label: 'Fixed columns in tables', options: { none: 'None', first: 'First column', last: 'Last column', ends: 'First and last column' } } as const
+/** The line below the title: contract title, driver, category (user, 30 Dec 2026: "harus ada varian apakah mau menampilkan
+ *  subtitle tidak dibawah status"). Hidden, the module says the same fact in a section; reasons under a status are not part of it. */
+export const SUBTITLE = { label: 'Subtitle in header', options: { show: 'Shown', hide: 'Hidden' } } as const
+/** The line at the bottom of a drawer that names what only the details page has (user, 30 Dec 2026: "ini harusnya ada variant hide juga"). */
+export const ALSO = { label: 'Also on the details page', options: { show: 'Text', hide: 'Hidden', links: 'Links to the page', chips: 'Tags', list: 'List', cols: 'List in two columns', card: 'In a card', count: 'Number, names on click', button: 'Button to the page' } } as const
 export const TABLE_COLS = { label: 'Columns in tables', options: { fit: 'Combined to fit', all: 'All columns, scroll sideways' } } as const
 /** Space per element in px, on every drawer and page (user, 24 Dec 2026: "tambahkan option spacing per element berlaku
  *  global"). Not set, "Spacing" decides. See ./spacing.css. The keys start with x: a browser
@@ -156,3 +179,13 @@ export const FIELD_SIZE = { label: 'Input size', options: { small: 'Small', midd
 export const KEEP_PAD = { label: 'Side space while scrolling', options: { now: 'As the boxes', text: 'As the text in the boxes', head: 'As the header', card: 'Card, as wide as the boxes', x24: '24', x32: '32', x40: '40' } } as const
 export const PAGE_TOP = { label: 'Header layout', options: { below: 'Below the title', beside: 'Beside the title', cards: 'Two cards', slim: 'One line' } } as const
 export const EXTRAS = { label: 'Extra details', options: { page: 'On the page', expand: 'Show more' } } as const
+/** Font size of the titles, in px (user, 30 Dec 2026: "tambahkan variant header font size ya berlaku global"), see ./titlesize.css. */
+export const TITLE_SIZE = { label: 'Header font size', options: { now: 'As now', 16: '16', 18: '18', 20: '20', 24: '24', 28: '28', 32: '32' } } as const
+export const SEC_SIZE = { label: 'Section title font size', options: { now: 'As now', 12: '12', 14: '14', 16: '16', 18: '18', 20: '20', 24: '24' } } as const
+/** Long tables in a drawer or page, see ./rows.tsx. */
+export const TABLE_PAGE = { label: 'Pages in tables', options: { more: 'Show more button', load: 'Load more', all: 'All rows', inside: 'Inside the table', right: 'On the right', center: 'Centered', simple: 'Previous and next', pick: 'Page and size picker', jump: 'With go to page' } } as const
+/** Per section, each module's own content; see ./PerRow. */
+export const PER_ROW = { label: 'Fields per row', options: { auto: 'Automatic', '1': '1', '2': '2', '3': '3', '4': '4' } } as const
+/** Colour of the labels and of the values, each from the whole palette. */
+export const LABEL_INK = { label: 'Label color', options: { auto: 'As content color', ...ANT_NAMES } } as const
+export const VALUE_INK = { label: 'Value color', options: { auto: 'As content color', ...ANT_NAMES } } as const

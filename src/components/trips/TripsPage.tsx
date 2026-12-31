@@ -8,6 +8,7 @@ import { Button, Checkbox, DatePicker, Popover, Select, Tooltip, Typography, mes
 import { CalendarOutlined, DownloadOutlined, EditOutlined, FileSearchOutlined, FilterOutlined, HistoryOutlined, PlusOutlined, StopOutlined, UserAddOutlined } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
 import dayjs, { type Dayjs } from 'dayjs'
+import { sampleNow } from '../../sampleDay'
 import type { AppPage } from '@/App'
 import DataTable from '../common/DataTable'
 import PaginationBar from '../leave/PaginationBar'
@@ -18,6 +19,7 @@ import { setReviewed } from './drawerux/parts'
 import { TripTag } from './TripParts'
 import TripDrawer from './TripDrawer'
 import { BlackoutRangesModal } from './TripModals'
+import { pinEnds } from '../common/LookTable'
 import { freezeEnd, LAYOUT_TABLE, TableFrame, TableSwitch, useTableMix } from './tables'
 import { Cards } from '../listmix/Cards'
 import { emptyOf } from '../listmix/Empty'
@@ -267,7 +269,7 @@ export default function TripsPage({ onNavigate, only: initialOnly }: {
     }
   }
   const actions = actionsColumn(list.actions, list.confirm, acts)
-  const columns = list.actions === 'front' ? [...actions, ...own] : [...own, ...actions]
+  const columns = pinEnds(list.actions === 'front' ? [...actions, ...own] : [...own, ...actions], mix.freeze)
   const listed = list.try === 'none' ? [] : list.try === 'few' ? filtered.slice(0, 3) : filtered
   const pageRows = listed.slice(list.pager === 'more' ? 0 : (page - 1) * pageSize, page * pageSize)
   const anyFilter = !!(search || updated || tags.length || only)
@@ -307,7 +309,7 @@ export default function TripsPage({ onNavigate, only: initialOnly }: {
       <TableSwitch mix={mix} onChange={setMix} />
       <Toolbar
         look={list.bar} filter={filter} lead={list.cards === 'bar' ? cards : undefined} title={counted(listed.length, 'trips')}
-        dates={{ label: 'Last Updated', value: updated, placeholder: ['Start of time', dayjs().format('DD MMM YYYY')], onChange: (v) => { setUpdated(v as DateRange); setPage(1) } }}
+        dates={{ label: 'Last Updated', value: updated, placeholder: ['Start of time', sampleNow().format('DD MMM YYYY')], onChange: (v) => { setUpdated(v as DateRange); setPage(1) } }}
         search={{ value: search, placeholder: 'Search for Trips', onChange: (q) => { setSearch(q); setPage(1) } }}
         // Filters added one by one already show their value and a remove button.
         tags={list.filter === 'add' ? tags.filter((t) => !fields.some((f) => f.on && t.text.startsWith(`${f.label}: `))) : tags} only={!!only} onClearAll={clearAll}

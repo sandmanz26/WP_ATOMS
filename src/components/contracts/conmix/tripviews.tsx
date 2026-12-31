@@ -4,6 +4,8 @@
 //   rail   the day in order        seats how big a bus           sum    the numbers first       fold   names, the rest on click
 //   two    a plain list in two columns                           kind   a box per trip type
 // What every trip shares is said once above (see `splitFields`), so a look only shows what differs.
+import { SubRow } from './subtotal'
+import { usePages } from '../../detailmix/rows'
 import { AllCols, useAllCols } from '../../detailmix/AllCols'
 import { Fragment, useState, type ReactNode } from 'react'
 import { Button } from 'antd'
@@ -36,9 +38,12 @@ const Dots = ({ list }: { list: (string | false | undefined)[] }) => { const l =
 const cap = (x: Item) => x.cap && `Capacity ${x.cap}`
 const span = (x: Item) => [x.start, x.end].filter(Boolean).join(' - ')
 
-function More<T>({ list, max, children }: { list: T[]; max: number; children: (l: T[]) => ReactNode }) {
+/** `table`: the rows are those of a table, so the theme says how the rest is reached. */
+function More<T>({ list, max, table = false, children }: { table?: boolean; list: T[]; max: number; children: (l: T[]) => ReactNode }) {
   const [all, setAll] = useState(false)
+  const paged = usePages(list, max, table)
   const shown = all ? list : firstOf(list, max)
+  if (paged) return <>{children(paged[0])}{paged[1]}</>
   return <>{children(shown)}{(all ? list.length > max + 1 : shown.length < list.length) && <Button type="link" className="cmx-rest" aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'Show less' : `Show ${list.length - shown.length} more`}</Button>}</>
 }
 
@@ -104,7 +109,7 @@ export function TripTable({ look, list, page: full, tight }: { look: string; lis
   return (
     <>
       {look === 'tsum' && <Sum list={list} />}
-      <More list={rows} max={full ? 12 : 6}>{(l) => (
+      <More table list={rows} max={full ? 12 : 6}>{(l) => (
         <Scroll every={every} name="Trips">
           <table className={`dm-table tv-table tv-t-${look}`}>
             <thead><tr>{shown.map((c) => <th key={c.label} scope="col" className={cls(c)}>{c.label}</th>)}</tr></thead>
@@ -114,6 +119,7 @@ export function TripTable({ look, list, page: full, tight }: { look: string; lis
                 <tr>{shown.map((c) => <td key={c.label} className={cls(c)}>{c.of(x, l[i - 1]) || '-'}</td>)}</tr>
               </Fragment>
             ))}</tbody>
+            <SubRow cols={shown.length} at={shown.findIndex((c) => c.label === F.price.label)} />
           </table>
         </Scroll>
       )}</More>

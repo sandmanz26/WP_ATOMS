@@ -98,6 +98,9 @@ Don't build the feature in code instead and offer Figma "next". The web-tracking
 - Design-explaining docs that are part of the worksheet standard (row titles, flow labels, captions, arrows) stay on the design page.
 - Also keep every finding and question in the repo (module KB + CHANGELOG open items).
 
+**Figma and the app change together (user, 31 Dec 2026).** A change may start in Figma or in the vibe-coded app, but it is only done when both have it: "kamu harus update 2 2 nya tidak bisa sembarangan hanya update 1 saja". Log each change in `FIGMA_APP_SYNC.md` in the same turn, with the state of both sides; a row with one side open is unfinished work.
+**Figma components are atomic and shared, not one per module (user, 31 Dec 2026).** Another module, value, text or number of items must not need another component.
+
 **Always leave notes for the next agent (user, 26 Nov 2026).** The user may switch agents at any time. Every decision, built node id, half-done step and open question goes into the repo docs (module KB + `HANDOFF.md` §0.1) in the same turn it happens, not at the end of the task.
 
 **Language (user, 12 Nov 2026):** always reply to the user in Bahasa Indonesia, including explanations and tables. Repo docs stay in English.

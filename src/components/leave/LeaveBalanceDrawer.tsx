@@ -24,7 +24,7 @@ import {
   type MonthUsage,
 } from './leaveLogic'
 import { DrawerTable, useHeadRow } from '../detailmix/Quick'
-import { THEME } from '../detailmix/theme'
+import { THEME, useNoSub } from '../detailmix/theme'
 import { DetailDrawer, DetailGrid, DetailSection } from '../uat'
 import { StatusTag } from './LeaveApplicationDrawers'
 import { Mark } from './WhatsNew'
@@ -124,6 +124,7 @@ export default function LeaveBalanceDrawer({
 
   const { on } = THEME.use()
   const headRow = useHeadRow()
+  const noSub = useNoSub()
   return (
     <DetailDrawer
       open
@@ -144,6 +145,7 @@ export default function LeaveBalanceDrawer({
       onEdit={onEdit && (() => onEdit(row))}
     >
       {!on && <div style={{ margin: '-8px 0 24px' }}>{formatValidity(row.validity)}</div>}
+      {noSub && <DetailSection title="Basic Information"><DetailGrid items={[{ label: 'Validity', value: formatValidity(row.validity) }]} /></DetailSection>}
       {/* The header row has these four. */}
       {!headRow && <DetailSection title={`Balance in ${year}`}>
         <DetailGrid items={[

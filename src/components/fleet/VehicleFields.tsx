@@ -55,7 +55,7 @@ const strong = (v: ReactNode) => <Text style={{ fontSize: 13, lineHeight: '16px'
 const dated = (main: string, iso: string) => (
   <div>
     {strong(main)}
-    <Text style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#697d95' }}>{agoLabel(iso)}</Text>
+    <Text style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#595959' }}>{agoLabel(iso)}</Text>
   </div>
 )
 
@@ -218,7 +218,7 @@ export function VehicleSectionBlock({ section, columns }: { section: VehicleSect
         >
           {row.map(([label, value], j) => (
             <div key={j}>
-              <Text style={{ fontSize: 12, lineHeight: '16px', color: 'rgba(37,42,49,0.45)', display: 'block', marginBottom: 9 }}>{label}</Text>
+              <Text style={{ fontSize: 12, lineHeight: '16px', color: 'rgba(0, 0, 0,0.45)', display: 'block', marginBottom: 9 }}>{label}</Text>
               {value}
             </div>
           ))}

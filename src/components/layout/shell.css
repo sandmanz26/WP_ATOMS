@@ -1,14 +1,14 @@
 /* App shell, measured on UAT at 1440×1024 (knowledge/modules/UAT_SPEC.md). */
 .shell-sider { position: fixed !important; inset: 0 auto 0 0; z-index: 100; background: #fff !important; }
 .shell-sider > .ant-layout-sider-children { display: flex; flex-direction: column; height: 100%; }
-.shell-logo { flex: none; height: 60.5px; padding: 22.5px 0 0 62px; font: 700 13px/16px 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #4f5e71; white-space: nowrap; overflow: hidden; }
+.shell-logo { flex: none; height: 60.5px; padding: 22.5px 0 0 62px; font: 700 13px/16px 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #595959; white-space: nowrap; overflow: hidden; }
 .shell-search { flex: none; padding: 0 12px 8px; }
 .shell-menu { flex: 1; min-height: 0; overflow-y: auto; }
 .shell-menu > .ant-menu { min-height: 100%; border-inline-end: 1px solid rgba(5, 5, 5, 0.06) !important; }
 .shell-menu .ant-menu-title-content { font-size: 13px; line-height: 16px; }
 .shell-menu .ant-menu-item, .shell-menu .ant-menu-submenu-title { width: calc(100% - 8px); }
 
-.shell-top { position: sticky; top: 0; z-index: 20; height: var(--bar-h, 53px); display: flex; align-items: center; justify-content: space-between; background: #fff; box-shadow: 0 0 4px rgba(0, 0, 0, 0.08); color: rgba(37, 42, 49, 0.88); }
+.shell-top { position: sticky; top: 0; z-index: 20; height: var(--bar-h, 53px); display: flex; align-items: center; justify-content: space-between; background: #fff; box-shadow: 0 0 4px rgba(0, 0, 0, 0.08); color: rgba(0, 0, 0, 0.88); }
 .shell-top > div { display: flex; align-items: center; gap: 12px; padding-right: 16px; }
 .shell-top .shell-toggle.ant-btn { width: 40px; height: 40px; margin-left: 8px; font-size: 16px; }
 .shell-top .shell-find.ant-btn { width: 200px; justify-content: flex-start; gap: 4px; font-size: 14px; }
@@ -22,48 +22,48 @@
 .shell-user-menu small { display: block; font-size: 12px; line-height: 16px; color: #8c8c8c; }
 .shell-user-menu .ant-dropdown-menu { box-shadow: none; }
 
-.shell-crumbs { position: sticky; top: var(--bar-h, 53px); z-index: 10; display: flex; align-items: center; justify-content: space-between; min-height: 42px; padding: 10px 16px; font-size: 14px; line-height: 22px; color: #697d95; }
+.shell-crumbs { position: sticky; top: var(--bar-h, 53px); z-index: 10; display: flex; align-items: center; justify-content: space-between; min-height: 42px; padding: 10px 16px; font-size: 14px; line-height: 22px; color: #595959; }
 .shell-crumbs.has-action { min-height: 52px; }
 .shell-crumbs nav { display: flex; align-items: center; }
 .shell-crumbs nav > i { margin: 0 8px; font-style: normal; }
 .shell-crumbs nav > button { margin: 0 -4px; padding: 0 4px; border: 0; border-radius: 4px; background: none; font: inherit; color: #1677ff; cursor: pointer; }
-.shell-crumbs nav > button:hover { background: rgba(37, 42, 49, 0.06); }
-.shell-crumbs nav > span { color: #051d39; }
+.shell-crumbs nav > button:hover { background: rgba(0, 0, 0, 0.06); }
+.shell-crumbs nav > span { color: rgba(0, 0, 0, 0.88); }
 .shell-crumbs .ant-btn { height: 32px; padding: 0 15px; font-size: 14px; border-radius: 4px !important; }
 /* Breadcrumb with the way back, in the top bar or in the header of a details page (PageNav.tsx) */
-.shell-nav { display: flex; align-items: center; min-width: 0; font-size: 14px; line-height: 22px; color: #697d95; white-space: nowrap; } .shell-nav > i { margin: 0 8px; font-style: normal; }
-.shell-nav > button:not(.ant-btn) { padding: 0 4px; border: 0; border-radius: 4px; background: none; font: inherit; color: #1677ff; cursor: pointer; } .shell-nav > button:not(.ant-btn):hover { background: rgba(37, 42, 49, 0.06); }
-.shell-nav > span { overflow: hidden; text-overflow: ellipsis; color: #051d39; } .shell-back.ant-btn { flex: none; width: 28px; height: 28px; }
+.shell-nav { display: flex; align-items: center; min-width: 0; font-size: 14px; line-height: 22px; color: #595959; white-space: nowrap; } .shell-nav > i { margin: 0 8px; font-style: normal; }
+.shell-nav > button:not(.ant-btn) { padding: 0 4px; border: 0; border-radius: 4px; background: none; font: inherit; color: #1677ff; cursor: pointer; } .shell-nav > button:not(.ant-btn):hover { background: rgba(0, 0, 0, 0.06); }
+.shell-nav > span { overflow: hidden; text-overflow: ellipsis; color: rgba(0, 0, 0, 0.88); } .shell-back.ant-btn { flex: none; width: 28px; height: 28px; }
 .shell-top > .shell-nav { flex: 1; margin-inline: 8px 16px; }
 .shell-title.ant-typography { margin: 0; padding: 16px 16px; font-size: 30px; line-height: 38px; font-weight: 600; letter-spacing: 1.5px; }
 
 /* Listing tables inside the UAT frame: no split lines, sharp header, 71px rows. */
 body:has(.uat-page) .ant-table-thead > tr > th:not(:last-child)::after { display: none; }
 body:has(.uat-page) .ant-table-wrapper .ant-table { border-radius: 8px 8px 0 0; }
-body:has(.uat-page) .ant-table-tbody > tr.ant-table-row:hover > td { background: #fbfbfb !important; }
+body:has(.uat-page) .ant-table-tbody > tr.ant-table-row:hover > td { background: #fafafa !important; }
 
-.cmdk-mask { position: fixed; inset: 0; z-index: 1100; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(2px); font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: rgba(37, 42, 49, 0.88); }
+.cmdk-mask { position: fixed; inset: 0; z-index: 1100; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(2px); font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: rgba(0, 0, 0, 0.88); }
 .cmdk { width: 512px; max-width: calc(100vw - 32px); max-height: 513px; margin: 5vh auto 0; display: flex; flex-direction: column; overflow: hidden; border-radius: 16px; background: #fff; box-shadow: 0 24px 80px rgba(0, 0, 0, 0.22); }
-.cmdk-input { flex: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: rgba(37, 42, 49, 0.02); border-bottom: 1px solid rgba(5, 5, 5, 0.06); font-size: 18px; color: rgba(37, 42, 49, 0.65); }
-.cmdk-input input { flex: 1; min-width: 0; padding: 2px 0; border: 0; outline: 0; border-radius: 6px; background: #fff; font: 400 16px/24px 'Helvetica Neue', Helvetica, Arial, sans-serif; color: rgba(37, 42, 49, 0.88); }
+.cmdk-input { flex: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: rgba(0, 0, 0, 0.02); border-bottom: 1px solid rgba(5, 5, 5, 0.06); font-size: 18px; color: rgba(0, 0, 0, 0.65); }
+.cmdk-input input { flex: 1; min-width: 0; padding: 2px 0; border: 0; outline: 0; border-radius: 6px; background: #fff; font: 400 16px/24px 'Helvetica Neue', Helvetica, Arial, sans-serif; color: rgba(0, 0, 0, 0.88); }
 .cmdk-list { min-height: 0; overflow-y: auto; padding: 8px; }
-.cmdk-head { display: flex; align-items: center; gap: 8px; padding: 4px 8px 6px; font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: 0.55px; text-transform: uppercase; color: rgba(37, 42, 49, 0.65); }
+.cmdk-head { display: flex; align-items: center; gap: 8px; padding: 4px 8px 6px; font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: 0.55px; text-transform: uppercase; color: rgba(0, 0, 0, 0.65); }
 .cmdk-head.has-icon { padding-top: 12px; }
-.cmdk-head i { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 6px; background: rgba(37, 42, 49, 0.04); font-size: 15px; }
+.cmdk-head i { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 6px; background: rgba(0, 0, 0, 0.04); font-size: 15px; }
 .cmdk-row { display: flex; align-items: center; gap: 12px; height: 61px; margin-bottom: 2px; padding: 10px 12px; border-radius: 12px; font-size: 14px; cursor: pointer; }
 .cmdk-row[aria-selected='true'] { background: rgba(22, 119, 255, 0.12); }
-.cmdk-icon { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 8px; background: rgba(37, 42, 49, 0.06); font-size: 20px; color: rgba(37, 42, 49, 0.65); }
+.cmdk-icon { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 8px; background: rgba(0, 0, 0, 0.06); font-size: 20px; color: rgba(0, 0, 0, 0.65); }
 .cmdk-title { display: flex; align-items: center; gap: 8px; font-size: 15px; line-height: 22px; font-weight: 600; }
-.cmdk-title em { padding: 1px 6px; border-radius: 6px; background: rgba(37, 42, 49, 0.06); font: 600 10px/20px 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.25px; text-transform: uppercase; color: rgba(37, 42, 49, 0.65); }
+.cmdk-title em { padding: 1px 6px; border-radius: 6px; background: rgba(0, 0, 0, 0.06); font: 600 10px/20px 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.25px; text-transform: uppercase; color: rgba(0, 0, 0, 0.65); }
 .cmdk-title em.create { background: rgba(22, 119, 255, 0.12); color: #1677ff; }
 .cmdk-path { display: block; margin-top: 4px; font: 400 11px/15px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-.cmdk-empty { padding: 48px 80px; border-radius: 12px; background: #f5f7f9; text-align: center; font-size: 13px; line-height: 20px; color: rgba(37, 42, 49, 0.65); }
-.cmdk-empty b { font-size: 14px; color: rgba(37, 42, 49, 0.88); }
+.cmdk-empty { padding: 48px 80px; border-radius: 12px; background: #f5f5f5; text-align: center; font-size: 13px; line-height: 20px; color: rgba(0, 0, 0, 0.65); }
+.cmdk-empty b { font-size: 14px; color: rgba(0, 0, 0, 0.88); }
 .cmdk-empty p { margin: 12px 0 0; }
-.cmdk-foot { flex: none; display: flex; justify-content: space-between; padding: 10px 16px; border-top: 1px solid rgba(5, 5, 5, 0.06); font-size: 12px; line-height: 20px; color: rgba(37, 42, 49, 0.65); }
+.cmdk-foot { flex: none; display: flex; justify-content: space-between; padding: 10px 16px; border-top: 1px solid rgba(5, 5, 5, 0.06); font-size: 12px; line-height: 20px; color: rgba(0, 0, 0, 0.65); }
 .cmdk-foot span { display: flex; align-items: center; gap: 8px; }
-.cmdk-foot kbd { padding: 0 6px; border-radius: 4px; background: rgba(37, 42, 49, 0.06); font: 600 11px/20px ui-monospace, SFMono-Regular, Menlo, monospace; }
-.shell-nav.chev > i { margin: 0 6px; font-size: 10px; color: #8c8c8c; } .shell-nav > .anticon-home { margin-inline-start: 8px; } .shell-nav > .group { flex: none; margin-inline-start: 8px; color: #697d95; }
+.cmdk-foot kbd { padding: 0 6px; border-radius: 4px; background: rgba(0, 0, 0, 0.06); font: 600 11px/20px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.shell-nav.chev > i { margin: 0 6px; font-size: 10px; color: #8c8c8c; } .shell-nav > .anticon-home { margin-inline-start: 8px; } .shell-nav > .group { flex: none; margin-inline-start: 8px; color: #595959; }
 .shell-backto.ant-btn { height: 32px; } .shell-nav.shell-parents { display: inline-flex; font-weight: 400; } .shell-parents > button:not(.ant-btn) { padding-inline-start: 0; }
 .shell-nav > button:not(.ant-btn) { margin-inline: -4px; } .shell-nav > .shell-back + button:not(.ant-btn) { margin-inline-start: 0; } .dm-head .shell-nav.shell-parents { margin-inline-start: 0; } .shell-parents > button:not(.ant-btn) { margin-inline-start: 0; }
 

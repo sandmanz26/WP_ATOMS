@@ -6,7 +6,7 @@ import { NAV } from '../detailmix/parts'
 import { styleParam } from '@/url'
 
 export const GLOBAL_PARTS = {
-  surface: { label: 'Navbar', options: { line: 'White with a line', page: 'Grey as the page', blue: 'Light blue', glass: 'See-through', card: 'Rounded card', shadow: 'Deeper shadow' } },
+  surface: { label: 'Navbar', options: { line: 'White with a line', page: 'As the page', blue: 'blue-1', glass: 'See-through', card: 'Rounded card', shadow: 'Deeper shadow' } },
   items: { label: 'Navbar items', options: { center: 'Search in the middle', wide: 'Wide search', icons: 'Search as icon', less: 'Help and language in the account menu', name: 'With account name', title: 'With the page title' } },
   height: { label: 'Navbar height', options: { low: 'Low', high: 'High' } },
   crumb: NAV,

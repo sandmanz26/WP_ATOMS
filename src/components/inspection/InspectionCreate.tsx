@@ -151,7 +151,7 @@ export default function InspectionCreate({ onCancel, onCreate, toastError }: {
                 rowSelection={{ selectedRowKeys: picked, onChange: (k) => setPicked(k as string[]) }}
               />
             ) : (
-              <div style={{ textAlign: 'center', fontSize: 14, lineHeight: '22px', color: '#3a3c3b', margin: '22px 0 4px' }}>
+              <div style={{ textAlign: 'center', fontSize: 14, lineHeight: '22px', color: '#434343', margin: '22px 0 4px' }}>
                 No active schedules found for the Inspection date and filters.
               </div>
             )}

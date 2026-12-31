@@ -17,7 +17,7 @@
 
 import type { ReactNode } from 'react'
 import { Table, type TableProps } from 'antd'
-import { TableLook } from './LookTable'
+import { TableLook, usePinned } from './LookTable'
 
 export default function DataTable<RecordType extends object = object>({
   toolbar,
@@ -29,6 +29,7 @@ export default function DataTable<RecordType extends object = object>({
    * table with no toolbar (e.g. Manage Leave Types' tables). */
   toolbar?: ReactNode
 } & TableProps<RecordType>) {
+  const columns = usePinned(tableProps.columns, !!tableProps.scroll?.x)
   return (
     <TableLook><div style={{ background: '#fff', borderRadius: 8, border: '1px solid #f0f0f0', overflow: 'hidden' }}>
       {toolbar && (
@@ -46,7 +47,7 @@ export default function DataTable<RecordType extends object = object>({
           {toolbar}
         </div>
       )}
-      <Table<RecordType> {...tableProps} />
+      <Table<RecordType> {...tableProps} columns={columns} />
     </div></TableLook>
   )
 }

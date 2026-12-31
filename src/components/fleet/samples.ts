@@ -1,12 +1,12 @@
 // Extreme vehicles for the design panel, see ../detailmix/samples.ts. All names are fictional.
-import dayjs from 'dayjs'
+import { sampleNow } from '../../sampleDay'
 import { LONG, PEOPLE, defineSamples } from '../detailmix/samples'
 import { FLEET, TENANT, type Vehicle } from './fleetData'
 import { FLEET_URL } from './fleetmix/headstore'
 import { isOwn } from './fleetmix/view'
 
-const inDays = (n: number) => dayjs().add(n, 'day').format('YYYY-MM-DD')
-const stamp = (n: number) => dayjs().subtract(n, 'day').format('YYYY-MM-DDTHH:mm:ss')
+const inDays = (n: number) => sampleNow().add(n, 'day').format('YYYY-MM-DD')
+const stamp = (n: number) => sampleNow().subtract(n, 'day').format('YYYY-MM-DDTHH:mm:ss')
 const phone = (n: number) => `+65 8000 ${String(1200 + n * 37)}`
 const COMPANIES = ['Harbour Coach Services', 'Meridian Shuttle', 'Kestrel Transport', 'Orchid Lane Travel', 'Bluewater Bus Hire', 'Summit Fleet Partners']
 const PERMITS = ['Malaysia Vehicle Entry Permit', 'Bus Interchange Permit', 'Airport Restricted Area Permit', 'School Bus Vehicle Licence', 'Port Entry Permit', 'Night Parking Permit', 'Military Camp Entry Permit']
@@ -42,6 +42,9 @@ export const FLEET_SAMPLES = defineSamples<Vehicle>({
     rejected: { label: 'Rejected', group: 'also', make: (v, on) => ({ ...v, approvalStatus: 'Rejected', approved: undefined, rejected: { on: stamp(5), by: PEOPLE[12], reason: on('notes') ? LONG.text : 'Passenger capacity does not match the log card' } }) },
     out: { label: 'Deactivated', group: 'also', not: ['expired'], make: (v) => ({ ...v, vehicleStatus: 'Deactivated', suspended: undefined, deactivated: { on: stamp(12), by: PEOPLE[13], reason: 'Vehicle sold' } }) },
     pending: { label: 'Checks pending', group: 'also', make: (v) => ({ ...v, busCheck: 'Pending', cctv: 'Pending', gps: 'Pending', safetyBeltCheck: 'Pending', firstAidKit: 'Pending', iccid: undefined }) },
+    // What the form can save: "Yes" to CCTV with the number left empty, and "No" to every question.
+    noSim: { label: 'ICCID Number', group: 'none', make: (v) => ({ ...v, cctv: 'Installed', iccid: undefined }) },
+    saidNo: { label: 'Equipment answered No', group: 'also', not: ['pending', 'noEquip', 'noSim'], make: (v) => ({ ...v, cctv: 'Not installed', iccid: undefined, gps: 'Not installed', firstAidKit: 'Not available', electronicDisplay: 'Not present', speakerSystem: 'Not present' }) },
     noDriver: { label: 'Driver', group: 'none', make: (v) => ({ ...v, driver: undefined }) },
     noNotes: { label: 'Remarks', group: 'none', not: ['notes'], make: (v) => ({ ...v, remarks: undefined }) },
     noDates: { label: 'Expiry dates', group: 'none', make: (v) => ({ ...v, roadTaxExpiry: undefined, fireExtinguisherExpiry: undefined }) },

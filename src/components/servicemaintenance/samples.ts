@@ -5,7 +5,7 @@ import { OFFENCES, PARTIES, SCHEDULES, isStaff, type Incident } from './incData'
 
 const on = (i: Incident, n: number) => dayjs(i.incidentDate).add(n, 'day').format('YYYY-MM-DD')
 const claims = (i: Incident): Incident['taxiClaims'] => Array.from({ length: 14 }, (_, n) => ({
-  claimDate: on(i, n), receipt: `${on(i, n)}T0${n % 9}:15:00`, amount: 18.4 + n * 97.35, attachment: n % 4 ? `receipt-${n + 1}.jpg` : 'scanned-receipt-of-the-second-taxi-from-jurong-west-central.pdf', remarks: n % 3 ? 'Taxi to office' : 'Shared by four passengers, two drop-off points, waiting time included in the fare', voucher: n % 2 ? `PV-2026-${1200 + n}` : '-', status: n % 2 ? 'Paid' : 'Unpaid',
+  claimDate: on(i, n), receipt: `${on(i, n)}T0${n % 9}:15:00`, amount: Math.round((18.4 + n * 97.35) * 100) / 100, attachment: n % 4 ? `receipt-${n + 1}.jpg` : 'scanned-receipt-of-the-second-taxi-from-jurong-west-central.pdf', remarks: n % 3 ? 'Taxi to office' : 'Shared by four passengers, two drop-off points, waiting time included in the fare', voucher: n % 2 ? `PV-2026-${1200 + n}` : '-', status: n % 2 ? 'Paid' : 'Unpaid',
 }))
 const story = (i: Incident): Incident['timeline'] => Array.from({ length: 16 }, (_, n) => ({ date: on(i, Math.floor(n / 4)), time: `${String(6 + (n % 4) * 3).padStart(2, '0')}:${n % 2 ? '20' : '05'}`, description: n % 4 ? `Update ${n + 1} from the operations team.` : LONG.text, attachment: n % 5 ? undefined : `photo-${n + 1}.jpg` }))
 /** Each of UAT's 14 categories once, with its longest offence. */

@@ -96,3 +96,11 @@ Restore point "Before side-by-side layout tidy (21 Dec 2026)". Positions in §1�
 
 ## 9. Production dup section updated (21 Dec 2026, user: "update di section tersebut… bersih tanpa design system lama")
 Section **`27786:406344` "🟢 Service and Maintenance 2.1"** = duplicate of legacy `27255:148262` (76 children, identical order and positions). Restore point "Before Service and Maintenance 2.1 section update (21 Dec 2026)". 36 screen nodes replaced by clones of the 35 NEW screens at the same index, x/y and original name (5.4 wrapper split back into Side Navbar + RT-Page Interaction). Plugin data `fromNew`; routine `figma.clientStorage` `dupReplace` (see `INCIDENT_KNOWLEDGE.md` §9). Notes, texts, flow labels, arrows untouched. **Strict key audit of the whole section: 0 old-DS parts.**
+
+## Mix and match, drawer and details page (31 Dec 2026)
+
+User: "buatkan mix and match untuk service and maintenance, ingat ya pastikan konsistensinya. drawer dan detail". Code: `src/components/servicemaintenance/smmix/` (`mix.ts` options and starts, `parts.tsx` sections, `looks.tsx` checklist and tyre looks, `SmMix.tsx`), `SmDrawer.tsx` (new, 600 wide), `useSmActions.tsx`, `smSamples.ts`. A row click opens the drawer in Default and Default 2; UAT still goes to the page. Default is Sky cards, Default 2 is Tiles; never mixed.
+
+Options: headline, Basic Information, Notes, Attachment, Preventive Maintenance Checklist (13 looks), categories without items, icons, Tyre Check (8 looks), Damage and Replacement, empty sections, order, page layout (UAT tabs or bento), alerts. Style values were measured equal to Fleet and Incidents.
+
+Open: the form asks for tyre depth and condition, damage and replacement but does not save them, so only the sample data fills these sections. Battery Check exists only in Figma and is not built. Layout of the Default page is a proposal. No S&M ticket is in `knowledge/jira`. The S&M drawer in the old Figma file (page 5.1) was not compared.

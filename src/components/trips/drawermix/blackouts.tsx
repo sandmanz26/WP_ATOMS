@@ -6,6 +6,7 @@
 //   rows  dates under each other, reasons too    reason  why, said once    two  half the height    next  the one that matters now
 //   notice  hard to miss    year  which months    cal  the days in the week    dialog  out of the way
 //   line  is there one soon    list  all of them with reasons    days  which week days fall out    own  apart from the schedule
+import { useRows } from '../../detailmix/rows'
 import { createContext, useContext, useState } from 'react'
 import { Button, Modal } from 'antd'
 import { CalendarOutlined } from '@ant-design/icons'
@@ -116,7 +117,7 @@ function Table({ list }: { list: Blackout[] }) {
   const every = useAllCols(), at = useWhen(), cols = useContext(Cols), on = (k: keyof typeof COLS) => cols.includes(k)
   // The length stands below the date, unless every value has its own column or there are two dates.
   const apart = on('l') && (every || on('s'))
-  const [some, more] = useCap(list, 5, 'blackout periods')
+  const [some, more] = useRows(list, 5, 'blackout periods')
   return (
     <>
       <AllCols on={every} name="Blackout days"><table className="dm-table">

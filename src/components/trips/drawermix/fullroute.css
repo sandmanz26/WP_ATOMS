@@ -12,3 +12,5 @@
 .rf-more .anticon { font-size: 12px; transition: transform .15s; } .rf-more[aria-expanded='true'] .anticon { transform: rotate(180deg); }
 .rf-under { margin-top: 12px; } .rf-top { margin-bottom: 8px; } .rf { min-width: 0; }
 @media (prefers-reduced-motion: reduce) { .rf-more .anticon { transition: none; } }
+/* The side panel: the drawer's header, the stops on white below it. The .dm.dm wins over the surface's gray sheet. */
+.dm.dm.rt-side { --sheet: #fff; } .dm.dm.rt-side .dm-body { padding: 20px var(--gut, 16px) 24px; }

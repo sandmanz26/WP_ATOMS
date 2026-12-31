@@ -9,6 +9,7 @@
 // On the page   Contract ID, Trip Type, bus label, all stops, other periods, record history
 
 import dayjs, { type Dayjs } from 'dayjs'
+import { sampleNow } from '../../../sampleDay'
 import { ALL, slotOn } from '../pattern'
 import { FIELD_LABEL, OPEN, fieldText, fmtDate, isEnding, periodOf, plannedEdits, tripStatus, within, type Schedule, type Trip } from '../tripsData'
 import { away, days, driversOn, gapsOf, mainSchedule, nextRun } from '../view'
@@ -18,7 +19,7 @@ import { nextEdit, problemsOf } from '../sets2/kit'
 /** "12 days left", "Starts in 5 days", "Ended 3 days ago"; nothing while the trip simply runs. */
 export function dateNote(t: Trip): string | undefined {
   const s = tripStatus(t)
-  const today = dayjs().startOf('day')
+  const today = sampleNow().startOf('day')
   if (s === 'Upcoming') return `Starts in ${days(dayjs(t.start).diff(today, 'day'))}`
   if (s === 'Inactive') return `Ended ${days(today.diff(dayjs(t.end), 'day'))} ago`
   if (!isEnding(t)) return undefined
@@ -52,7 +53,7 @@ export function driversAt(t: Trip, date: Dayjs) {
 export function coming(t: Trip, run = true) {
   const r = run ? nextRun(t) : undefined
   const e = nextEdit(t)
-  const b = t.blackouts.filter((x) => !dayjs(x.end).isBefore(dayjs(), 'day')).sort((x, y) => x.start.localeCompare(y.start))[0]
+  const b = t.blackouts.filter((x) => !dayjs(x.end).isBefore(sampleNow(), 'day')).sort((x, y) => x.start.localeCompare(y.start))[0]
   return [
     ...(r ? [{ at: r.date.valueOf(), label: 'Next run', date: r.date.format('ddd, DD MMM YYYY'), note: away(r.date) }] : []),
     ...(e ? [{ at: dayjs(e.date, 'DD MMM YYYY').valueOf(), label: 'Next Future Edit', date: e.date, note: e.what }] : []),

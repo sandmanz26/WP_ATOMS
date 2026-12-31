@@ -8,7 +8,7 @@ export const LOOKS = {
   Airy: { layout: 'stack', head: 'track', band: 'white', facts: 'details', problems: 'line', surface: 'space', titles: 'quiet', radius: '8', density: 'medium' },
   Blue: { layout: 'stack', head: 'title', band: 'tint', facts: 'details', problems: 'list', surface: 'lines', titles: 'icon', radius: '12', density: 'medium' },
   Numbers: { layout: 'stack', head: 'title', band: 'white', facts: 'details', problems: 'line', surface: 'outline', titles: 'quiet', radius: '12', density: 'compact' },
-  'Grey top': { layout: 'stack', head: 'title', band: 'tint', tone: 'grey', facts: 'details', problems: 'list', surface: 'lines', titles: 'bold', radius: '8', density: 'medium' },
+  'Grey top': { layout: 'stack', head: 'title', band: 'tint', tone: 'gray-4', facts: 'details', problems: 'list', surface: 'lines', titles: 'bold', radius: '8', density: 'medium' },
   Soft: { layout: 'stack', head: 'banner', band: 'white', facts: 'details', problems: 'list', surface: 'soft', titles: 'icon', radius: '12', density: 'compact' },
   Story: { layout: 'stack', head: 'title', band: 'white', facts: 'details', problems: 'line', surface: 'space', titles: 'bold', radius: '12', density: 'medium' },
   Inset: { layout: 'stack', head: 'tiles', band: 'card', facts: 'details', problems: 'list', surface: 'lines', titles: 'bold', radius: '12', density: 'medium' },

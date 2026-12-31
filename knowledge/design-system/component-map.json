@@ -305,51 +305,71 @@
       "id": "W31",
       "system": "web",
       "section": "Web: COMPASS + ATOM business components",
-      "element": "Trips drawer local parts",
-      "component": "`Drawer Header`, `Schedule Card`, `Driver Row`, `No Driver Row`, `Blackout Row`, `Field Pair`, `Key Fact`, `Note Row`, `Split Button`, `Actions Menu` (all named \"(local)\")",
-      "where": "\"Untitled\" `p1VutRj3s8FIbt2oJ7r7C8` · section `12:2`",
-      "how": "Text through component properties; Driver Row has variants Position and Weeks; tags and buttons inside are COMPASS",
-      "ref": "Trips KB \"Trips drawer in Figma\""
+      "element": "Section parts, one set for all modules (drawer and details page)",
+      "component": "`Container / Section Card`, `Container / Drawer Shell`, `Field / Field Pair`, `Field / Field Row`, `Header / Key Fact`, `Header / Inline Fact`, `Field / Price Line`, `Notes / Alert Card`, `Notes / Alert Row`, `Notes / Note Row`, `Actions / Split Button`, `Actions / Menu`, `Dialog / Dialog`, `Record / Additional Information`, `Footer / Footer Line`",
+      "where": "\"Untitled\" `p1VutRj3s8FIbt2oJ7r7C8` · page \"Components\" `56:744284`",
+      "how": "Never a new component for another module: text and Show properties, slots for the number of items. Long key fact: Text=Wraps",
+      "ref": "FIGMA_SECTION_COMPONENTS.md"
     },
     {
       "id": "W32",
       "system": "web",
       "section": "Web: COMPASS + ATOM business components",
-      "element": "Trips details page local parts",
-      "component": "`Page Header`, `Page Header, Scrolled`, `Schedule Tabs`, `Blackout Card`, `Future Edits Header`, `Future Edit Row`, `Route Card`, `Note Row, Page`, `Calendar Day`, `Schedule Preview Content` (all named \"(local)\"; tabs, header and row are made of COMPASS parts)",
-      "where": "\"Untitled\" `p1VutRj3s8FIbt2oJ7r7C8` · section `19:14177`",
-      "how": "Text through component properties, except tabs and table: text inside the instance; variants on Schedule Tabs (Active), Route Card (Fields) and Calendar Day (Type)",
-      "ref": "Trips KB \"Trips details page in Figma\""
+      "element": "Trips details page sections",
+      "component": "`Stack / Trip Page Body`, `Schedule / Schedule Section`, `Schedule / Schedule Tabs`, `Schedule / Blackout Card`, `Schedule / Schedule Preview Content`, `Route / Route Details`, `Route / Route Card`, `Route / Route Panel`, `Route / Stop Row`",
+      "where": "\"Untitled\" `p1VutRj3s8FIbt2oJ7r7C8` · page \"Components\" `56:744284`",
+      "how": "Order of sections: `Stack / Trip Page Body`",
+      "ref": "FIGMA_SECTION_COMPONENTS.md"
     },
     {
       "id": "W33",
       "system": "web",
       "section": "Web: COMPASS + ATOM business components",
       "element": "App frame and Trips listing local parts",
-      "component": "`App / Side Navigation`, `App / Top Bar`, `Nav Item`, `Trip Row`, `Trip Cell`, `Trip Header Cell`, `Highlight Card`, `Trips Toolbar`, `Trips Pagination`, `Trips Filter`, `Empty Image`",
-      "where": "\"Untitled\" `p1VutRj3s8FIbt2oJ7r7C8` · section `18:14164`",
-      "how": "Text through component properties. Top Bar: Page=Listing or Details. Trip Row: View=Start or End (scrolled), State; its cells take Type. Buttons, fields, pagination, avatar and icons inside are COMPASS",
+      "component": "`App / Side Navigation`, `App / Menu Item`, `App / Top Bar`, `App / Calendar Icon`, `Listing / Row`, `Listing / Cell`, `Listing / Header Cell`, `Listing / Highlight Card`, `Listing / Highlight Cards`, `Listing / Toolbar`, `Listing / Toolbar Area`, `Listing / Filter`, `Listing / Pagination`, `Listing / Empty Image`, `Listing / Listing Table`, `Listing / Listing Body` (stack)",
+      "where": "\"Untitled\" `p1VutRj3s8FIbt2oJ7r7C8` · page \"Components\" `56:744284`",
+      "how": "Text through component properties. Other modules (31 Dec 2026): Listing Table and Row View=Custom with slots, Highlight Cards slot, Cell Small Text, Small Two Lines, Status Tag; see `FIGMA_SECTION_COMPONENTS.md`. Top Bar: Page=Listing or Details. Listing Row: View=Start or End (scrolled), State; its cells take Type. Buttons, fields, pagination, avatar and icons inside are COMPASS",
       "ref": "Trips KB \"Trips listing in Figma\""
     },
     {
       "id": "W34",
       "system": "web",
       "section": "Web: COMPASS + ATOM business components",
-      "element": "Incident drawer parts and shared drawer parts",
-      "component": "`Drawer Section`, `Drawer Shell` (shared, with slots); `Incident / Body` (the stack of all sections), `Incident / Basic Information`, `Incident / Category and Offence Details`, `Incident / Related Schedule`, `Incident / Penalties`, `Incident / Additional Information`, `Incident / Header`, `Incident / Key Facts`, `Incident / Actions Menu`, `Incident / Field Row` and smaller ones",
-      "where": "\"Untitled\" `p1VutRj3s8FIbt2oJ7r7C8` · sections `23:54845` (shared) and `24:54859`",
-      "how": "One component per drawer section; one `Incident / Body` in the shell's Body slot sets order and visibility for all drawers. Variants for states, text through component properties; tags, buttons, menu items and table cells inside are COMPASS",
-      "ref": "Incident KB \"Incident drawer in Figma\""
+      "element": "Drawer, any module",
+      "component": "`Header / Drawer Header`, `Header / Key Facts`, `Header / Scrolled Header`, `Container / Section Card`; section order `Stack / Trip`, `Stack / Incident`, `Stack / Contract`, `Stack / Fleet`",
+      "where": "\"Untitled\" `p1VutRj3s8FIbt2oJ7r7C8` · page \"Components\" `56:744284`",
+      "how": "Drawer Shell with Header, Key Facts and one Stack. Tags and facts are slots; Show properties hide sections",
+      "ref": "FIGMA_SECTION_COMPONENTS.md"
     },
     {
       "id": "W35",
       "system": "web",
       "section": "Web: COMPASS + ATOM business components",
-      "element": "Customer Contract drawer parts",
-      "component": "`Contract / Body`, `Contract / Basic Information`, `Contract / Trips`, `Contract / Additional Information`, `Contract / Footer Note`, `Contract / Header`, `Contract / Key Facts`, `Contract / Trips Table`, `Contract / Split Button`, `Contract / Actions Menu`, `Contract / Edit Menu` and smaller ones",
-      "where": "\"Untitled\" `p1VutRj3s8FIbt2oJ7r7C8` · section `24:54894`",
-      "how": "A drawer is a Drawer Shell with Header, Key Facts and one Contract / Body. Section order: move it in Contract / Body. Show properties hide sections; Columns sets the trips table",
-      "ref": "Customer Contracts KB \"Contract drawer in Figma\""
+      "element": "Tables of drawer and details page",
+      "component": "`Table / Table`, `Table / Row`, `Table / Header Cell`, `Table / Cell`, `Table / Show More`",
+      "where": "\"Untitled\" `p1VutRj3s8FIbt2oJ7r7C8` · page \"Components\" `56:744284`",
+      "how": "A new table is Table / Table with rows and cells in the slots, no component of its own; rules on the sheet \"Table\"",
+      "ref": "FIGMA_SECTION_COMPONENTS.md"
+    },
+    {
+      "id": "W36",
+      "system": "web",
+      "section": "Web: COMPASS + ATOM business components",
+      "element": "Details page header and files",
+      "component": "`Header / Page Header`, `Header / Scrolled Header`, `Files / File Row`",
+      "where": "\"Untitled\" `p1VutRj3s8FIbt2oJ7r7C8` · page \"Components\" `56:744284`",
+      "how": "One Page Header for all modules: Title, Tags slot, Facts slot",
+      "ref": "FIGMA_SECTION_COMPONENTS.md"
+    },
+    {
+      "id": "W37",
+      "system": "web",
+      "section": "Web: COMPASS + ATOM business components",
+      "element": "Details page section order of Fleet, Customer Contract and Incident",
+      "component": "`Stack / Fleet Page Body`, `Stack / Contract Page Body`, `Stack / Incident Page Body`",
+      "where": "\"Untitled\" `p1VutRj3s8FIbt2oJ7r7C8` · page \"Components\" `56:744284`",
+      "how": "Order and visibility of sections: the Stack; sections are Section Card with fields or a table",
+      "ref": "FIGMA_SECTION_COMPONENTS.md"
     },
     {
       "id": "M01",

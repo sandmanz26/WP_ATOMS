@@ -1,11 +1,11 @@
 /* Sizes measured on UAT at 1440×1024: knowledge/modules/UAT_SPEC.md. */
-.u-page { padding: 0 16px 16px; color: rgba(37, 42, 49, 0.88); font-size: 14px; line-height: 22px; }
+.u-page { padding: 0 16px 16px; color: rgba(0, 0, 0, 0.88); font-size: 14px; line-height: 22px; }
 
 .u-stats { display: grid; grid-template-columns: repeat(auto-fill, 130.75px); gap: 16px; margin-bottom: 24px; }
 .u-stats.fill { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .u-stat { display: flex; flex-direction: column; min-height: 120px; padding: 20px; border: 0; border-radius: 8px; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 1px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px rgba(0, 0, 0, 0.02); font-family: inherit; text-align: left; color: inherit; cursor: pointer; }
 .u-stat > span:not(.anticon) { font-size: 36px; line-height: 40px; font-weight: 600; }
-.u-stat p { margin: 12px 0 0; padding-bottom: 12px; font-size: 12px; line-height: 16px; font-weight: 700; color: #697d95; }
+.u-stat p { margin: 12px 0 0; padding-bottom: 12px; font-size: 12px; line-height: 16px; font-weight: 700; color: #595959; }
 .u-stat[aria-pressed='true'] { box-shadow: inset 0 0 0 1px #1677ff; }
 .u-stat:focus-visible { outline: 2px solid #1677ff; outline-offset: 2px; }
 
@@ -25,7 +25,7 @@
 .u-table.ant-table-wrapper .ant-table-tbody > tr.ant-table-row > td:first-child { height: 70.7px; }
 .u-table.ant-table-wrapper .ant-table-pagination.ant-pagination { margin: 16px 0; }
 .u-table .ant-tag { margin-inline-end: 0; }
-.u-sub { font-size: 12px; color: #697d95; }
+.u-sub { font-size: 12px; color: #595959; }
 .u-clip { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .u-drawer-top { display: flex; align-items: center; justify-content: space-between; height: 40px; }
@@ -43,5 +43,5 @@
 .u-grid { display: grid; grid-template-columns: 1fr 1fr; margin: 0; }
 .u-grid > div { padding: 24px 16px 24px 0; border-bottom: 1px solid rgba(5, 5, 5, 0.06); }
 .u-grid > div:first-child, .u-grid > div:nth-child(2):not([style]) { padding-top: 0; }
-.u-grid dt { margin-bottom: 9px; font-size: 12px; line-height: 16px; color: rgba(37, 42, 49, 0.45); }
-.u-grid dd { margin: 0; font-size: 13px; line-height: 16px; font-weight: 600; color: rgba(37, 42, 49, 0.88); overflow-wrap: anywhere; }
+.u-grid dt { margin-bottom: 9px; font-size: 12px; line-height: 16px; color: rgba(0, 0, 0, 0.45); }
+.u-grid dd { margin: 0; font-size: 13px; line-height: 16px; font-weight: 600; color: rgba(0, 0, 0, 0.88); overflow-wrap: anywhere; }

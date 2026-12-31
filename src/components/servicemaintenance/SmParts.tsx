@@ -9,7 +9,7 @@ import {
   ThunderboltOutlined, ToolOutlined, ExperimentOutlined, AimOutlined, BorderOutlined,
 } from '@ant-design/icons'
 
-const ICONS: Record<string, ReactNode> = {
+export const ICONS: Record<string, ReactNode> = {
   'Air Conditioning': <CloudOutlined />, 'Air System': <ApiOutlined />, 'Auto Transmission': <NodeIndexOutlined />,
   'Body / Furnishing': <FormatPainterOutlined />, Clutch: <ControlOutlined />, 'Cooling System': <BorderOutlined />,
   'Electrical & Lighting System': <BulbOutlined />, Engine: <ThunderboltOutlined />, 'Exhaust System': <FireOutlined />,
@@ -20,7 +20,7 @@ const ICONS: Record<string, ReactNode> = {
 
 export function ChecklistCard({ name, count, mode, onClick }: { name: string; count: number; mode: 'view' | 'edit'; onClick?: () => void }) {
   return (
-    <div style={{ border: '1px solid #e8e8e8', borderRadius: 8, background: '#fcfcfc', padding: '12px 12px 14px', height: 112, position: 'relative' }}>
+    <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, background: '#fafafa', padding: '12px 12px 14px', height: 112, position: 'relative' }}>
       <span style={{ width: 28, height: 28, borderRadius: 14, background: '#e6f4ff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, color: '#1f1f1f' }}>
         {ICONS[name] ?? <ToolOutlined />}
       </span>
@@ -37,7 +37,7 @@ export function ChecklistCard({ name, count, mode, onClick }: { name: string; co
 /** Tyre card: what is inside is below the fold in every screenshot (assumption: tread depth and condition). */
 export function TyreCard({ name, children }: { name: string; children?: ReactNode }) {
   return (
-    <div style={{ border: '1px solid #e8e8e8', borderRadius: 8, padding: '12px 14px', minHeight: 120 }}>
+    <div style={{ border: '1px solid #f0f0f0', borderRadius: 8, padding: '12px 14px', minHeight: 120 }}>
       <div style={{ fontSize: 12, lineHeight: '18px', fontWeight: 700, marginBottom: 10 }}>{name}</div>
       {children ?? (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, fontSize: 12 }}>

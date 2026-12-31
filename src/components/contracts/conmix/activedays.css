@@ -3,10 +3,10 @@
 .ad .ev { display: block; } .ad.ad-one .ev { display: inline; }
 .ad ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; } .ad li { display: flex; gap: 8px; align-items: center; } .ad li .wk { flex: 0 0 52px; }
 .ad:is(.boxes, .grid) ul { gap: 4px; margin-top: 4px; }
-.ad .ds { display: flex; gap: 4px; } .ad .ds i { box-sizing: border-box; min-width: 36px; padding: 0 5px; border-radius: 4px; text-align: center; font-size: 12px; line-height: 20px; color: #8c8c8c; } .ad .ds .on { background: #e6f4ff; color: #003a8c; font-weight: 500; }
+.ad .ds { display: flex; gap: 4px; } .ad .ds i { box-sizing: border-box; min-width: 36px; padding: 0 5px; border-radius: 4px; text-align: center; font-size: 12px; line-height: 20px; color: #8c8c8c; } .ad .ds .on { background: #e6f4ff; color: #002c8c; font-weight: 500; }
 .ad.boxes .ds .on { border: 1px solid #d9d9d9; background: #fff; color: #1f1f1f; line-height: 18px; } .ad.grid .ds { gap: 2px; } .ad.grid .ds i { min-width: 28px; padding: 0 2px; } .ad.grid li { gap: 6px; } .ad.grid li .wk { flex-basis: 46px; }
 .ad.side > div { display: flex; flex-wrap: wrap; gap: 4px 20px; } .ad.side > div > span { display: grid; }
-.ad.strip > div { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 4px; } .ad.strip > div > span { display: grid; gap: 2px; justify-items: center; } .ad.strip .bar { display: flex; gap: 2px; } .ad.strip i { width: 6px; height: 14px; border-radius: 1px; background: #e8e8e8; } .ad.strip .on { background: #1677ff; } .ad.strip small { font-size: 12px; line-height: 16px; color: #595959; }
+.ad.strip > div { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 4px; } .ad.strip > div > span { display: grid; gap: 2px; justify-items: center; } .ad.strip .bar { display: flex; gap: 2px; } .ad.strip i { width: 6px; height: 14px; border-radius: 1px; background: #d9d9d9; } .ad.strip .on { background: #1677ff; } .ad.strip small { font-size: 12px; line-height: 16px; color: #595959; }
 .ad.count .ant-btn { height: auto; padding: 0; border: 0; line-height: 22px; } .ad.count ul { margin-top: 4px; }
 /* Tables set bold text on a line of its own */
 .dm.dm.dm.dm.dm .ad :is(b, .wk, .ad-nb) { display: inline; } .dm.dm.dm.dm.dm .ad.side .wk { display: block; } .ad.strip > div { flex-wrap: nowrap; }

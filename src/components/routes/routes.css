@@ -3,7 +3,7 @@
 
 .rtx-chips { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
 .rtx-chips > div { display: flex; flex-wrap: wrap; gap: 8px; }
-.rtx-ago { font-weight: 400; color: #697d95; }
+.rtx-ago { font-weight: 400; color: #595959; }
 
 /* Details, create and edit pages */
 .rtx-page { padding: 16px 16px 24px; }
@@ -20,13 +20,13 @@
 .rtx-close { font-size: 18px; color: #595959; cursor: pointer; }
 .rtx-info-row { display: grid; padding-bottom: 24px; margin-bottom: 24px; border-bottom: 1px solid #f0f0f0; }
 .rtx-info-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
-.rtx-label { margin-bottom: 9px; font-size: 12px; line-height: 16px; color: rgba(37, 42, 49, 0.45); }
+.rtx-label { margin-bottom: 9px; font-size: 12px; line-height: 16px; color: rgba(0, 0, 0, 0.45); }
 .rtx-value { font-size: 13px; line-height: 16px; font-weight: 600; overflow-wrap: anywhere; padding-right: 16px; }
 .rtx-trips-link { text-decoration: underline; color: #1677ff; font-weight: 700; }
 .rtx-summary { display: grid; grid-template-columns: 1fr 1fr; row-gap: 4px; padding: 6px 8px; border: 1px solid #4096ff; border-radius: 6px; background: #e6f4ff; color: #1677ff; font-size: 14px; line-height: 18px; }
 .rtx-summary-title { font-weight: 700; }
 .rtx-points .ant-table { font-size: 12px; }
-.rtx-points .ant-table-thead > tr > th { background: #f2f2f2; font-weight: 700; padding: 16px; font-size: 12px; border-bottom: none; }
+.rtx-points .ant-table-thead > tr > th { background: #f5f5f5; font-weight: 700; padding: 16px; font-size: 12px; border-bottom: none; }
 .rtx-points .ant-table-thead > tr > th::before { display: none !important; }
 .rtx-points .ant-table-tbody > tr > td { padding: 14px 16px; border-bottom: 1px solid #eeeeee; border-right: 1px solid #eeeeee; vertical-align: middle; }
 .rtx-points .ant-table-tbody > tr > td:first-child { border-left: 1px solid #eeeeee; }
@@ -40,7 +40,7 @@
 .rtx-tabs > .ant-tabs-nav .ant-tabs-nav-list { width: 100%; }
 .rtx-tabs .ant-tabs-tab { flex: 1; justify-content: center; font-size: 14px; padding: 12px 0 14px; }
 .rtx-tabs .ant-tabs-tab + .ant-tabs-tab { margin-left: 0; }
-.rtx-inner .ant-table-thead > tr > th { background: #f2f2f2; font-weight: 700; font-size: 12px; padding: 0 16px; height: 52px; border-bottom: none; }
+.rtx-inner .ant-table-thead > tr > th { background: #f5f5f5; font-weight: 700; font-size: 12px; padding: 0 16px; height: 52px; border-bottom: none; }
 .rtx-inner .ant-table-thead > tr > th::before { display: none !important; }
 .rtx-inner .ant-table-tbody > tr > td { padding: 14px 16px; font-size: 12px; border-bottom: 1px solid #eeeeee; }
 .rtx-fe .ant-table-tbody > tr > td { border-right: 1px solid #eeeeee; height: 76px; }
@@ -55,7 +55,7 @@
 .rtx-field-label { font-size: 14px; line-height: 24px; margin-bottom: 8px; color: rgba(0, 0, 0, 0.88); }
 .rtx-field-label .req { color: #ff4d4f; margin-right: 4px; }
 .rtx-err { color: #ff4d4f; font-size: 14px; line-height: 22px; margin-top: 2px; }
-.rtx-hint { font-size: 12px; line-height: 17px; color: #66707a; margin-top: 6px; }
+.rtx-hint { font-size: 12px; line-height: 17px; color: #595959; margin-top: 6px; }
 .rtx-route-card { display: grid; grid-template-columns: 562px minmax(0, 1fr); min-height: 460px; }
 .rtx-route-left { padding-right: 16px; min-width: 0; }
 .rtx-route-map { min-height: 460px; }
@@ -73,12 +73,12 @@
 
 /* Change History */
 .rtx-his-head { display: flex; justify-content: space-between; align-items: center; height: 84px; }
-.rtx-his-title { margin: 0; font-size: 22px; font-weight: 700; color: #292a2c; }
+.rtx-his-title { margin: 0; font-size: 22px; font-weight: 700; color: #262626; }
 .rtx-his-item { display: grid; grid-template-columns: 248px 40px 1fr; min-height: 100px; }
 .rtx-his-when { text-align: right; font-size: 12px; color: #595959; line-height: 18px; }
 .rtx-his-by { font-weight: 700; color: #262626; }
 .rtx-his-rail { position: relative; display: flex; justify-content: center; }
-.rtx-his-rail::before { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 1px solid #e8e8e8; }
+.rtx-his-rail::before { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 1px solid #f0f0f0; }
 .rtx-his-dot { position: relative; margin-top: 4px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid; background: #fff; }
 .rtx-his-what { font-size: 14px; font-weight: 700; color: #262626; margin-bottom: 6px; }
 .rtx-his-ft { font-size: 12px; line-height: 24px; color: #262626; }

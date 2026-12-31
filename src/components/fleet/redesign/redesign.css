@@ -106,7 +106,7 @@
 .fd-time > section > .when { text-align: end; font-weight: 600; line-height: 24px; font-variant-numeric: tabular-nums; }
 .fd-time > section::before { content: ''; position: absolute; inset-inline-start: 133px; top: 7px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--blue); background: #fff; z-index: 1; }
 .fd-time > section.today::before { background: var(--blue); }
-.fd-time > section:not(:last-child)::after { content: ''; position: absolute; inset-inline-start: 137px; top: 14px; bottom: -8px; width: 2px; background: #dbe7f7; }
+.fd-time > section:not(:last-child)::after { content: ''; position: absolute; inset-inline-start: 137px; top: 14px; bottom: -8px; width: 2px; background: #d6e4ff; }
 
 /* H: one block per team, side by side */
 .fd-teams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 56px; }

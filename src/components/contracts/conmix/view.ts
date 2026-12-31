@@ -1,13 +1,14 @@
 // What a Customer Contract is worth showing, worked out from its own data (23 Dec 2026).
 // The drawer answers: whose contract and what for, how much, how long still, which trips, can I change it.
 // The page adds: price build-up, customer contacts, billing terms, price history, audit.
+import { stamp } from '../../detailmix/wording'
 import type { OtherCharge, Trip } from '@/types/contract'
 import type { Issue } from '../../detailmix/blocks'
 import type { RecEvent } from '../../detailmix/Record'
 import { agoShown } from '../../detailmix/theme'
 import { invoiceDay } from '../ContractPage'
 import { PriceHistoryTable } from '../ContractParts'
-import { NOW, ago, chargesTotal, fmtDate, fmtStamp, isEnding, money, parse, priceOf, tripsTotal, type ContractRecord, type PriceEdit } from '../contractStore'
+import { NOW, ago, chargesTotal, fmtDate, isEnding, money, parse, priceOf, tripsTotal, type ContractRecord, type PriceEdit } from '../contractStore'
 
 /** Rule: up to 60 days in days, further away in months. */
 const span = (n: number) => { const [v, u] = n <= 60 ? [n, 'day'] : [Math.round(n / 30.4), 'month']; return `${v} ${u}${v === 1 ? '' : 's'}` }
@@ -184,14 +185,14 @@ export function emptyOf(c: ContractRecord) {
 /** `on`: which sections the page shows. */
 export const onPage = (c: ContractRecord, contactShown: boolean, recordShown: boolean, on: (section: string) => boolean) => [
   !on('trips') && c.trips.length > 0 && `Trips (${c.trips.length})`, !on('charges') && c.otherCharges.length > 0 && `Other Charges (${c.otherCharges.length})`,
-  on('price') && 'Price Summary', on('contact') && !contactShown && filledOf(contactOf(c)).length > 0 && 'Customer Details',
+  on('price') && 'Price Summary', on('adjust') && !!((c.discount && c.discountReason) || (c.surcharge && c.surchargeReason)) && 'Discount and Surcharge', on('contact') && !contactShown && filledOf(contactOf(c)).length > 0 && 'Customer Details',
   on('payment') && filledOf(paymentOf(c)).length > 0 && 'Payment Details', on('history') && priceEdits(c).length > 0 && `Price Change History (${priceEdits(c).length})`, on('audit') && !recordShown && 'Additional Information',
 ].filter(Boolean).join(', ')
 
 export const recEvents = (c: ContractRecord): RecEvent[] => [
-  { name: 'Last Updated', at: fmtStamp(c.lastUpdatedOn), ago: ago(c.lastUpdatedOn), by: c.lastUpdatedBy }, { name: 'Created', at: fmtStamp(c.createdOn), ago: ago(c.createdOn), by: c.createdBy },
+  { name: 'Last Updated', at: stamp(parse(c.lastUpdatedOn)), ago: ago(c.lastUpdatedOn), by: c.lastUpdatedBy }, { name: 'Created', at: stamp(parse(c.createdOn)), ago: ago(c.createdOn), by: c.createdBy },
 ]
 export const audit = (c: ContractRecord): { label: string; value: string; note?: string }[] => [
-  { label: 'Last Updated On', value: fmtStamp(c.lastUpdatedOn), note: agoShown() ? ago(c.lastUpdatedOn) : undefined }, { label: 'Last Updated By', value: c.lastUpdatedBy },
-  { label: 'Created On', value: fmtStamp(c.createdOn), note: agoShown() ? ago(c.createdOn) : undefined }, { label: 'Created By', value: c.createdBy },
+  { label: 'Last Updated On', value: stamp(parse(c.lastUpdatedOn)), note: agoShown() ? ago(c.lastUpdatedOn) : undefined }, { label: 'Last Updated By', value: c.lastUpdatedBy },
+  { label: 'Created On', value: stamp(parse(c.createdOn)), note: agoShown() ? ago(c.createdOn) : undefined }, { label: 'Created By', value: c.createdBy },
 ]

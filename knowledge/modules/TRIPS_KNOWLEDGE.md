@@ -903,6 +903,8 @@ Status: **done** the same day, after the user said "kerjakan backlog kita tadi".
 
 ## Trips drawer in Figma, file "Untitled" (30 Dec 2026)
 
+**31 Dec 2026: the parts named below were moved, renamed and partly merged. Current names and ids: FIGMA_SECTION_COMPONENTS.md.** The state frames are the same.
+
 User: build the agreed Trips drawer in the open Figma file with COMPASS, with its states. File `p1VutRj3s8FIbt2oJ7r7C8`, page `0:1`. Source: the running app, `style=default`, as set on 30 Dec 2026. Restore point "Before Trips drawer (30 Dec 2026)"; finished version "Trips drawer with its states (30 Dec 2026)".
 
 Section "Trips drawer" `13:6570`, each frame 600 wide at full height:
@@ -927,6 +929,7 @@ Section "Trips drawer" `13:6570`, each frame 600 wide at full height:
 - **Differences from the app:** COMPASS icons are drawn a little smaller in the same box (cross, dots, arrows, warning); Edit with ⋯ is 1px narrower; the menu is 170 wide instead of 162, because the COMPASS item cuts "View Change History" at 162. "Inactive" has made-up dates: the app has no inactive trip to open. The Upcoming header uses the times of `t3` with a route name added.
 - **Imports are slow in a new file, not broken:** the first ones took 6 to 7 minutes, and each call that waited looked like a timeout. Start them without waiting, and in the callback place an instance (or bind the variable to a shape) at once: an import nobody uses is dropped again. In an instance, nested frames cannot be resized and `minWidth` is ignored; use a variant.
 - Details page Default also has `routeAs: 'one'`, `tipsAs: 'right'` (user, 30 Dec 2026: "Jadikan Default").
+- **One component per section (30 Dec 2026).** `Trip / Body` `28:91199` (Stacked, Schedule beside Additional Information) holds `Trip / Trip Details` `28:88792`, `Trip / Notes for the Driver` `28:88827`, `Trip / Schedule` `28:89034` with `Trip / Schedule Content` `28:89633` and `Trip / Blackout Days` `28:88884`, `Trip / Additional Information` `28:88866`; `Trip / Key Facts` `28:89039` stands above it. **To change the structure** edit `Trip / Body`: all drawers follow. The look did not change.
 
 ## Trips details page in Figma, file "Untitled" (30 Dec 2026)
 
@@ -951,10 +954,11 @@ User: "sekarang kerjakan untuk detail page trip". File `p1VutRj3s8FIbt2oJ7r7C8`,
 | Header: Active, Upcoming, Inactive, To Review | `19:20754`, `19:20797`, `19:20840`, `19:20880` | header and key facts only |
 
 - **COMPASS parts:** Button (Primary, Default, Link, Text), Tag / Status, Dropdown Menu items, Tabs, table Header Item (Small) and Table cell, Modal (Slot), Select Input (year and month), icons Calendar, NodeIndex, Down, Up, Close, Ellipsis, Warning. Keys: section "Trips drawer in Figma"; added here: Tabs `7a62b1f1e9247c677d39b9bfe2710e1d83e4e79b`, Header Item `b23d1b946c67a89c051c205f34fe937bb898f4e0`, Table cell `34a6803e4fcb51f4aef756ad4070c0e845d166a1`, Modal `d138aa5f96854e6d2eddee39db005db9d3588b7e`, Calendar `9b945c77590bd6feb554a616b344f5dff090ee4b` (holds the Select Input), NodeIndex `54f9e95a859e8c466bad8b2d8ab494f666714a14`, CalendarOutlined `4b4e860531b160fa13a448e277bdf9944e4c5486`. Swapped in on 30 Dec 2026 after a Figma restart made imports work; restore point "Before details page component swap (30 Dec 2026)".
-- **Local parts,** section `19:14177` inside the page section. Built from COMPASS parts: Schedule Tabs `19:14943` (Active = Current, Upcoming, Passed, Blackout Days), Future Edits Header `23:50575`, Future Edit Row `19:14243`, Schedule Preview Content `23:52447` (sits in the slot of the COMPASS Modal). Without a COMPASS match: Page Header `19:14228`, Page Header, Scrolled `19:14367`, Blackout Card `19:14233`, Route Card `19:14308` (Fields = Side by side, Stacked), Note Row, Page `19:14666`, Calendar Day `19:14689` (Active, Today, Blackout, No schedule). Calendar Day stays local because the COMPASS calendar cell has a fixed 88 height and only a day and dots: no filled day, no driver, vehicle and fleet owner lines.
+- **Local parts,** since 31 Dec 2026 on the page "Components" (was section `19:14177`). Built from COMPASS parts: Schedule Tabs `19:14943` (Active = Current, Upcoming, Passed, Blackout Days), Future Edits Header `23:50575`, Future Edit Row `19:14243`, Schedule Preview Content `23:52447` (sits in the slot of the COMPASS Modal). Without a COMPASS match: Page Header `19:14228`, Page Header, Scrolled `19:14367`, Blackout Card `19:14233`, Route Card `19:14308` (Fields = Side by side, Stacked), Note Row, Page `19:14666`, Calendar Day `19:14689` (Active, Today, Blackout, No schedule). Calendar Day stays local because the COMPASS calendar cell has a fixed 88 height and only a day and dots: no filled day, no driver, vehicle and fleet owner lines.
 - **Taken from the drawer** (`12:2`): Schedule Card, Driver Row, No Driver Row, Field Pair, Key Fact, Split Button, Actions Menu. **App frame** (`18:14164`): Side Navigation `19:14368`, Top Bar `19:14480`.
 - **Differences from the app:** the menu is 170 wide instead of 162; a Future Edits row with bold text on two lines is 2px less high; on Long text the Trip Details card is 7px less high. From the COMPASS parts, which cannot be changed inside an instance: the close icon of Schedule Preview is 3px further left, the arrows in the year and month pickers are 16 instead of 12. Only the blackout grey in the legend (`#d9d9d9`) and the dark layer behind the dialog are plain values: no variable has that meaning. "Inactive" and "Upcoming" have made-up dates.
 - **Traps:** `setProperties` on an instance puts its width back to fixed: set `layoutSizingHorizontal = 'FILL'` after it. With `figma.skipInvisibleInstanceChildren = true` hidden rows cannot be found and switched on: set it to false first. Tab counts and Future Edits texts are no longer properties of the local parts: a COMPASS tab has one text for name and count, so edit the text inside the instance. A text in a COMPASS Header Item fills its cell and must be aligned left.
+- **One component per section (30 Dec 2026).** `Trip page / Body` `28:90970` (left and right column) holds `Trip page / Schedule` `28:89434`, `Trip page / Future Edits` `28:89444`, `Trip page / Route Details` `28:89448` and the drawer's Trip Details, Notes and Additional Information. **To change the structure** edit `Trip page / Body`.
 
 ## Trips listing in Figma, file "Untitled" (30 Dec 2026)
 
@@ -970,14 +974,43 @@ The Trips page (Default, table look locked) at 1440 × 1000, file `p1VutRj3s8FIb
 | Table and pagination | Sorted by Start Time `19:26877`, Row hover `19:27374`, Last page `19:27868`, Page size open `19:28144` |
 
 - **Not drawn, because Default does not have them:** row actions menu, loading.
-- **Local parts, section `18:14164`:** App / Side Navigation `19:14368` (resize an instance to the page height), App / Top Bar `19:14508` (Listing `19:14457`, Details `19:14480`), Nav Item `19:14329`, Trip Row `19:14842`, Trip Cell `19:14747`, Trip Header Cell `19:14707`, Highlight Card `19:14890`, Trips Toolbar `19:21614`, Trips Pagination `19:21703`, Trips Filter `19:21854`, Empty Image `21:29647`, Calendar icon `20:29355` (no longer used).
+- **Local parts, since 31 Dec 2026 on the page "Components" `56:744284` as `Listing / …` and `App / …` (was section `18:14164`):** App / Side Navigation `19:14368` (resize an instance to the page height), App / Top Bar `19:14508` (Listing `19:14457`, Details `19:14480`), Nav Item `19:14329`, Trip Row `19:14842`, Trip Cell `19:14747`, Trip Header Cell `19:14707`, Highlight Card `19:14890`, Trips Toolbar `19:21614`, Trips Pagination `19:21703`, Trips Filter `19:21854`, Empty Image `21:29647`, Calendar icon `20:29355` (no longer used).
 - **From COMPASS, inside the local parts and frames (swapped 30 Dec 2026):** Button, Pagination, Select and Select Menu, DatePicker field and DatePicker Menu, Input, Tag, Tooltip, Empty / Image, Avatar, all icons, and the drawer clone with its parts. Text in them is set to Helvetica Neue. Last page is put together from COMPASS page buttons, because the set has no variant with the dots first.
 - **Resizing COMPASS parts:** a layer inside an instance cannot be resized, but gaps, padding and Fill can be changed. So the page size box is its own Select beside Pagination (its built-in one is hidden), and the two-month calendar is 576 × 309 through Fill, row gap 8 and top padding 13. A field put into a Fill row has to be set to Fill again, or it collapses.
 - **Still local, and why:** App / Side Navigation and Nav Item (the ATOM Side Navbar has a company name, user row and notifications, other items and no search), the breadcrumb in the Top Bar (the details frames use its text), table cells, rows and header, Highlight Card, status pills.
 - **Imports that hang:** on 30 Dec 2026 no COMPASS part or variable loaded, with no error, until Figma was restarted; after that each took about a second. Restore point from before the swap: "Before listing component swap (30 Dec 2026)".
 - **Colours:** page grey, light blue, card track, placeholder grey and the purple pill use COMPASS variables. No equal variable: table header `#eef5ff` / `#33507f` / `#d9e7fd`, row line `#eceef1`, row hover `#e8f1ff`, green pill, menu navy `#051d39`, top bar greys.
 - **Differences from the app:** the side navigation starts half a pixel higher; menu arrows are a little thinner; the arrows in Select fields and the check mark in the Trip Status list are COMPASS size, a few pixels larger; filter tags are 3 px wider; the no data frame shows 0 of 0 on the cards and Download off, as the code does without trips (the app's preview keeps the counts); the drawer is a copy of its Normal frame, so its trip is not one of the rows behind it.
+- **One component per section (30 Dec 2026).** `Trips / Listing Body` `29:101423` holds `Trips / Highlight Cards` `29:100808`, `Trips / Toolbar Area` `29:100814`, `Trips / Listing Table` `29:100936`.
+- **Hand-drawn in all Trips frames although COMPASS has a part:** the breadcrumb (part not loaded on 30 Dec 2026), the text links "View Change History" and "Assign Driver" (the COMPASS Link button is 24 high, so rows would move), and the parts the user decided to keep.
 
 ### Full route with "Start and end only" (30 Dec 2026)
 
 Page parts `full` (none, place, dialog, side, always) and `fullAs` (line, short, table, list, hours, cols, key, pax, step), at the end of `address`, in `drawermix/fullroute.tsx`. They count only when `route` is `tips`; `fullAs` is idle while `full` is `none`. One control only: the link in place of "32 stops, 3 hr 6 min", or the section's `RouteButton`. The timeline is `Ends` with `full`, so it follows `tipsAs` (time left, right, above, below, or labels); looks that are not a timeline open with the time on the right. The dialog keeps UAT's table when Table is chosen. No control with two stops or fewer. "Most pax first" shows five stops first, so start and end can be out of sight there.
+
+## Schedule Preview looks (31 Dec 2026)
+
+User: "buatkan beberapa variant untuk ini". Reader: operations staff checking on which dates the trip runs, who drives, and which dates are blacked out (MOVE-1055, "View schedule preview": calendar by month, active and blackout days by colour, driver name per active date).
+
+| Look | Solves | Trade-off |
+|---|---|---|
+| Calendar | As it was, in Default and Default 2 | Uneven rows, no blackout reason |
+| Calendar, even rows | Whole month in view, whatever the names | Long names cut, full on hover |
+| Calendar with driver list | Who drives this month and how often; click a driver to see only their days | Narrower days |
+| Calendar, days joined | One bar while the driver stays the same | No gain when the driver changes daily |
+| List by date | Every name and owner in full, equal days as one row | Week pattern harder to see; not the calendar the ticket asks for |
+| Row per driver | Load per driver, days without a driver on top | Scrolls with many drivers; not a calendar |
+| One week | Everything in full for seven days | One week at a time |
+| Three months | Gaps and blackouts far ahead | Driver only for the clicked day |
+
+Data rules: all from `planFor`, which gives one driver per date, so two drivers on one day show as one (also in the calendar as it was). Orange means no driver and is never a driver's colour. A driver keeps one colour in every month.
+
+**Trip Details page Default, 31 Dec 2026 (user):** as on 30 Dec, plus Route card "One card, line between" and Full route "Button, in a side panel". Schedule Preview stays Calendar. Only in `LINK.starts.default`; Default 2 has its own.
+
+## Order of schedules (31 Dec 2026, user approved)
+
+Upcoming: nearest first. Passed: latest first. The one schedule a short view shows: current, else nearest upcoming, else latest passed (`mainSchedule` in `trips/view.tsx`). Never the first recorded one.
+
+**Route side panel and its button, 31 Dec 2026 (user):** the panel has the drawer's own header (`Head`, `Shell`, `LinkBar`): title is route code and start time, below it the number of stops and the duration, close button in the same place, a bar with title and close stays on top while scrolling. "View Route Details" shows for every route with stops, also with two: the card leaves out pax, kind of point, address and waiting time. No button when there is no route or no stops, or when all stops are already on the page.
+
+**Sample day (31 Dec 2026).** "Today" in this module is `sampleNow()` from `src/sampleDay.ts`, fixed on 31 Dec 2026 so the app and Figma show the same dates. Do not call `dayjs()` without a value here.

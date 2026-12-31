@@ -1,4 +1,5 @@
 // Trip pieces used by both the mixed drawer (MixBody) and the mixed details page (PageBody).
+import { stamp } from '../../detailmix/wording'
 import { Cut } from '../../detailmix/Cut'
 import { HEAD_DATA, type HeadKey } from './headstore'
 import type { ReactNode } from 'react'
@@ -16,7 +17,7 @@ import { WeekStrip, timeWindow, weekTitle } from '../drawerux3/kit'
 import { CycleGrid } from '../drawerux3/ScheduleSection'
 import { DotGrid } from '../drawerux5'
 import { Ava, crewOf, dates, nextEdit } from '../sets2/kit'
-import { RouteLink, daysText, duration, mainSchedule, place, progress, stampText } from '../view'
+import { RouteLink, daysText, duration, mainSchedule, place, progress } from '../view'
 import { DateLine, Model, isModel, takeUnder, useCap, type Fact, type FieldItem, type HeadFacts } from '../../detailmix/blocks'
 import { hasStops, type DrawerMix, type ScheduleName } from './mix'
 import { DayBlocks, DriverMatrix } from './boards'
@@ -136,9 +137,10 @@ export function Headline({ trip, look }: { trip: Trip; look: DrawerMix['headline
 }
 
 /** Who created and last changed the trip. */
-export const recordOf = (trip: Trip): FieldItem[] => [['Last Updated On', stampText(trip.updated, agoShown())], ['Last Updated By', trip.updated.by], ['Created On', stampText(trip.created, agoShown())], ['Created By', trip.created.by]]
+const stampOf = (r: Trip['created']) => `${stamp(r.on)}${agoShown() ? `, ${agoLabel(r.on).toLowerCase()}` : ''}`
+export const recordOf = (trip: Trip): FieldItem[] => [['Last Updated On', stampOf(trip.updated)], ['Last Updated By', trip.updated.by], ['Created On', stampOf(trip.created)], ['Created By', trip.created.by]]
 
-export const recEvents = (trip: Trip): RecEvent[] => ([['Last Updated', trip.updated], ['Created', trip.created]] as const).map(([name, r]) => ({ name, at: dayjs(r.on).format('DD MMM YYYY, h:mma'), ago: agoLabel(r.on).toLowerCase(), by: r.by }))
+export const recEvents = (trip: Trip): RecEvent[] => ([['Last Updated', trip.updated], ['Created', trip.created]] as const).map(([name, r]) => ({ name, at: stamp(r.on), ago: agoLabel(r.on).toLowerCase(), by: r.by }))
 
 /** Looks with the active days in words above them. */
 const SAYS_DAYS: string[] = ['runs', 'now', 'n1', 'n2', 'n3', 'n4', 'plain']

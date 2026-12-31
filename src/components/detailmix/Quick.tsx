@@ -2,15 +2,17 @@
 // drawer yang kita punya dengan style yang baru"). `DetailDrawer`, `DetailSection` and `DetailGrid` of ../uat draw
 // themselves with these parts while the theme is on, so a module only says what goes in the header row (`facts`), what the
 // header already tells (`said`) and what is only on its details page (`also`).
+import { useRows } from './rows'
+import { AllCols, useAllCols } from './AllCols'
 import { createContext, isValidElement, useContext, type Key, type ReactNode } from 'react'
 import { Button, Dropdown, type MenuProps, type TableProps } from 'antd'
 import type { ColumnType } from 'antd/es/table'
 import { DownOutlined } from '@ant-design/icons'
 import { HeadActs, type ActSet } from './acts'
-import { AlsoOnPage, Head, Long, Sec, Shell, blank, isWritten, takeUnder, useCap } from './blocks'
+import { AlsoOnPage, Head, Long, Sec, Shell, blank, isWritten, takeUnder } from './blocks'
 import { recordSec, type RecEvent } from './Record'
 import { LookTable } from '../common/LookTable'
-import { THEME, agoShown } from './theme'
+import { THEME, agoShown, useNoSub } from './theme'
 
 export interface QuickFact { label: string; value: ReactNode; /** Beside the label. */ note?: string; /** The note matters now. */ now?: boolean; /** Labels of the fields it stands for, when they differ from its own. */ of?: string[] }
 export interface QuickItem { label: ReactNode; value: ReactNode; span?: 1 | 2 }
@@ -49,9 +51,11 @@ export function QuickBody({ bar, title, status, sub, actions, facts = [], said =
 }) {
   const { mix } = THEME.use()
   const { under, top } = takeUnder(facts.filter((f) => !blank(f.value)).map((f) => ({ key: f.label, label: f.label, value: f.value, note: f.note, now: f.now })), facts.map((f) => f.label), 4)
-  const told = [...said, ...facts.filter((f) => under.some((u) => u.key === f.label)).flatMap((f) => f.of ?? [f.label])]
+  const noSub = useNoSub()
+  // The subtitle said it (company name): hidden, the section says it.
+  const told = [...(noSub ? [] : said), ...facts.filter((f) => under.some((u) => u.key === f.label)).flatMap((f) => f.of ?? [f.label])]
   return (
-    <Shell mix={{ ...mix, layout: 'stack' }} className="quick" under={under} pin={top} head={<Head bar={bar} title={title} status={status} sub={sub} actions={actions ?? null} />}>
+    <Shell mix={{ ...mix, layout: 'stack' }} className="quick" under={under} pin={top} head={<Head bar={bar} title={title} status={status} sub={noSub ? undefined : sub} actions={actions ?? null} />}>
       <Told.Provider value={told}>{children}</Told.Provider>
       {also && <div className="dm-foot"><AlsoOnPage what={also} /></div>}
     </Shell>
@@ -94,7 +98,8 @@ export function QuickGrid({ items, told }: { items: QuickItem[]; told: string[] 
 /** A table in a drawer: the first rows and a button for the rest, as Trips in the contract drawer. Pages in the original design. */
 export function DrawerTable<T,>({ max = 3, noun, pagination, ...p }: TableProps<T> & { max?: number; noun: string }) {
   const themed = useQuick()
-  const [shown, more] = useCap([...(p.dataSource ?? [])], max, noun)
+  const every = useAllCols()
+  const [shown, more] = useRows([...(p.dataSource ?? [])], max, noun)
   if (!themed) return <LookTable<T> {...p} pagination={pagination} />
   // The theme's own table ("Tables inside"), from the same columns.
   const cols = (p.columns ?? []) as ColumnType<T>[]
@@ -105,13 +110,13 @@ export function DrawerTable<T,>({ max = 3, noun, pagination, ...p }: TableProps<
   const id = (r: T, i: number) => (typeof p.rowKey === 'function' ? p.rowKey(r, i) : (r as Record<string, Key>)[String(p.rowKey)]) ?? i
   return (
     <div className="dm-qtable">
-      <table className="dm-table">
+      <AllCols on={every} name={noun}><table className="dm-table">
         <thead><tr>{cols.map((c, i) => <th key={i} style={{ textAlign: c.align, width: c.width }}>{c.title as ReactNode}</th>)}</tr></thead>
         <tbody>
           {shown.map((r, i) => <tr key={String(id(r, i))}>{cols.map((c, n) => { const x = cell(c, r, i); return <td key={n} style={{ textAlign: c.align }}>{blank(x) ? '-' : x}</td> })}</tr>)}
           {!shown.length && <tr><td colSpan={cols.length} className="dm-sub">{(p.locale?.emptyText as ReactNode) ?? 'No data'}</td></tr>}
         </tbody>
-      </table>
+      </table></AllCols>
       {more}
     </div>
   )

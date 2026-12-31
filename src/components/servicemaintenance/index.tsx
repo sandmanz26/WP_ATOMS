@@ -81,6 +81,13 @@ function ServiceRoot({ onNavigate, initial }: { onNavigate: (page: AppPage) => v
     go('list')
   }
 
+  const setStatus = (sno: string, s: 'Reviewed' | 'Draft') => {
+    const at = stamp()
+    update(sno, { status: s, ...(s === 'Reviewed' ? { reviewed: { on: at, by: CURRENT_USER } } : {}) },
+      [{ at, by: CURRENT_USER, title: 'Updated Service Status', from: records.find((r) => r.sno === sno)!.status, to: s, kind: 'update' }])
+    message.success(s === 'Reviewed' ? 'Service & maintenance record has been marked as reviewed.' : 'Service & maintenance record has been reverted to draft.')
+  }
+
   const remove = (sno: string) => {
     setRecords((list) => list.filter((r) => r.sno !== sno))
     message.success('Service & maintenance record has been deleted.')
@@ -93,12 +100,7 @@ function ServiceRoot({ onNavigate, initial }: { onNavigate: (page: AppPage) => v
     body = (
       <SmDetailPage
         key={record!.sno} record={record!} initial={first?.smDetail} onEdit={() => go('edit', record!.sno)}
-        onStatus={(s) => {
-          const at = stamp()
-          update(record!.sno, { status: s, ...(s === 'Reviewed' ? { reviewed: { on: at, by: CURRENT_USER } } : {}) },
-            [{ at, by: CURRENT_USER, title: 'Updated Service Status', from: record!.status, to: s, kind: 'update' }])
-          message.success(s === 'Reviewed' ? 'Service & maintenance record has been marked as reviewed.' : 'Service & maintenance record has been reverted to draft.')
-        }}
+        onStatus={(s) => setStatus(record!.sno, s)}
         onDelete={() => { remove(record!.sno); go('list') }}
       />
     )
@@ -110,13 +112,14 @@ function ServiceRoot({ onNavigate, initial }: { onNavigate: (page: AppPage) => v
       />
     )
   } else {
-    body = <SmListPage records={records} initial={first?.smList} onOpen={(sno) => go('detail', sno)} onCreate={() => go('create')} onEdit={(sno) => go('edit', sno)} onDelete={remove} />
+    body = <SmListPage records={records} initial={first?.smList} onOpen={(sno) => go('detail', sno)} onCreate={() => go('create')} onEdit={(sno) => go('edit', sno)} onDelete={remove} onStatus={setStatus} />
   }
 
   return (
     <AppLayout
       activeKey="service-maintenance" breadcrumbItems={['Service & Maintenance', ...crumbs]} onNavigate={onNavigate}
       pageTitle={page.kind === 'list' ? 'Service & Maintenance' : undefined}
+      back={page.kind === 'detail' && record ? { label: 'Return to Listing', onClick: () => go('list'), inHead: true } : undefined}
       topBarRight={page.kind !== 'list' && <ReturnToListing onClick={() => go('list')} />}
     >
       {holder}

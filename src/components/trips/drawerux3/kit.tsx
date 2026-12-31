@@ -11,6 +11,7 @@ import {
   CalendarOutlined, ClockCircleOutlined, ExclamationCircleFilled, EnvironmentOutlined, SyncOutlined, TeamOutlined, WarningFilled,
 } from '@ant-design/icons'
 import dayjs, { type Dayjs } from 'dayjs'
+import { sampleNow } from '../../../sampleDay'
 import type { AppPage } from '@/App'
 import { ALL, everyLabel, slotOn } from '../pattern'
 import {
@@ -118,7 +119,7 @@ export function dayState(trip: Trip, d: Dayjs): { state: DayState; drivers: Driv
 
 /** The week to show: this week, or the first week of a trip that has not started, or its last week when over. */
 function anchorWeek(trip: Trip) {
-  const today = dayjs().startOf('day')
+  const today = sampleNow().startOf('day')
   const run = nextRun(trip)?.date.startOf('day')
   const base = today.isBefore(dayjs(trip.start)) ? run ?? dayjs(trip.start) : trip.end !== OPEN && today.isAfter(dayjs(trip.end)) ? dayjs(trip.end) : today
   return base.subtract((base.day() + 6) % 7, 'day').startOf('day')
@@ -126,7 +127,7 @@ function anchorWeek(trip: Trip) {
 
 export function WeekStrip({ trip, weeks = 1, compact }: { trip: Trip; weeks?: number; compact?: boolean }) {
   const start = anchorWeek(trip)
-  const today = dayjs().startOf('day')
+  const today = sampleNow().startOf('day')
   const dates = Array.from({ length: 7 * weeks }, (_, i) => start.add(i, 'day'))
   return (
     <div className={`ex-week${compact ? ' compact' : ''}`} style={{ gridTemplateColumns: `repeat(7, minmax(0, 1fr))` }}>
@@ -154,7 +155,7 @@ export function WeekStrip({ trip, weeks = 1, compact }: { trip: Trip; weeks?: nu
 }
 export const weekTitle = (trip: Trip) => {
   const w = anchorWeek(trip)
-  return w.isSame(dayjs().startOf('day').subtract((dayjs().day() + 6) % 7, 'day'), 'day') ? 'This week' : `Week of ${w.format('DD MMM')}`
+  return w.isSame(sampleNow().startOf('day').subtract((sampleNow().day() + 6) % 7, 'day'), 'day') ? 'This week' : `Week of ${w.format('DD MMM')}`
 }
 
 /* ── Route line: first → last stop with stop dots, times and pax ── */
@@ -183,7 +184,7 @@ export function RouteLine({ trip, large }: { trip: Trip; large?: boolean }) {
 /* ── Period timeline: every schedule on the trip's dates, today, blackouts, next future edit ── */
 
 export function PeriodBar({ trip }: { trip: Trip }) {
-  const today = dayjs().startOf('day')
+  const today = sampleNow().startOf('day')
   const from = dayjs(trip.start)
   const lastSched = trip.schedules.reduce((m, s) => (s.end > m ? s.end : m), trip.start)
   const to = trip.end === OPEN ? dayjs(lastSched === OPEN ? today.add(180, 'day') : lastSched).add(30, 'day') : dayjs(trip.end)

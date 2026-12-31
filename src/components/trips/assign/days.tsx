@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { Button, Checkbox, Tag, Tooltip } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
+import { sampleNow } from '../../../sampleDay'
 import { CheckOutlined, DeleteOutlined, EditOutlined, LeftOutlined, PlusOutlined, RightOutlined, WarningFilled } from '@ant-design/icons'
 import { NTH, WEEKDAYS, everyLabel, slotLabel, slotOn, type Pattern } from '../pattern'
 import { fmtRange, planFor, within, type DriverAssignment } from '../tripsData'
@@ -163,7 +164,7 @@ function Rows({ a }: { a: Assign }) {
 /** Real dates. A click picks that day of the cycle, so every date that repeats it is picked with it. */
 function Calendar({ a }: { a: Assign }) {
   const s = a.schedule
-  const today = dayjs().startOf('day')
+  const today = sampleNow().startOf('day')
   const first = [dayjs(s.start), today].reduce((x, y) => (y.isAfter(x) && !y.isAfter(dayjs(s.end)) ? y : x))
   const [month, setMonth] = useState<Dayjs>(first.startOf('month'))
   const grid = month.subtract((month.day() + 6) % 7, 'day')

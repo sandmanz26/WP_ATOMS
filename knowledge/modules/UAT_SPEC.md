@@ -1,5 +1,7 @@
 # UAT spec: exact measurements and interactions (23 Dec 2026)
 
+> **Colours (user, 31 Dec 2026):** the app no longer copies UAT's own colours; it uses the nearest Ant Design ones (`src/uatTheme.ts`). The values below stay as a record of UAT. Sizes still follow UAT.
+
 Measured read-only on the UAT site at 1440×1024. This is the target for "pixel perfect with UAT" on the shell and every module **except Trips** (Trips is still being explored; do not touch it). Menu and URLs: `UAT_SITE_MAP.md`. Column format `name:width`, `s` = sortable, `P` = pinned.
 
 ## Tokens

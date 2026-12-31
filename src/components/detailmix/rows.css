@@ -1,0 +1,9 @@
+/* Pages below a table in a drawer or page, see ./rows.tsx. The controls are those of the listings, one size smaller. */
+.dm .tl-pg { margin: 12px 0 0; gap: 8px 12px; min-height: 24px; }
+.dm .tl-pg-right .tl-pg-count { margin-inline-end: auto; }
+.dm .tl-pg-more { flex-direction: row; flex-wrap: wrap; }
+/* Joined to the table: its border goes on around the pages. Where the table has no frame a line is enough. */
+.dm .tl-pg-inside { margin: 0; padding: 8px 12px; border: 1px solid var(--dt-e, #f0f0f0); border-top: 0; border-radius: 0 0 var(--dt-r, 0) var(--dt-r, 0); background: #fff; }
+.dm.dm.dm.dm:not([data-tl='cards']) :is(.dm-table, .dm-allcols > .dm-table, .cmx-scroll > .dm-table):has(+ .tl-pg-inside), .dm.dm.dm.dm:not([data-tl='cards']) :is(.dm-allcols, .cmx-scroll):has(+ .tl-pg-inside) > .dm-table { border-end-start-radius: 0; border-end-end-radius: 0; }
+.dm[data-tf='plate'] .tl-pg-inside { border-width: 0 4px 4px; border-color: #f0f0f0; }
+.dm:not([data-th]) .tl-pg-inside, .dm:is([data-tf='none'], [data-tl='cards']) .tl-pg-inside { padding-inline: 0; border: 0; border-top: 1px solid var(--line, #f0f0f0); border-radius: 0; background: none; }

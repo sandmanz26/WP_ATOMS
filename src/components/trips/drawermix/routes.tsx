@@ -4,14 +4,16 @@
 // More answers (user, 28 Dec 2026: "untuk route berikan lebih banyak variant"):
 //   short  how does it start and end    facts  start, end, wait and most pax without a list    pax  where do most people get on    step  one stop at a time, in little height
 //   tips  only where it starts and ends (user, 29 Dec 2026: "ada variant dimana hanya start dan end saja")
+import { usePages } from '../../detailmix/rows'
 import { AllCols, useAllCols } from '../../detailmix/AllCols'
-import { Fragment, useState, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
 import { Button, Drawer, Modal } from 'antd'
 import { ArrowRightOutlined, DownOutlined, EyeOutlined, LeftOutlined, NodeIndexOutlined, RightOutlined } from '@ant-design/icons'
 import { pointTime, tripTitle, type RoutePoint, type Trip } from '../tripsData'
 import { StopRail } from '../sets2/kit'
 import { duration, place } from '../view'
-import { Fields, More } from '../../detailmix/blocks'
+import { Fields, Head, More, Shell } from '../../detailmix/blocks'
+import { DrawerWays, LinkBar } from '../../detailmix/ways'
 import { SecAct } from '../../detailmix/secacts'
 import { THEME } from '../../detailmix/theme'
 import { RoutePointsModal } from '../TripParts'
@@ -38,15 +40,28 @@ type Opens = 'dialog' | 'side'
 /** The only control for the stops, so there are never two (user, 28 Dec 2026: "harusnya cukup 1 saja"). The section's
  *  button, beside its title like Schedule Preview; "Section title" in the theme decides its place and look (user, 29 Dec 2026:
  *  "karena dia section makanya harusnya mengikuti aturan global"). So UAT's table has no Actions column here. */
-export function RouteButton({ trip, opens, body }: { trip: Trip; opens: Opens; /** The stops in another form, see ./fullroute. */ body?: ReactNode }) {
+export function RouteButton({ trip, opens, body, mix }: { trip: Trip; opens: Opens; /** The stops in another form, see ./fullroute. */ body?: ReactNode; /** The look of the drawer, for the side panel. */ mix: PanelMix }) {
   const [open, setOpen] = useState(false)
-  const show = () => setOpen(true)
+  const show = () => setOpen(true), close = () => setOpen(false)
   return (
     <>
       <SecAct label="View Route Details" icon={<EyeOutlined />} iconed onClick={show} now={<Button icon={<EyeOutlined />} onClick={show}>View Route Details</Button>} />
-      {opens === 'dialog' ? body ? <Modal open={open} onCancel={() => setOpen(false)} footer={null} width={800} title="Route Details" destroyOnHidden>{body}</Modal> : <RoutePointsModal route={trip.route!} startTime={trip.startTime} open={open} onClose={() => setOpen(false)} />
-        : <Drawer open={open} onClose={() => setOpen(false)} title={tripTitle(trip)} width={560} rootClassName="rt-panel" destroyOnHidden>{body ?? <div className="dm ax rt-in"><p className="dm-sub">{sumOf(trip)}</p><StopTimeline trip={trip} /></div>}</Drawer>}
+      {opens === 'dialog' ? body ? <Modal open={open} onCancel={close} footer={null} width={800} title="Route Details" destroyOnHidden>{body}</Modal> : <RoutePointsModal route={trip.route!} startTime={trip.startTime} open={open} onClose={close} />
+        : <RoutePanel trip={trip} mix={mix} open={open} onClose={close}>{body ?? <StopTimeline trip={trip} />}</RoutePanel>}
     </>
+  )
+}
+type PanelMix = ComponentProps<typeof Shell>['mix']
+/** The side panel has the header of the drawer: same title, same cross, and the bar that stays while scrolling (user,
+ *  31 Dec 2026: "harusnya sama dengan yang kita punya sekarang dimana bisa sticky dan ada tombol silang nya"). There is no
+ *  details page of its own, so no "See full details". */
+function RoutePanel({ trip, mix, open, onClose, children }: { trip: Trip; mix: PanelMix; open: boolean; onClose: () => void; children: ReactNode }) {
+  return (
+    <Drawer open={open} onClose={onClose} width={560} closable={false} aria-label={tripTitle(trip)} styles={{ body: { padding: 0 } }} destroyOnHidden>
+      <DrawerWays.Provider value={{ onClose }}>
+        <Shell mix={mix} className="rt-side" head={<Head bar={<LinkBar onClose={onClose} />} title={tripTitle(trip)} status={null} sub={sumOf(trip)} actions={null} />}>{children}</Shell>
+      </DrawerWays.Provider>
+    </Drawer>
   )
 }
 export const sumOf = (trip: Trip) => `${stops(trip.route!.points.length)}, ${duration(trip)}`
@@ -67,7 +82,9 @@ export function Ends({ trip, as, sum, mid, full }: { trip: Trip; as: keyof typeo
   const inside = mid ?? (sum && <span className="dm-sub">{sum}</span>)
   const hidden = pts.length - 4, folds = full === 'folded' && hidden >= 3
   const all: [string, RoutePoint][] = full ? pts.map((p, i) => [i === 0 ? 'Start' : i === pts.length - 1 ? 'End' : '', p]) : both
-  const say = (l: string, p: RoutePoint) => [l, full ? about(p) : more(p), full && p.pax !== undefined && `${p.pax}\u00a0pax`].filter(Boolean)
+  // Without the words Start and End: the dots, the order and the times say it (user, 31 Dec 2026).
+  const say = (p: RoutePoint) => [full ? about(p) : more(p), full && p.pax !== undefined && `${p.pax}\u00a0pax`].filter(Boolean)
+  const told = (p: RoutePoint) => say(p).length > 0 && <span className="dm-sub">{say(p).join(' · ')}</span>
   const rows = (li: (l: string, p: RoutePoint, i: number) => ReactNode) => all.map(([l, p], i) => (
     <Fragment key={i}>
       {folds && i === 2 && <li className={`rf-fold${open ? '' : ' shut'}`}><span className="p"><Button type="link" size="small" className="rf-more" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Show fewer stops' : `Show ${hidden} more stops`} <DownOutlined aria-hidden /></Button></span></li>}
@@ -75,7 +92,7 @@ export function Ends({ trip, as, sum, mid, full }: { trip: Trip; as: keyof typeo
     </Fragment>
   ))
   const cls = full ? ' full' : ''
-  if (as === 'down') return <ol className={`re down${cls}`}>{rows((l, p, i) => <li><span className="t"><b>{time(p)}</b></span><span className="p"><b className="nm" title={p.description}>{place(p).name}</b><span className="dm-sub">{say(l, p).join(' · ')}</span>{i === 0 && inside && <span className="mid">{inside}</span>}</span></li>)}</ol>
+  if (as === 'down') return <ol className={`re down${cls}`}>{rows((_, p, i) => <li><span className="t"><b>{time(p)}</b></span><span className="p"><b className="nm" title={p.description}>{place(p).name}</b>{told(p)}{i === 0 && inside && <span className="mid">{inside}</span>}</span></li>)}</ol>
   if (as === 'right' || as === 'over' || as === 'under' || as === 'marks') return (
     <ol className={`re rail at-${as}${cls}`}>
       {rows((l, p, i) => (
@@ -84,7 +101,7 @@ export function Ends({ trip, as, sum, mid, full }: { trip: Trip; as: keyof typeo
           <span className="p">
             {as === 'over' && <span className="t">{time(p)}</span>}
             <b className="nm" title={p.description}>{place(p).name}</b>
-            <span className="dm-sub">{as === 'under' || as === 'marks' ? <><b className="t">{time(p)}</b>{say(as === 'under' ? l : '', p).map((x) => ` · ${x}`)}</> : say(l, p).join(' · ')}</span>
+            {as === 'under' || as === 'marks' ? <span className="dm-sub"><b className="t">{time(p)}</b>{say(p).map((x) => ` · ${x}`)}</span> : told(p)}
             {i === 0 && inside && <span className="mid">{inside}</span>}
           </span>
           {as === 'right' && <b className="t">{time(p)}</b>}
@@ -172,17 +189,21 @@ export function Stops({ trip, all }: { trip: Trip; /** Nothing behind a button. 
   const [open, setOpen] = useState(false)
   const every = useAllCols()
   // The last stop always shows; the ones between wait behind a button.
-  const cut = !all && !open && pts.length > 11
+  const paged = usePages(pts.map((p, i) => ({ p, i })), all ? undefined : 10)
+  const cut = !paged && !all && !open && pts.length > 11
   return (
+    <>
     <AllCols on={every} name="Route points"><table className="dm-table dm-stops">
       <thead><tr><th>Timestamp</th><th>Point Description</th>{every && <><th>Type</th><th>Address</th><th>Wait time</th></>}<th className="num">Pax</th></tr></thead>
       <tbody>
-        {pts.map((p, i) => {
+        {(paged ? paged[0] : pts.map((p, i) => ({ p, i }))).map(({ p, i }) => {
           if (cut && i > 8 && i < pts.length - 1) return i === 9 ? <tr key={i}><td /><td colSpan={every ? 5 : 2}><Button type="link" className="dm-cap-more flat" onClick={() => setOpen(true)}>Show {pts.length - 10} more stops</Button></td></tr> : null
           return <tr key={i}><td>{pointTime(trip.startTime, p)}</td><td><b>{place(p).name}</b>{!every && <span className="dm-sub">{about(p)}</span>}</td>{every && <><td>{place(p).kind || '-'}</td><td className="w">{place(p).address || '-'}</td><td>{p.waitMinutes ? `${p.waitMinutes} min` : '-'}</td></>}<td className="num">{p.pax ?? '-'}</td></tr>
         })}
       </tbody>
     </table></AllCols>
+    {paged?.[1]}
+    </>
   )
 }
 

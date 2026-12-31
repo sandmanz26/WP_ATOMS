@@ -1,6 +1,6 @@
 /* Sub-contractors (companies): pieces the UAT kit and fleet/formPage.css do not cover. */
 .sco-avatar {
-  width: 33px; height: 33px; border-radius: 50%; background: #c4c4c4; color: #fff; flex: none;
+  width: 33px; height: 33px; border-radius: 50%; background: #bfbfbf; color: #fff; flex: none;
   display: inline-flex; align-items: center; justify-content: center; font-size: 15px;
 }
 .sco-badge {

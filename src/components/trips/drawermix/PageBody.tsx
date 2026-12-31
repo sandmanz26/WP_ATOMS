@@ -1,6 +1,9 @@
 // The Trip details page built from the user's own page mix (./mix.ts PAGE). Not the drawer made wide: the week, the
 // stops and the changes take the main area, what is looked up sits in the info column, and every fact is said once.
 
+import { nothing } from '../../detailmix/wording'
+import { PerRow } from '../../detailmix/PerRow'
+import { useRows } from '../../detailmix/rows'
 import { AllCols, useAllCols } from '../../detailmix/AllCols'
 import { useState, type ReactNode } from 'react'
 import { Button } from 'antd'
@@ -14,7 +17,7 @@ import { PreviewButton, TripTag } from '../TripParts'
 import { StopRail, crewOf, fix } from '../sets2/kit'
 import { mainSchedule, place } from '../view'
 import { BentoArea, rowsOfSpans } from '../../detailmix/bentomap'
-import { Act, Arrange, DetailGrid, Fields, Head, Issues, Sec, Shell, Long, TabBar, useCap, type FieldItem, type SecDef } from '../../detailmix/blocks'
+import { Act, Arrange, DetailGrid, Fields, Head, Issues, Sec, Shell, Long, TabBar, type FieldItem, type SecDef } from '../../detailmix/blocks'
 import { useMainTable } from '../tables/tableStore'
 import { DRAWER, FIELDS, FROM_TODAY, LINK, NAMELESS, PAGE_ALERTS, ROSTER, SECTIONS, WORDS, fit, hasStops, pageOff, type PageMix } from './mix'
 import { HistoryLink, recordSec } from '../../detailmix/Record'
@@ -32,13 +35,14 @@ import { RouteOne } from './routeone'
 import { FullPanel, TipStops, hasMore } from './fullroute'
 import { Schedules } from './schedules'
 import { WideSchedule } from './widelooks'
+import { SchedulePreview } from './preview'
 import { soloDriver, editRows, issuesOf, upNext } from './view'
 
 /** "12 to 45"; written text gets a line limit. */
 const made = (e: { from: string; to: string }) => (`${e.from}${e.to}`.length < 120 ? <>{e.from} to <b>{e.to}</b></> : <Long rows={3}>{`${e.from} to ${e.to}`}</Long>)
 
 function Edits({ trip, look }: { trip: Trip; look: PageMix['edits'] }) {
-  const [rows, more] = useCap(editRows(trip), 6, 'future edits')
+  const [rows, more] = useRows(editRows(trip), 6, 'future edits', look !== 'rows')
   const every = useAllCols()
   if (look === 'rows') return <><ul className="dm-edits">{rows.map((e) => <li key={e.id}><span className="top"><b>{e.date}</b><span className="dm-sub">{e.when}</span></span><span>{e.field}: {made(e)}</span><span className="dm-sub">{e.by}, {e.on}</span></li>)}</ul>{more}</>
   if (every) return (
@@ -87,6 +91,8 @@ export function MixPage({ trip, onNavigate, onChanged }: PageProps) {
   const rows = small && (mix.layout === 'side' || mix.layout === 'left')
   const m = { ...mix, ...(below && { top: 'below' as const }), ...((rows || mix.grid !== 'same') && { layout: 'bento' as const }) }
   const black = pageOff(mix, DRAWER.use().mix)
+  // The side panel of the route has the header of the drawer.
+  const panel = fit(trip, DRAWER.use().mix)
   const mainTable = useMainTable()
   const refresh = useRefresh()
   const props: DrawerBodyProps = { trip, bar: null, actions: null, onDetails: () => {}, onNavigate, onChanged, onDeleted: () => onNavigate({ type: 'trips' }) }
@@ -114,7 +120,7 @@ export function MixPage({ trip, onNavigate, onChanged }: PageProps) {
   const card = m.top === 'next'
   const up = !away && !card && m.wide !== 'brief' && !FROM_TODAY.includes(m.schedule) ? upNext(trip) : undefined
   const r = trip.route
-  const none = [!r && on('route') && 'Linked Route', !trip.futureEdits.length && on('edits') && 'Future Edits', !trip.blackouts.length && on('schedule') && 'Blackout Days'].filter(Boolean)
+  const none = [!r && on('route') && 'Linked Route', !trip.futureEdits.length && on('edits') && 'Future Edits', !trip.blackouts.length && on('schedule') && 'Blackout Days'].filter(Boolean) as string[]
   const every = useAllCols()
   const slim = NARROW_ROUTE.includes(m.grid)
   const field = FIELDS.use()
@@ -145,8 +151,9 @@ export function MixPage({ trip, onNavigate, onChanged }: PageProps) {
   // The side panel opens from the button of the route itself; the other looks draw the stops below it.
   const aside = m.route === 'side' && hasStops(trip)
   const opens = m.route === 'row' ? 'dialog' as const : aside ? 'side' as const : undefined
-  // The full route of "Start and end only": the section's button, or on the page.
-  const extra = m.route === 'tips' && (m.full === 'dialog' || m.full === 'side') && hasMore(trip) ? m.full : undefined
+  // The full route of "Start and end only": the section's button, or on the page. The button is there with two stops as well:
+  // the card leaves out pax, kind of point, address and waiting time, and UAT always has the eye (user, 31 Dec 2026).
+  const extra = m.route === 'tips' && (m.full === 'dialog' || m.full === 'side') && hasStops(trip) ? m.full : undefined
   const tipsIn = (slim: boolean, told?: boolean) => <TipStops trip={trip} tips={m.tipsAs} full={m.full} as={m.fullAs} slim={slim} told={told} />
   const routeIn = (slim: boolean) => r && m.route !== 'code' && (m.route === 'tips' && m.linked === 'card' && m.routeAs !== 'now' && r.points.length > 1 ? <RouteOne trip={trip} as={m.routeAs} tips={m.tipsAs}>{tipsIn(slim)}</RouteOne> : (
     <>
@@ -164,7 +171,7 @@ export function MixPage({ trip, onNavigate, onChanged }: PageProps) {
   )
   const list: SecDef[] = ([
     {
-      key: 'schedule', title: 'Schedule', span: full || (named && (short || details)) ? 12 : 8, size: (s && soloDriver(s) ? 2 : 3) + (s?.pattern.every ?? 0) - 1 + 2 * Math.min(trip.schedules.length - 1, 4), actions: <PreviewButton plan={trip} range={trip} as={(now, open, disabled) => <SecAct label="Schedule Preview" icon={<CalendarOutlined />} iconed onClick={open} disabled={disabled} now={now} />} />,
+      key: 'schedule', title: 'Schedule', span: full || (named && (short || details)) ? 12 : 8, size: (s && soloDriver(s) ? 2 : 3) + (s?.pattern.every ?? 0) - 1 + 2 * Math.min(trip.schedules.length - 1, 4), actions: <PreviewButton plan={trip} range={trip} draw={(plan, range) => (m.preview === 'now' ? undefined : <SchedulePreview plan={plan} range={range} look={m.preview} say={m.prevSay} tone={m.prevTone} nav={m.prevNav} />)} as={(now, open, disabled) => <SecAct label="Schedule Preview" icon={<CalendarOutlined />} iconed onClick={open} disabled={disabled} now={now} />} />,
       node: (
         <>
           {byPeriod && m.periods !== 'side' && periodTabs}
@@ -175,7 +182,7 @@ export function MixPage({ trip, onNavigate, onChanged }: PageProps) {
     { key: 'driver', title: 'Driver', side: true, status: (many || byPeriod || each) && s && <TripTag status={periodOf(s)} />, span: 4, cell: short ? undefined : 'who', size: 1 + Math.min(crewOf(trip).length, 9), node: withDriver && notes.length > 0 ? <div className="dm-withnotes">{crewList}<Notes list={notes} look="driver" layout={noteLayout} /></div> : crewList },
     {
       key: 'route', title: 'Route Details', span: short ? 12 : 8, size: m.route === 'row' || aside ? 2 : m.route === 'tips' && !(m.full === 'always' && hasMore(trip)) ? 3 : 5,
-      node: routeIn(slim), actions: r && (opens ? <RouteButton trip={trip} opens={opens} /> : extra && <RouteButton trip={trip} opens={extra} body={extra === 'dialog' && m.fullAs === 'table' ? undefined : <FullPanel trip={trip} as={m.fullAs} />} />),
+      node: routeIn(slim), actions: r && (opens ? <RouteButton trip={trip} opens={opens} mix={panel} /> : extra && <RouteButton trip={trip} opens={extra} mix={panel} body={extra === 'dialog' && m.fullAs === 'table' ? undefined : <FullPanel trip={trip} as={m.fullAs} side={extra === 'side'} />} />),
     },
     { key: 'detail', title: 'Trips Detail', side: true, span: short ? third : 4, cell: short ? undefined : 'who', size: 3, node: !details && <Fields look={info} empties items={[['Contract ID', trip.contractId], ['Trip Type', trip.tripType], ...(asFields && on('notes') ? [['Instructions to Driver', trip.instructions], ['Customer Requests', trip.customerRequests]] as FieldItem[] : [])]} /> },
     { key: 'notes', title: notes.length === 1 ? notes[0].label : 'Notes for the driver', side: true, span: short ? 12 : 4, cell: short ? undefined : 'who', size: 3, node: !asFields && !withDriver && notes.length > 0 && <Notes list={notes} look={m.notes} layout={noteLayout} bare={notes.length === 1} /> },
@@ -185,7 +192,7 @@ export function MixPage({ trip, onNavigate, onChanged }: PageProps) {
       ...recordSec({ as: m.recHere, events: recEvents(trip), fields: <Fields look={info} items={recordOf(trip)} />, link: <HistoryLink onClick={() => onNavigate({ type: 'trip-history', tripId: trip.id })} /> }),
     },
   ] as SecDef[]).map((x) => ({ ...x, node: on(x.key) && x.node, icon: ICON[x.key] ?? ICON.detail }))
-  const about: SecDef = { key: 'about', title: 'Trip Details', icon: ICON.detail, span: 12, node: details && on('detail') && <DetailGrid fields={FIELDS} wide items={detailsOf(trip, m.headline, asFields && on('notes'))} /> }
+  const about: SecDef = { key: 'about', title: 'Trip Details', icon: ICON.detail, span: 12, node: details && on('detail') && <PerRow n={m.aboutPer}><DetailGrid fields={FIELDS} wide items={detailsOf(trip, m.headline, asFields && on('notes'))} /></PerRow> }
   const grid = m.grid !== 'same'
   // Outside the info column of the page layout, which leaves too little room.
   const lead = four && !grid && m.layout !== 'bento' ? list.find((x) => x.key === 'schedule' && x.node) : undefined
@@ -204,7 +211,7 @@ export function MixPage({ trip, onNavigate, onChanged }: PageProps) {
     >
       {issues.length > 0 && <div className="dm-top dm-box"><Issues look={m.problems} list={issues} max={9} /></div>}
       {grid ? <Bento list={[about, ...list]} look={m.grid} wideSchedule={four || many} short={trip.schedules.length < 2} adapt={adapt} /> : mix.layout === 'bento' ? <BentoArea def={BOXES} list={[about, ...list]} rows={rowsOfSpans([about, ...list])} adapt={adapt}>{pageRows}</BentoArea> : pageRows}
-      {none.length > 0 && <p className="dm-sub dm-foot">None for this trip: {none.join(', ')}</p>}
+      {none.length > 0 && <p className="dm-sub dm-foot">{nothing(none)}</p>}
     </Shell>
     </Saying.Provider></FaceLook.Provider>
   )

@@ -25,7 +25,7 @@ export default function ChangeHistoryDrawer({ quotation, open, onClose }: { quot
   return (
     <Drawer open={open} onClose={onClose} width={600} closable={false} destroyOnHidden styles={{ body: { padding: '24px 24px' } }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 2 }}>
-        <div style={{ fontSize: 20, lineHeight: '28px', fontWeight: 700, color: '#393e46' }}>{quotation.id}&apos;s Change History</div>
+        <div style={{ fontSize: 20, lineHeight: '28px', fontWeight: 700, color: '#434343' }}>{quotation.id}&apos;s Change History</div>
         <Button type="text" aria-label="Close" icon={<CloseOutlined style={{ fontSize: 16 }} />} onClick={onClose} style={{ color: '#595959' }} />
       </div>
 

@@ -212,6 +212,8 @@ Looks `ktab`, `kall`, `kcard` of the Trips section (`conmix/tripviews.tsx`, `Typ
 
 ## Contract drawer in Figma (30 Dec 2026)
 
+**31 Dec 2026: the parts named below were moved, renamed and partly merged. Current names and ids: FIGMA_SECTION_COMPONENTS.md.** The state frames are the same.
+
 File "Untitled" `p1VutRj3s8FIbt2oJ7r7C8`, section `23:54844`. The agreed drawer (slot Default), built from the running app at 600 px. Local parts are in `24:54894` inside that section; `Drawer Section` `23:54846` and `Drawer Shell` `23:54855` are shared by drawers (section `23:54845`). Restore points: "Before Incident and Contract drawers (30 Dec 2026)", "Customer Contract drawer with its states (30 Dec 2026)".
 
 | State | Node |
@@ -242,3 +244,14 @@ File "Untitled" `p1VutRj3s8FIbt2oJ7r7C8`, section `23:54844`. The agreed drawer 
 
 **Differences from the app.** Heights are the same in every state compared, except Voided (924, app about 923). Fictional names in place of the app's sample people; one contract group renamed. Edit is 69 wide (app 66) and its arrow is the larger COMPASS icon; the three dots and the X are lighter. The menus are 200 and 144 wide (app 198 and 142). The line between Contract Period and Price stands at 353 in every state; in the app it moves up to 20 px with the text. The price hint is solid black (app: see-through dark grey). One column set is not drawn: a single trip with Active Days as a column (contract 8).
 
+**Subtitle (30 Dec 2026, user).** The contract title under the number can be hidden (Theme > Title row > Subtitle). It then stands as Contract Title, first field of Basic Information, in drawer and page. The drawer's "Also on the details page" line can be hidden too (Theme > Sections).
+
+**Sub-total rows (30 Dec 2026, product list and MOVE-2593).** On the details page Trips and Other Charges end with "Sub-total (Trips)" and "Sub-total (Other Charges)" when the price type is Lump Sum: there the Trip Price column is hidden, so the amount was only in Price Summary. The sum is of all rows, also when the table shows one page. A table has it as its last row, other looks as a line below; "With total" keeps its own. A contract without amounts has no row. Page part `subRow`; sample `data=lump`. MOVE-2593 wants no pagination in these two tables: "Pages in tables" > "All rows".
+
+**Discount and Surcharge (31 Dec 2026, product list).** A section of its own on the details page gives the reasons (labels of the ticket: Reason for Discount, Reason for Surcharge). Only for contracts that have one. The reasons do not go back into Price Summary. Page parts `adjust` (look) and `adjustSum` (amount shown or not); sample `data=discount`.
+
+**Where the reasons stand (31 Dec 2026, read from the tickets).** Reason for Discount and Reason for Surcharge: optional free text on Edit Price (MOVE-2581), view only on Edit Basic Information (MOVE-2580), part of Edit Made in the price history (MOVE-2590, "-" when empty). MOVE-2593 lists the amounts in Price Summary but no reason anywhere on the details page; the product list closes that gap with the section of its own. Not the same as Reason for Price Change, which is required and one per save. Other Charges has no reason field, only Item Remarks per item.
+
+**Default of the details page (user, 31 Dec 2026).** Content in `starts.default` (`conmix/mix.ts`), bento map in `BOXES` (`conmix/bento.tsx`); only for the Default design, Default 2 keeps `base`. Values in CHANGELOG of that day.
+
+**Correction (user, 31 Dec 2026).** Discount and Surcharge as a section holds the reasons only; the amounts stay in Price Summary. Beside the title Trips stands the total price, as beside Other Charges.

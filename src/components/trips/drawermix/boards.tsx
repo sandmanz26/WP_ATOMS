@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 import { Tooltip } from 'antd'
 import { ExclamationCircleFilled, WarningFilled } from '@ant-design/icons'
 import dayjs from 'dayjs'
+import { sampleNow } from '../../../sampleDay'
 import { WEEKDAYS } from '../pattern'
 import { periodOf, type Schedule, type Trip } from '../tripsData'
 import { slotState } from '../drawerux/parts'
@@ -14,11 +15,11 @@ import { daysText } from '../view'
 import { soloDriver } from './view'
 import { useNoDriver } from './saying'
 
-export const iso = () => ((dayjs().day() + 6) % 7) + 1
+export const iso = () => ((sampleNow().day() + 6) % 7) + 1
 const weeksOf = (s: Schedule) => Array.from({ length: s.pattern.every }, (_, i) => i + 1)
 const monday = (d: dayjs.Dayjs) => d.startOf('day').subtract((d.day() + 6) % 7, 'day')
 /** Week of the cycle that runs now; 0 when the schedule is not current. */
-export const weekNow = (s: Schedule) => (periodOf(s) === 'Current' ? (monday(dayjs()).diff(monday(dayjs(s.start)), 'week') % s.pattern.every) + 1 : 0)
+export const weekNow = (s: Schedule) => (periodOf(s) === 'Current' ? (monday(sampleNow()).diff(monday(dayjs(s.start)), 'week') % s.pattern.every) + 1 : 0)
 const Words = ({ s }: { s: Schedule }) => <p className="dm-text">{daysText(s, s.pattern.slots)}</p>
 const Week = ({ s, w, children }: { s: Schedule; w: number; children: ReactNode }) => (
   <>{s.pattern.every > 1 && <p className="dm-sub">Week {w}{w === weekNow(s) && ', this week'}</p>}{children}</>

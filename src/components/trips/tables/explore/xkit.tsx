@@ -8,7 +8,7 @@
 import type { KeyboardEvent, ReactNode } from 'react'
 import { Tooltip } from 'antd'
 import { CaretDownFilled, CaretUpFilled, EditOutlined, EyeOutlined, TeamOutlined, WarningFilled } from '@ant-design/icons'
-import dayjs from 'dayjs'
+import { sampleNow } from '../../../../sampleDay'
 import { fmtTime, pointTime, tripStatus, type Trip, type TripStatus } from '../../tripsData'
 import { place } from '../../view'
 import { Avatar, crew, dayState, timeWindow } from '../../drawerux3/kit'
@@ -38,11 +38,11 @@ export const StatusDot = ({ t }: { t: Trip }) => {
 
 /* ── Week dots: this week, Mon–Sun, one dot per day ── */
 
-const monday = () => { const d = dayjs().startOf('day'); return d.subtract((d.day() + 6) % 7, 'day') }
+const monday = () => { const d = sampleNow().startOf('day'); return d.subtract((d.day() + 6) % 7, 'day') }
 export const weekDates = () => Array.from({ length: 7 }, (_, i) => monday().add(i, 'day'))
 
 export function WeekDots({ t, labels }: { t: Trip; labels?: boolean }) {
-  const today = dayjs().startOf('day')
+  const today = sampleNow().startOf('day')
   return (
     <span className="tx-week" aria-label="This week">
       {weekDates().map((d) => {

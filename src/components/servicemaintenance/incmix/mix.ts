@@ -7,7 +7,7 @@ import { defineSections } from '../../detailmix/sections'
 import { DETAILS } from './DetailLooks'
 import { HEAD_DATA } from './headstore'
 import { PARTY_LOOKS } from './Parties'
-import { BAND, DRAWER_LAYOUT, EXTRAS, FACTS, MODELS, OLD_HEADLINES, PAGE_LAYOUT, PAGE_TOP, PROBLEMS, STYLE, TABS, type MixOf } from '../../detailmix/parts'
+import { BAND, DRAWER_LAYOUT, EXTRAS, FACTS, MODELS, OLD_HEADLINES, PAGE_LAYOUT, PAGE_TOP, PROBLEMS, STYLE, TABS, type MixOf, PER_ROW } from '../../detailmix/parts'
 
 const HEADLINE = { label: 'Headline', options: { number: 'Incident No.', what: 'What happened', pair: 'Two boxes', track: 'Incident to report', ...MODELS } } as const
 const SCHEDULE = { label: 'Related Schedule', options: { trip: 'Trip card', rows: 'Label rows', columns: 'Columns', line: 'One line', table: 'Table', two: 'Two columns', route: 'Route first', who: 'Who first' } } as const
@@ -20,7 +20,7 @@ const PENALTY = { label: 'Penalties', options: { fields: 'Fields', table: 'Table
 /** Its looks are the theme's now, the same in every module (user, 28 Dec 2026); this one keeps its place in the address. */
 const RECORD = { label: 'Additional Information', options: { fields: 'Fields' } } as const
 /** What every style showed before these rows existed. */
-const AS_IS = { category: 'lines', categoryCols: 'fit', claims: 'rows', penalty: 'fields', record: 'fields', others: 'text' } as const
+const AS_IS = { category: 'lines', categoryCols: 'fit', claims: 'rows', penalty: 'fields', record: 'fields', others: 'text', aboutPer: 'auto', penaltyPer: 'auto' } as const
 
 /** Reason and Remarks: fields of Basic Information, or a section of their own (user, 24 Dec 2026). Shared by drawer and page. */
 const APART = { label: 'Notes section', options: { in: 'In Basic Information', both: 'Reason and Remarks', remarks: 'Only Remarks' } } as const
@@ -30,7 +30,7 @@ const D_PARTS = {
   order: { label: 'Order', options: { what: 'What happened first', trip: 'Trip first', claims: 'Claims first' } },
   schedule: SCHEDULE,
   notes: { label: 'Notes', options: { text: 'Own titles', columns: 'Side by side', left: 'Label on left' } },
-  extras: EXTRAS, apart: APART, category: CATEGORY, claims: CLAIMS, penalty: PENALTY, record: RECORD, categoryCols: CATEGORY_COLS, others: PARTY_LOOKS, ...STYLE,
+  extras: EXTRAS, apart: APART, category: CATEGORY, claims: CLAIMS, penalty: PENALTY, record: RECORD, categoryCols: CATEGORY_COLS, others: PARTY_LOOKS, aboutPer: PER_ROW, penaltyPer: PER_ROW, ...STYLE,
 } as const
 const P_PARTS = {
   layout: PAGE_LAYOUT, top: PAGE_TOP, headline: HEADLINE, band: BAND, facts: FACTS, problems: PROBLEMS,
@@ -43,6 +43,7 @@ const P_PARTS = {
   claims: CLAIMS, penalty: PENALTY, record: RECORD,
   /** `tabsDo` only keeps its place in the address; tabs that scroll are theme now, `jump`. */
   tabs: TABS, tabsDo: { label: 'Click on a tab', options: { switch: 'Shows only that part' } },
+  aboutPer: PER_ROW, penaltyPer: PER_ROW,
   ...STYLE,
 } as const
 export type DrawerMix = MixOf<typeof D_PARTS>
@@ -52,7 +53,7 @@ const boxed = (s: string) => s === 'cards' || s === 'outline' || s === 'soft'
 
 /** Labels of the details section, see `detailsOf`. */
 export const FIELDS = defineFields({ store: 'incidents.fields', url: /^incident$/, labels: ['Incident Date', 'Reported Date', 'Reported By', 'Liable Party', 'Other Parties Involved', 'Taxi Claims', 'Reason Provided To Customer', 'Remarks'] })
-export const ALERTS = defineAlerts({ store: 'incidents.alerts', url: /^incident$/, kinds: { unpaid: 'Unpaid Taxi Claims', gaps: 'Not filled in yet', pending: 'Action(s) Taken: Pending' } })
+export const ALERTS = defineAlerts({ store: 'incidents.alerts', url: /^incident$/, kinds: { unpaid: 'Unpaid Taxi Claims', gaps: 'Not filled in' } })
 export const SECTIONS = defineSections({
   store: 'incidents.sections', url: /^incident$/, rest: { drawer: 'record', page: 'info' },
   kinds: {
@@ -63,18 +64,18 @@ export const SECTIONS = defineSections({
 export const drawerMix = defineMix({
   groups: [
     { label: 'Header', keys: ['headline'] },
-    { label: 'Basic Information', keys: ['category', 'categoryCols', 'others', '@fields'] },
+    { label: 'Basic Information', keys: ['aboutPer', 'category', 'categoryCols', 'others', '@fields'] },
     { label: 'Reason and Remarks', keys: ['apart', 'notes'] },
     { label: 'Related Schedule', keys: ['schedule'] },
-    { label: 'Penalties and Taxi Claims', keys: ['penalty', 'claims'] },
+    { label: 'Penalties and Taxi Claims', keys: ['penalty', 'penaltyPer', 'claims'] },
     { label: 'Additional Information', keys: ['record', '@rec', 'extras'] },
   ],
   sections: SECTIONS, more: { use: () => HEAD_DATA.isSet(HEAD_DATA.use()), reset: HEAD_DATA.reset, text: HEAD_DATA.text },
-  since: ['apart', 'category', 'claims', 'penalty', 'record', 'categoryCols', 'others'], after: { others: 'order', apart: 'schedule', category: 'order', categoryCols: 'category', claims: 'notes', penalty: 'claims', record: 'penalty' },
+  since: ['apart', 'category', 'claims', 'penalty', 'record', 'categoryCols', 'others', 'aboutPer', 'penaltyPer'], after: { others: 'order', apart: 'schedule', category: 'order', categoryCols: 'category', claims: 'notes', penalty: 'claims', record: 'penalty' },
   idle: (m) => {
     const on = (k: string) => SECTIONS.shown(SECTIONS.get('drawer'), k)
     return [
-      ...(on('basic') && m.facts === 'details' ? [] : ['others' as const]),
+      ...(on('basic') && m.facts === 'details' ? [] : ['others' as const, 'aboutPer' as const]), ...(on('penalties') && m.penalty === 'fields' ? [] : ['penaltyPer' as const]),
       // As fields of the details section, or one text alone, the notes have one look only.
       ...(m.facts === 'details' && m.apart !== 'both' ? ['notes' as const] : []),
       // A row for a section that is not on screen changes nothing.
@@ -133,11 +134,11 @@ export const BOXES = defineBento({ store: 'incidents.page.bento', url: /^inciden
 export const incLink = linkPage({
   groups: [
     { label: 'Header', keys: ['headline'] },
-    { label: 'Basic Information', keys: ['category', 'categoryCols', 'others', '@fields'] },
+    { label: 'Basic Information', keys: ['aboutPer', 'category', 'categoryCols', 'others', '@fields'] },
     { label: 'Reason and Remarks', keys: ['apart'] },
     { label: 'Related Schedule', keys: ['schedule'] },
     { label: 'Incident Details', keys: ['blocks', 'timeline', 'env', 'files'] },
-    { label: 'Penalties and Taxi Claims', keys: ['penalty', 'claims'] },
+    { label: 'Penalties and Taxi Claims', keys: ['penalty', 'penaltyPer', 'claims'] },
     { label: 'Additional Information', keys: ['record', '@rec'] },
     { label: 'Page layout', keys: ['tabs', 'tabsDo'] },
   ],
@@ -147,10 +148,10 @@ export const incLink = linkPage({
   store: 'incidents.page.content', url: /^incident$/, drawer: drawerMix, parts: P_PARTS,
   base: { headline: 'number', schedule: 'rows', tabs: 'none', tabsDo: 'switch', apart: 'in', env: 'fields', files: 'list', blocks: 'split', ...AS_IS },
   shared: ['headline', 'schedule', 'apart', 'category', 'categoryCols', 'penalty', 'record', 'others'],
-  address: ['timeline', 'claims', 'tabs', 'env', 'files', 'tabsDo', 'blocks'],
+  address: ['timeline', 'claims', 'tabs', 'env', 'files', 'tabsDo', 'blocks', 'aboutPer', 'penaltyPer'],
   idle: (m) => {
     const on = (k: string) => SECTIONS.shown(SECTIONS.get('page'), k)
-    return [...(on('basic') && m.facts === 'details' ? [] : ['others']), ...(on('basic') ? (m.category === 'table' ? [] : ['categoryCols']) : ['category', 'categoryCols']), ...(on('sched') ? [] : ['schedule']), ...(on('details') ? [] : ['blocks', 'timeline', 'env', 'files']), ...(on('claims') ? [] : ['claims']), ...(on('penalties') ? [] : ['penalty']), ...(on('info') ? [] : ['record'])]
+    return [...(on('basic') && m.facts === 'details' ? [] : ['others', 'aboutPer']), ...(on('penalties') && m.penalty === 'fields' ? [] : ['penaltyPer']), ...(on('basic') ? (m.category === 'table' ? [] : ['categoryCols']) : ['category', 'categoryCols']), ...(on('sched') ? [] : ['schedule']), ...(on('details') ? [] : ['blocks', 'timeline', 'env', 'files']), ...(on('claims') ? [] : ['claims']), ...(on('penalties') ? [] : ['penalty']), ...(on('info') ? [] : ['record'])]
   },
   versions: [
     (d) => ({ timeline: 'story', claims: claimsOf(d, 'table') }),

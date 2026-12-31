@@ -1,5 +1,6 @@
 // The Trip drawer built from the user's mix (./mix.ts). A quick check: ./view.ts decides what is worth showing.
 
+import { PerRow } from '../../detailmix/PerRow'
 import { tripTitle, type Trip } from '../tripsData'
 import type { DrawerBodyProps } from '../figmaclean/F1'
 import { DrawerActions, useRefresh } from '../drawerux/parts'
@@ -78,7 +79,7 @@ export function MixDrawer(props: DrawerBodyProps) {
       )}
     >
       {issues.length > 0 && <div className="dm-top dm-box"><Issues look={m.problems} list={issues} /></div>}
-      <Stack layout={m.layout} two order={SECTIONS.order} list={[...(details && on('detail') ? [{ key: 'about', title: 'Trip Details', icon: ICON.detail, node: <><DetailGrid fields={FIELDS} items={detailsOf(trip, m.headline, asFields && on('notes'))} />{boxed && notes.length > 0 && <div className={`dm-inbox ${m.notes}`}>{m.notes === 'bar' && <h3>{notes.length === 1 ? notes[0].label : 'Notes for the driver'}</h3>}<Notes list={notes} look="own" layout={m.fields} bare={m.notes === 'bar' && notes.length === 1} /></div>}</> }] : []), ...(m.layout === 'bento' && m.order === 'schedule' ? ['schedule', 'driver', 'next', 'route', 'detail', 'record'] : ORDER[m.order]).flatMap((k) => byKey[k] ?? [])]} />
+      <Stack layout={m.layout} two order={SECTIONS.order} list={[...(details && on('detail') ? [{ key: 'about', title: 'Trip Details', icon: ICON.detail, node: <><PerRow n={m.aboutPer}><DetailGrid fields={FIELDS} items={detailsOf(trip, m.headline, asFields && on('notes'))} /></PerRow>{boxed && notes.length > 0 && <div className={`dm-inbox ${m.notes}`}>{m.notes === 'bar' && <h3>{notes.length === 1 ? notes[0].label : 'Notes for the driver'}</h3>}<Notes list={notes} look="own" layout={m.fields} bare={m.notes === 'bar' && notes.length === 1} /></div>}</> }] : []), ...(m.layout === 'bento' && m.order === 'schedule' ? ['schedule', 'driver', 'next', 'route', 'detail', 'record'] : ORDER[m.order]).flatMap((k) => byKey[k] ?? [])]} />
       <div className="dm-foot">
         {!details && empty.length > 0 && <p className="dm-sub">Not filled in: {empty.join(', ')}</p>}
         {m.extras === 'page' && (

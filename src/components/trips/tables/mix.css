@@ -6,12 +6,12 @@
 /* ── Header: colours ── */
 .tm[data-head] { --hc: #595959; --hl: #f0f0f0; --hs: #bfbfbf; --ha: #1677ff; --split: transparent; }
 .tm[data-head='white'] { --hb: #fff; }
-.tm[data-head='grey'] { --hb: #f7f8fa; --hl: #ebedf0; }
-.tm[data-head='tint'] { --hb: #eef5ff; --hc: #33507f; --hl: #d9e7fd; --hs: #9db7de; }
-.tm[data-head='brand'] { --hb: #1668dc; --hc: #fff; --hl: #1668dc; --hs: rgba(255, 255, 255, .5); --ha: #fff; }
-.tm[data-head='navy'] { --hb: #27324d; --hc: #e9ecf3; --hl: #27324d; --hs: rgba(255, 255, 255, .4); --ha: #fff; }
+.tm[data-head='grey'] { --hb: #fafafa; --hl: #f0f0f0; }
+.tm[data-head='tint'] { --hb: #e6f4ff; --hc: #002c8c; --hl: #bae0ff; --hs: #91caff; --ha: #0958d9; }
+.tm[data-head='brand'] { --hb: #0958d9; --hc: #fff; --hl: #0958d9; --hs: rgba(255, 255, 255, .5); --ha: #fff; }
+.tm[data-head='navy'] { --hb: #001d66; --hc: #fff; --hl: #001d66; --hs: rgba(255, 255, 255, .4); --ha: #fff; }
 .tm[data-head='line'] { --hb: #fff; --hc: #1f1f1f; --hl: #262626; }
-.tm[data-head='inset'] { --hb: #f3f4f6; --hl: transparent; }
+.tm[data-head='inset'] { --hb: #f5f5f5; --hl: transparent; }
 .tm[data-head='open'] { --hb: var(--page); --hl: transparent; }
 .tm[data-head] .ant-table-thead > tr > th, .tm[data-head] .tx-head, .tm[data-head] .tx-head > * { background: var(--hb) !important; color: var(--hc) !important; }
 .tm[data-head] .ant-table-thead > tr > th, .tm[data-head] .tx-head { height: var(--hh); padding-block: 0 !important; border-bottom: 1px solid var(--hl) !important; vertical-align: middle; }
@@ -40,8 +40,8 @@
 
 /* ── Frame ── */
 .tm[data-frame] > div:not(.ant-table-wrapper), .tm[data-frame] > .ant-table-wrapper > * > * > .ant-table { background: var(--card) !important; }
-.tm[data-frame='border'] > div:not(.ant-table-wrapper), .tm[data-frame='border'] > .ant-table-wrapper > * > * > .ant-table { border: 1px solid #e8eaed !important; box-shadow: none !important; }
-.tm[data-frame='shadow'] > div:not(.ant-table-wrapper), .tm[data-frame='shadow'] > .ant-table-wrapper > * > * > .ant-table { border: 0 !important; box-shadow: 0 0 0 1px rgba(16, 24, 40, .04), 0 1px 2px rgba(16, 24, 40, .05), 0 6px 20px rgba(16, 24, 40, .07) !important; }
+.tm[data-frame='border'] > div:not(.ant-table-wrapper), .tm[data-frame='border'] > .ant-table-wrapper > * > * > .ant-table { border: 1px solid #f0f0f0 !important; box-shadow: none !important; }
+.tm[data-frame='shadow'] > div:not(.ant-table-wrapper), .tm[data-frame='shadow'] > .ant-table-wrapper > * > * > .ant-table { border: 0 !important; box-shadow: 0 0 0 1px rgba(0, 0, 0, .04), 0 1px 2px rgba(0, 0, 0, .05), 0 6px 20px rgba(0, 0, 0, .07) !important; }
 .tm[data-frame='none'] > div:not(.ant-table-wrapper), .tm[data-frame='none'] > .ant-table-wrapper > * > * > .ant-table { border: 0 !important; box-shadow: none !important; }
 
 /* Rounded corners for a header that lives inside the scrolling table */
@@ -56,24 +56,24 @@
 
 /* ── Rows ── */
 .tm[data-lines] { --rl: 0 solid transparent; }
-.tm[data-lines='rows'], .tm[data-lines='grid'] { --rl: 1px solid #eceef1; }
-.tm[data-lines='dotted'] { --rl: 1px dashed #dfe2e6; }
+.tm[data-lines='rows'], .tm[data-lines='grid'] { --rl: 1px solid #f0f0f0; }
+.tm[data-lines='dotted'] { --rl: 1px dashed #d9d9d9; }
 .tm[data-lines] .ant-table-tbody > tr.ant-table-row > td, .tm[data-lines] .tx-row { border-bottom: var(--rl) !important; }
 .tm[data-lines]:not([data-lines='cards']) :is(.ant-table-tbody > tr.ant-table-row:last-child > td, .tx-row:last-child) { border-bottom: 0 !important; }
-.tm[data-lines='grid'] :is(.ant-table-thead > tr > th + th, .ant-table-tbody > tr > td + td, .tx-head > * + *, .tx-row > * + *) { border-inline-start: 1px solid #eceef1 !important; }
+.tm[data-lines='grid'] :is(.ant-table-thead > tr > th + th, .ant-table-tbody > tr > td + td, .tx-head > * + *, .tx-row > * + *) { border-inline-start: 1px solid #f0f0f0 !important; }
 .tm[data-lines='grid']:is([data-head='navy'], [data-head='brand']) :is(.ant-table-thead > tr > th + th, .tx-head > * + *) { border-inline-start-color: rgba(255, 255, 255, .18) !important; }
 .tm[data-lines='grid'] .ant-table-thead > tr > th::after { display: none !important; }
 .tm[data-lines='grid'] .tx-row > * { align-self: stretch; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
 .tm[data-lines='grid'] .tx-row > * > * { max-width: 100%; }
-.tm[data-lines='zebra'] :is(.ant-table-tbody > tr:nth-child(even of .ant-table-row) > td, .tx-row:nth-child(odd)) { background: #f7f8fa !important; }
+.tm[data-lines='zebra'] :is(.ant-table-tbody > tr:nth-child(even of .ant-table-row) > td, .tx-row:nth-child(odd)) { background: #fafafa !important; }
 /* Cards: each row a white card on the page */
 .tm[data-lines='cards'] > div:not(.ant-table-wrapper), .tm[data-lines='cards'] > .ant-table-wrapper > * > * > .ant-table { background: transparent !important; border: 0 !important; box-shadow: none !important; }
 .tm[data-lines='cards'] .ant-table { background: transparent !important; }
 .tm[data-lines='cards'] .ant-table-content > table { border-spacing: 0 8px !important; margin-block: -8px; }
-.tm[data-lines='cards'] .ant-table-tbody > tr.ant-table-row > td { background: #fff; border-block: 1px solid #eceef1 !important; }
-.tm[data-lines='cards'] .ant-table-tbody > tr.ant-table-row > td:first-child { border-inline-start: 1px solid #eceef1 !important; border-radius: var(--r) 0 0 var(--r) !important; }
-.tm[data-lines='cards'] .ant-table-tbody > tr.ant-table-row > td:last-child { border-inline-end: 1px solid #eceef1 !important; border-radius: 0 var(--r) var(--r) 0 !important; }
-.tm[data-lines='cards'] .tx-row { margin-top: 8px; border: 1px solid #eceef1 !important; border-radius: var(--r); }
+.tm[data-lines='cards'] .ant-table-tbody > tr.ant-table-row > td { background: #fff; border-block: 1px solid #f0f0f0 !important; }
+.tm[data-lines='cards'] .ant-table-tbody > tr.ant-table-row > td:first-child { border-inline-start: 1px solid #f0f0f0 !important; border-radius: var(--r) 0 0 var(--r) !important; }
+.tm[data-lines='cards'] .ant-table-tbody > tr.ant-table-row > td:last-child { border-inline-end: 1px solid #f0f0f0 !important; border-radius: 0 var(--r) var(--r) 0 !important; }
+.tm[data-lines='cards'] .tx-row { margin-top: 8px; border: 1px solid #f0f0f0 !important; border-radius: var(--r); }
 .tm[data-lines='cards'] .tx-row > .c-time { border-radius: var(--r) 0 0 var(--r); } .tm[data-lines='cards'] .tx-row > .c-upd { border-radius: 0 var(--r) var(--r) 0; }
 .tm[data-lines='cards']:not([data-head]) .ant-table-thead > tr > th { background: var(--page) !important; border-bottom: 0 !important; }
 
@@ -93,9 +93,18 @@
 /* A details page with its own Design panel has the table looks there */
 body:has(.dmx-page) .tt-all, body:has(.tt-float:not(.tt-all)) .tt-all { display: none; }
 
+/* ── Cell text ── tags, links and warnings keep their own colour. `.dm`: the tables inside a drawer or page */
+[data-w1='regular'] { --w1: 400; } [data-w1='medium'] { --w1: 500; } [data-w1='bold'] { --w1: 600; } [data-s2='12'] { --s2: 12px; } [data-s2='13'] { --s2: 13px; } [data-s2='14'] { --s2: 14px; }
+.tm[data-tx] :is(.ant-table-tbody > tr.ant-table-row > td, .sc-main), .dm.dm.dm[data-tx] .dm-table td { color: var(--tx); }
+.tm[data-l1] .ant-table-tbody :is(td > div:has(+ .u-sub), .sc-main:has(+ .sc-sub)), .dm.dm.dm[data-l1] .dm-table td:has(> :is(small, .dm-sub)) { color: var(--l1); }
+.tm[data-w1] .ant-table-tbody :is(td > div:has(+ .u-sub), .sc-main:has(+ .sc-sub)), .dm.dm.dm[data-w1] .dm-table td:has(> :is(small, .dm-sub)) { font-weight: var(--w1); }
+.dm.dm.dm[data-w1] .dm-table td > :is(small, .dm-sub) { font-weight: 400; }
+.tm[data-l2] .ant-table-tbody :is(.u-sub, .sc-sub), .dm.dm.dm[data-l2] .dm-table td > :is(small, .dm-sub) { color: var(--l2); }
+.tm[data-s2] .ant-table-tbody :is(.u-sub, .sc-sub), .dm.dm.dm[data-s2] .dm-table td > :is(small, .dm-sub) { font-size: var(--s2); line-height: calc(var(--s2) + 6px); }
+
 /* ── Row hover ── */
 .tm[data-hover] :is(.ant-table-tbody > tr.ant-table-row > td, .tx-row) { transition: background-color .12s, box-shadow .12s; }
-.tm[data-hover='grey'] { --hv: #f3f4f6; } .tm[data-hover='blue'] { --hv: #e8f1ff; } .tm[data-hover='bar'] { --hv: #f7faff; }
+.tm[data-hover='grey'] { --hv: #f5f5f5; } .tm[data-hover='blue'] { --hv: #e6f4ff; } .tm[data-hover='bar'] { --hv: #f0f5ff; }
 .tm[data-hover] :is(.ant-table-tbody > tr.ant-table-row:hover > td, .tx-row:hover) { background: var(--hv) !important; }
 .tm[data-hover='bar'] :is(.ant-table-tbody > tr.ant-table-row:hover > td:first-child, .tx-row:hover > :first-child) { box-shadow: inset 3px 0 0 #1677ff; }
 
@@ -104,13 +113,13 @@ body:has(.dmx-page) .tt-all, body:has(.tt-float:not(.tt-all)) .tt-all { display:
 .sc-pill.dot::before { width: 8px; height: 8px; background: var(--st); }
 .sc-pill.text { color: var(--st); font-weight: 500; } .sc-pill.text::before { display: none; }
 .sc-pill.solid { background: var(--st); color: #fff; padding: 0 10px; } .sc-pill.solid::before { display: none; }
-.sc-pill.green { --st: #2f7d12; } .sc-pill.blue { --st: #0958d9; } .sc-pill.orange { --st: #ad4e00; } .sc-pill.grey { --st: #595959; }
+.sc-pill.green { --st: #237804; } .sc-pill.blue { --st: #0958d9; } .sc-pill.orange { --st: #ad4e00; } .sc-pill.grey { --st: #595959; }
 
 /* ── Frozen columns ── a sorted column is see-through by default, so the scrolled cells would show behind it */
 .ts .ant-table-tbody > tr > td.ant-table-column-sort:is(.ant-table-cell-fix-left, .ant-table-cell-fix-right) { background: #fff; }
 /* Only once the table is scrolled sideways (user, 23 Dec 2026): until then the columns lie at their own place at the end. */
-.tm:is(:not(.tm-all), [data-freeze]) .ant-table:not(.ant-table-ping-left) .ant-table-cell-fix-right { position: relative !important; inset: auto !important; z-index: auto !important; } .tm:is(:not(.tm-all), [data-freeze]) .ant-table:not(.ant-table-ping-left) .ant-table-cell-fix-right-first::after { box-shadow: none !important; }
-.tm .ant-table-ping-left.ant-table-ping-right .ant-table-cell-fix-right-first::after { box-shadow: inset -8px 0 8px -8px rgba(16, 24, 40, .16) !important; }
+.tm:not([data-freeze='first'], [data-freeze='last'], [data-freeze='ends']):is(:not(.tm-all), [data-freeze]) .ant-table:not(.ant-table-ping-left) .ant-table-cell-fix-right { position: relative !important; inset: auto !important; z-index: auto !important; } .tm:not([data-freeze='first'], [data-freeze='last'], [data-freeze='ends']):is(:not(.tm-all), [data-freeze]) .ant-table:not(.ant-table-ping-left) .ant-table-cell-fix-right-first::after { box-shadow: none !important; }
+.tm .ant-table-ping-left.ant-table-ping-right .ant-table-cell-fix-right-first::after { box-shadow: inset -8px 0 8px -8px rgba(0, 0, 0, .16) !important; }
 .tm .tx-x1 .tx-scroll:not([data-moved]) :is(.c-status, .c-upd) { position: relative; right: auto; box-shadow: none; }
 /* AntD copies the header into a hidden measuring row: its buttons must not take keyboard focus */
 .tm .ant-table-measure-row button { visibility: hidden; }
@@ -120,5 +129,5 @@ body:has(.dmx-page) .tt-all, body:has(.tt-float:not(.tt-all)) .tt-all { display:
 .tt-float { position: fixed; z-index: 900; width: max-content; max-width: calc(100vw - 16px); background: #fff; border-radius: 12px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .06), 0 8px 28px rgba(0, 0, 0, .18); }
 .tt-float.is-home { bottom: 16px; left: 50%; transform: translateX(-50%); }
 .tt-sw { width: 12px; height: 12px; border-radius: 3px; border: 1px solid #d9d9d9; background: #fff; }
-.tt-sw.grey, .tt-sw.inset { background: #e9ebef; } .tt-sw.tint { background: #d9e7fd; } .tt-sw.brand { background: #1668dc; border-color: #1668dc; } .tt-sw.navy { background: #27324d; border-color: #27324d; } .tt-sw.line { border-width: 0 0 2px; border-color: #262626; border-radius: 0; } .tt-sw.inset { height: 6px; border: 0; } .tt-sw.open { border-style: dashed; }
+.tt-sw.grey, .tt-sw.inset { background: #f0f0f0; } .tt-sw.tint { background: #bae0ff; } .tt-sw.brand { background: #0958d9; border-color: #0958d9; } .tt-sw.navy { background: #001d66; border-color: #001d66; } .tt-sw.line { border-width: 0 0 2px; border-color: #262626; border-radius: 0; } .tt-sw.inset { height: 6px; border: 0; } .tt-sw.open { border-style: dashed; }
 .tt-corner { width: 10px; height: 10px; border: solid #595959; border-width: 1.5px 0 0 1.5px; }

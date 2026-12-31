@@ -13,14 +13,10 @@
 .dm[data-surface='soft'] .dm-box { background: var(--g1, #f5f5f5); } .dm[data-surface='soft'] .dm-top { padding: 4px 0; background: none; }
 .dm[data-surface='cards'] .dm-foot { padding: 4px 4px 0; }
 
-/* ── Header background: the fill (data-band) in a colour (data-tone). t1 light, t2 deeper, t3 the second colour ── */
+/* ── Header background: the fill (data-band) in a colour: t1 light, t2 deeper, t3 the second colour, from `shadesOf` in src/antPalette.ts ── */
 /* Ant Design's own palettes (user, 24 Dec 2026: "color scheme jgn lupa ambil dari standard ant design system ya"): t1 = 1,
    t2 = 2, tl lines = 3, tm marks = 7 or 8 (3:1 on white), tk text = 9. t3 is 1 of a second color. */
-[data-tone='blue'] { --tk: #002c8c; --t1: #e6f4ff; --t2: #bae0ff; --t3: #e6fffb; --tl: #91caff; --tm: #0958d9; }
-[data-tone='geekblue'] { --tk: #061178; --t1: #f0f5ff; --t2: #d6e4ff; --t3: #f9f0ff; --tl: #adc6ff; --tm: #1d39c4; }
-[data-tone='orange'] { --tk: #873800; --t1: #fff7e6; --t2: #ffe7ba; --t3: #fffbe6; --tl: #ffd591; --tm: #d46b08; }
-[data-tone='grey'] { --tk: #434343; --t1: #f0f0f0; --t2: #d9d9d9; --t3: #fafafa; --tl: #bfbfbf; --tm: #595959; }
-[data-band='tint'] { --band: var(--t1); } [data-band='deep'] { --band: var(--t2); } [data-band='fade'] { --band: linear-gradient(180deg, color-mix(in srgb, var(--t1), var(--t2) 60%), #fff); }
+[data-band='tint'] { --band: var(--t1); } [data-band='deep'] { --band: var(--t2); } [data-band='fade'] { --band: linear-gradient(180deg, var(--t2), #fff); }
 [data-band='side'] { --band: linear-gradient(90deg, var(--t2), var(--t1) 45%, #fff); }
 [data-band='lfade'] { --band: linear-gradient(180deg, var(--t1), #fff); } [data-band='lside'] { --band: linear-gradient(90deg, var(--t1), #fff 80%); }
 [data-band='lcorner'] { --band: radial-gradient(120% 180% at 100% 0, var(--t1), #fff 70%); }
@@ -64,10 +60,10 @@
 .dm.dm.dm.dm .dm-under[data-under='strip'][data-lines='split'] > div + div { border-inline-start: 1px solid #d9d9d9; }
 .dm.dm.dm-page .dm-head.dm-head:has(+ .dm-under[data-under='strip']:is([data-lines='box'], [data-lines='split'])) { border-end-start-radius: max(var(--r), 8px); border-end-end-radius: max(var(--r), 8px); }
 /* Row color: `data-row`. A look with boxes (cards) colours the boxes, the others the row itself. */
-.dm-under[data-row='white'] { --rb: #fff; } .dm-under[data-row='softgrey'] { --rb: #fafafa; } .dm-under[data-row='softblue'] { --rb: #f0f5ff; } .dm-under[data-row='grey'] { --rb: #f0f0f0; } .dm.dm .dm-under[data-row='grey'] { border-color: #d9d9d9; } .dm-under[data-row='light'] { --rb: var(--t1); } .dm-under[data-row='deep'] { --rb: var(--t2); } .dm-under[data-row='second'] { --rb: var(--t3); } .dm-under[data-row='fade'] { --rb: linear-gradient(90deg, var(--t2), #fff); } .dm-under[data-row='down'] { --rb: linear-gradient(var(--t2), #fff); } .dm-under[data-row='blend'] { --rb: linear-gradient(90deg, var(--t2), var(--t3)); } .dm-under[data-row='strong'] { --rb: var(--tl); }
-.dm.dm.dm .dm-under:is([data-row='white'], [data-row='softblue'], [data-row='softgrey'], [data-row='grey'], [data-row='light'], [data-row='deep'], [data-row='second'], [data-row='fade'], [data-row='down'], [data-row='blend'], [data-row='strong']):not([data-under='cards']), .dm.dm.dm .dm-under[data-under='cards']:is([data-row='white'], [data-row='softblue'], [data-row='softgrey'], [data-row='grey'], [data-row='light'], [data-row='deep'], [data-row='second'], [data-row='fade'], [data-row='down'], [data-row='blend'], [data-row='strong']) > div { background: var(--rb); }
-.dm .dm-under:is([data-row='light'], [data-row='deep'], [data-row='second'], [data-row='fade'], [data-row='down'], [data-row='blend'], [data-row='strong']) :is(dt, small, small.now), .dm .dm-under[data-row='first'] > div:first-child :is(dt, small, small.now), .dm.dm .dm-under[data-row='labels'] dt, .dm.dm .dm-under[data-row='values'] dd { color: var(--tk); }
-.dm .dm-under:is([data-row='light'], [data-row='deep'], [data-row='second'], [data-row='fade'], [data-row='down'], [data-row='blend'], [data-row='strong']) > div { border-color: color-mix(in srgb, var(--tk) 18%, transparent) !important; }
+.dm.dm .dm-under[data-row='flat'][data-edge] { border-color: var(--re); } .dm-under[data-row='deep'] { --rb: var(--t2); } .dm-under[data-row='second'] { --rb: var(--t3); } .dm-under[data-row='fade'] { --rb: linear-gradient(90deg, var(--t2), #fff); } .dm-under[data-row='down'] { --rb: linear-gradient(var(--t2), #fff); } .dm-under[data-row='blend'] { --rb: linear-gradient(90deg, var(--t2), var(--t3)); } .dm-under[data-row='strong'] { --rb: var(--tl); }
+.dm.dm.dm .dm-under:is([data-row='flat'], [data-row='deep'], [data-row='second'], [data-row='fade'], [data-row='down'], [data-row='blend'], [data-row='strong']):not([data-under='cards']), .dm.dm.dm .dm-under[data-under='cards']:is([data-row='flat'], [data-row='deep'], [data-row='second'], [data-row='fade'], [data-row='down'], [data-row='blend'], [data-row='strong']) > div { background: var(--rb); }
+.dm .dm-under:is([data-row='deep'], [data-row='second'], [data-row='fade'], [data-row='down'], [data-row='blend'], [data-row='strong']) :is(dt, small, small.now), .dm .dm-under[data-row='first'] > div:first-child :is(dt, small, small.now), .dm.dm .dm-under[data-row='labels'] dt, .dm.dm .dm-under[data-row='values'] dd { color: var(--tk); }
+.dm .dm-under:is([data-row='deep'], [data-row='second'], [data-row='fade'], [data-row='down'], [data-row='blend'], [data-row='strong']) > div { border-color: var(--tl) !important; }
 .dm.dm.dm .dm-under[data-row='first'] > div:first-child { background: var(--t2); } .dm .dm-under[data-row='first'] > div:first-child + div { border-inline-start-color: transparent; }
 .dm-under[data-row='first'][data-under='line'] > div:first-child { padding: 2px 10px !important; border-radius: 6px; } .dm-under[data-row='first'][data-under='float'] > div:first-child { border-start-start-radius: inherit; border-end-start-radius: inherit; }
 .dm-under[data-under='icons']:is([data-row='deep'], [data-row='fade']) i, .dm-under[data-under='icons'][data-row='first'] > div:first-child i { background: #fff; }
@@ -211,15 +207,12 @@
 /* More buttons than fit beside a drawer go to a second line */
 .dmx .tt-bar { flex-wrap: wrap; row-gap: 4px; } .dmx .tt-bar .ant-btn-sm { padding-inline: 6px; }
 .dmx-name { overflow: hidden; text-overflow: ellipsis; } .dmx .tt-bar > .ant-btn-text { min-width: 0; }
-.dmx-tone { width: 14px; height: 14px; border-radius: 4px; background: var(--t2); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .18); }
 /* The deeper fills need a darker orange to stay readable (4.5:1) */
 .dm:is([data-band='deep'], [data-band='side'], [data-band='duo']) .dm-head :is(.dm-now, .now, .cmx-warn, .im-unpaid) { color: #873800; }
 /* Inset card with the facts on its edge and nothing above them: no empty strip of colour */
 
-/* ── Title colour (data-ink) ── */
-[data-ink='blue'] { --tc: #003eb3; } [data-ink='navy'] { --tc: #061178; }
+/* ── Title colour ── */
 .dm.dm .dm-h1 h1, .ad-root .ad-title b { color: var(--tc); } .dm.dm[data-inkat='all'] .dm-body h2, .ad-root[data-inkat='all'] .ad-sec h3 { color: var(--tc); }
-.dmx-tone[data-tone='white'] { background: #fff; } .dmx-tone[data-tone='softblue'] { background: #f0f5ff; } .dmx-tone[data-tone='softgrey'] { background: #fafafa; } .dmx-tone.ink { border-radius: 50%; background: var(--tc); }
 
 /* ── Header models drawn by blocks `Model` ── */
 .dm-three, .dm-tiles2 { min-width: 0; margin: 0; font-variant-numeric: tabular-nums; } .dm-page .dm-hero > :is(.dm-three, .dm-tiles2) { max-width: 860px; }
@@ -288,7 +281,7 @@
 .dm-pinlinks button { flex: none; padding: 0; border: 0; background: none; font: inherit; color: var(--mut); cursor: pointer; } .dm-pinlinks button:hover { color: var(--ink); } .dm-pinlinks button[aria-current] { color: var(--tc, #003eb3); font-weight: 600; box-shadow: inset 0 -2px 0 var(--tc, #003eb3); } .dm-pinlinks button:focus-visible { outline: 2px solid #1677ff; outline-offset: -2px; }
 .dm-keep { position: sticky; top: var(--shell-top, 0px); z-index: 9; flex: none; background: var(--sheet, #fff); box-shadow: 0 4px 12px rgba(0, 0, 0, .06); }
 /* On a page the header has round corners: the page's grey behind them, or the sections would show through. */
-.dm-page > .dm-keep { margin-top: -12px; padding-top: 12px; background: #f5f7f9; box-shadow: none; }
+.dm-page > .dm-keep { margin-top: -12px; padding-top: 12px; background: #f5f5f5; box-shadow: none; }
 .dm-page[data-paint='sheet'] > .dm-keep { background: var(--t1); }
 /* Inset card: white with the facts on the card's colour, as in the header. */
 .dm.dm[data-band='card'] .dm-pinfacts { height: 32px; margin: 0; padding-top: 6px; background: var(--t1); }
@@ -309,8 +302,9 @@
 .dm-h1 > .shell-back { margin-inline: -6px 6px; vertical-align: 4px; } .dm-head .shell-nav { margin: -4px 0 4px -6px; }
 
 /* ── Additional Information (./Record.tsx): one entry per event ── */
-.dm-rec { display: grid; gap: 12px; font-variant-numeric: tabular-nums; } .dm-rec dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px 24px; margin: 0; }
+.dm-rec { display: grid; gap: 12px; font-variant-numeric: tabular-nums; } .dm-rec dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(128px, min(190px, 50% - 8px)), 1fr)); gap: 12px 16px; margin: 0; }
 .dm-rec dt { font-size: 13px; line-height: 20px; color: var(--mut); } .dm-rec dd { margin: 0; min-width: 0; overflow-wrap: anywhere; } .dm-rec dd:not(.dm-sub) { font-weight: 600; } .dm-rec .ago { white-space: nowrap; } .dm-rec .ago::before { content: ' · '; }
+/* A narrow card (a 4-wide column) keeps two columns; the date breaks after its comma if it must (user, 30 Dec 2026: "ini harusnya bisa 2 column"). */
 .dm-rec.person dl > div { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 10px; } .dm-rec.person i { grid-row: 1 / 4; display: grid; place-items: center; width: 32px; height: 32px; margin-top: 4px; border-radius: 50%; background: var(--g1, #f0f0f0); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .06); font-size: 12px; font-style: normal; font-weight: 600; }
 .dm-rec.rows dl { grid-template-columns: minmax(0, 1fr); gap: 6px; } .dm-rec.rows { container-type: inline-size; } .dm-rec.rows dl > div { display: grid; grid-template-columns: 100px minmax(0, 1fr) auto; gap: 0 16px; align-items: baseline; }
 @container (max-width: 400px) { .dm-rec.rows dl > div { grid-template-columns: 100px minmax(0, 1fr); } .dm-rec.rows dd.dm-sub { grid-column: 2; } }
@@ -327,7 +321,7 @@
 
 /* Tabs that scroll (./blocks ScrollTabs), between header and body. They stand below the bar that stays, when there is one. */
 .dm:has(> .dm-scrolltabs) { --tabs: 44px; }
-.dm-scrolltabs { position: sticky; top: calc(var(--shell-top, 0px) + var(--pin, 0px)); z-index: 8; min-width: 0; margin: 8px -4px 0; padding-inline: 4px; background: #f5f7f9; }
+.dm-scrolltabs { position: sticky; top: calc(var(--shell-top, 0px) + var(--pin, 0px)); z-index: 8; min-width: 0; margin: 8px -4px 0; padding-inline: 4px; background: #f5f5f5; }
 .dm-page[data-paint='sheet'] .dm-scrolltabs { background: var(--t1); }
 .dm .dm-scrolltabs .dm-tabs:is([data-tabs='pills'], [data-tabs='bar']) > .ant-tabs-nav { padding-block: 6px; }
 /* The three dots beside Edit, heavier than the icon comes (user, 28 Dec 2026: "3 dot disitu minta diperkuat"). */
@@ -343,3 +337,5 @@
 .rp-quickmap { margin-bottom: 16px; border-radius: 8px; overflow: hidden; }
 .quick .u-sub { display: block; font-size: 13px; line-height: 20px; font-weight: 400; color: var(--mut); }
 .dm-qtable td div { margin: 0; }
+/* Nothing left to say at the bottom (theme part `also`): no gap either. */
+.dm :is(.dm-foot, .im-rest, .fx-rest):empty { display: none; }

@@ -5,12 +5,14 @@
 //   ranges   who drives which days, equal days merged        cover    are all days taken care of
 //   bar      how is the week split between drivers           periods  how does the schedule change over the trip
 // Looks drawn as a week use day ranges for patterns that do not repeat by week.
+import { useRows } from '../../detailmix/rows'
 import { Cut } from '../../detailmix/Cut'
 import type { CSSProperties, ReactNode } from 'react'
 import { useCap } from '../../detailmix/blocks'
 import { Tooltip } from 'antd'
 import { CheckOutlined, ExclamationCircleFilled, WarningFilled } from '@ant-design/icons'
 import dayjs from 'dayjs'
+import { sampleNow } from '../../../sampleDay'
 import { ALL, WEEKDAYS, everyLabel } from '../pattern'
 import { OPEN, fmtDate, fmtEnd, periodOf, planFor, type DriverAssignment, type Schedule, type Trip } from '../tripsData'
 import { TripTag } from '../TripParts'
@@ -48,7 +50,7 @@ export function NextRuns({ trip, s }: { trip: Trip; s: Schedule }) {
 
 /** Today next to the next run. */
 export function TodayNext({ trip }: { trip: Trip }) {
-  const today = dayjs().startOf('day')
+  const today = sampleNow().startOf('day')
   const here = driversAt(trip, today)
   const runsToday = planFor(trip, today).active
   const next = comingRuns(trip, 2).filter((r) => !r.date.isSame(today, 'day'))[0]
@@ -114,7 +116,7 @@ export function WeekBar({ s }: { s: Schedule }) {
 export function DriverTable({ s }: { s: Schedule }) {
   const gaps = s.drivers.length ? gapsOf(s) : s.pattern.slots
   const clash = (d: DriverAssignment) => (d.slots.includes(ALL) ? [ALL] : d.slots).some((x) => slotState(s, x).clash)
-  const [people, more] = useCap(uniqBy(s.drivers), 7, 'drivers')
+  const [people, more] = useRows(uniqBy(s.drivers), 7, 'drivers')
   const says = useNoDriver() || !s.drivers.length
   return (
     <>

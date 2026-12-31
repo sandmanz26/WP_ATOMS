@@ -12,6 +12,310 @@ minor).
 
 ---
 
+### 31 Dec 2026: Sample dates of Trips and Fleet are locked
+
+- User: "Kunci tanggalnya". The samples counted from today, so the app moved away from Figma every day. "Now" in Trips and Fleet is `sampleNow()` in `src/sampleDay.ts`: 31 Dec 2026, 3:45 PM, running on from when the app is opened so new edits stay in order.
+- Every `dayjs()` in `src/components/trips` and `src/components/fleet` uses it, so "8 days left" and "Next run" stay too. Checked with the browser clock on 20 Mar 2027: listing, drawer, details page and create page read the same.
+- Not changed: the date picker of Ant Design still marks the real day.
+
+### 31 Dec 2026: Figma full screens equal the app
+
+- User asked for a careful check of page "Full screens" (file "ATOM 3.0 DS", before "Untitled") against the app. All 12 screens were measured (text, position, size, weight, colour) and compared by eye for icons, lines and heights.
+- Fixed in Figma: Incidents details page (old data and layout), Contract details page (second fact "Price Type", column widths, dates), Contract drawer Trips columns, Trips drawer dates, Trips details people gap, Incidents row order, open "Sales" menu, page background, timeline line, chevron of the Edit button. Shared masters were edited, so Implementation follows.
+- Different on purpose: fictional names, plates and e-mail. Left as is: up to 3 px in the listing date filter and the summary card bars (steps of the component).
+
+### 31 Dec 2026: Route panel header, button for two stops, variation cards show every case
+- User: the header of the route side panel must be the drawer's own header, sticky and with the close button in the same place. App: `RoutePanel` in `drawermix/routes.tsx` uses the shared `Head`, `Shell` and `LinkBar`. Figma: `Route / Route Panel` is a set with `Scrolled=No` and `Scrolled=Yes`, built from the shared drawer headers.
+- User: "bukankah disini harusnya ada button ya?" "View Route Details" now also shows for a route with two stops (app `hasStops` instead of `hasMore`, Figma S11 and the Route Details sheet). The card leaves out pax, kind of point, address and waiting time, so hiding the button hid data. No button without a route or stops, or when all stops are already on the page.
+- User: the cards must show such cases. On the Figma page "Section variations" a card shows the normal case first, then every case that changes what is visible, with a label and one line that says when; a case shown elsewhere is referred to by its code.
+- Restore points "Before route panel header (31 Dec 2026)" and "Before variation cards show every case (31 Dec 2026)".
+
+### 31 Dec 2026: Color guideline shows the colors we use
+- User: ATOM already has a color system, so the guidance must show which colors we use, based on the Ant Design system.
+- Figma page "Color guideline": "Colors by role" is now "Colors we use", with ATOM token, Ant Design color, value, use and a real example per row; new group Icon, and rows for the open menu group and the user picture. Palettes mark the used steps with "Used". Colors were read from 12 Figma screens and from the app.
+
+### 31 Dec 2026: Figma Fleet matches the app
+- User: "harus sama persis dengan vibe coding ... figma harus ikut vibe coding". Figma page, drawer and listing of Fleet were compared with the app on the same vehicle and the same sample (`?data=...`), by text, position and color. App unchanged.
+- Changed in the shared Figma parts, so Trips, Incidents and Customer Contract follow too: larger table icons, bolder ticks and crosses, larger dots in the split button (radius 4, Trips 6), table text gray-13, text 1 px up, people columns 16 apart, single space in alerts, side navigation and top bar colors, listing lines gray-4 and second line gray-9.
+- Listing toolbar has a new variant `Size=Compact` (`65:800115`) for Incidents, Customer Contract and Fleet; Trips keeps `Default`.
+- Fleet states corrected: Rejected and Sub-con vehicle had content the app does not show; drawer dates moved one day.
+- Kept different on purpose: staff, vehicle and company names in Figma are fictional.
+
+### 31 Dec 2026: Figma page "Color guideline"
+
+User: "tambahkan 1 page lagi di documentation untuk color guideline". New page in Figma "Untitled" (`60:796383`): how to choose, colors by role, status and alerts, palettes, contrast, do and avoid. Swatches use the COMPASS color variables; gray-6 to gray-12 and colorErrorBg are plain values.
+Roles follow the app (LOCKED table look, detailmix). Open: some Figma parts still differ from it, see FIGMA_SECTION_COMPONENTS.md.
+
+### 31 Dec 2026: Incident drawer without the "Action(s) Taken: Pending" alert
+
+User: "sejak kapan ada tanda action harusnya tidak ada lho, di vibe dan figma di clean ya tolong". The line was our own addition of 24 Dec 2026 (redesign of the Incident drawer), not from UAT or a ticket.
+- App: alert gone in every look and design, and its choice under Customize, Alerts. The value stays in Penalties as Final Actions. The line "on the details page" now names Penalties for a pending outcome too.
+- Figma "Untitled": removed from the Incident drawers, Full screens and Implementation; examples of the Alert Card use "Not filled in" and "No driver".
+
+### 31 Dec 2026: Figma listings of Incidents, Customer Contract and Fleet
+
+User: "Buat listing-nya". Figma "Untitled" only, no app code changed.
+- Three sections on page Screen, each Normal and with the table scrolled to the end, taken from the app at 1440 (columns, widths, cards, buttons, status colours). Names of people are fictional.
+- The listing stands behind the drawer on Full screens, has its own column there, and a Listing column in Implementation; new variation L10.
+- One table for all modules: the shared listing parts got slots and a Custom view instead of a component per module. Trips keeps its look.
+- Figma's listing header was still blue-1; it now follows the app's locked colours (header gray-2, text gray-13, second line gray-9).
+- Known differences: search and date fields keep the widths of the Trips toolbar (222 and 260, app 192 and 250). The share bar uses the nearest of six steps.
+- Open: filter popover, No data and row hover are drawn for Trips only.
+
+### 31 Dec 2026: Figma pages for components, section variations and full screens
+
+- User request, in Figma "Untitled": page Components (all main components with documentation, for designers), page Section variations (by variation, with codes, for developers and product managers; section Implementation per module), page Full screens (1440 wide).
+- Full pages for Incidents and Customer Contract details are new; they did not exist as screens. Contract page header now has Edit as a menu, as in the app.
+- "One section for full screen" was read as one page with one section that holds the full screens.
+- Listings of Incidents, Customer Contract and Fleet: done, see the entry above.
+
+### 31 Dec 2026: Same formats and wording in all modules
+
+- User approved eight rows of `CONSISTENCY_SCAN.md` ("Samakan"), changed in the app and in Figma "Untitled" (components, screens, guideline sheets).
+- "14 Dec 2026, 6:45 AM"; "Not filled in" for fields and "No …" for lists; "-" for empty fields on the Incidents page; grey dates in Additional Information; buttons and links 13; "Total: $ …", "4 files" 12 grey; discount and surcharge reasons regular; labels 12 in the small theme, also in Notes for the driver.
+- Shared formats live in `detailmix/wording.ts`. UAT look: no difference in text, size or colour on the screens compared.
+- Open: contract price, amount format, Incidents field names, Created By / Added By. Restore point "Before same formats (31 Dec 2026)".
+
+### 31 Dec 2026: Figma section components made atomic
+
+- User: one flexible set, not one component per module. File "Untitled", page "Section components": one Drawer Header, Page Header, Scrolled Header, Key Facts, Section Card, Table and Row, Alert Card, Menu and Dialog for all modules; the number of items comes from slots. Schedule, timeline and route parts stay apart because no other section has them. Modules only keep a section order.
+- "Start" and "End" are gone from the route in Figma too, same as the app.
+- Tested with long text, one and many items. Restore point "Before atomic structure (31 Dec 2026)". Ids and open points in `FIGMA_SECTION_COMPONENTS.md`.
+
+### 31 Dec 2026: Service & Maintenance, drawer and mix and match
+
+- New drawer and a mix and match for drawer and details page, on the shared theme. UAT stays as it was. Options, files and open points: `SERVICE_MAINTENANCE_KNOWLEDGE.md`.
+- Scan of the four other modules' Defaults: 12 differences, nothing changed yet, `CONSISTENCY_SCAN.md`.
+
+### 31 Dec 2026: Incidents, looks for the Manage Taxi Claims popup
+
+- Seven new looks and six smaller choices, in a panel that appears with the popup. "As now" stays the default. Reasons in `INCIDENT_KNOWLEDGE.md`.
+
+### 31 Dec 2026: Route stops without the words Start and End
+
+- User: "buang start dan end". The timelines of the first and last stop show kind and address only; the dots, the order and the times say which is which. Looks that use the words as a label (boxes, fields, table, Label above) keep them. Figma follows, see `FIGMA_APP_SYNC.md`.
+
+### 31 Dec 2026: Trips, schedules in date order
+
+- Tabs Upcoming and Passed: the first recorded schedule stood on top of the sorted rest. `mainSchedule` (`trips/view.tsx`) now takes the current schedule, else the nearest upcoming one, else the latest passed one. Upcoming is nearest first, Passed latest first. The same rule picks the schedule in the drawer and short views of a trip without a current schedule. Figma "Untitled" and its Schedule guideline follow. User approved.
+
+### 31 Dec 2026: Figma "Untitled", guidelines per section and one set of table cells
+
+- 31 guideline sheets beside the section components: purpose, anatomy, padding and sizes, empty and other states, content rules. Drawer and details page tables now use the same cells and rows. Components were corrected to the app where the sheets showed a difference. No app code changed.
+- Ids, sheets and what product still has to decide: `FIGMA_SECTION_COMPONENTS.md`.
+
+### 31 Dec 2026: Figma "Untitled", section components on a page of their own
+
+- Page "Section components" `32:39814`: parts shared by drawer and details page, drawer sections, details page sections with their tables, for Trips, Fleet, Customer Contract and Incident. Existing masters were updated to the app's Default, moved and grouped by function; duplicates per module were merged. New: Customer Contract and Incident details page sections, shared table parts, route panel. No app code changed.
+- Grouping rule, ids and open points: `FIGMA_SECTION_COMPONENTS.md`.
+
+### 31 Dec 2026: Trips, new Default for the Trip Details page (user: "simpan ini seagai default. trip detail")
+
+- From the pasted configuration. Two things differ from the Default before: the route card has a line between the route and its start and end (`routeAs: 'rule'`), and a button opens the full route in a side panel (`full: 'side'`). Schedule Preview stays "Calendar".
+- Default 2 and the Trips drawer are unchanged.
+
+### 31 Dec 2026: Trips, looks for the Schedule Preview dialog (user: "buatkan beberapa variant untuk ini")
+
+- Trip Details page, Customize, group "Schedule Preview": Calendar (as it was, still used by Default and Default 2), Calendar even rows, Calendar with driver list, Calendar days joined, List by date, Row per driver, One week, Three months. Extra choices: Shown per day, Color of the days (blue-1 or per driver), Choose the month with (pickers or arrows).
+- Why: in the calendar a long name takes four lines and stretches the month, the fleet owner is cut off, a blackout has no reason and a day without a driver hardly shows. The new looks show the blackout reason, mark "No driver" and count the days.
+- The design panel stands above this dialog, so looks can be compared while it is open.
+- The dialog on the create and edit form keeps the calendar. Code: `trips/drawermix/preview.tsx`, `preview.css`.
+
+### 31 Dec 2026: Default theme with a white header and blue-9 titles; Trips drawer without the "No Driver Assigned" alert
+
+User sent the theme and the Trips drawer configuration ("simpan ini"). Compared with the Default, four things differ: Background Light (was Light fade down), Color gray-1 (was geekblue-1), Title color blue-9 (was geekblue-9), for all modules; and in the Trips drawer the alert No Driver Assigned is off. This answers the open question about that list in the Trips drawer Default. Default 2 is unchanged.
+
+### 31 Dec 2026: Theme colours, chosen from the Ant Design palette
+
+User, on the theme panel: "warna ini juga sama, ambil dari ant design system tolong". Color, Title color and Row color are now the same dropdown as the table text colours. "Label and value" (one list of 12 pairs) became two dropdowns, Label color and Value color; the colour one has is blocked for the other, so they never match.
+
+- Fills (Color, Row color) offer the light steps only, 1 to 3 and gray-1 to gray-5: text and status chips stand on them, and the dark header is a look the user removed. The deeper shade, second colour, lines and marks follow from the chosen step (`shadesOf` in `src/antPalette.ts`).
+- Row fill now also works with white and the soft colours. "Light" is the plain colour; with blue it no longer colours the labels ("Colored labels" does).
+- Shuffle takes a few colours that go together, not the whole palette.
+- Old names in links and saved designs (`geekblue`, `navy`, `softblue`, `grey-blue`) are read as before (`NAMED`, `pairOf` in `detailmix/parts.ts`). Checked: computed colours of 12 screens, with Default, Default 2 and older links, are identical before and after.
+
+### 31 Dec 2026: Listing tables, new Default: gray header and darker text
+
+User sent the configuration "untuk color table". The locked look of the listing tables of every module (`LOCKED` in `trips/tables/mix.ts`) now has header gray-2 (was blue-1), text and first line gray-13, second line gray-9. The rest, the highlight cards, pagination and breadcrumb were already this. Tables inside drawers and details pages of Default follow ("Same as main table"); Default 2 keeps Inset. `table=default` links show the new look.
+
+### 31 Dec 2026: Table text colours, a dropdown with the whole Ant Design palette
+
+User: "daripada begitu mending bisa ada dropdown color yang diambil dari ant saja". Text color and the first and second line's color on the Table tab are now dropdowns (`trips/ColorRow.tsx`) with Ant Design's text colours, gray-1 to gray-13 and the ten steps of twelve hues, read from Ant Design's tokens (`src/antPalette.ts`). The list shows the name of the colour under the pointer, says when its contrast on white is below 4.5:1, and stays open to compare. "Original" beside it takes the choice back. Links made with the first five names keep working. Defaults unchanged.
+
+### 31 Dec 2026: Listing tables, colours of the cell text and of cells with two lines
+
+User, on the Fleet listing: "color ini juga harus ada variant nya atau configuration nya. apalagi 2 line". The Table tab has five new rows after "Sort icon": Text color; for cells with two lines the first line's color and weight, and the second line's color and size. Colours are Ant steps (colorText, gray-9, gray-8, blue-8, geekblue-8; gray-7 for the second line only, 3.5:1 on white, below the 4.5:1 for small text). All start at "Original", so the locked Default and UAT look are unchanged. Tags, links and warnings keep their colour. Tables inside drawers and details pages follow with "Same as main table". Also fixed: on the Trips listing the panel did not mark the chosen options, because its hidden twin used the same radio names.
+
+### 31 Dec 2026: UAT's own colours replaced by Ant Design ones
+
+User decided "Ganti ke Ant Design" for the shell too. A deliberate difference from UAT, in every module: page background `#f5f7f9` to gray-3 `#f5f5f5`; navigation, breadcrumb and body text (`#051d39`, `rgba(37, 42, 49, .88)`) to `colorText`; muted text `#697d95` to gray-8 `#595959`; table header `#f2f2f2` to gray-3; small greys to the nearest gray step. `uatTheme.ts` keeps UAT's sizes. Not changed: flags, map colours, Live Tracking, Roster, the Leave and driver app screens, earlier explorations, and the Storybook copies of UAT.
+
+### 31 Dec 2026: Colour names in the panels are Ant Design's own
+
+User: "di ant design system sudah ada color naming nya kan pastikan gunakan itu saja". Options are now named by palette and step (`gray-8, blue-8`, `geekblue-1`, `gray-2`), `colorText` for the main text colour, and only the palette (`blue`, `geekblue`, `gray`, `orange`) where a choice uses several steps. Names of finished designs ("Grey top") stay, they are no colours to pick. Stored choices and links are unchanged. Values: every fixed colour in the drawers, details pages and table styles is an Ant palette step; replaced were the status pills of the table styles (green-1/green-8, blue-1, orange-1) and four mixed tints ("Fade down" now starts at step 2, title bars use step 1, "Two colors" uses the second palette's step 2, row borders step 3). Left as UAT at first, replaced the same day (entry above): page background `#f5f7f9`, navigation `#051d39` and `#697d95`.
+
+### 31 Dec 2026: Theme Default, tables inside drawers and details pages look like the main table
+
+User pasted a theme config as an update. Compared with Default, only "Table style" differs: "Same as main table" in place of "Soft card" (`DEFAULT_MIX.table: 'main'`). It applies to every module. Default 2 is unchanged.
+
+### 31 Dec 2026: Fleet details page, new Default from the user's config
+
+User pasted a Fleet details page config ("gunakan ini untuk fleet"). Default page only: Basic Information in the wide column with 3 fields per row, In-Vehicle Equipment as "Table, tick per status" with icons in the narrow column, status and approval only in Additional Information (no reason under the title), expiry dates in one section. Map "Basic Information first"; the earlier one stays as "As Trips and Customer Contract". "Status and approval" is now the page's own choice, so the drawer keeps its reason under the title. The drawer and Default 2 are unchanged (their copied configs are identical before and after). The copied bento map also names the Not Valid box when it is empty.
+
+### 31 Dec 2026: Fleet, In-Vehicle Equipment follows what the form can save
+
+User, with the CCTV question of the form: "kamu harus pertimbangkan input in juga". The ICCID number is asked only after "Yes" to CCTV and is optional, so a vehicle can have CCTV without it. The detail then left it out silently; it now reads "ICCID Number: Not filled in" (all designs), and it counts as an optional open item in the pending list. With "No" to CCTV no number is shown. In "Table, tick per status" the "Not in place" column has a cross instead of a red tick. New sample cases: `noSim`, `saidNo`.
+
+### 31 Dec 2026: Fleet, the fire extinguisher stands in In-Vehicle Equipment again
+
+User: with the dates in a section of their own, the fire extinguisher was only under Expiry Dates, "user akan bingung dong ini dimana karena itu bagian dari vehicle equipment". The MOVE-125 tickets also place its expiry date "under in-vehicle equipment". It is now a row there too, in every look; in a checklist it has a tick while valid, a cross with "Expired" after its date, "Not filled in" without one. Option "Fire Extinguisher in the equipment": With its expiry date (all designs), Valid or expired, Only in Expiry Dates. Expiry Dates keeps its row.
+
+### 31 Dec 2026: Search in the design panel looks in the open tab only
+
+User: "ketika search itu search per tab item bukan global". The tabs stay in view while searching; the words stay when another tab is opened. With no hit, a link searches in the other tab. Same for the table panel of the listings (`trips/mixui.tsx`).
+
+### 31 Dec 2026: One place for the tables of every module in Theme
+
+User: "saya butuh tempat configure global untuk table inside drawer dan detail". The options were there, in the middle of Theme > Sections. Now Theme has a group "Tables in drawers and details pages", second after Header: Table style (was "Tables inside"), Table radius, Columns, Fixed columns, Pages. The rows beside each table under Customize are the same choices. No default changed.
+
+### 31 Dec 2026: Default of the contract details page updated (user's configuration)
+
+Changed: Discount and Surcharge "Reason below" (was Reason first), Sub-total row Hidden (was lump sum only), Fields per row 2 in Basic Information and 3 in Customer Details. The bento map and the rest were the same. Default 2 and the drawer unchanged. Note: the product list and MOVE-2593 ask for the sub-total row; it can still be switched on.
+
+### 31 Dec 2026: Fields per row in every module
+
+User: "Pasang di semua". Customize has "Fields per row" (Automatic, 1 to 4), drawer and details page each on their own: Trips (Trip Details), Incidents (Basic Information, Penalties), Fleet (Basic Information, Certificates and expiry dates, In-Vehicle Equipment, Specifications, Financial Data) and the contract drawer (Basic Information, Customer Details). A row shows only while its section is made of fields. Automatic everywhere, so no default changed. Code: `detailmix/PerRow.tsx`, `PER_ROW` in `parts.ts`.
+
+### 31 Dec 2026: Fields per row on the contract page
+
+User, with the Default page and Customer Details in four columns: "harusnya ada opsi jumlah row nya sama seperti yang sudah kita buat sebelumnya". Read as the number next to each other, like "Schedules per row" of Trips. Customize has "Fields per row" (Automatic, 1 to 4) under Basic Information, Customer Details and Payment Details, each on its own, for the looks Fields and As Basic Information. A last field alone, and Contract Remarks, take the whole row. In a box too narrow for the number, as many as fit. Automatic stays in both defaults.
+
+### 31 Dec 2026: "Not filled in" line on the contract page can be hidden, and is in the Default
+
+User asked why it is below Additional Information. It named every empty field of the contract; Contract Group stood there twice, as "-" in Basic Information too. Customize > Additional Information > "Not filled in, line below": Hidden (Default) or Shown (Default 2). Shown, it no longer repeats what Basic Information shows. Source Quotation is always in it: the app has no data for that field.
+
+### 31 Dec 2026: Discount and Surcharge section: the reasons only
+
+User: "discount and surcharge km salah konsep, angka tetap yang dipisahkan cuman reason saja". The amounts stay in Price Summary; the section has Reason for Discount and Reason for Surcharge, in both defaults. "Amount in it" can still be switched on. No section when neither has a reason. The reason is a value here, so it is bold in every look.
+
+### 31 Dec 2026: Total price beside the title Trips (contracts)
+
+User: "harusnya di trip bagian section itu isinya adalah total price nya". "Text beside Trips" has Total price and Number and total price, drawer and page. The details page of the Default shows the total, like Other Charges; the drawer keeps None as in the user's configuration. Same amount as Trips in Price Summary; nothing when no trip has a price. Default 2 unchanged.
+
+### 31 Dec 2026: Default theme updated again (user's configuration, sent from the contract drawer)
+
+`DEFAULT_MIX`: Tables inside Soft card (was Same as main table), Table radius inside 12, "Also on the details page" Hidden. Every module, drawer and page. The contract drawer's own content was the same already. Default 2 unchanged. This replaces the user's earlier choice "Same as main table" for the inner tables of the Default.
+
+### 31 Dec 2026: "Also on the details page" has nine looks and is easy to find
+
+User: "saya sudah minta untuk ada variant nya kenapa tidak ada". It had Shown and Hidden only, inside Theme > Sections. Now a group of its own in Theme (drawers) and a row in Customize > Additional Information: Text (default), Hidden, Links to the page, Tags, List, List in two columns, In a card, Number with names on click, Button to the page. Links and button open the details page (`detailmix/Also.tsx`). The contract drawer also names Discount and Surcharge there. Both defaults unchanged.
+
+### 31 Dec 2026: New Default for the details pages, and for Customer Contract (user's configuration)
+
+User: "ini untuk km update detail page template style, dan km update untuk customer contract ya dengan configuration di atas".
+- **Theme, every module** (`DEFAULT_MIX`): Header font size 24, Subtitle in header Hidden, Problems List on top (was Off), Columns in tables All columns, Fixed columns First and last, Side space while scrolling As the boxes. The rest was the same already. It is one theme, so the drawers of the Default change too.
+- **Customer Contract page** (`starts.default` in `conmix/mix.ts`): Customer Details and Payment Details As Basic Information, Price Summary Total in a band, Discount and Surcharge Reason first, Text beside Charges Total. Bento map: Trips, Customer Details, Other Charges, Price Change History 8/12; Basic Information, Price Summary, Payment Details, Discount and Surcharge, Additional Information 4/12; Contract Remarks 12/12.
+- Default 2 unchanged.
+- Fixed: with fixed columns the frame of a table had gaps in its lower corners.
+
+### 31 Dec 2026: Additional Information has two columns in a narrow card in every module
+
+User, on the contract page: "saya kan sudah minta harus bisa 2 column kok tiba tiba hilang". The rule of 30 Dec asked for the width of a container that only the Fleet page has, so a contract fell back to one column at 350 px. The grid now answers to its own width (`.dm-rec dl` in `detailmix.css`), two columns from about 270 px, for every look that uses it. "Side by side" of Discount and Surcharge stays side by side in a narrow card too.
+
+### 31 Dec 2026: Reason for Discount and Reason for Surcharge, checked against the tickets
+
+User: read the contract tickets on other charges and the discount and surcharge reasons (MOVE-2581, MOVE-2590, MOVE-2593).
+- Price Change History, Edit Made: a discount or surcharge now says its own reason next to the amount, "-" when none (MOVE-2590). It was the amount only, as on UAT. The table of the UAT style is unchanged.
+- Edit Price: changing only the reason is a price change too and gets a row (MOVE-2590). It was saved without one.
+- "Before" and the difference compare a discount with the discount before it, whatever its reason.
+- Section Discount and Surcharge, look "As Basic Information": the ticket's labels, Discount Amount and Surcharge Amount.
+- Not changed, asked: MOVE-2593 wants a sub-total under Trips and Other Charges for every contract; the product list says lump sum. The page part `subRow` has both.
+
+### 31 Dec 2026: Header font size and Subtitle stand first in Theme > Header
+
+The user could not find them: they were far down under "Title row" and called "Title size". Now "Header font size", "Subtitle in header" (both first in Theme > Header) and "Section title font size". Options, addresses and defaults unchanged.
+
+### 31 Dec 2026: Customer contract details page, Discount and Surcharge in a section of their own
+
+Product list: "Keep a separate discount and surcharge container on the customer contract details page to display the reasons for any discounts or surcharges."
+- New section "Discount and Surcharge" (`conmix/adjust.tsx`), after Price Summary in every arrangement; its own box in the bento map. Shows only when the contract has a discount or a surcharge, and only the one it has. No reason: "-".
+- Nine looks: Reason below (default), As Basic Information, Label rows, Side by side, Cards, With icon, Reason first, Table, Sentence. "Amount in it": Shown or Hidden, reason only. The section can be hidden under Sections.
+- On in both defaults, because product asks for it. Price Summary stays without text under its lines (user, 29 Dec 2026).
+- Sample "Discount and surcharge" has real reasons instead of a driver note.
+
+### 30 Dec 2026: Bold values everywhere, title sizes, pages in tables, more Price Summary looks, sub-total rows
+
+User requests; the sub-total rows come from the product list ("Add subtotal rows to the trips and other charges tables on the customer contract details page when applicable for lump sum contracts") and MOVE-2593.
+- **Values:** the details section made its values bold, the plain grid and label rows (Customer Details, Payment Details, Additional Information) had no weight at all. One rule now, `detailmix/values.css`, for every module. Written text (remarks) and table cells stay regular; Typography "Light" and "Bold labels" still make all values regular.
+- **Theme > Title row > Title size** and **Theme > Section title > Section title size** (`titleSize`, `secSize`, `titlesize.css`). "As now" in both defaults.
+- **Theme > Sections > Pages in tables** (`tabPage`, `detailmix/rows.tsx`): Show more button (as it was), Load more, All rows, Inside the table, On the right, Centered, Previous and next, Page and size picker, With go to page. Also beside every table under Customize. Only tables, never the same rows drawn as cards or lines. MOVE-2593 says "No pagination, show full table data" for Trips and Other Charges: that is "All rows".
+- **Price Summary:** nine more looks (Dotted receipt, Total in a band, Two columns, Total beside, Added and taken off, Running total, Divided bar, Sentence, Total with lines on click).
+- **Sub-total row** (page part `subRow`, `conmix/subtotal.tsx`): Lump sum contracts (default), Every contract, Hidden. New sample "Lump sum".
+
+### Subtitle and "Also on the details page" can be hidden; colours from the Ant Design palette (30 Dec 2026, user request)
+
+- **Theme > Title row > Subtitle: Shown / Hidden**, drawer and details page, all modules. Hidden, the fact moves into a section: Contract Title in Basic Information, vehicle type or driver of Fleet back in the row or Basic Information, category and offence of Incidents in Category and Offence Details, and the title, company name, linked routes and validity in the quick-view drawers. The Fleet reason and the "Cancelled on" line stay. Trips has no subtitle.
+- **Theme > Sections > Also on the details page: Shown / Hidden**, drawers only, no gap left when hidden. "See full details" stays.
+- Both are new last parts of the address (`subAt`, `also`), Shown in Default and Default 2.
+- **Colours.** Off-palette colours of the listing tables, design panel, X1 table and a few drawer parts replaced by the nearest Ant Design step. Listing header tint `#eef5ff`/`#33507f`/`#d9e7fd`/`#9db7de` is now blue-1, blue-9, blue-3, blue-4, the same as tables inside sections. Blue header `#1668dc` is blue-7 `#0958d9`, navy `#27324d` is blue-10 `#001d66`, `#003a8c` is blue-9 `#002c8c`; bluish greys are the neutral steps, blue-black shadows are black.
+- Left on purpose: UAT shell and page background (`layout/shell.css`, `uat/uat.css`, `uatTheme.ts`, `#f5f7f9`), the listing's own status pills (`.sc-pill`), Live Tracking and Roster effects in `index.css`, and modules outside the mix design (Leave, Invoice, Driver Leave).
+
+### 30 Dec 2026: Fleet details page, the rejection as one field
+- Product request: "Combine the rejection details into a single field in the additional information container on the fleet details page, consolidating the rejected user, date, and reason for rejection". New page part `oneWhy`, "Rejection details", with seven looks: reason first, name first, two columns, one sentence, icon, soft box, border. The field takes the whole row, Last Updated and Created stand side by side below it. A suspension and a deactivation follow. Default unchanged (`onefield.tsx`).
+
+### 30 Dec 2026: Fixed columns in every table: first, last, or both
+- User: "setiap table baik di listing, detail page atau drawer tambahkan variant untuk fix first column, fix last column, fix first and last". Listings: "Freeze" is now "Fixed columns" in the table panel, with First column, Last column, First and last column beside the two that were there; it replaces what a module fixed itself (`pinEnds`, `usePinned` in `LookTable.tsx`). Drawers and details pages: theme part `tabFix`, "Fixed columns in tables", also beside the table choices in Customize; picking one also shows all columns, since only a table that scrolls needs it (`allcols.css`). Both Defaults unchanged. Tables in the quick-view drawers follow "Columns in tables" too.
+
+### 30 Dec 2026: Fleet, eight more looks for the reason under the title
+- User: "saya mau ada variant 2 column" and "butuh variant lebih lagi untuk rejected yang sekarang kurang bagus". New in "Reason under the title": Two columns (reason and who; beside the chips; in a white box), Reason first (larger), Reason only, Reason then who and when, As a comment, Small table. They leave out the status name, which the chip already says; with two reasons each says which it is. Drawer and page; both Defaults unchanged. `reason.tsx`.
+
+### 30 Dec 2026: Additional Information keeps two columns in a narrow card (all modules)
+- User, on the Fleet details page: "ini harusnya bisa 2 column". The looks "Name, then date" (Default) and "Date, then name" fell to one column in a 4-wide column; between 280 and 440 px they now keep two. A reason still takes the whole row. Other looks, Default 2 and wide cards unchanged. Rule in `detailmix.css`.
+
+### Figma: Fleet drawer, Fleet details page, Trips sections as components (user, 30 Dec 2026)
+
+User: "tolong tambahkan fleet drawer, fleet detail ke untitled … pastikan yang trip juga sudah ada bisnis component nya … element basic gunakan dari atom compass".
+
+- File "Untitled": Fleet drawer (17 frames, dialogs included) and Fleet details page (10 frames), one component per section and one Body each, so a new structure is one edit.
+- Trips drawer, details page and listing got the section and Body components they lacked; the look did not change.
+- Basic elements are COMPASS, except those that did not load: text field, file and clock icons, breadcrumb (`FLEET_KNOWLEDGE.md`). No app code changed.
+
+### Fleet: In-Vehicle Equipment in the narrow column (user, 30 Dec 2026)
+
+- User: "pertimbangkan untuk vehicle equipment jika ditaruh di row kecil". The looks in cells (checklist in two columns, with boxes, ticks in columns, icons in columns) fell back to one column there; they now keep two. The ICCID number is too long for a cell: it stands with the On-board Unit Number, and with icons the CCTV takes a whole row.
+
+### Fleet: icons for In-Vehicle Equipment (user, 30 Dec 2026)
+
+- Option `equipIcon`: none, beside the name, in a soft tile. Works with the table, the tiles and every checklist and tick look. New look `icons`: icon, label and value in columns. The icon says what the item is, the tick its status. Defaults unchanged. Code: `fleetmix/item.tsx`.
+
+### Fleet: plain ticks for In-Vehicle Equipment (user, 30 Dec 2026)
+
+- User: "in vehicle tambahkan variant untuk check tick". New looks: table with tick and word, table with tick only, table with a tick per status, ticks in columns. What is not in place always keeps its word. "In place" and "Not in place" are our words. Defaults unchanged.
+
+### Fleet: Financial Data in 3 columns (user, 30 Dec 2026)
+
+- New look `three` of `finance`, drawer and page; 2 columns in a narrow place. Defaults unchanged.
+
+### Fleet details page: the user's Default (user, 30 Dec 2026)
+
+- From the pasted configuration, page only: fleet owners one per line, phone numbers below the name, a tag on every date (no time left), In-Vehicle Equipment and Images & Documents as tables. The rest was already Default. Updated the same day: no time ago at Registration Date, the reason under the title with an icon, no country flag (new option `flag`).
+- Fleet owners, phone numbers, tag, equipment, time ago, the look of the reason and the flag are now the page's own choice (`HERE` in `fleetmix/mix.ts`), so the drawer's Default did not change. In other designs the page still follows the drawer. The Figma page frames still show the earlier Default.
+
+### Fleet header: looks for the reason of a status (user, 30 Dec 2026)
+
+User: "remark itu harus ada variasi karena sekarang too plain", with the header lines "Suspended: …" and "Rejected: …" in the screenshot.
+
+- `whyLook`, drawer and page: plain text (as before), label beside, label above, side by side, with an icon, soft colour, in a border, with who and when. `whyLong`: three lines, two lines with show more, in full. Code: `fleetmix/reason.tsx`.
+- Defaults unchanged. A grey box was tried and dropped: it blended with the header.
+
+### Fleet details page: a "Pending" section (user, 30 Dec 2026)
+
+User: "di detail page saya mau ada section additional … menambahkan informasi yang not done, atau yang pending". Read as the Fleet page; the user has not named it.
+
+- New page option `pend` with nine looks: one line each, columns, by section, table, cards, names only, with progress, progress per section, done ones on click. Off by default, so no default changed.
+- `pendWhat`: what is marked Pending, also what is missing for approval (start value, from `FLEET_JIRA_RULES.md` chapter 3), or every empty field.
+- It only adds: the usual sections keep their fields. It hides when nothing is open and on a deactivated vehicle, and leaves out what "Not valid only" already lists. Code: `fleetmix/pending.tsx`.
+
 ### Every listing drawer in the new style, Fleet drawer actions, equipment checklist (user, 30 Dec 2026)
 
 User: "saya mau ada variant berupa section style baru untuk checklist … update all drawer yang kita punya dengan style yang baru … jika di detail ada action itu juga harus ditambahkan".

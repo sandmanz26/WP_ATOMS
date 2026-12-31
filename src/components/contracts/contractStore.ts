@@ -10,7 +10,7 @@ import type { BookingType, Contract } from '@/types/contract'
 dayjs.extend(customParseFormat)
 dayjs.extend(relativeTime)
 
-export interface PriceEdit { id: string; effectiveDate: string; editType: string; editMade: string; reason: string; addedBy: string }
+export interface PriceEdit { /** Reason for Discount or Surcharge, part of Edit Made (MOVE-2590). */ why?: string; id: string; effectiveDate: string; editType: string; editMade: string; reason: string; addedBy: string }
 export interface ContractRecord extends Contract {
   voided?: { on: string; by: string; reason: string }
   priceEdits?: PriceEdit[]

@@ -5,6 +5,8 @@
 .dm-rec.re-new :is(b, .why, dd, .by .dm-cut) { color: var(--val, #1f1f1f); overflow-wrap: anywhere; } .dm-rec.re-new .why { font-weight: 400; } .dm-rec.re-new .re-why { margin-top: 4px; }
 .dm-rec.re-new :is(.by, .ago) { color: var(--mut); white-space: nowrap; } .dm-rec.re-new .by { display: flex; gap: 4px; } .dm-rec.re-new .big { font-size: 16px; line-height: 24px; } .dm-rec.re-new .big::first-letter { text-transform: uppercase; }
 
+.dm .dm-rec.re-new dd.dm-sub { color: var(--mut); }
+
 /* Table: the theme's table style. The reason belongs to the row above it, so no line between them. */
 .dm-rec.re-table td { color: var(--val, #1f1f1f); } .dm-rec.re-table :is(.ev, .on) { white-space: nowrap; }
 .dm.dm.dm.dm .re-table tr.has > td { border-bottom: 0; padding-bottom: 0; } .dm.dm.dm.dm .re-table td.re-why { border-top: 0; font-weight: 400; }

@@ -118,7 +118,7 @@ export function HistoryDrawer({ open, title, items, width, onClose }: { open: bo
             <div style={{ fontWeight: 600, color: 'rgba(0,0,0,0.88)' }}>{h.by}</div>
           </div>
           <div style={{ position: 'relative', display: 'flex', justifyContent: 'center' }}>
-            {i < shown.length - 1 && <span style={{ position: 'absolute', top: 16, bottom: -6, width: 1, background: '#e8e8e8' }} />}
+            {i < shown.length - 1 && <span style={{ position: 'absolute', top: 16, bottom: -6, width: 1, background: '#f0f0f0' }} />}
             <span style={{ width: 10, height: 10, borderRadius: 5, border: `2px solid ${dot[h.kind]}`, background: '#fff', marginTop: 5, position: 'relative' }} />
           </div>
           <div style={{ fontSize: 12, lineHeight: '24px', color: '#595959' }}>

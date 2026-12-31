@@ -4,3 +4,25 @@
 .dm.dm.dm.dm.dm .dm-allcols > .dm-table :is(th, td) { width: auto; white-space: nowrap; }
 .dm.dm.dm.dm.dm .dm-allcols > .dm-table td:is(.grow, .w) { white-space: normal; min-width: 160px; max-width: 320px; overflow-wrap: anywhere; }
 .dm.dm.dm.dm.dm .dm-allcols > .dm-table :is(th, td):not(:first-child, .num) { padding-inline-start: 12px; }
+
+/* Fixed columns, theme part `tabFix`. The edge shows only while cells lie under it; a table that fits never has one. */
+.dm[data-tfix] { --fixb: #fff; } .dm[data-tfix][data-surface='soft']:is(:not([data-th]), [data-tf='none']) { --fixb: var(--g1, #f5f5f5); } .dm.dm-page[data-tfix][data-tfix] { --fixb: #fff; }
+.dm[data-tfix] :is(.dm-allcols, .cmx-scroll, .im-scroll, .ms-scroll) > table { border-collapse: separate; border-spacing: 0; }
+.dm.dm[data-tfix~='first'] :is(.dm-allcols, .cmx-scroll, .im-scroll, .ms-scroll) > table > * > tr > :first-child:not([colspan]) { position: sticky; inset-inline-start: 0; z-index: 2; }
+.dm.dm[data-tfix~='last'] :is(.dm-allcols, .cmx-scroll, .im-scroll, .ms-scroll) > table > * > tr > :last-child:not([colspan]) { position: sticky; inset-inline-end: 0; z-index: 2; }
+.dm[data-tfix~='first'] :is(.dm-allcols, .cmx-scroll, .im-scroll, .ms-scroll) > table > * > tr > :first-child:not([colspan]), .dm[data-tfix~='last'] :is(.dm-allcols, .cmx-scroll, .im-scroll, .ms-scroll) > table > * > tr > :last-child:not([colspan]) { background: var(--fixb); }
+.dm.dm.dm.dm.dm.dm[data-tfix~='first'] .dm-allcols > table td:first-child:is(.grow, .w), .dm.dm.dm.dm.dm.dm[data-tfix~='last'] .dm-allcols > table td:last-child:is(.grow, .w) { max-width: 200px; }
+.dm.dm.dm.dm[data-tfix][data-th]:not([data-th='open']) :is(.dm-allcols, .cmx-scroll, .im-scroll, .ms-scroll) > table > thead > tr > th { background: var(--dt-b); }
+.dm.dm.dm.dm[data-tfix][data-th='open'] :is(.dm-allcols, .cmx-scroll, .im-scroll, .ms-scroll) > table th { background: var(--fixb); }
+/* A fixed cell has a ground of its own: in the last row it follows the round corner, or it covers the frame there. */
+.dm[data-tfix] :is(.dm-allcols, .cmx-scroll, .im-scroll, .ms-scroll) > table > :last-child, .dm[data-tfix] :is(.dm-allcols, .cmx-scroll, .im-scroll, .ms-scroll) > table > :last-child > tr:last-child { border-radius: inherit; }
+.dm[data-tfix] :is(.dm-allcols, .cmx-scroll, .im-scroll, .ms-scroll) > table > :last-child > tr:last-child > :first-child { border-end-start-radius: inherit; } .dm[data-tfix] :is(.dm-allcols, .cmx-scroll, .im-scroll, .ms-scroll) > table > :last-child > tr:last-child > :last-child { border-end-end-radius: inherit; }
+@supports (animation-timeline: scroll(x)) {
+  .dm[data-tfix~='first'] :is(.dm-allcols, .cmx-scroll, .im-scroll, .ms-scroll) > table > * > tr > :first-child:not([colspan])::after, .dm[data-tfix~='last'] :is(.dm-allcols, .cmx-scroll, .im-scroll, .ms-scroll) > table > * > tr > :last-child:not([colspan])::before {
+    content: ''; position: absolute; inset-block: 0; width: 10px; opacity: 0; pointer-events: none; animation: linear both; animation-timeline: scroll(x nearest);
+  }
+  .dm[data-tfix~='first'] :is(.dm-allcols, .cmx-scroll, .im-scroll, .ms-scroll) > table > * > tr > :first-child:not([colspan])::after { inset-inline-start: 100%; box-shadow: inset 8px 0 8px -8px rgba(0, 0, 0, .2); animation-name: dm-fix-start; }
+  .dm[data-tfix~='last'] :is(.dm-allcols, .cmx-scroll, .im-scroll, .ms-scroll) > table > * > tr > :last-child:not([colspan])::before { inset-inline-end: 100%; box-shadow: inset -8px 0 8px -8px rgba(0, 0, 0, .2); animation-name: dm-fix-end; }
+}
+@keyframes dm-fix-start { 0% { opacity: 0; } 2%, 100% { opacity: 1; } }
+@keyframes dm-fix-end { 0%, 98% { opacity: 1; } 100% { opacity: 0; } }

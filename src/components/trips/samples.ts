@@ -1,11 +1,11 @@
 // Extreme trips for the design panel, see ../detailmix/samples.ts. Dates move with today, so they stay current.
-import dayjs from 'dayjs'
+import { sampleNow } from '../../sampleDay'
 import { LONG, PEOPLE, SHORT, defineSamples } from '../detailmix/samples'
 import { TRIP_PAGES } from './drawermix/mix'
 import type { Pattern } from './pattern'
 import { ROUTES, type DriverAssignment, type Range, type Route, type Schedule, type Trip } from './tripsData'
 
-const day = (n: number) => dayjs().add(n, 'day').format('YYYY-MM-DD')
+const day = (n: number) => sampleNow().add(n, 'day').format('YYYY-MM-DD')
 const driver = (n: number, slots: string[], r: Range, owner = n % 3 ? 'Advan Transport & Trading Pte Ltd' : LONG.owner): DriverAssignment => ({
   id: `sd${n}-${r.start}`, name: PEOPLE[n % PEOPLE.length], phone: `+65 8000 2${String(n).padStart(3, '0')}`, vehicle: `PX${1000 + n * 37}Z`, owner, ownerPhone: '+65 6000 2000', slots, start: r.start, end: r.end,
 })

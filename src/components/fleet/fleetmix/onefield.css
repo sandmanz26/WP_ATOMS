@@ -1,0 +1,10 @@
+/* A rejection as one field, ./onefield.tsx. It takes the whole row; the other events stand in columns below it. */
+.fleetmix .fx-one { display: grid; gap: 12px; margin: 0 0 12px; font-variant-numeric: tabular-nums; } .fleetmix .fx-one > div { min-width: 0; }
+.fleetmix .fx-one dt, .fleetmix .fx-one .sub { font-size: 13px; line-height: 20px; color: var(--mut); } .fleetmix .fx-one dd { margin: 0; color: var(--ink); font-weight: 400; overflow-wrap: anywhere; } .fleetmix .fx-one dd.sub { color: var(--mut); }
+.fleetmix .fx-one :is(b, .nm) { font-weight: 600; } .fleetmix .fx-one .why { margin-top: 4px; }
+.dm[data-type='small'] .fx-one :is(dt, .sub) { font-size: 12px; line-height: 18px; }
+.fleetmix .fx-one .two { display: grid; gap: 4px 16px; } .fleetmix .fx-one .two > span { min-width: 0; } .fleetmix .fx-one .two .sub { display: block; }
+@container (min-width: 280px) { .fleetmix .fx-one .two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.fleetmix .fx-one.icon > div { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 0 8px; } .fleetmix .fx-one.icon > div > :is(dt, dd) { grid-column: 2; } .fleetmix .fx-one.icon i { grid-area: 1 / 1; color: #cf1322; } .fleetmix .fx-one.icon .suspended i { color: #ad6800; }
+.fleetmix .fx-one.box > div { padding: 10px 12px; border-radius: 8px; background: #f5f5f5; }
+.fleetmix .fx-one.outline > div { padding: 10px 12px; border: 1px solid #d9d9d9; border-radius: 8px; }

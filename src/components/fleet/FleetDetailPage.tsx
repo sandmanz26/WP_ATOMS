@@ -108,7 +108,7 @@ function CurrentDesign({ vehicle, onNavigate, onChanged }: { vehicle: Vehicle; o
               <Title level={4} style={{ margin: '0 0 16px', fontSize: 20, lineHeight: '28px', fontWeight: 600 }}>Documents</Title>
               {files.map((f, i) => (
                 <div key={i} style={{ marginBottom: 16 }}>
-                  <Text style={{ fontSize: 12, color: 'rgba(37,42,49,0.45)', display: 'block', marginBottom: 4 }}>{f.type}</Text>
+                  <Text style={{ fontSize: 12, color: 'rgba(0, 0, 0,0.45)', display: 'block', marginBottom: 4 }}>{f.type}</Text>
                   <a href={f.url} target="_blank" rel="noreferrer"><PaperClipOutlined /> {f.name}</a>
                 </div>
               ))}

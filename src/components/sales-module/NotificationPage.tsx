@@ -204,13 +204,13 @@ function NotifItem({
       onClick={() => onRead(notif.id)}
       style={{
         display: 'flex', gap: 14, padding: '16px 20px',
-        background: isUnread ? '#fafcff' : '#fff',
+        background: isUnread ? '#fafafa' : '#fff',
         borderBottom: '1px solid #f0f0f0',
         cursor: 'pointer', transition: 'background .15s',
         position: 'relative',
       }}
       onMouseEnter={(e) => { (e.currentTarget as HTMLDivElement).style.background = '#f5f5f5' }}
-      onMouseLeave={(e) => { (e.currentTarget as HTMLDivElement).style.background = isUnread ? '#fafcff' : '#fff' }}
+      onMouseLeave={(e) => { (e.currentTarget as HTMLDivElement).style.background = isUnread ? '#fafafa' : '#fff' }}
     >
       {/* Unread dot */}
       {isUnread && (

@@ -21,15 +21,15 @@
 .rp-view h4 { margin: 0 0 16px; font-size: 20px; line-height: 28px; font-weight: 600; }
 .rp-fields { display: grid; margin: 0; }
 .rp-fields > div { padding: 24px 16px 24px 0; border-bottom: 1px solid rgba(5, 5, 5, 0.06); }
-.rp-fields dt { margin-bottom: 9px; color: rgba(37, 42, 49, 0.45); }
+.rp-fields dt { margin-bottom: 9px; color: rgba(0, 0, 0, 0.45); }
 .rp-fields dd { margin: 0; overflow-wrap: anywhere; }
-.rp-fields small { display: block; font-size: 14px; line-height: 22px; color: rgba(37, 42, 49, 0.45); }
+.rp-fields small { display: block; font-size: 14px; line-height: 22px; color: rgba(0, 0, 0, 0.45); }
 .rp-fields + h4 { margin-top: 64px; }
 
 .rp-view.drawer .rp-fields { grid-template-columns: 1fr 2fr; }
 .rp-view.drawer dt, .rp-view.drawer dd { font-size: 14px; line-height: 22px; }
 .rp-mapbox { margin-top: 40px; padding: 25px 0; border: solid rgba(5, 5, 5, 0.06); border-width: 1px 0; }
-.rp-mapbox > span { display: block; margin-bottom: 19px; font-size: 14px; line-height: 22px; color: rgba(37, 42, 49, 0.45); }
+.rp-mapbox > span { display: block; margin-bottom: 19px; font-size: 14px; line-height: 22px; color: rgba(0, 0, 0, 0.45); }
 
 .rp-view.page .rp-fields { grid-template-columns: repeat(3, 1fr); }
 .rp-view.page > .rp-fields > div:nth-child(-n + 3) { padding-top: 0; }

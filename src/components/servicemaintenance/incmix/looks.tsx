@@ -1,13 +1,15 @@
 // The looks of the sections of an incident (user, 24 Dec 2026: "di incident harusnya ada variasi content"), shared by the
 // drawer and the details page. The first look of each section, and those older than this file, are in ./parts and IncMix.
 // No look drops a field UAT has: `blanks` shows an empty one as "-", without it the page names them in one line at the end.
+import { stamp } from '../../detailmix/wording'
+import { useRows } from '../../detailmix/rows'
 import { AllCols, useAllCols } from '../../detailmix/AllCols'
 import { useState, type ReactNode } from 'react'
 import { CarOutlined, DownOutlined, FileOutlined, PaperClipOutlined, TeamOutlined, UserOutlined } from '@ant-design/icons'
 import { DetailGrid, Fields, Long, More, filled, useCap, type FieldItem } from '../../detailmix/blocks'
 import type { RecEvent } from '../../detailmix/Record'
 import type { Incident, TaxiClaim } from '../incData'
-import { ago, fmtDate, fmtStamp, fmtTime } from '../smData'
+import { ago, fmtDate, fmtTime } from '../smData'
 import { FIELDS } from './mix'
 import { ClaimRows, ClaimTable, Story, claimStatus, receiptOf } from './parts'
 import { claims, count, env, has, money, sum, turned } from './view'
@@ -126,7 +128,7 @@ const more = (c: TaxiClaim) => [`Receipt ${receiptOf(c)}`, has(c.attachment) && 
 /** Four columns fit a drawer and a small box; on the page the other three fields stand under the remarks. */
 export function ClaimShort({ i, page }: { i: Incident; page?: boolean }) {
   const every = useAllCols()
-  const [shown, rest] = useCap(i.taxiClaims, page ? 10 : 6, 'claims')
+  const [shown, rest] = useRows(i.taxiClaims, page ? 10 : 6, 'claims')
   if (every) return <ClaimTable i={i} />
   return (
     <>
@@ -174,7 +176,7 @@ function eventsOf(i: Incident): Event[] {
   ].sort((a, b) => (a.on && b.on ? b.on.localeCompare(a.on) : 0)), { name: 'Created', on: i.created.on, by: i.created.by }]
 }
 
-export const recEvents = (i: Incident): RecEvent[] => eventsOf(i).map((e) => ({ name: e.name, at: e.on && fmtStamp(e.on), ago: e.on && ago(e.on), by: e.by, why: e.why }))
+export const recEvents = (i: Incident): RecEvent[] => eventsOf(i).map((e) => ({ name: e.name, at: e.on && stamp(e.on), ago: e.on && ago(e.on), by: e.by, why: e.why }))
 
 /* ── Page: Incident Timeline, Attachments, Environmental Conditions ── */
 
@@ -192,7 +194,7 @@ export function TimelineLook({ i, look }: { i: Incident; look: string }) {
   )
 }
 export function FilesLook({ i, look }: { i: Incident; look: string }) {
-  const [shown, rest] = useCap(i.attachments, 6, 'files')
+  const [shown, rest] = useRows(i.attachments, 6, 'files', look === 'table')
   if (look === 'table') return <><table className="dm-table im-wrap im-ftable"><thead><tr><th>Attachment</th><th>File</th></tr></thead><tbody>{shown.map((a, n) => <tr key={n}><td>{a.label}</td><td>{a.file}</td></tr>)}</tbody></table>{rest}</>
   return <><ul className="im-ftiles">{shown.map((a, n) => <li key={n}><FileOutlined aria-hidden /><b title={a.label}>{a.label}</b><span className="dm-sub" title={a.file}>{a.file}</span></li>)}</ul>{rest}</>
 }

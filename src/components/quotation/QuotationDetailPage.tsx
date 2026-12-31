@@ -165,7 +165,7 @@ export default function QuotationDetailPage({ quotation: q, initial, onEdit, onC
             ]}
           />
         ), q.priceType && (
-          <span style={{ fontSize: 14, fontWeight: 700, color: '#393e46' }}>{money(q.tripSubTotal ?? 0)} {PRICE_UNIT[q.priceType]}</span>
+          <span style={{ fontSize: 14, fontWeight: 700, color: '#434343' }}>{money(q.tripSubTotal ?? 0)} {PRICE_UNIT[q.priceType]}</span>
         ))}
 
         {tabs.includes('charges') && card('charges', (

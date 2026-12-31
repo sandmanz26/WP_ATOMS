@@ -1,0 +1,7 @@
+/* One weight for the value of a field, whatever sets the fields out (user, 30 Dec 2026: "kenapa km tidak konsisten melakukan
+   bold untuk value nya"): the details section, a plain grid, label rows, a sentence. Every new list of label and value goes in
+   here. Written text and the small line in a value stay regular; Typography "Light" and "Bold labels" make all of them regular. */
+.dm :is(.dm-grid, .sl-pairs, .sl-table, .cmx-one, .fx-rows, .fx-pendnames, .cl-fold) :is(dd, td):not(.dm-sub), .dm .sl-reach a { font-weight: 600; }
+.dm.dm :is(.dm-grid, .sl-pairs, .sl-table, .cmx-one, .fx-rows, .cl-fold) :is(dd.txt, .dm-long, small, .dm-sub) { font-weight: 400; }
+.dm.dm.dm:is([data-type='light'], [data-type='labels']) :is(.dm-grid, .sl-pairs, .sl-table, .cmx-one, .fx-rows, .fx-pendnames, .cl-fold) :is(dd, td), .dm.dm.dm:is([data-type='light'], [data-type='labels']) .sl-reach a { font-weight: 400; }
+.dm.dm.dm[data-type='values'] :is(.sl-pairs, .fx-rows) dd:not(.dm-sub) { font-size: 16px; line-height: 24px; }

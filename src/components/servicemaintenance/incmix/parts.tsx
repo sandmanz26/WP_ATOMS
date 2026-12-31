@@ -1,4 +1,5 @@
 // The looks of each piece of an incident, shared by the drawer and the details page. Facts come from ./view.
+import { useRows } from '../../detailmix/rows'
 import { AllCols, useAllCols } from '../../detailmix/AllCols'
 import dayjs from 'dayjs'
 import { type CSSProperties, type ReactNode } from 'react'
@@ -11,7 +12,7 @@ import type { Incident, TaxiClaim } from '../incData'
 import { fmtDate, fmtTime } from '../smData'
 import { HEAD_DATA } from './headstore'
 import { Parties } from './Parties'
-import { claims, count, has, isOpen, liableRole, missing, money, pending, reported } from './view'
+import { claims, count, has, isOpen, liableRole, missing, money, reported } from './view'
 
 export const ICON: Record<string, ReactNode> = {
   what: <ExceptionOutlined />, basic: <ExceptionOutlined />, facts: <InfoCircleOutlined />, sched: <CarOutlined />, claims: <WalletOutlined />, notes: <FileTextOutlined />, reason: <FileTextOutlined />,
@@ -97,7 +98,7 @@ function modelOf(i: Incident, page?: boolean): HeadFacts {
   const role = liableRole(i)
   const later = r.same ? 'Same day' : r.later
   const by = page && `${r.time} by ${i.reportedBy}`
-  const liable: Side = { label: 'Liable Party', icon: <SafetyOutlined />, main: has(i.liableParty) ? i.liableParty : 'Not filled in yet', sub: role && `${role} of this trip` }
+  const liable: Side = { label: 'Liable Party', icon: <SafetyOutlined />, main: has(i.liableParty) ? i.liableParty : 'Not filled in', sub: role && `${role} of this trip` }
   return {
     sides: [{ label: 'Incident Date', icon: <CalendarOutlined />, main: fmtDate(i.incidentDate) }, { label: 'Reported Date', icon: <FileTextOutlined />, main: r.date, sub: [later, by].filter(Boolean).join(', ') || undefined }, liable],
     days: ['Incident Date', dayjs(i.incidentDate), 'Reported Date', dayjs(i.reportedDate)], daysNote: <span className="dm-sub">{[later, by].filter(Boolean).join(', ')}</span>,
@@ -127,10 +128,7 @@ export function issuesOf(i: Incident, { look, page, own, onClaims, onEdit }: { l
   const total = money(unpaid.reduce((s, c) => s + c.amount, 0))
   return [
     ...(unpaid.length && !own ? [{ key: 'unpaid', tone: 'warning' as const, label: look === 'line' && !page && gaps.length ? `Unpaid Taxi Claims ${total}` : 'Unpaid Taxi Claims', text: page ? count(unpaid.length, 'claim') : `${total}, ${count(unpaid.length, 'claim')}`, action: { label: 'Manage Taxi Claims', onClick: onClaims } }] : []),
-    ...(gaps.length ? [{ key: 'gaps', tone: 'info' as const, label: look === 'line' && unpaid.length && !own ? `${count(gaps.length, 'field')} not filled in` : 'Not filled in yet', text: gaps.join(', '), action: { label: 'Edit', onClick: onEdit } }] : []),
-    // The page shows Action(s) Taken with the penalties.
-    // One line has no room for it next to the others.
-    ...(pending(i) && !page && (look !== 'line' || (!gaps.length && (own || !unpaid.length))) ? [{ key: 'pending', tone: 'info' as const, ...(look === 'line' ? { label: 'Action(s) Taken: Pending' } : { label: 'Action(s) Taken', text: 'Pending' }) }] : []),
+    ...(gaps.length ? [{ key: 'gaps', tone: 'info' as const, label: look === 'line' && unpaid.length && !own ? `${count(gaps.length, 'field')} not filled in` : 'Not filled in', text: gaps.join(', '), action: { label: 'Edit', onClick: onEdit } }] : []),
   ]
 }
 
@@ -148,7 +146,7 @@ export function Category({ i, look, page }: { i: Incident; look: string; page?: 
 
 /* ── The trip it happened on ── */
 
-export function Trip({ i, look, page, ownerSaid }: { i: Incident; look: string; page?: boolean; ownerSaid: boolean }) {
+export function Trip({ i, look, page, ownerSaid, dash }: { i: Incident; look: string; page?: boolean; ownerSaid: boolean; dash?: boolean }) {
   const s = i.schedule
   if (!s) return null
   const role = ownerSaid ? liableRole(i) : undefined
@@ -181,15 +179,15 @@ export function Trip({ i, look, page, ownerSaid }: { i: Incident; look: string; 
     return <ul className="im-line"><li><span className="sr">Start Time: </span><b>{fmtTime(s.startTime)}</b></li>{filled(bits).map(([l, v]) => <li key={l}><span className="sr">{l}: </span>{v}</li>)}</ul>
   }
   const items: FieldItem[] = page
-    ? [['Start Time', fmtTime(s.startTime)], ['Customer Code', s.customerCode], ['Route Type', s.routeType], [sameLabel ? 'Route Code, Bus Label' : 'Route Code', s.routeCode], ...(sameLabel ? [] : [['Bus Label', s.busLabel] as FieldItem]), ['Vehicle', s.vehicle], ['Driver', driver], ['Fleet Owner', owner]]
+    ? [['Start Time', fmtTime(s.startTime)], ['Customer Code', s.customerCode], ['Route Type', s.routeType], [sameLabel ? 'Route Code, Bus Label' : 'Route Code', s.routeCode], ...(sameLabel ? [] : [['Bus Label', s.busLabel] as FieldItem]), ['Vehicle', s.vehicle], ['Driver', driver], ['Fleet Owner', owner]].filter(([l]) => l !== role) as FieldItem[]
     : [['Start Time', fmtTime(s.startTime)], ['Customer', s.customer], ['Route', s.routeCode], ['Vehicle', s.vehicle], ['Driver', driver], ['Fleet Owner', owner]]
-  return look === 'rows' ? <div className="im-rows"><Fields look="left" items={items} /></div> : <Cols items={items} />
+  return look === 'rows' ? <div className="im-rows"><Fields look="left" items={items} /></div> : <Cols items={items} dash={dash} />
 }
 /** Label over value. The number of columns follows the number of fields, so a row never ends with one lost cell. */
-export function Cols({ items }: { items: FieldItem[] }) {
-  const n = filled(items).length
+export function Cols({ items, dash }: { items: FieldItem[]; dash?: boolean }) {
+  const n = dash ? items.length : filled(items).length
   const c = n <= 5 ? n : n === 6 ? 3 : 4
-  return <div className="im-cols" data-n={n} style={{ '--c': c } as CSSProperties}><Fields items={items} /></div>
+  return <div className="im-cols" data-n={n} style={{ '--c': c } as CSSProperties}><Fields items={items} dash={dash} /></div>
 }
 export const TripLink = () => <Act>Open schedule</Act>
 
@@ -197,7 +195,7 @@ export const TripLink = () => <Act>Open schedule</Act>
 
 /** `list`: only these entries; `plain`: their date is said already. */
 export function Story({ i, look, list = i.timeline, plain }: { i: Incident; look: string; list?: Incident['timeline']; plain?: boolean }) {
-  const [shown, more] = useCap(list, 8, 'events')
+  const [shown, more] = useRows(list, 8, 'events', look === 'table')
   if (look === 'table') {
     const files = i.timeline.some((t) => has(t.attachment))
     return (
@@ -226,7 +224,7 @@ export function Files({ i }: { i: Incident }) {
 /* ── Taxi Claims ── */
 
 export const claimStatus = (c: TaxiClaim) => <span className={c.status === 'Unpaid' ? 'im-unpaid' : undefined}>{c.status}</span>
-export const receiptOf = (c: TaxiClaim) => `${fmtDate(c.receipt)} ${fmtTime(c.receipt.slice(11, 16))}`
+export const receiptOf = (c: TaxiClaim) => `${fmtDate(c.receipt)}, ${fmtTime(c.receipt.slice(11, 16))}`
 
 /** `list`: only these claims; `plain`: their status is said already. */
 export function ClaimRows({ i, short, list = i.taxiClaims, plain }: { i: Incident; short?: boolean; list?: TaxiClaim[]; plain?: boolean }) {
@@ -252,7 +250,7 @@ export function ClaimRows({ i, short, list = i.taxiClaims, plain }: { i: Inciden
 }
 /** `narrow`: what stands there when seven columns do not fit; rows unless the screen has its own. */
 export function ClaimTable({ i, narrow }: { i: Incident; narrow?: ReactNode }) {
-  const [shown, more] = useCap(i.taxiClaims, 10, 'claims')
+  const [shown, more] = useRows(i.taxiClaims, 10, 'claims')
   const every = useAllCols()
   // Written remarks need a column of some width; until there is room the claims read as rows.
   const long = i.taxiClaims.some((c) => (c.remarks ?? '').length > 40) ? ' long' : ''

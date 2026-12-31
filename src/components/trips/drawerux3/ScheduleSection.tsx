@@ -8,6 +8,7 @@ import type { ReactNode } from 'react'
 import { Button, Tooltip } from 'antd'
 import { ExclamationCircleFilled, RightOutlined, WarningFilled } from '@ant-design/icons'
 import dayjs from 'dayjs'
+import { sampleNow } from '../../../sampleDay'
 import { WEEKDAYS, describe, everyLabel } from '../pattern'
 import { OPEN, fmtDate, periodOf, type DriverAssignment, type Range, type Schedule, type Trip } from '../tripsData'
 import { TripTag } from '../TripParts'
@@ -36,7 +37,7 @@ const who = (d: DriverAssignment) => `${d.name} · ${d.vehicle} · ${d.owner}`
 
 export function CycleGrid({ s, size = 'md' }: { s: Schedule; size?: 'sm' | 'md' }) {
   if (s.pattern.unit !== 'week') return <PatternList s={s} />
-  const today = dayjs().startOf('day')
+  const today = sampleNow().startOf('day')
   const live = periodOf(s) === 'Current'
   const thisWeek = live && s.pattern.every > 1 ? (monday(today).diff(monday(dayjs(s.start)), 'week') % s.pattern.every) + 1 : 0
   const rows = Array.from({ length: s.pattern.every }, (_, i) => i + 1)
@@ -178,7 +179,7 @@ export function ScheduleSection({ trip, page, onFix, onDetails, issues = true, l
   // Before the trip starts, the first upcoming period takes the hero spot.
   const hero = current ?? upcoming[0]
   const next = upcoming.filter((s) => s !== hero)
-  const today = dayjs().startOf('day')
+  const today = sampleNow().startOf('day')
   const comingBo = trip.blackouts.filter((b) => !dayjs(b.end).isBefore(today)).sort((a, b) => a.start.localeCompare(b.start))
   const shownNext = page ? next : next.slice(0, 2)
   const hidden = (next.length - shownNext.length) + passed.length

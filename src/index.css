@@ -21,7 +21,7 @@ body {
 
 /* Table row hover */
 .ant-table-tbody > tr.ant-table-row:hover > td {
-  background: #f5f9ff !important;
+  background: #f0f5ff !important;
 }
 
 /* Prevent table column headers from wrapping */
@@ -51,7 +51,7 @@ body {
   transform: translateY(-50%);
   width: 1px;
   height: 18px;
-  background: #e8eaed;
+  background: #f0f0f0;
 }
 
 .ant-table-column-sorters {

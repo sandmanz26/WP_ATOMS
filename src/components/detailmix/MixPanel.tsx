@@ -6,9 +6,10 @@ import { ArrowDownOutlined, ArrowUpOutlined, CheckCircleFilled, CopyOutlined, Do
 import { useStored } from '../trips/tables/shared'
 import { useFloat } from '../trips/tables/useFloat'
 import { Findable, Folds, MixRow, MixTabs, useHit, type Fold } from '../trips/mixui'
+import { ColorRow } from '../trips/ColorRow'
 import { openDefault, switches, type LinkedPage, type MixCombo, type MixDef, type MixGroup } from './engine'
 import { EMPTY, PLACE, type FieldState, type FieldsDef } from './fields'
-import { FLAT_HUES, REC_WITH_AGO, flat, type Parts, rowTakesTone } from './parts'
+import { REC_WITH_AGO, flat, type Parts, rowTakesTone } from './parts'
 import { GROUPS, type SamplesDef } from './samples'
 import type { AlertsDef } from './alerts'
 import { BentoMap, type BentoDef } from './bentomap'
@@ -194,10 +195,14 @@ function AlertRows({ def, off, onShow, note, name }: { def: AlertsDef; /** The t
 type Any = Record<string, string>
 /** Not worth a word in the heading of a group. */
 const AS_IS = /^Beside the label$|^As (now|chosen|the table style|the drawer|Spacing|the layout|content color)/
-const TITLE_ROW = ['actsAt', 'actsAs', 'chipsAt', 'keep', 'inks', 'ways', 'secAt', 'secAs', 'secInfo', 'secHead', 'tcols', 'recAgo', 'secIcon', 'waysShow', 'tabRad', 'rowNote', 'keepPad']
+/** Only a table that scrolls has something to fix, so fixing a column shows all of them. */
+const ALL_COLS = { tcols: 'all' } as const
+const TITLE_ROW = ['actsAt', 'actsAs', 'chipsAt', 'keep', 'labInk', 'valInk', 'ways', 'secAt', 'secAs', 'secInfo', 'secHead', 'tcols', 'recAgo', 'secIcon', 'waysShow', 'tabRad', 'rowNote', 'keepPad', 'tabFix', 'subAt', 'also', 'titleSize', 'secSize', 'tabPage']
+/** Chosen from Ant Design's palette. */
+const COLORS = ['tone', 'ink', 'rowhue', 'labInk', 'valInk']
 /** Theme rows a form has besides the finish. */
 const FORM_ROWS = ['keep', 'keepPad', 'field', 'fieldSize']
-const where = 'Trips, Incidents, Customer Contract, Fleet, Assign Driver and the forms'
+const where = 'Trips, Incidents, Customer Contract, Fleet, Service & Maintenance, Assign Driver and the forms'
 
 /** What stands under Customize below the rows of options, one line per group, down to the last one and also when nothing
  *  was changed (user, 24 Dec 2026: "klo saya mau copy trips ya harus sampe bawah bawahnya dong"). */
@@ -223,7 +228,7 @@ function extrasOf(def: Pick<MixDef<Parts>, 'fields' | 'alerts' | 'sections' | 'm
 
 /** Theme or Customize. The theme is one choice for every module; what a module shows is set for that module only
  *  (user, 23 Dec 2026). `link` adds the page versions; `onPick` runs after any change. */
-export function DesignPanel<D extends Parts, P extends Parts = D>({ def, link, audit, floating = !!link, original = 'UAT', product, what = 'Design', top, onPick, store, samples, always = [] }: {
+export function DesignPanel<D extends Parts, P extends Parts = D>({ def, link, audit, floating = !!link, original = 'UAT', product, what = 'Design', top, onPick, store, samples, always = [], drag, alone = false }: {
   def: MixDef<D>; link?: LinkedPage<P>
   audit: Check[]
   /** Over the page instead of beside a drawer. */
@@ -234,6 +239,10 @@ export function DesignPanel<D extends Parts, P extends Parts = D>({ def, link, a
   product?: boolean
   /** Word before the name on the bar. */
   what?: string
+  /** Can be moved, for a panel over a dialog; the name its place is kept under. */
+  drag?: string
+  /** Only this module's own rows: the theme has nothing to say here. */
+  alone?: boolean
   /** Sections that another choice puts on screen. */
   always?: string[]
   samples?: SamplesDef; top?: ReactNode; onPick?: () => void; store: string
@@ -242,7 +251,8 @@ export function DesignPanel<D extends Parts, P extends Parts = D>({ def, link, a
   const [stored, save] = useStored(store, !floating)
   const [open, setOpenState] = useState(stored)
   const setOpen = (v: boolean) => { setOpenState(v); save(v) }
-  const [tab, setTab] = useStored<'theme' | 'custom'>('design.panel.tab', 'theme')
+  const [lastTab, setTab] = useStored<'theme' | 'custom'>('design.panel.tab', 'theme')
+  const tab = alone ? 'custom' : lastTab
   const [folds, setFolds] = useStored<Partial<Record<'theme' | 'custom', string[]>>>(`${store}.groups`, {})
   const t = THEME.use()
   const drawer = def.use()
@@ -259,18 +269,24 @@ export function DesignPanel<D extends Parts, P extends Parts = D>({ def, link, a
   const noRec = (!!seen && !['record', 'info', 'audit'].some((k) => ((d) => d && (d.only ?? (page ? 'page' : 'drawer')) === (page ? 'page' : 'drawer'))(def.sections!.kinds[k]) && def.sections!.shown(seen, k))) || !['fields', 'theme'].includes((mix as Record<string, string>).record ?? 'fields')
   // A module can have a row of its own there (price below the header).
   const noRow = t.mix.under === 'none' && ((mix as Record<string, string>).below ?? 'none') === 'none'
-  const row = (k: string, part: Parts[string], value: string, set: (v: string) => void, options = part.options) => (
+  /** The colours, each a list of Ant Design's palette. Label and value never have the same one. */
+  const color = (k: string, part: Parts[string], value: string, set: (v: string) => void) => {
+    const auto = part.options.auto as string | undefined
+    const other = k === 'labInk' ? t.mix.valInk : k === 'valInk' ? t.mix.labInk : undefined
+    return <ColorRow key={k} label={part.label} name={`${store}-${k}`} fill={k === 'tone' || k === 'rowhue'} off={auto} value={t.on && value && value !== 'auto' ? value : undefined} disabled={k === 'rowhue' && noRow}
+      barred={other ? { name: other, why: k === 'labInk' ? 'The value has this color' : 'The label has this color' } : undefined} onChange={(v) => did(() => set(v ?? 'auto'))()} />
+  }
+  const row = (k: string, part: Parts[string], value: string, set: (v: string) => void, options = part.options) => COLORS.includes(k) ? color(k, part, value, set) : (
     <MixRow
       key={k} label={part.label} name={`${store}-${k}`} value={t.on ? value : undefined} options={options} onChange={(v) => { if (v !== undefined) did(() => set(v))() }}
       // What this module would turn back at once: it does not go with the rest of the mix.
-      mark={k === 'tone' ? (v) => <i className="dmx-tone" data-tone={v} aria-hidden /> : k === 'rowhue' ? (v) => <i className="dmx-tone" data-tone={v} aria-hidden /> : k === 'ink' ? (v) => <i className="dmx-tone ink" data-tone={t.mix.tone} data-ink={v} aria-hidden /> : k === 'inks' && value !== undefined ? (v) => (v === 'auto' ? null : <i className="dmx-inks" data-inks={v} aria-hidden>Aa <b>Aa</b></i>) : undefined}
-      barred={k === 'spPad' ? (noBox ? () => true : undefined) : ((k === 'rowtone' || k === 'rowhue') && noRow) || (k === 'rowtone' && FLAT_HUES.includes(t.mix.rowhue)) || (k === 'rowline' && t.mix.under !== 'strip') || (k === 'rowNote' && t.mix.under === 'none') || ((k === 'rec' || k === 'recAgo') && noRec) || (k === 'recAgo' && !REC_WITH_AGO.includes(t.mix.rec)) || (k === 'secIcon' && t.mix.secAs === 'icon') || (k === 'tabRad' && t.mix.table === 'lines') || (k === 'keepPad' && (t.mix.keep === 'full' || (t.mix.keep === 'none' && (!!link || !!def.form)))) ? () => true : k === 'head' || k === 'under' || k === 'table' || k === 'detail' || k === 'rowtone' || k === 'rowhue' || k === 'rowline' || k === 'rec' || k === 'bottom' || k === 'field' || k === 'fieldSize' || TITLE_ROW.includes(k) || (k.startsWith('sp') && k !== 'spPad') || !t.on ? undefined : (v) => (side.pick ?? side.tidy)({ ...mix, [k]: v }, mix)[k] !== v}
+      barred={k === 'spPad' ? (noBox ? () => true : undefined) : ((k === 'rowtone' || k === 'rowhue') && noRow) || (k === 'rowline' && t.mix.under !== 'strip') || (k === 'rowNote' && t.mix.under === 'none') || ((k === 'rec' || k === 'recAgo') && noRec) || (k === 'recAgo' && !REC_WITH_AGO.includes(t.mix.rec)) || (k === 'secIcon' && t.mix.secAs === 'icon') || (k === 'tabRad' && t.mix.table === 'lines') || (k === 'keepPad' && (t.mix.keep === 'full' || (t.mix.keep === 'none' && (!!link || !!def.form)))) ? () => true : k === 'head' || k === 'under' || k === 'table' || k === 'detail' || k === 'rowtone' || k === 'rowhue' || k === 'rowline' || k === 'rec' || k === 'bottom' || k === 'field' || k === 'fieldSize' || TITLE_ROW.includes(k) || (k.startsWith('sp') && k !== 'spPad') || !t.on ? undefined : (v) => (side.pick ?? side.tidy)({ ...mix, [k]: v }, mix)[k] !== v}
     />
   )
   const has = (k: string) => (!!def.form && ((FORM_ROWS.includes(k) && !(def.form === 'dialog' && k.startsWith('keep'))) || k.startsWith('sp'))) || side.theme.includes(k) || ((k === 'detail' || k === 'under' || k === 'rowtone' || k === 'rowhue' || k === 'rowline' || k === 'rec' || k === 'table' || k === 'bottom' || TITLE_ROW.includes(k) || k.startsWith('sp')) && !!def.fields) || (k === 'head' && 'headline' in side.parts)
   // Nothing on screen takes the colour.
   const noTone = mix.band === 'white' && mix.paint === 'plain' && (noRow || !rowTakesTone(t.mix)) && !['tone', 'bar'].includes(t.mix.table)
-  const shownAs = (k: ThemeKey) => k === 'head' || k === 'under' || k === 'rowline' || k === 'rec' || k === 'table' || k === 'bottom' || k === 'field' || k === 'fieldSize' || TITLE_ROW.includes(k) || k.startsWith('sp') ? t.mix[k] : k === 'rowtone' || k === 'rowhue' ? (noRow || (k === 'rowtone' && FLAT_HUES.includes(t.mix.rowhue)) ? '' : t.mix[k]) : k === 'detail' ? (mix.facts === 'details' ? t.mix.detail : '') : k === 'tone' && noTone ? '' : mix[k]
+  const shownAs = (k: ThemeKey) => k === 'head' || k === 'under' || k === 'rowline' || k === 'rec' || k === 'table' || k === 'bottom' || k === 'field' || k === 'fieldSize' || TITLE_ROW.includes(k) || k.startsWith('sp') ? t.mix[k] : k === 'rowtone' || k === 'rowhue' ? (noRow ? '' : t.mix[k]) : k === 'detail' ? (mix.facts === 'details' ? t.mix.detail : '') : k === 'tone' && noTone ? '' : mix[k]
   /** `infos`: what is chosen in the rows of `more`. */
   const look = (title: string, keys: ThemeKey[], more?: ReactNode, note?: ReactNode, infos: string[] = []): Fold[] => {
     const here = keys.filter(has)
@@ -281,7 +297,7 @@ export function DesignPanel<D extends Parts, P extends Parts = D>({ def, link, a
         {note}
         {here.map((k) => row(k, THEME_PARTS[k], shownAs(k),
           // A colour on a white header would show nothing, and a detail look needs the details section.
-          (v) => THEME.set({ [k]: v, ...(k === 'detail' && { facts: 'details' as const }), ...(k === 'tone' && noTone && { band: 'tint' }) })))}
+          (v) => THEME.set({ [k]: v, ...(k === 'detail' && { facts: 'details' as const }), ...(k === 'tone' && noTone && { band: 'tint' }), ...(k === 'tabFix' && v !== 'none' && ALL_COLS) })))}
       </>
     ) }]
   }
@@ -360,13 +376,15 @@ export function DesignPanel<D extends Parts, P extends Parts = D>({ def, link, a
   const lastTable = t.on && has('table') ? rows.filter((k) => /^table|and table$/i.test(side.parts[k]?.options[mix[k]] ?? '')).pop() : undefined
   // A row about that same table (`categoryCols`) stays with it.
   const tableEnd = lastTable && rows[rows.indexOf(lastTable) + 1]?.startsWith(lastTable) ? rows[rows.indexOf(lastTable) + 1] : lastTable
-  const tableRow = <Findable key="tablelook">{row('table', { ...THEME_PARTS.table, label: 'Table style' }, t.mix.table, (v) => THEME.set({ table: v as typeof t.mix.table }))}{row('tabRad', THEME_PARTS.tabRad, t.mix.tabRad, (v) => THEME.set({ tabRad: v as typeof t.mix.tabRad }))}<p className="dmx-note">One style and radius for the tables in {where}, as "{THEME_PARTS.table.label}" under Theme.</p></Findable>
+  const tableRow = <Findable key="tablelook">{row('table', { ...THEME_PARTS.table, label: 'Table style' }, t.mix.table, (v) => THEME.set({ table: v as typeof t.mix.table }))}{row('tabRad', THEME_PARTS.tabRad, t.mix.tabRad, (v) => THEME.set({ tabRad: v as typeof t.mix.tabRad }))}<p className="dmx-note">One style and radius for the tables in {where}, the same as under Theme, Tables in drawers and details pages.</p></Findable>
   // Beside every table, so it is found where the columns are missed. One choice for all of them.
   const isTable = (k: string) => t.on && has('tcols') && /\btable\b/i.test(side.parts[k]?.options[mix[k]] ?? '')
   const colsRow = (k: string) => (
     <Findable key={`tcols-${k}`}>
       <MixRow label={THEME_PARTS.tcols.label} name={`${store}-tcols-${k}`} value={t.mix.tcols} options={THEME_PARTS.tcols.options} onChange={(v) => { if (v) did(() => THEME.set({ tcols: v }))() }} />
-      <p className="dmx-note">One choice for all tables inside drawers and details pages, also under Theme.</p>
+      <MixRow label={THEME_PARTS.tabFix.label} name={`${store}-tabfix-${k}`} value={t.mix.tabFix} options={THEME_PARTS.tabFix.options} onChange={(v) => { if (v) did(() => THEME.set({ tabFix: v, ...(v !== 'none' && ALL_COLS) }))() }} />
+      <MixRow label={THEME_PARTS.tabPage.label} name={`${store}-tabpage-${k}`} value={t.mix.tabPage} options={THEME_PARTS.tabPage.options} onChange={(v) => { if (v) did(() => THEME.set({ tabPage: v }))() }} />
+      <p className="dmx-note">Fixing a column also shows all columns: only a table that scrolls needs it. One choice for all tables inside drawers and details pages, the same as under Theme, Tables in drawers and details pages.</p>
     </Findable>
   )
   const blocks: Record<string, () => ReactNode> = {
@@ -374,7 +392,7 @@ export function DesignPanel<D extends Parts, P extends Parts = D>({ def, link, a
     '@top': () => top && <div key="top">{top}</div>,
     '@alerts': () => alerts && <AlertRows key="alerts" name={store} def={alerts} off={mix.problems === 'none'} onShow={did(() => THEME.set({ problems: 'list' }))} note={def.alertNote} />,
     '@fields': () => def.fields && <FieldRows key="fields" head={named.includes('@fields')} def={def.fields} name={store} live={t.on && mix.facts === 'details'} onShow={did(() => THEME.set({ facts: 'details' }))} />,
-    '@rec': () => !def.form && t.on && has('rec') && <Findable key="rec">{row('rec', THEME_PARTS.rec, t.mix.rec, (v) => THEME.set({ rec: v as typeof t.mix.rec }))}{REC_WITH_AGO.includes(t.mix.rec) && row('recAgo', THEME_PARTS.recAgo, t.mix.recAgo, (v) => THEME.set({ recAgo: v as typeof t.mix.recAgo }))}<p className="dmx-note">One style in all modules, also under Theme.</p></Findable>,
+    '@rec': () => !def.form && t.on && has('rec') && <Findable key="rec">{row('rec', THEME_PARTS.rec, t.mix.rec, (v) => THEME.set({ rec: v as typeof t.mix.rec }))}{REC_WITH_AGO.includes(t.mix.rec) && row('recAgo', THEME_PARTS.recAgo, t.mix.recAgo, (v) => THEME.set({ recAgo: v as typeof t.mix.recAgo }))}{!link && row('also', THEME_PARTS.also, t.mix.also, (v) => THEME.set({ also: v as typeof t.mix.also }))}<p className="dmx-note">One style in all modules, also under Theme.</p></Findable>,
     '@layout': () => (arrange || jumpRow || rows.includes('grid')) && <div key="layout">
       {!inBento && arrange && <Findable><p className="dmx-note">{arrange} Changes the page layout to Bento grid.</p></Findable>}
       {every.includes('grid') && !idle.includes('grid') && contentRow('grid')}
@@ -432,8 +450,9 @@ ${moduleText()}`
 
 ${moduleBlock()}` },
     { key: 'theme', name: 'Theme only', note: 'Colors, header, spacing, tables: all modules', text: themeBlock },
-    { key: 'module', name: `${def.module} only`, note: `Sections and fields of the ${def.module} ${screen}`, text: moduleBlock },
+    { key: 'module', name: alone ? def.module : `${def.module} only`, note: `Sections and fields of the ${def.module} ${screen}`, text: moduleBlock },
   ]
+  if (alone) copies.splice(0, 2)
   const copyMenu = (
     <Dropdown
       trigger={['click']} placement="topRight" disabled={!t.on} getPopupContainer={(e) => e.closest<HTMLElement>('.dmx') ?? document.body}
@@ -443,15 +462,15 @@ ${moduleBlock()}` },
     </Dropdown>
   )
   // Details pages only: a drawer's or dialog's panel has its place beside it. One place for every module.
-  const float = useFloat('details.panel.pos')
-  const loose = !!link && floating
+  const float = useFloat(drag ?? 'details.panel.pos')
+  const loose = (!!link || !!drag) && floating
   const name = t.on ? `${t.name}${link ? ` v${t.version + 1}${t.pageEdited ? ', edited' : ''}` : ''}${custom ? ' + custom' : ''}` : product && t.product ? 'Product' : original
   const panel = (
     <div ref={loose ? float.box : undefined} style={loose ? float.style : undefined} className={`dmx ${floating ? 'dmx-page' : 'dmx-dock'}${loose ? ' loose' : ''}`} role="region" aria-label={`${def.module} design`}>
       {open && (
         <MixTabs
           value={tab} onTab={(v) => setTab(v as typeof tab)} head={samples && <SampleRow def={samples} name={store} />}
-          tabs={[
+          tabs={([
             { value: 'theme', label: 'Theme, all modules', body: (
               <>
                 <p className="dmx-note">Changes {where} together. Every design keeps its own changes.</p>
@@ -461,17 +480,19 @@ ${moduleBlock()}` },
                   </div>
                 )}
                 <Folds open={folds.theme} onOpen={(l) => setFolds({ ...folds, theme: l })} list={[
-                  ...look('Header', ['head', 'band', 'tone', 'ink', 'inkat', 'under', 'rowhue', 'rowtone', 'rowline', 'rowNote', 'detail', 'problems'], pageRow('top'), undefined, link ? [(PAGE_PARTS.top.options as Any)[mix.top]] : []),
+                  ...look('Header', [...(def.form ? [] : ['titleSize' as const, 'subAt' as const]), 'head', 'band', 'tone', 'ink', 'inkat', 'under', 'rowhue', 'rowtone', 'rowline', 'rowNote', 'detail', 'problems'], pageRow('top'), undefined, link ? [(PAGE_PARTS.top.options as Any)[mix.top]] : []),
+                  // A group of its own (user, 31 Dec 2026: "saya butuh tempat configure global untuk table inside drawer dan detail").
+                  ...look('Tables in drawers and details pages', ['table', 'tabRad', 'tcols', 'tabFix', 'tabPage'], undefined, <p className="dmx-note">For all tables in all modules, in drawers and details pages. The main tables of the listings have their own panel.{t.on && !tables && <> No table on this screen now.{withTable.length > 0 && <> To see one here, choose under Customize {withTable.join(' or ')}.</>}</>}</p>),
                   ...(!def.form ? look('Title row', ['actsAt', 'actsAs', 'chipsAt', ...(link ? [] : ['ways' as const, 'waysShow' as const])], undefined, !link && t.mix.waysShow === 'full' ? <p className="dmx-note">Without the cross, Esc or a click outside still closes the drawer.</p> : link && ['bar', 'foot'].includes(t.mix.actsAt) ? <p className="dmx-note">The details page has no {t.mix.actsAt === 'bar' ? 'top bar' : 'bottom bar'}: here the buttons stand beside the title.</p>
                     : !link && t.mix.actsAt === 'bar' && inTitle(t.mix.ways) && <p className="dmx-note">With "{THEME_PARTS.ways.options[t.mix.ways]}" there is no top bar: the buttons stand beside the title.</p>) : []),
-                  ...look(link ? 'Page layout and sections' : 'Sections', [...(link ? [] : ['layout' as const, 'bottom' as const]), 'surface', 'titles', 'radius', 'table', 'tabRad', 'tcols', 'rec', 'recAgo'], pageRow('layout'), arrange && <Findable text={inBento ? undefined : 'Drag and drop the sections page layout'}><p className="dmx-note">{arrange}{!inBento && ' Changes the page layout to Bento grid.'}</p></Findable>, link && !link.pinned(mix as never) ? [(PAGE_PARTS.layout.options as Any)[mix.layout]] : []),
-                  ...(!def.form ? look('Section title', ['secAt', 'secAs', 'secIcon', 'secInfo', 'secHead'], undefined, <p className="dmx-note">{t.mix.secAs === 'primary' ? 'Several primary buttons on one screen compete with each other and with Edit in the header.' : 'Shows on sections with a button, status chip or count. Titles on the left keep their own row.'}{heads && <Button type="link" size="small" onClick={() => { setTab('custom'); setFolds({ ...folds, custom: [...(folds.custom ?? []), 'Section titles'] }) }}>Set one section apart</Button>}</p>) : []),
+                  ...(!link && !def.form ? look('Also on the details page', ['also'], undefined, <p className="dmx-note">The text below the last section of a drawer. One style in all modules.</p>) : []),
+                  ...look(link ? 'Page layout and sections' : 'Sections', [...(link ? [] : ['layout' as const, 'bottom' as const]), 'surface', 'titles', 'radius', 'rec', 'recAgo'], pageRow('layout'), arrange && <Findable text={inBento ? undefined : 'Drag and drop the sections page layout'}><p className="dmx-note">{arrange}{!inBento && ' Changes the page layout to Bento grid.'}</p></Findable>, link && !link.pinned(mix as never) ? [(PAGE_PARTS.layout.options as Any)[mix.layout]] : []),
+                  ...(!def.form ? look('Section title', ['secSize', 'secAt', 'secAs', 'secIcon', 'secInfo', 'secHead'], undefined, <p className="dmx-note">{t.mix.secAs === 'primary' ? 'Several primary buttons on one screen compete with each other and with Edit in the header.' : 'Shows on sections with a button, status chip or count. Titles on the left keep their own row.'}{heads && <Button type="link" size="small" onClick={() => { setTab('custom'); setFolds({ ...folds, custom: [...(folds.custom ?? []), 'Section titles'] }) }}>Set one section apart</Button>}</p>) : []),
                   ...(def.form !== 'dialog' ? look('While scrolling', ['keep', 'keepPad'], <>{jumpRow}{stickRow}</>, <p className="dmx-note">Scroll the {link || def.form ? 'page' : 'drawer'} to see it.{!link && !def.form && ' "See full details" and close always stay.'}</p>, link ? [t.page.jump !== 'none' ? `Tabs: ${PAGE_PARTS.jump.options[t.page.jump]}` : ''] : []) : []),
                   ...(def.form ? look('Input fields', ['field', 'fieldSize']) : []),
-                  ...look('Color and type', ['paint', 'inks', 'type', 'font'], undefined, <p className="dmx-note">Content color uses the header's color, also when the header itself is white.</p>),
+                  ...look('Color and type', ['paint', 'labInk', 'valInk', 'type', 'font'], undefined, <p className="dmx-note">Content color uses the header's color, also when the header itself is white.</p>),
                   ...look('Spacing', ['density', 'gutter', 'spSec', 'spPad', 'spHead', 'spRows', 'spLabel'], undefined, <p className="dmx-note">In px. "As Spacing" follows the first row.</p>),
                 ]} />
-                {t.on && !tables && has('table') && <p className="dmx-note">No table on this screen, so "{THEME_PARTS.table.label}" shows elsewhere.{withTable.length > 0 && <> To see it here, choose under Customize {withTable.join(' or ')}.</>}</p>}
               </>
             ) },
             { value: 'custom', label: `Customize ${def.module}`, body: (
@@ -485,7 +506,7 @@ ${moduleBlock()}` },
                 <Folds open={folds.custom} onOpen={(l) => setFolds({ ...folds, custom: l })} list={customFolds} />
               </>
             ) },
-          ]}
+          ] satisfies { value: 'theme' | 'custom'; label: string; body: ReactNode }[]).filter((x) => !alone || x.value === 'custom')}
         />
       )}
       <div className="tt-bar">

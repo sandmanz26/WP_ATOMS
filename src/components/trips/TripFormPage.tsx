@@ -10,6 +10,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { Alert, Button, DatePicker, Form, Input, Modal, Result, Select, Tabs, Typography, message } from 'antd'
 import { LookTable as Table } from '../common/LookTable'
 import dayjs from 'dayjs'
+import { sampleNow } from '../../sampleDay'
 import { ClockCircleOutlined, DeleteOutlined, DownOutlined, EditOutlined } from '@ant-design/icons'
 import type { AppPage } from '@/App'
 import AppLayout from '../layout/AppLayout'
@@ -88,7 +89,7 @@ export default function TripFormPage({ tripId, onNavigate }: { tripId?: string; 
 
   if (editing && !trip) return <Result status="404" title="Trip not found" />
 
-  const today = isoOf(dayjs())
+  const today = isoOf(sampleNow())
   const running = editing && initial.start! <= today
   const back: AppPage = trip ? { type: 'trip-detail', tripId: trip.id } : { type: 'trips' }
   const cancel = () => (JSON.stringify(draft) === JSON.stringify(initial) ? onNavigate(back) : setDialog({ type: 'discard' }))
@@ -138,7 +139,7 @@ export default function TripFormPage({ tripId, onNavigate }: { tripId?: string; 
 
   const saveField = (field: EditableField, value: string | number | undefined, futureOn?: string) => {
     if (futureOn) {
-      const edit: FutureEdit = { id: newId(), effectiveOn: futureOn, field, value: value!, by: CURRENT_USER, on: dayjs().format('YYYY-MM-DDTHH:mm:ss') }
+      const edit: FutureEdit = { id: newId(), effectiveOn: futureOn, field, value: value!, by: CURRENT_USER, on: sampleNow().format('YYYY-MM-DDTHH:mm:ss') }
       // One future edit per field: a new one takes the place of the old.
       patch({ futureEdits: [...draft.futureEdits.filter((e) => e.field !== field), edit].sort((a, b) => a.effectiveOn.localeCompare(b.effectiveOn)) })
       message.success(`Future edit to ${FIELD_LABEL[field]} has been added`)
@@ -303,12 +304,12 @@ export default function TripFormPage({ tripId, onNavigate }: { tripId?: string; 
             <Item label="Start Time" required error={wrong.startTime}>{control('startTime')}</Item>
             <Item label="End Time" required error={wrong.endTime}>{control('endTime')}</Item>
             <Item label="Start Date" required error={wrong.start}>
-              <DatePicker aria-label="Start Date" format={DATE_FORMAT} placeholder="" style={{ width: '100%' }} disabled={running} value={dayOf(draft.start)} disabledDate={(d) => d.isBefore(dayjs(), 'day')} onChange={(d) => setStart(d ? isoOf(d) : undefined)} />
+              <DatePicker aria-label="Start Date" format={DATE_FORMAT} placeholder="" style={{ width: '100%' }} disabled={running} value={dayOf(draft.start)} disabledDate={(d) => d.isBefore(sampleNow(), 'day')} onChange={(d) => setStart(d ? isoOf(d) : undefined)} />
             </Item>
             <Item label="End Date" error={wrong.end}>
               <DatePicker
                 aria-label="End Date" format={DATE_FORMAT} placeholder="" style={{ width: '100%' }} value={dayOf(draft.end)}
-                disabledDate={(d) => d.isBefore(dayjs(), 'day') || (!!draft.start && !d.isAfter(dayjs(draft.start), 'day'))} onChange={(d) => patch({ end: d ? isoOf(d) : OPEN })}
+                disabledDate={(d) => d.isBefore(sampleNow(), 'day') || (!!draft.start && !d.isAfter(dayjs(draft.start), 'day'))} onChange={(d) => patch({ end: d ? isoOf(d) : OPEN })}
               />
             </Item>
             <div style={{ marginBottom: 32 }}><Item label="Instructions to Driver">{control('instructions')}</Item></div>

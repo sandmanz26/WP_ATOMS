@@ -5,6 +5,7 @@ import { useState, type ReactNode } from 'react'
 import { Badge, Button, Dropdown, Modal, Select, Tag, Tooltip, Typography, message, type ModalProps } from 'antd'
 import { LookTable as Table } from '../common/LookTable'
 import dayjs from 'dayjs'
+import { sampleNow } from '../../sampleDay'
 import {
   CalendarOutlined, CarOutlined, CaretDownFilled, CaretRightFilled, DeleteOutlined, DisconnectOutlined, DownOutlined, EditOutlined, ExclamationCircleFilled, EyeOutlined, UserOutlined,
 } from '@ant-design/icons'
@@ -220,7 +221,7 @@ export function TripCalendar({ plan, range }: { plan: Plannable; range: Range })
   // A trip without an end date can still be browsed two years ahead.
   const last = range.end === OPEN ? first.add(2, 'year') : dayjs(range.end)
   const [month, setMonth] = useState(() => {
-    const now = dayjs()
+    const now = sampleNow()
     return (now.isBefore(first) ? first : now.isAfter(last) ? last : now).startOf('month')
   })
   const top = month.startOf('week')
@@ -240,7 +241,7 @@ export function TripCalendar({ plan, range }: { plan: Plannable; range: Range })
         {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d) => <Text key={d} strong style={{ textAlign: 'right', padding: '2px 8px' }}>{d}</Text>)}
         {days.map((d) => {
           const p = planFor(plan, d)
-          const today = d.isSame(dayjs(), 'day')
+          const today = d.isSame(sampleNow(), 'day')
           return (
             <div
               key={d.format('YYYY-MM-DD')} data-date={d.format('YYYY-MM-DD')} data-plan={p.blackout ? 'blackout' : p.active ? 'active' : 'none'}
@@ -266,7 +267,7 @@ export function TripCalendar({ plan, range }: { plan: Plannable; range: Range })
   )
 }
 
-export function PreviewButton({ plan, range, as }: { plan: Plannable; range?: Range; /** Draws the button another way. */ as?: (now: ReactNode, open: () => void, disabled: boolean) => ReactNode }) {
+export function PreviewButton({ plan, range, as, draw }: { /** What stands in the dialog; the calendar without it. */ draw?: (plan: Plannable, range: Range) => ReactNode; plan: Plannable; range?: Range; /** Draws the button another way. */ as?: (now: ReactNode, open: () => void, disabled: boolean) => ReactNode }) {
   const [open, setOpen] = useState(false)
   const button = <Button icon={<CalendarOutlined />} disabled={!range} onClick={() => setOpen(true)}>Schedule Preview</Button>
   return (
@@ -274,8 +275,8 @@ export function PreviewButton({ plan, range, as }: { plan: Plannable; range?: Ra
       {as ? as(button, () => setOpen(true), !range) : button}
       {/* Mounted on open, so it always starts on the right month. */}
       {open && range && (
-        <Modal open onCancel={() => setOpen(false)} footer={null} width={1150} title="Schedule Preview" style={{ top: 40 }}>
-          <div style={{ marginTop: 16 }}><TripCalendar plan={plan} range={range} /></div>
+        <Modal open onCancel={() => setOpen(false)} footer={null} width={1150} title="Schedule Preview" style={{ top: 40 }} rootClassName="tp-dialog">
+          {draw?.(plan, range) ?? <div style={{ marginTop: 16 }}><TripCalendar plan={plan} range={range} /></div>}
         </Modal>
       )}
     </>

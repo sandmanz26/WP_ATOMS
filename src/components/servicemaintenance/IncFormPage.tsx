@@ -110,7 +110,7 @@ export default function IncFormPage({ incident, onCancel, onSubmit, initial }: {
   const counted = (value: string, onChange: (s: string) => void, label: string) => (
     <Input.TextArea aria-label={label} autoSize={{ minRows: 1, maxRows: 4 }} maxLength={1000} showCount value={value} onChange={(e) => onChange(e.target.value)} style={{ marginBottom: 0 }} />
   )
-  const grayBox = { background: '#f5f7f9', borderRadius: 8, padding: 24 }
+  const grayBox = { background: '#f5f5f5', borderRadius: 8, padding: 24 }
   const cmd = (c: string) => { editor.current?.focus(); document.execCommand(c) }
 
   return (

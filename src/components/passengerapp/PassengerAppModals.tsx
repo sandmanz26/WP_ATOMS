@@ -121,7 +121,7 @@ export function ChangeHistoryDrawer({ open, title, items, onClose }: { open: boo
             <div style={{ fontWeight: 700, color: 'rgba(0,0,0,0.85)' }}>{h.by}</div>
           </div>
           <div style={{ position: 'relative', display: 'flex', justifyContent: 'center' }}>
-            {i < shown.length - 1 && <span style={{ position: 'absolute', top: 6, bottom: -6, width: 1, background: '#e8e8e8' }} />}
+            {i < shown.length - 1 && <span style={{ position: 'absolute', top: 6, bottom: -6, width: 1, background: '#f0f0f0' }} />}
             <span style={{ width: 11, height: 11, borderRadius: 6, border: '2px solid #52c41a', background: '#fff', marginTop: 5, position: 'relative' }} />
           </div>
           <div>

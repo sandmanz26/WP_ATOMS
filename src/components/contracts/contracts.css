@@ -5,4 +5,4 @@
 .con-sum dd { margin: 0; font-weight: 700; white-space: nowrap; }
 .con-sum > div:last-child { align-items: baseline; padding-bottom: 0; font-weight: 700; }
 .con-sum > div:last-child dd { font-size: 18px; }
-.con-out td { color: rgba(37, 42, 49, 0.35); text-decoration: line-through; }
+.con-out td { color: rgba(0, 0, 0, 0.35); text-decoration: line-through; }

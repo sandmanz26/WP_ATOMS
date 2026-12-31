@@ -1,5 +1,6 @@
 // Assign Driver: the current dialog as Default, or a style the user mixes from parts (./mix.ts).
 // One frame for every style: a dialog, a wide dialog or a panel on the right.
+import { THEME, titleSizes } from '../../detailmix/theme'
 import { type KeyboardEvent, useId, type ReactNode } from 'react'
 import { Button, DatePicker, Form, Modal, Progress } from 'antd'
 import dayjs from 'dayjs'
@@ -173,7 +174,7 @@ function Styled({ a, mix: m, onClose, switcher }: { a: Assign; mix: AssignMix; o
   return (
     <Modal
       open onCancel={onClose} width={width} className={`ad ${m.box}`} title={<Head s={s} look={m.head} />}
-      modalRender={(node) => <div className="ad-root" {...finish(m)}>{node}{switcher}</div>}
+      modalRender={(node) => <div className="ad-root" {...finish(m)} {...titleSizes(THEME.get().mix)}>{node}{switcher}</div>}
       footer={(
         <div className="ad-foot">
           <span role="status">{a.problem && <><ExclamationCircleFilled /> {a.problem}</>}</span>

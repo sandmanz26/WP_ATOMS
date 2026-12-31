@@ -1,0 +1,6 @@
+/* Fields per row, see PerRow. A last field alone in its row, and a written text at the end, get the whole row. */
+.dm-per.p1 { --per: 100%; } .dm-per.p2 { --per: calc(50% - 20px); } .dm-per.p3 { --per: calc(33.33% - 20px); } .dm-per.p4 { --per: calc(25% - 20px); }
+.dm.dm.dm.dm.dm .dm-per :is(.dm-detail, .dm-detail.wide) dl, .dm.dm.dm.dm.dm .dm-per .dm-grid { grid-template-columns: repeat(auto-fill, minmax(max(96px, var(--per)), 1fr)); }
+.dm.dm.dm.dm.dm .dm-per :is(.dm-detail dl, .dm-grid) > div:last-child { grid-column: auto; }
+.dm.dm.dm.dm.dm .dm-per :is(.dm-detail dl, .dm-grid) > :is(.full, .wide), .dm.dm.dm.dm.dm .dm-per.p2 :is(.dm-detail dl, .dm-grid) > div:last-child:nth-child(2n + 1), .dm.dm.dm.dm.dm .dm-per.p3 :is(.dm-detail dl, .dm-grid) > div:last-child:nth-child(3n + 1), .dm.dm.dm.dm.dm .dm-per.p4 :is(.dm-detail dl, .dm-grid) > div:last-child:nth-child(4n + 1) { grid-column: 1 / -1; }
+.dm.dm.dm.dm.dm .dm-per :is(.dm-detail dl, .dm-grid) > div:last-child:has(> dd.txt) { grid-column: 1 / -1; }

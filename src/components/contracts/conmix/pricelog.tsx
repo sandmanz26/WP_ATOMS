@@ -5,6 +5,7 @@
 //   ("rows" is the list from before, see HistoryRows in ./parts)
 // UAT records the new amount only. "Before" is the amount of the change before it to the same item, so the first change of
 // an item has none. In a narrow box the columns that do not fit move into Edit Made; the look itself never changes.
+import { usePages } from '../../detailmix/rows'
 import { AllCols, useAllCols } from '../../detailmix/AllCols'
 import { useState, type ReactNode } from 'react'
 import { Button } from 'antd'
@@ -24,9 +25,11 @@ export const logCount = (c: ContractRecord) => { const n = logOf(c).length; retu
 interface Entry { id: string; at: string; month: string; type: string; amount: string; name: string; reason?: string; by?: string; before?: string }
 /** "[$ 1,200.00] Route A" is an amount and what it is for; "$ 200.00" is only an amount. */
 const split = (made: string) => { const m = made.match(/^\[(.+?)\]\s*(.*)$/); return m ? { amount: m[1], name: m[2] } : { amount: made, name: '' } }
+/** There is one discount and one surcharge; Edit Made names their reason, "-" when none is given (MOVE-2590). */
+const isAdjust = (type: string) => type === 'Discount' || type === 'Surcharge'
 function entries(c: ContractRecord): Entry[] {
-  const list = logOf(c).map((e) => ({ id: e.id, at: fmtDate(e.effectiveDate), month: parse(e.effectiveDate).format('MMMM YYYY'), type: e.editType, ...split(e.editMade), reason: e.reason && e.reason !== '-' ? e.reason : undefined, by: e.addedBy || undefined }))
-  return list.map((e, i) => ({ ...e, before: list.slice(i + 1).find((o) => o.type === e.type && o.name === e.name)?.amount }))
+  const list = logOf(c).map((e) => ({ id: e.id, at: fmtDate(e.effectiveDate), month: parse(e.effectiveDate).format('MMMM YYYY'), type: e.editType, ...split(e.editMade), ...(isAdjust(e.editType) && { name: e.why?.trim() ?? '' }), reason: e.reason && e.reason !== '-' ? e.reason : undefined, by: e.addedBy || undefined }))
+  return list.map((e, i) => ({ ...e, before: list.slice(i + 1).find((o) => o.type === e.type && (isAdjust(e.type) || o.name === e.name))?.amount }))
 }
 /** Only between two plain amounts of the same kind, $ and $ or % and %. */
 function difference(e: Entry): string | undefined {
@@ -52,7 +55,7 @@ const by = (e: Entry) => e.by && <>Added By {e.by}</>
 const Made = ({ e, under }: { e: Entry; under: ReactNode[] }) => (
   <div className="pl-made">
     <b>{e.amount}</b>
-    <div>{e.name && <Name>{e.name}</Name>}{e.before && e.before !== e.amount && <span className="pl-was">Before {e.before}</span>}<Under parts={under} /></div>
+    <div>{e.name ? <Name>{e.name}</Name> : isAdjust(e.type) && '-'}{e.before && e.before !== e.amount && <span className="pl-was">Before {e.before}</span>}<Under parts={under} /></div>
   </div>
 )
 
@@ -95,15 +98,16 @@ export function PriceLog({ c, look }: { c: ContractRecord; look: string }) {
   const every = useAllCols()
   const [open, setOpen] = useState(false)
   const all = entries(c)
-  // The words of UAT.
-  if (!all.length) return <p className="dm-sub">Contract does not have any price changes</p>
+  // Pages go through the changes in the order the table groups them.
+  const paged = usePages(look === 'type' ? [...new Set(all.map((e) => e.type))].flatMap((k) => all.filter((e) => e.type === k)) : all, FIRST, look !== 'line')
+  if (!all.length) return <p className="dm-sub">No price changes</p>
   const toggle = () => setOpen(!open)
   // By type every group shows its newest ones; else a type changed long ago would be out of sight.
-  const kinds = look === 'type' ? [...new Set(all.map((e) => e.type))].map((k) => { const l = all.filter((e) => e.type === k); return { key: k, count: l.length, list: open ? l : firstFew(l, 3) } }) : null
+  const kinds = look === 'type' ? [...new Set(all.map((e) => e.type))].map((k) => { const l = all.filter((e) => e.type === k); return { key: k, count: l.length, list: paged ? l.filter((e) => paged[0].includes(e)) : open ? l : firstFew(l, 3) } }).filter((k) => k.list.length) : null
   const few = firstFew(all, FIRST)
-  const shown = kinds ? kinds.flatMap((k) => k.list) : open ? all : few
+  const shown = kinds ? kinds.flatMap((k) => k.list) : paged ? paged[0] : open ? all : few
   const rest = all.length - (kinds ? kinds.reduce((n, k) => n + firstFew(all.filter((e) => e.type === k.key), 3).length, 0) : few.length)
-  const more = <More rest={rest} open={open} toggle={toggle} />
+  const more = paged ? paged[1] : <More rest={rest} open={open} toggle={toggle} />
 
   if (look === 'line') {
     return (

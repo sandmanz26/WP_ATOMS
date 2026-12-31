@@ -8,7 +8,7 @@ import '../designs/designs.css'
 import { Framed } from '../../common/LookTable'
 import { showTable } from './tableStore'
 import { StatusStyle } from './cells'
-import { PART_KEYS, type LayoutKey, type StatusStyleKey, type TableMix } from './mix'
+import { PART_KEYS, inkVars, type LayoutKey, type StatusStyleKey, type TableMix } from './mix'
 import type { TripTableProps } from './shared'
 import './tables.css'
 import './mix.css'
@@ -22,7 +22,7 @@ export { useTableMix } from './tableStore'
 export function TableFrame({ mix, children }: { mix: TableMix; children: ReactNode }) {
   const data = Object.fromEntries(PART_KEYS.filter((k) => mix[k] !== undefined).map((k) => [`data-${k}`, mix[k]]))
   useEffect(() => showTable(), [])
-  return <Framed.Provider value><StatusStyle.Provider value={mix.status as StatusStyleKey | undefined}><div className={`tm${mix.layout === 'clean' ? ' ts' : ''}`} {...data}>{children}</div></StatusStyle.Provider></Framed.Provider>
+  return <Framed.Provider value="own"><StatusStyle.Provider value={mix.status as StatusStyleKey | undefined}><div className={`tm${mix.layout === 'clean' ? ' ts' : ''}`} {...data} style={inkVars(mix)}>{children}</div></StatusStyle.Provider></Framed.Provider>
 }
 
 export { freezeEnd } from './freeze'

@@ -1,4 +1,6 @@
 // Inside of the contract drawer when a mix is on: the quick check.
+import { nothing } from '../../detailmix/wording'
+import { PerRow } from '../../detailmix/PerRow'
 import type { ReactNode } from 'react'
 import { Typography, type MenuProps } from 'antd'
 import { CarOutlined, FileTextOutlined, TeamOutlined, WalletOutlined } from '@ant-design/icons'
@@ -9,10 +11,12 @@ import { TABLES, VIEWS } from './tripviews'
 import { isChargeTable } from './chargelooks'
 import { FIELDS, SECTIONS, type DrawerMix as DrawerMixParts } from './mix'
 import { recordSec } from '../../detailmix/Record'
+import { useNoSub } from '../../detailmix/theme'
 import { audit, contactOf, filledOf, onPage, recEvents } from './view'
 
 export default function DrawerMix({ c, mix: m, bar, actions, editItems }: { c: ContractRecord; mix: DrawerMixParts; bar: ReactNode; actions: MenuProps; editItems: MenuProps }) {
   const switched = SECTIONS.use('drawer')
+  const noSub = useNoSub()
   const on = (k: string) => SECTIONS.shown(switched, k)
   // Customer first brings who to call; otherwise the contacts stay on the page unless the section is turned on.
   const contact = m.order === 'customer' || on('who') ? filledOf(contactOf(c)).filter(([l]) => l !== 'Address') : []
@@ -24,11 +28,13 @@ export default function DrawerMix({ c, mix: m, bar, actions, editItems }: { c: C
   // "Details section": the remarks belong to it, as in UAT.
   const details = m.facts === 'details'
   // Named once: without this line a contract that is still being filled in looks finished.
-  const empty = [c.price == null && !details && 'Price', on('trips') && !c.trips.length && 'Trips', on('charges') && !c.otherCharges.length && 'Other Charges'].filter(Boolean)
-  const who: SecDef = { key: 'contact', title: 'Customer Details', icon: <TeamOutlined />, bottom: true, node: contact.length > 0 && <Fields items={contact} /> }
+  const empty = nothing([on('trips') && !c.trips.length && 'Trips', on('charges') && !c.otherCharges.length && 'Other Charges'].filter(Boolean) as string[], c.price == null && !details ? ['Price'] : [])
+  const who: SecDef = { key: 'contact', title: 'Customer Details', icon: <TeamOutlined />, bottom: true, node: contact.length > 0 && <PerRow n={m.contactPer}><Fields items={contact} /></PerRow> }
   const record = recordSec({ events: recEvents(c), fields: <dl className="dm-grid columns">{audit(c).map((a) => <div key={a.label}><dt>{a.label}</dt><dd>{a.value}{a.note && <small>{a.note}</small>}</dd></div>)}</dl> }).node
+  // Hidden below the number, the title of the contract keeps a place, also without the details section.
+  const lone = noSub && m.headline !== 'title'
   const list: SecDef[] = [
-    { key: 'about', title: 'Basic Information', icon: <FileTextOutlined />, node: details && on('basic') && <DetailGrid fields={FIELDS} items={detailsOf(c, m, { remarks: m.notes === 'section' })} /> },
+    { key: 'about', title: 'Basic Information', icon: <FileTextOutlined />, node: (details || lone) && on('basic') && <PerRow n={m.aboutPer}><DetailGrid fields={FIELDS} items={detailsOf(c, m, { remarks: m.notes === 'section' }).filter(([l]) => details || l === 'Contract Title')} /></PerRow> },
     ...(m.order === 'customer' ? [who] : []),
     ...(m.order === 'price' ? [charges, trips] : [trips, charges]), ...(m.order === 'customer' ? [] : [who]),
     {
@@ -43,7 +49,7 @@ export default function DrawerMix({ c, mix: m, bar, actions, editItems }: { c: C
       <OnTop c={c} look={m.problems} />
       <Stack list={list} layout={m.layout} two order={SECTIONS.order} />
       <div className="dm-foot cmx-foot">
-        {empty.length > 0 && <p className="dm-sub">Not filled in: {empty.join(', ')}</p>}
+        {empty && <p className="dm-sub">{empty}</p>}
         {m.extras === 'expand' && !on('record')
           ? <More label="Show more">{record}</More>
           : <AlsoOnPage what={onPage(c, contact.length > 0, on('record'), on)} />}

@@ -33,7 +33,7 @@ export interface ToolbarProps {
   /** "122 trips" */ title: string; /** The page buttons. */ children?: ReactNode
   tags: FilterTag[]; /** Shows only the records of a batch change: Clear Filter without a tag. */ only?: boolean; onClearAll?: () => void
 }
-export interface PagerProps { look: ListMix['pager']; page: number; pageSize: number; total: number; sizes?: number[]; /** "Trip 1 – 10 of 122" */ viewing: (range: string) => string; onPage: (p: number) => void; onPageSize: (n: number) => void }
+export interface PagerProps { /** Only the range, for a table inside a drawer or page. */ short?: boolean; look: ListMix['pager']; page: number; pageSize: number; total: number; sizes?: number[]; /** "Trip 1 – 10 of 122" */ viewing: (range: string) => string; onPage: (p: number) => void; onPageSize: (n: number) => void }
 /** `tags` holds the search and the date range as well. Without filters there are no records at all. */
 export interface EmptyProps { look: ListMix['empty']; noun: string; tags: FilterTag[]; onClearAll?: () => void; /** The page's main button, when it makes a record. */ create?: ReactNode }
 /** The actions of one row, the most used first. */

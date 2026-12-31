@@ -4,7 +4,7 @@
 import { Button, Tooltip } from 'antd'
 import { QuestionCircleOutlined } from '@ant-design/icons'
 import { DrawerTable } from '../detailmix/Quick'
-import { THEME } from '../detailmix/theme'
+import { THEME, useNoSub } from '../detailmix/theme'
 import { DetailDrawer, DetailGrid, DetailSection, TwoLine } from '../uat'
 import { StatusTag } from './QuoParts'
 import QuotationActions from './QuotationActions'
@@ -29,6 +29,7 @@ const stamp = (on: string) => <TwoLine main={fmtStamp(on)} sub={agoLabel(on)} />
 export default function QuotationDrawer(p: DrawerProps) {
   const q = p.quotation
   const { on } = THEME.use()
+  const noSub = useNoSub()
   const acts = q && { quotation: q, onConfirm: p.onConfirm, onDuplicate: p.onDuplicate, onDelete: p.onDelete, onDownload: p.onDownload }
   return (
     <DetailDrawer
@@ -48,7 +49,7 @@ export default function QuotationDrawer(p: DrawerProps) {
       {q && (
         <>
           <DetailSection title="Basic Information">
-            {!on && <><DetailGrid items={[{ label: 'Quotation Title', value: q.title, span: 2 }]} /><div style={{ height: 24 }} /></>}
+            {(!on || noSub) && <><DetailGrid items={[{ label: 'Quotation Title', value: q.title, span: 2 }]} /><div style={{ height: 24 }} /></>}
             <DetailGrid items={[
               { label: 'Customer Code', value: q.customerCode },
               { label: 'Booking Type', value: q.bookingType ?? '-' },

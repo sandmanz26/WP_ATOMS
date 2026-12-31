@@ -8,7 +8,7 @@ import { Badge, Button, DatePicker, Drawer, Dropdown, Input, Popover, Table, Too
 import type { MenuProps, TableProps } from 'antd'
 import { ArrowRightOutlined, CloseOutlined, DownOutlined, ExpandAltOutlined, FilterOutlined, SearchOutlined } from '@ant-design/icons'
 import type { Dayjs } from 'dayjs'
-import { TableLook, useFrozen } from '../common/LookTable'
+import { TableLook, useFrozen, usePinned } from '../common/LookTable'
 import { QuickActs, QuickBody, QuickGrid, QuickSection, useQuick, type QuickFact, type QuickItem } from '../detailmix/Quick'
 import { THEME } from '../detailmix/theme'
 import { DrawerWays, LinkBar } from '../detailmix/ways'
@@ -201,6 +201,7 @@ export function ListTable<T extends object>({ noun, onRowClick, rowActs, ...prop
 
   const columns = useFrozen(actions.length ? props.columns?.filter((c) => !own(c)) : props.columns) ?? []
   const all = list.actions === 'front' ? [...actions, ...columns] : [...columns, ...actions]
+  const pinned = usePinned(all)
   const x = all.reduce((sum, c) => sum + (typeof c.width === 'number' ? c.width : 150), 0)
   const card = live.clearCard
   // A sentence of the module gives way to the chosen look; a drawing of its own (GPS: search first) stays.
@@ -221,7 +222,7 @@ export function ListTable<T extends object>({ noun, onRowClick, rowActs, ...prop
         {...props}
         dataSource={rows}
         locale={empty ? { ...props.locale, emptyText: empty } : props.locale}
-        columns={all}
+        columns={pinned}
         className={`u-table ${props.className ?? ''}`}
         onRow={(row, i) => ({ ...props.onRow?.(row, i), ...(onRowClick ? { onClick: () => onRowClick(row), style: { cursor: 'pointer' } } : {}) })}
         pagination={list.pager

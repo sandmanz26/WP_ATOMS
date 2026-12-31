@@ -4,10 +4,13 @@
 import { useState } from 'react'
 import dayjs from 'dayjs'
 import { Button, Checkbox, Empty, Modal } from 'antd'
-import type { MenuProps } from 'antd'
-import { ActionsMenu, BarCard, HistoryDrawer, InfoGrid, PageTitle, PillTabs, StatusTag } from './ui'
-import { ChecklistCard, ConfirmDialog, TyreCard, subHeading, useSections } from './SmParts'
+import { ActionsMenu, BarCard, InfoGrid, PageTitle, PillTabs, StatusTag } from './ui'
+import { ChecklistCard, TyreCard, subHeading, useSections } from './SmParts'
 import { CHECKLIST, CHECKLIST_ITEMS, TYRES, ago, fmtDate, fmtStamp, fmtTime, type SmRecord } from './smData'
+import { PagePanel, SmMixPage } from './smmix/SmMix'
+import { drawerMix } from './smmix/mix'
+import { SM_SAMPLES } from './smSamples'
+import { useSmActions } from './useSmActions'
 
 export type SmSection = 'basic' | 'preventive' | 'damage'
 export interface SmDetailInitial { section?: SmSection; actionsOpen?: boolean; dialog?: 'delete' | 'review' | 'revert'; historyOpen?: boolean }
@@ -28,27 +31,18 @@ export default function SmDetailPage({ record, onEdit, onStatus, onDelete, initi
   initial?: SmDetailInitial
 }) {
   const { active, scroller, jump, follow, release } = useSections(TABS.map((t) => t.key), initial?.section)
-  const [actionsOpen, setActionsOpen] = useState(!!initial?.actionsOpen)
-  const [dialog, setDialog] = useState(initial?.dialog)
-  const [historyOpen, setHistoryOpen] = useState(!!initial?.historyOpen)
   const [viewing, setViewing] = useState<string | null>(null)
-  const r = record
-  const pending = r.status === 'Pending Review'
+  const r = SM_SAMPLES.useShown(record)
+  const acts = useSmActions(r, { status: onStatus, remove: onDelete }, initial)
+  const mixed = drawerMix.use().on
 
-  const items: MenuProps['items'] = [
-    { key: 'review', label: 'Mark as Reviewed', disabled: !pending, onClick: () => setDialog('review') },
-    { key: 'revert', label: 'Revert to Draft', disabled: !pending, onClick: () => setDialog('revert') },
-    { key: 'delete', label: 'Delete', danger: r.status === 'Draft', disabled: r.status !== 'Draft', onClick: () => setDialog('delete') },
-    { type: 'divider' },
-    { key: 'history', label: 'View Change History', onClick: () => setHistoryOpen(true) },
-  ]
-
+  if (mixed) return <><SmMixPage r={r} acts={acts} onEdit={onEdit} /><PagePanel r={r} />{acts.modals}</>
   return (
     <div className="smx-page">
       <header>
         <PageTitle tag={<StatusTag status={r.status} />}>{smTitle(r)}</PageTitle>
         <div>
-          <ActionsMenu items={items} open={actionsOpen} onOpenChange={setActionsOpen} />
+          <ActionsMenu items={acts.items} open={acts.menuOpen} onOpenChange={acts.setMenuOpen} />
           <Button type="primary" onClick={onEdit}>Edit</Button>
         </div>
       </header>
@@ -100,22 +94,8 @@ export default function SmDetailPage({ record, onEdit, onStatus, onDelete, initi
         <div style={{ height: 56 }} />
       </div>
 
-      <ConfirmDialog
-        open={dialog === 'delete'} danger title={`Delete ${r.sno}`}
-        text={`This action cannot be undone. Please confirm if you would like to delete ${r.sno}.`}
-        onCancel={() => setDialog(undefined)} onConfirm={() => { setDialog(undefined); onDelete() }}
-      />
-      <ConfirmDialog
-        open={dialog === 'review'} title={`Mark ${r.sno} as Reviewed`}
-        text={`Please confirm if you would like to mark ${r.sno} as reviewed.`}
-        onCancel={() => setDialog(undefined)} onConfirm={() => { setDialog(undefined); onStatus('Reviewed') }}
-      />
-      <ConfirmDialog
-        open={dialog === 'revert'} title={`Revert ${r.sno} to Draft`}
-        text={`Please confirm if you would like to revert ${r.sno} to draft.`}
-        onCancel={() => setDialog(undefined)} onConfirm={() => { setDialog(undefined); onStatus('Draft') }}
-      />
-      <HistoryDrawer open={historyOpen} width={640} title={`${smTitle(r)} Change History`} items={r.history} onClose={() => setHistoryOpen(false)} />
+      {acts.modals}
+      <PagePanel r={r} />
       <Modal open={!!viewing} title={viewing} footer={null} onCancel={() => setViewing(null)}>
         {CHECKLIST_ITEMS.map((i) => (
           <div key={i}><Checkbox checked={!!viewing && !!r.checklist[viewing]?.includes(i)} disabled>{i}</Checkbox></div>

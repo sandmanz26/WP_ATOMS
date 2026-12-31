@@ -33,7 +33,7 @@
 .tf-card { border: 1px solid #d9d9d9; border-radius: max(var(--r), 0px); background: #fff; } .tf-card > .top { padding: 12px 16px; border-bottom: 1px solid var(--line); } .tf-card > .in { padding: 6px 16px; } .tf-card > .in .tf-open { padding: 6px 0; } .tf-card > .foot { padding: 12px 16px; border-top: 1px solid var(--line); }
 .tf-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 12px; } .tf-cards > .tf-card { display: flex; flex-direction: column; } .tf-cards > .tf-card > .in { flex: 1; } .tf-card .tf-people .who { flex-basis: 140px; }
 .tf-off > li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; min-width: 0; } .tf-off .t { display: grid; min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-.tf-off.boxes { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 12px; } .tf-off.boxes > li { padding: 12px 16px; border-radius: max(var(--r), 0px); background: #f5f7f9; } .tf-off[data-look='cards'] > li { border: 1px solid #d9d9d9; background: #fff; }
+.tf-off.boxes { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 12px; } .tf-off.boxes > li { padding: 12px 16px; border-radius: max(var(--r), 0px); background: #f5f5f5; } .tf-off[data-look='cards'] > li { border: 1px solid #d9d9d9; background: #fff; }
 
 .tf-rows.todo > li:not(.open) { padding: 8px 0; } .tf-rows.todo > li:not(.open) > .top { align-items: center; } .tf-rows.todo .top > .tf-fold { align-self: center; }
 /* Steps to the first item; the one to do now is dark. */

@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from 'react'
 import { Button } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
+import { sampleNow } from '../../../sampleDay'
 import { ArrowRightOutlined, LeftOutlined, RightOutlined } from '@ant-design/icons'
 import { OPEN, fmtDate, planFor, type Plannable } from '../tripsData'
 import type { TripFormMix } from './mix'
@@ -18,7 +19,7 @@ export function Month({ start, end, plan, onPick, can = () => true, what }: {
   /** Said for each day that can be chosen: "Start Date". */
   what?: string
 }) {
-  const home = () => { const now = dayjs(); return (!start || (start <= iso(now) && end >= iso(now)) ? now : start > iso(now) ? dayjs(start) : dayjs(end)).startOf('month') }
+  const home = () => { const now = sampleNow(); return (!start || (start <= iso(now) && end >= iso(now)) ? now : start > iso(now) ? dayjs(start) : dayjs(end)).startOf('month') }
   const [seen, setSeen] = useState({ start, month: home() })
   // A new Start Date brings its month into view.
   if (seen.start !== start) setSeen({ start, month: home() })
@@ -31,7 +32,7 @@ export function Month({ start, end, plan, onPick, can = () => true, what }: {
     const day = iso(d), kind = kindOf(d), inside = !plan && !!start && day >= start && day <= end
     if (kind) seenKinds.add(kind)
     const edge = !plan && (day === start || day === end)
-    const cls = ['d', kind, inside && 'in', edge && 'edge', day === iso(dayjs()) && 'today'].filter(Boolean).join(' ')
+    const cls = ['d', kind, inside && 'in', edge && 'edge', day === iso(sampleNow()) && 'today'].filter(Boolean).join(' ')
     const name = `${fmtDate(day)}${kind ? `, ${KINDS[kind]}` : ''}`
     return onPick && can(d)
       ? <button type="button" className={cls} aria-label={what ? `${what} ${name}` : name} aria-pressed={edge || undefined} onClick={() => onPick(day)}>{d.date()}</button>
@@ -71,7 +72,7 @@ export function When({ look, startTime, endTime, startDate, endDate, start, end,
       {notes.length > 0 && <p className="dm-sub">{notes.join(' · ')}</p>}
     </div>
   )
-  const now = dayjs(), today = iso(now)
+  const now = sampleNow(), today = iso(now)
   const times = <div className="tf-pair"><div className="fx-grid">{startTime}{endTime}</div>{long && <p className="dm-sub">{long}</p>}</div>
   if (look === 'month') {
     // First click the start, then the end; an earlier or same day starts again. A running trip only moves its end.

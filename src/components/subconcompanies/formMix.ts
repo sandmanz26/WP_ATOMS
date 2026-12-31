@@ -8,7 +8,7 @@ import { FORM, FORM_LOOKS, formAudit, tidyForm } from '../formmix/mix'
 
 const OWN = {
   group: { label: 'Basic Information', options: { one: 'All fields together', heads: 'Small titles', apart: 'Address as its own section' } },
-  address: { label: 'Address', options: { row: 'One row', grid: 'Same width as other fields', line: 'Street as text', block: 'Grey block' } },
+  address: { label: 'Address', options: { row: 'One row', grid: 'Same width as other fields', line: 'Street as text', block: 'gray-2 block' } },
   same: { label: 'Same as office', options: { below: 'Checkbox below', top: 'Checkbox on top', hide: 'Choice, fields hidden' } },
   approval: { label: 'Needed for approval', options: { after: 'After pressing', mark: 'Marked at the fields', list: 'Checklist on top', left: 'Count at the buttons' } },
   acts: { label: 'Save and send', options: { two: 'Both blue', send: 'Send stands out', save: 'Save stands out', menu: 'Send in a menu' } },

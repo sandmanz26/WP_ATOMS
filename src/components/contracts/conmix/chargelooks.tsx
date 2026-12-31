@@ -1,5 +1,7 @@
 // More ways to show Other Charges (user, 28 Dec 2026: "jangan lupa table variant"), in the drawer and on the page. The names
 // are those of Trips where the look is the same. "Rows", "Table" and "One line" stay in ./parts.
+import { SubRow } from './subtotal'
+import { usePages } from '../../detailmix/rows'
 import { useAllCols } from '../../detailmix/AllCols'
 import { Scroll } from './tripviews'
 import { useState, type ReactNode } from 'react'
@@ -26,9 +28,11 @@ export const isChargeTable = (look: string) => look === 'table' || look in CHARG
 export const inChargeLooks = (look: string) => look in CHARGE_TABLES || look in CHARGE_VIEWS
 
 /** The first ones, the rest on click. */
-function Some({ list, max, children }: { list: OtherCharge[]; max: number; children: (l: OtherCharge[]) => ReactNode }) {
+function Some({ list, max, table = false, children }: { table?: boolean; list: OtherCharge[]; max: number; children: (l: OtherCharge[]) => ReactNode }) {
   const [all, setAll] = useState(false)
+  const paged = usePages(list, max, table)
   const first = firstOf(list, max)
+  if (paged) return <>{children(paged[0])}{paged[1]}</>
   return <>{children(all ? list : first)}{first.length < list.length && <Button type="link" className="cmx-rest" aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'Show less' : `Show ${list.length - first.length} more`}</Button>}</>
 }
 const sum = (l: OtherCharge[]) => l.reduce((n, o) => n + (o.amount ?? 0), 0)
@@ -68,7 +72,7 @@ export function ChargeLook({ list, look, page, tight }: { list: OtherCharge[]; l
   return (
     <>
       {look === 'tsum' && <dl className="tv-sum cl-sum"><div><dt>Charges</dt><dd>{list.length}</dd></div>{priced && <div><dt>Amount</dt><dd>{money(sum(list))}</dd></div>}</dl>}
-      <Some list={rows} max={max}>{(l) => (
+      <Some table list={rows} max={max}>{(l) => (
         <Scroll every={every} name="Other Charges">
           <table className={`dm-table tv-table cl-${look}`}>
             <thead><tr><th scope="col" className="grow">Item Description</th>{remarks && <th scope="col" className="grow">Item Remarks</th>}<th scope="col" className="num">Quantity</th>{unit && <th scope="col" className="num">Unit Price</th>}{priced && <th scope="col" className="num">Amount</th>}</tr></thead>
@@ -83,6 +87,7 @@ export function ChargeLook({ list, look, page, tight }: { list: OtherCharge[]; l
                 </tr>
               
             ))}</tbody>
+            <SubRow cols={cols + 1} at={cols} />
             {look === 'ttotal' && priced && list.length > 1 && <tfoot><tr><th scope="row" colSpan={cols}>Total{l.length < list.length && ` of ${list.length} charges`}</th><td className="num">{money(sum(list))}</td></tr></tfoot>}
           </table>
         </Scroll>

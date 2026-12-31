@@ -9,13 +9,17 @@ import { ArrowRightOutlined, CloseOutlined, DownOutlined, ExclamationCircleFille
 import './detailmix.css'
 import './look.css'
 import './spacing.css'
+import './titlesize.css'
+import './values.css'
 import type { FieldsDef } from './fields'
-import { MODELS, SPLITS, rowAttrs } from './parts'
+import { MODELS, SPLITS, rowAttrs, rowVars } from './parts'
+import { ANT_COLORS, shadesOf } from '@/antPalette'
 import { Framed } from '../common/LookTable'
 import { useMainTable } from '../trips/tables/tableStore'
 import { UAT_TABLE, tableAttrs, type TableSet } from './tableLook'
+import { inkVars } from '../trips/tables/mix'
 import type { OrderDef } from './sections'
-import { THEME, spaceOf } from './theme'
+import { THEME, spaceOf, titleSizes } from './theme'
 import { useStick } from './stick'
 import { Pinned, PinnedWays, usePinned } from './pin'
 import { FullAtBottom, FullLink, FullName, Joined, Ways, WaysRow, WithActs, fullRow, inTitle, useWays } from './ways'
@@ -27,8 +31,7 @@ import { BackArrow, NavInHead, PageNav, Parents } from '../layout/PageNav'
 export const Act = ({ onClick, className, children }: { onClick?: () => void; className?: string; children: ReactNode }) => (
   <a role="button" tabIndex={0} className={className} onClick={onClick} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick?.() } }}>{children}</a>
 )
-/** The last line of a drawer, worded the same in every module. "See full details" on top is the way there. */
-export const AlsoOnPage = ({ what }: { what: string }) => (what ? <p className="dm-sub">Also on the details page: {what}</p> : null)
+export { AlsoOnPage } from './Also'
 
 /* ── Frame ── */
 
@@ -36,9 +39,9 @@ interface ShellMix extends Finish { layout: string; /** Page: how title and key 
 interface Finish { band: string; tone: string; ink: string; inkat: string; surface: string; titles: string; density: string; radius: string; gutter: string; paint: string; type: string; font: string }
 /** The theme's finish on a frame; detailmix.css and the dialog's css read it. */
 export const finish = (m: Finish) => ({
-  'data-band': m.band, 'data-tone': m.tone, 'data-ink': m.ink, 'data-inkat': m.inkat, 'data-surface': SPLITS.includes(m.surface) ? 'space' : m.surface, 'data-titles': m.titles, 'data-density': m.density,
+  'data-band': m.band, 'data-inkat': m.inkat, 'data-surface': SPLITS.includes(m.surface) ? 'space' : m.surface, 'data-titles': m.titles, 'data-density': m.density,
   'data-paint': m.paint, 'data-type': m.type, 'data-font': m.font,
-  style: { '--r': `${m.radius}px`, '--gut': `${m.gutter}px` } as CSSProperties,
+  style: { ...shadesOf(m.tone), '--tc': ANT_COLORS[m.ink], '--r': `${m.radius}px`, '--gut': `${m.gutter}px` } as CSSProperties,
 })
 /** Hairlines need stacked sections; side by side they become plain space. */
 const surfaceOf = (m: ShellMix) => (m.surface === 'lines' && (m.layout === 'bento' || m.layout === 'halves') || SPLITS.includes(m.surface) ? 'space' : m.surface)
@@ -73,7 +76,7 @@ export function Shell({ heads, mix: m, page, head, under = [], pin = under, row,
     <ActsAt.Provider value={{ at, foot, page, pin: pinned ? { slot, keep, all: gone.head, facts: pin, body } : undefined }}>
     <div
       ref={frame} data-keep={keep}
-      className={`dm ax ${page ? 'dm-page' : 'dm-drawer'} ${className}`} {...look} style={{ ...look.style, ...space.style } as CSSProperties} data-sp={space['data-sp']} data-inks={theme.inks === 'auto' ? undefined : theme.inks} data-surface={surfaceOf(m)} data-split={m.layout !== 'group' && SPLITS.includes(m.surface) ? m.surface : undefined} data-layout={m.layout} data-top={m.top} {...tableAttrs(table, mainTable ?? main, theme.tabRad)}
+      className={`dm ax ${page ? 'dm-page' : 'dm-drawer'} ${className}`} {...look} style={{ ...look.style, ...space.style, '--lab': ANT_COLORS[theme.labInk], '--val': ANT_COLORS[theme.valInk], ...(table === 'main' && inkVars(mainTable ?? main)) } as CSSProperties} data-sp={space['data-sp']} data-lab={theme.labInk === 'auto' ? undefined : ''} data-val={theme.valInk === 'auto' ? undefined : ''} data-surface={surfaceOf(m)} data-split={m.layout !== 'group' && SPLITS.includes(m.surface) ? m.surface : undefined} data-layout={m.layout} data-top={m.top} {...titleSizes(theme)} {...tableAttrs(table, mainTable ?? main, theme.tabRad)} data-tfix={theme.tabFix === 'none' ? undefined : theme.tabFix === 'ends' ? 'first last' : theme.tabFix}
     >
       <div className="dm-pinslot" ref={setSlot} />
       {keep === 'full' ? <div className="dm-keep">{top}</div> : top}
@@ -207,7 +210,7 @@ function Under({ list }: { list: Fact[] }) {
   const { under, rowNote } = mix
   if (!list.length || under === 'none') return null
   return (
-    <dl className="dm-under" data-under={under} data-note={rowNote} {...rowAttrs(mix)} style={{ '--n': list.length } as CSSProperties}>
+    <dl className="dm-under" data-under={under} data-note={rowNote} {...rowAttrs(mix)} style={{ ...rowVars(mix), '--n': list.length } as CSSProperties}>
       {list.map((f) => {
         // One place for all of them, whatever the length; ROW_NOTE in ./parts.
         const text = rowNote === 'hide' || (rowNote === 'now' && !f.now) ? null : f.brief ?? f.note
@@ -451,18 +454,18 @@ function ScrollTabs({ look, body }: { look: string; body: RefObject<HTMLElement 
 export type FieldItem = [label: string, value: ReactNode, wide?: boolean]
 export const blank = (v: ReactNode) => v === undefined || v === null || v === '' || v === '-' || v === false
 /** Label and value. Empty fields do not take a cell; `empties` names them in one line instead (details page). */
-export function Fields({ look = 'columns', items, empties }: { look?: string; items: FieldItem[]; empties?: boolean }) {
+export function Fields({ look = 'columns', items, empties, dash }: { look?: string; items: FieldItem[]; empties?: boolean; /** An empty one keeps its cell, as "-". */ dash?: boolean }) {
   const none = items.filter(([, v]) => blank(v)).map(([l]) => l)
-  const full = items.filter(([, v]) => !blank(v))
+  const full = dash ? items : items.filter(([, v]) => !blank(v))
   return (
     <>
-      {full.length > 0 && <dl className={`dm-grid ${look}`}>{full.map(([l, v, wide]) => <div key={l} className={wide ? 'wide' : undefined}><dt>{l}</dt><dd><Long>{v}</Long></dd></div>)}</dl>}
+      {full.length > 0 && <dl className={`dm-grid ${look}`}>{full.map(([l, v, wide]) => <div key={l} className={wide ? 'wide' : undefined}><dt>{l}</dt><dd className={!blank(v) && WRITTEN.test(l) ? 'txt' : undefined}>{blank(v) ? '-' : <Long>{v}</Long>}</dd></div>)}</dl>}
       {empties && none.length > 0 && <p className="dm-sub dm-none">Not filled in: {none.join(', ')}</p>}
     </>
   )
 }
 /** Fields with sentences: read, not looked up, so they are not bold. */
-const WRITTEN = /^(Instructions to Driver|Customer Requests|Contract Remarks|Remarks|Reason Provided To Customer)$/
+const WRITTEN = /^(Instructions to Driver|Customer Requests|Contract Remarks|Remarks|Reason Provided To Customer|Reason for (Discount|Surcharge))$/
 export const isWritten = (label: string) => WRITTEN.test(label)
 /** The details section as the product team knows it: every field, empty ones as "-", label above value, a line between
  *  the rows. Two columns, four where there is room (`wide`). A field the headline already tells is left out by the module. */

@@ -14,7 +14,7 @@ function GoTo({ last, onPage }: { last: number; onPage: (p: number) => void }) {
   return <label className="tl-pg-goto">Go to page<Input inputMode="numeric" value={v} onChange={(e) => setV(e.target.value.replace(/\D/g, ''))} onPressEnter={go} onBlur={() => setV('')} /></label>
 }
 
-export function Pager({ look, page, pageSize, total, sizes = SIZES, viewing: words, onPage, onPageSize }: PagerProps) {
+export function Pager({ look, page, pageSize, total, sizes = SIZES, viewing: words, short, onPage, onPageSize }: PagerProps) {
   const last = Math.max(1, Math.ceil(total / pageSize))
   // The list can get shorter while a later page is open.
   useEffect(() => { if (look && page > last) onPage(last) }, [look, page, last])
@@ -31,12 +31,12 @@ export function Pager({ look, page, pageSize, total, sizes = SIZES, viewing: wor
     </nav>
   )
 
-  const size = total > SIZES[0] && (
+  const size = total > sizes[0] && (
     <Select className="tl-pg-size" aria-label="Rows per page" value={pageSize} onChange={onPageSize} options={sizes.map((n) => ({ value: n, label: `${n} / page` }))} />
   )
   const prev = <Button icon={<LeftOutlined />} aria-label="Previous page" disabled={now === 1} onClick={() => onPage(now - 1)} />
   const next = <Button icon={<RightOutlined />} aria-label="Next page" disabled={now === last} onClick={() => onPage(now + 1)} />
-  const viewing = <span className="tl-pg-count" aria-live="polite">You are now viewing {words(range)}</span>
+  const viewing = <span className="tl-pg-count" aria-live="polite">{!short && 'You are now viewing '}{words(range)}</span>
   if (look === 'top') return (
     <nav className="tl-pg tl-pg-top" aria-label="Pages">
       {viewing}

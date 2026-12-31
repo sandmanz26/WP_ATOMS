@@ -1,7 +1,7 @@
 // Route point drawer, opened from a listing row (RPM-08, RPM-09).
 
 import { useHeadRow } from '../detailmix/Quick'
-import { THEME } from '../detailmix/theme'
+import { THEME, useNoSub } from '../detailmix/theme'
 import { DetailDrawer, DetailGrid, DetailSection } from '../uat'
 import type { ReactNode } from 'react'
 import RouteMap from './RouteMap'
@@ -22,6 +22,7 @@ export default function PointDrawer({ point, open, onClose, onDetails, onEdit, o
 }) {
   const { on } = THEME.use()
   const row = useHeadRow()
+  const noSub = useNoSub()
   const grid = (l: [string, ReactNode][]) => <DetailGrid items={l.map(([label, value]) => ({ label, value }))} />
   return (
     <DetailDrawer
@@ -33,7 +34,7 @@ export default function PointDrawer({ point, open, onClose, onDetails, onEdit, o
     >
       {point && on && (
         <>
-          <DetailSection title="Basic Information"><div className="rp-quickmap"><RouteMap pin={point.pos} height={320} offline={offlineMap} /></div>{grid(pointItems(point))}</DetailSection>
+          <DetailSection title="Basic Information"><div className="rp-quickmap"><RouteMap pin={point.pos} height={320} offline={offlineMap} /></div>{grid([...pointItems(point), ...(noSub && !row ? [['Linked Routes', String(point.routes.length)]] as [string, ReactNode][] : [])])}</DetailSection>
           <DetailSection title="Additional Information">{grid(auditItems(point))}</DetailSection>
         </>
       )}

@@ -1,0 +1,5 @@
+/* Sub-total row, see ./subtotal.tsx. Set apart from the rows by a darker line, not by a fill. */
+.conmix.dm.dm.dm .cmx-sub :is(th, td) { padding: 9px var(--dt-i, 12px) 9px var(--dt-i, 0px); background: none; border: 0; border-top: 1px solid #bfbfbf; border-radius: 0 !important; color: var(--ink, #1f1f1f); font-size: inherit; font-weight: 600; text-align: start; font-variant-numeric: tabular-nums; }
+.conmix.dm.dm.dm .cmx-sub td.num { text-align: end; white-space: nowrap; }
+.conmix .cmx-sub .all, .conmix .cmx-subline { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; font-variant-numeric: tabular-nums; } .conmix .cmx-sub .all b, .conmix .cmx-subline b { font-weight: 600; }
+.conmix .cmx-subline { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid #bfbfbf; } .conmix .cmx-subline span { font-weight: 600; }

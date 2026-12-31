@@ -14,7 +14,7 @@ export const FULL_AS = { line: 'Timeline', short: 'Timeline, folded', table: 'Ta
 type Form = keyof typeof FULL_AS
 type Tips = keyof typeof TIPS
 
-/** With two stops, start and end are the full route. */
+/** More than start and end: there is something to open in place. The button of the section does not ask this. */
 export const hasMore = (trip: Trip) => (trip.route?.points.length ?? 0) > 2
 
 /** Start and end looks whose columns the timeline keeps, so opening moves nothing sideways. The others open with the time on the right. */
@@ -39,8 +39,11 @@ export function FullRoute({ trip, as, tips = 'right', slim, mid }: { trip: Trip;
   )
 }
 
-/** What the dialog and the side panel hold. */
-export const FullPanel = ({ trip, as }: { trip: Trip; as: Form }) => <div className="dm ax rt-in"><p className="dm-sub">{sumOf(trip)}</p><div className="rl"><FullRoute trip={trip} as={as} /></div></div>
+/** What the dialog and the side panel hold. The panel has the number of stops and the duration in its header. */
+export const FullPanel = ({ trip, as, side }: { trip: Trip; as: Form; side?: boolean }) => {
+  const list = <div className="rl"><FullRoute trip={trip} as={as} /></div>
+  return side ? list : <div className="dm ax rt-in"><p className="dm-sub">{sumOf(trip)}</p>{list}</div>
+}
 
 /** Start and end, and the full route where the page shows it. */
 export function TipStops({ trip, tips, full, as, slim, told }: { trip: Trip; tips: Tips; full: keyof typeof FULL; as: Form; slim: boolean; /** The number of stops and the duration stand above already. */ told?: boolean }) {

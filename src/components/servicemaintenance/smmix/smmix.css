@@ -1,0 +1,15 @@
+/* Service and maintenance in the mix: only what the shapes of the vehicle (../../fleet/fleetmix/fleetmix.css) do not have. */
+.smmix .sx-cols.sx-cols :is(th, td):not(:first-child) { width: 13%; }
+.smmix .sx-due { color: #ad4e00; } .smmix .sx-bad { color: #cf1322; }
+.smmix .sx-tyres td:first-child { width: 46%; } .smmix .sx-tyres td { font-variant-numeric: tabular-nums; }
+.smmix .dm-table.sx-dmg :is(th, td):first-child { width: 56px; }
+.smmix .sx-list { display: grid; gap: 8px; margin: 0; padding-inline-start: 20px; } .smmix ul.sx-list { list-style: disc; } .smmix .sx-list li { overflow-wrap: anywhere; } .smmix .sx-list li::marker { color: var(--mut); }
+.smmix .sx-side { margin: 0; display: grid; } .smmix .sx-side > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 8px 0; } .smmix .sx-side > div + div { border-top: 1px solid var(--line); } .smmix .sx-side > div:first-child { padding-top: 0; }
+.smmix .sx-side dt { color: var(--mut); } .smmix .sx-side dd { margin: 0; font-weight: 600; text-align: end; } .smmix .sx-side small { display: block; font-size: 13px; line-height: 20px; color: var(--mut); }
+.smmix .sx-tags { margin: 0; display: grid; gap: 12px; } .smmix .sx-tags dt { color: var(--mut); font-size: 13px; line-height: 20px; } .smmix .sx-tags dd { margin: 2px 0 0; display: flex; flex-wrap: wrap; gap: 6px; } .smmix .sx-tags dd > span { padding: 0 8px; border: 1px solid #d9d9d9; border-radius: 4px; background: #fafafa; line-height: 22px; }
+@container (min-width: 480px) { .smmix .sx-tags { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; } }
+.smmix .sx-count { display: grid; } .smmix .sx-count li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; padding: 8px 0; align-items: start; } .smmix .sx-count li + li { border-top: 1px solid var(--line); } .smmix .sx-count .ant-btn { height: 22px; padding: 0; }
+.smmix .sx-file li { padding: 10px 12px; }
+.smmix .sx-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; } @container (min-width: 640px) { .smmix .sx-two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 32px; } }
+/* The icon beside a label starts on the line of its value. */
+.smmix .fx-rows .fx-item { display: grid; line-height: 22px; }

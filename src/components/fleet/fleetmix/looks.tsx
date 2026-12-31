@@ -1,11 +1,14 @@
 // The looks of the sections of a vehicle, the same in the drawer and on the details page. An empty field is never lost:
 // "Fields" follows "Empty fields" in the panel, the other looks name them in one line at the end.
+import { stamp } from '../../detailmix/wording'
+import { useRows } from '../../detailmix/rows'
 import { Fragment, type ReactNode } from 'react'
 import { FileImageOutlined, FileTextOutlined } from '@ant-design/icons'
 import { DetailGrid, Fields, More, filled, useCap, type FieldItem } from '../../detailmix/blocks'
 import { Cut } from '../../detailmix/Cut'
-import { agoLabel, fmtDateTime, isExpired, isExpiring, type Vehicle } from '../fleetData'
+import { agoLabel, isExpired, isExpiring, type Vehicle } from '../fleetData'
 import { Checklist } from './checklist'
+import { Item, ItemIcon } from './item'
 import { FIELDS, isCheck, type Shared } from './mix'
 import { Expiry, Face, Name, Owners, Person, basicOf, type Basic } from './parts'
 import { bySoonest, daysLeft, filesOf, has, inUse, leftOf, money, papers, sizeOf, turns, unit, type FileRow, type Paper, type Turn } from './view'
@@ -26,7 +29,7 @@ const Big = ({ items }: { items: FieldItem[] }) => <dl className="fx-big">{fille
 /** One list of fields in any of the plain looks. Nothing filled in at all takes one line, not a grid of dashes. */
 function Plain({ look, items, page }: { look: string; items: FieldItem[]; page?: boolean }) {
   if (!items.length) return <None>No fields to show</None>
-  if (!filled(items).length) return <None>Not filled in yet</None>
+  if (!filled(items).length) return <None>Not filled in</None>
   if (look === 'fields' || look === 'all') return <DetailGrid fields={FIELDS} wide={page} items={items} />
   return <div className="fx-stack">{look === 'rows' ? <Rows items={items} /> : look === 'table' ? <Table items={items} /> : <Line items={items} />}<Missing items={items} /></div>
 }
@@ -75,12 +78,12 @@ export function PeopleLook({ v, m, told }: { v: Vehicle; m: Shared; told: string
 
 /* ── Vehicle and Approval Status ── */
 
-const stamp = (t: Turn) => `${fmtDateTime(t.at.on)}`
-export const turnFields = (t: Turn): FieldItem[] => [[`${t.name} On`, <Fragment key="o">{stamp(t)}<small>{agoLabel(t.at.on)}</small></Fragment>], [`${t.name} By`, t.at.by], ...(t.whyLabel ? [[t.whyLabel, t.at.reason, true] as FieldItem] : [])]
+const stampOf = (t: Turn) => stamp(t.at.on)
+export const turnFields = (t: Turn): FieldItem[] => [[`${t.name} On`, <Fragment key="o">{stampOf(t)}<small>{agoLabel(t.at.on)}</small></Fragment>], [`${t.name} By`, t.at.by], ...(t.whyLabel ? [[t.whyLabel, t.at.reason, true] as FieldItem] : [])]
 export function StateLook({ v, look }: { v: Vehicle; look: string }) {
   const list = turns(v)
-  if (look === 'table') return <table className="dm-table fx-table"><thead><tr><th>Status</th><th>By</th><th>Reason</th></tr></thead><tbody>{list.map((t) => <tr key={t.key}><td>{t.name}<span className="dm-sub">{stamp(t)}</span></td><td>{t.at.by}</td><td>{t.at.reason || '-'}</td></tr>)}</tbody></table>
-  if (look === 'cards') return <ul className="fx-cards">{list.map((t) => <li key={t.key}><b>{t.name}</b>{t.at.reason && <span>{t.at.reason}</span>}<span className="dm-sub">{stamp(t)} by {t.at.by}</span></li>)}</ul>
+  if (look === 'table') return <table className="dm-table fx-table"><thead><tr><th>Status</th><th>By</th><th>Reason</th></tr></thead><tbody>{list.map((t) => <tr key={t.key}><td>{t.name}<span className="dm-sub">{stampOf(t)}</span></td><td>{t.at.by}</td><td>{t.at.reason || '-'}</td></tr>)}</tbody></table>
+  if (look === 'cards') return <ul className="fx-cards">{list.map((t) => <li key={t.key}><b>{t.name}</b>{t.at.reason && <span>{t.at.reason}</span>}<span className="dm-sub">{stampOf(t)} by {t.at.by}</span></li>)}</ul>
   return <div className="fx-parts">{list.map((t) => <Rows key={t.key} items={turnFields(t)} />)}</div>
 }
 
@@ -92,11 +95,11 @@ export function PapersLook({ v, m, page, taken }: { v: Vehicle; m: Shared; page?
   const every = papersOf(v, m.dateAt, taken)
   const list = every.filter((p) => p.date || p.no); const none = every.filter((p) => !p.date && !p.no)
   const sorted = m.papers === 'soon' || m.papers === 'bars' || (m.papers === 'table' && m.dateAt === 'own') ? bySoonest(list) : list
-  const [shown, more] = useCap(sorted, page ? 12 : 8, 'dates')
+  const [shown, more] = useRows(sorted, page ? 12 : 8, 'dates', m.papers === 'table')
   const off = !inUse(v)
   const date = (p: Paper, tag: string = m.tag) => <Expiry iso={p.date} tag={tag} off={off} />
   const missing = none.length > 0 && <None>Not filled in: {none.map((p) => p.name).join(', ')}</None>
-  if (!list.length) return <None>Not filled in yet</None>
+  if (!list.length) return <None>Not filled in</None>
   if (m.papers === 'fields') return <DetailGrid fields={FIELDS} wide={page} items={every.flatMap((p): FieldItem[] => [...(p.noLabel ? [[p.noLabel, p.no] as FieldItem] : []), [p.label, p.date && date(p)]])} />
   if (m.papers === 'table') {
     const nos = list.some((p) => p.no)
@@ -120,20 +123,25 @@ export function PapersLook({ v, m, page, taken }: { v: Vehicle; m: Shared; page?
 
 export function EquipLook({ v, m, page, taken = [] }: { v: Vehicle; m: Shared; page?: boolean; taken?: string[] }) {
   const off = [...useOff(page), ...taken]
-  const id = !off.includes('ICCID Number') && has(v.iccid)
+  // The form asks for it only after "Yes" to CCTV, and it may stay empty: then the detail says so.
+  const id = !off.includes('ICCID Number') && (v.cctv === 'Installed' || (has(v.iccid) && v.cctv !== 'Not installed'))
+  const sim = v.iccid || 'Not filled in'
+  const fire = v.fireExtinguisherExpiry && <Expiry iso={v.fireExtinguisherExpiry} tag={m.tag} off={!inUse(v)} />
   const word = (s?: string) => (s === 'Pending' && inUse(v) ? <span className="fx-due">{s}</span> : s)
   const list = ([
-    ['CCTV', <>{word(v.cctv)}{id && <small>ICCID Number: {v.iccid}</small>}</>], ['GPS', word(v.gps)], ['Safety Belt Check', word(v.safetyBeltCheck)],
-    ...(m.dateAt === 'in' ? [['Fire Extinguisher Expiry Date', v.fireExtinguisherExpiry && <Expiry iso={v.fireExtinguisherExpiry} tag={m.tag} off={!inUse(v)} />]] : []),
+    ['CCTV', <>{word(v.cctv)}{id && <small>ICCID Number: {sim}</small>}</>], ['GPS', word(v.gps)], ['Safety Belt Check', word(v.safetyBeltCheck)],
+    ...(m.dateAt === 'in' ? [['Fire Extinguisher Expiry Date', fire]] : m.fire !== 'off' && !off.includes('Fire Extinguisher Expiry Date') ? [['Fire Extinguisher', m.fire === 'state' && v.fireExtinguisherExpiry ? (isExpired(v.fireExtinguisherExpiry) ? 'Expired' : 'Valid') : fire]] : []),
     ['First Aid Kit', word(v.firstAidKit)], ['On-board Unit Number', v.onBoardUnit], ['Electronic Display System', v.electronicDisplay], ['Speaker System', v.speakerSystem],
   ] as FieldItem[]).filter(([l]) => !off.includes(l))
   if (isCheck(m.equip)) return <Checklist v={v} m={m} off={off} id={id} items={list} />
-  if (m.equip === 'tiles') return <div className="fx-stack"><dl className="fx-tiles">{filled(list).map(([l, x]) => <div key={l}><dt>{l}</dt><dd>{x}</dd></div>)}</dl><Missing items={list} /></div>
+  if (m.equip === 'icons' && filled(list).length > 0) return <div className="fx-stack"><dl className="fx-icons">{filled(list).map(([l, x]) => <div key={l}><ItemIcon label={l} tile /><dt>{l}</dt><dd>{x}</dd></div>)}</dl><Missing items={list} /></div>
+  if (m.equip === 'table' && m.equipIcon !== 'none' && filled(list).length > 0) return <div className="fx-stack"><table className="dm-table fx-table"><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>{filled(list).map(([l, x]) => <tr key={l}><td><span className="dm-sub"><Item label={l} icon={m.equipIcon} /></span></td><td>{x}</td></tr>)}</tbody></table><Missing items={list} /></div>
+  if (m.equip === 'tiles') return <div className="fx-stack"><dl className="fx-tiles">{filled(list).map(([l, x]) => <div key={l}><dt><Item label={l} icon={m.equipIcon} /></dt><dd>{x}</dd></div>)}</dl><Missing items={list} /></div>
   if (m.equip === 'group') {
     const open = list.filter(([l]) => ({ CCTV: v.cctv, GPS: v.gps, 'Safety Belt Check': v.safetyBeltCheck, 'First Aid Kit': v.firstAidKit } as Record<string, string>)[l] === 'Pending')
-    if (open.length && open.length < list.length) return <div className="fx-groups"><div><h3>Pending ({open.length})</h3><p>{names(open)}</p>{open.some(([l]) => l === 'CCTV') && id && <None>ICCID Number: {v.iccid}</None>}</div><div><h3>The rest</h3><Plain look="fields" page={page} items={list.filter((i) => !open.includes(i))} /></div></div>
+    if (open.length && open.length < list.length) return <div className="fx-groups"><div><h3>Pending ({open.length})</h3><p>{names(open)}</p>{open.some(([l]) => l === 'CCTV') && id && <None>ICCID Number: {sim}</None>}</div><div><h3>The rest</h3><Plain look="fields" page={page} items={list.filter((i) => !open.includes(i))} /></div></div>
   }
-  return <Plain look={m.equip === 'group' ? 'fields' : m.equip} page={page} items={list} />
+  return <Plain look={m.equip === 'group' || m.equip === 'icons' ? 'fields' : m.equip} page={page} items={list} />
 }
 
 /* ── Specifications, Financial Data ── */
@@ -160,9 +168,10 @@ export function FinanceLook({ v, m, page, taken = [] }: { v: Vehicle; m: Shared;
   ]
   const plan: FieldItem = ['Insurance Payment Plan', f?.paymentPlan]
   const all = [...value, ...policy, premium, plan]
-  if (!filled(all).length) return <None>Not filled in yet</None>
+  if (!filled(all).length) return <None>Not filled in</None>
   if (m.finance === 'split') return <div className="fx-groups"><div><h3>Vehicle</h3><Plain look="fields" page={page} items={value} /></div><div><h3>Insurance</h3><Plain look="fields" page={page} items={[...policy, premium, plan]} /></div></div>
   if (m.finance === 'amount') return <div className="fx-stack"><Big items={[...value, premium]} /><Missing items={[...value, premium]} /><Plain look="fields" page={page} items={[...policy, plan]} /></div>
+  if (m.finance === 'three') return <div className="fx-three"><Plain look="fields" page={page} items={all} /></div>
   return <Plain look={m.finance} page={page} items={all} />
 }
 
@@ -172,7 +181,7 @@ const icon = (f: FileRow) => (f.image ? <FileImageOutlined aria-hidden /> : <Fil
 const Open = ({ f, children }: { f: FileRow; children: ReactNode }) => <a href={f.url} target="_blank" rel="noreferrer">{children}</a>
 export function FilesLook({ v, look, page }: { v: Vehicle; look: string; page?: boolean }) {
   const all = filesOf(v)
-  const [shown, more] = useCap(all, page ? 10 : 6, 'files')
+  const [shown, more] = useRows(all, page ? 10 : 6, 'files', look === 'table')
   if (!all.length) return <None>No images or documents</None>
   const list = (l: FileRow[], type = true) => <ul className="fx-files">{l.map((f, n) => <li key={n}>{icon(f)}<div><Open f={f}><Cut name={f.name} /></Open>{type && <span className="dm-sub">{f.type}</span>}</div></li>)}</ul>
   if (look === 'types') {

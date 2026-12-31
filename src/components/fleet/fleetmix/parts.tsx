@@ -1,9 +1,10 @@
 // The header of a vehicle and what Basic Information holds, shared by the drawer and the details page. Facts: ./view.
+import { THEME } from '../../detailmix/theme'
 import { useState, type ReactNode } from 'react'
 import dayjs from 'dayjs'
 import { Tag } from 'antd'
 import {
-  AuditOutlined, CalendarOutlined, CarOutlined, DollarOutlined, ExclamationCircleOutlined, FileTextOutlined, FolderOpenOutlined, GlobalOutlined, IdcardOutlined, InfoCircleOutlined,
+  AuditOutlined, CalendarOutlined, CarOutlined, ClockCircleOutlined, DollarOutlined, ExclamationCircleOutlined, FileTextOutlined, FolderOpenOutlined, GlobalOutlined, IdcardOutlined, InfoCircleOutlined,
   PictureOutlined, SafetyCertificateOutlined, TeamOutlined, ToolOutlined, UserOutlined, VideoCameraOutlined,
 } from '@ant-design/icons'
 import { Act, filled, Model, Pair, isModel, takeUnder, useCap, type Fact, type FieldItem, type HeadFacts, type Issue, type Side } from '../../detailmix/blocks'
@@ -12,10 +13,11 @@ import { agoLabel, fmtDate, isExpired, isExpiring, type Vehicle } from '../fleet
 import { Flag, FleetStatusTag } from '../VehicleFields'
 import { HEAD_DATA } from './headstore'
 import type { Shared } from './mix'
+import { Reasons } from './reason'
 import { causes, count, expired, gaps, has, inUse, isOwn, leftOf, nextOut, pendingChecks, soon } from './view'
 
 export const ICON: Record<string, ReactNode> = {
-  invalid: <ExclamationCircleOutlined />,
+  invalid: <ExclamationCircleOutlined />, pending: <ClockCircleOutlined />,
   basic: <CarOutlined />, people: <TeamOutlined />, state: <AuditOutlined />, notes: <FileTextOutlined />, papers: <SafetyCertificateOutlined />, equip: <VideoCameraOutlined />,
   specs: <ToolOutlined />, finance: <DollarOutlined />, files: <FolderOpenOutlined />, photo: <PictureOutlined />, record: <InfoCircleOutlined />,
 }
@@ -61,6 +63,8 @@ function Pin({ pin, look }: { pin: string; look: string }) {
 
 /** What a headline says itself. One that has nothing to say for this vehicle is not drawn. */
 export function toldBy(v: Vehicle, headline: string): string[] {
+  // Only the subtitle would say it, and that is hidden.
+  if ((headline === 'kind' || headline === 'who') && THEME.get().on && THEME.get().mix.subAt === 'hide') return []
   if (headline === 'kind') return ['type', 'capacity']
   if (headline === 'who') return v.driver ? ['driver'] : []
   if (headline === 'pair' || headline === 'banner') return ['owner', ...(v.driver ? ['driver'] : [])]
@@ -119,11 +123,11 @@ export function Headline({ v, look, cut, phone }: { v: Vehicle; look: string; cu
   return isModel(look) ? <Model look={look} f={{ sides: [], days: ['Registration Date', dayjs(v.registrationDate), next.label, dayjs(next.date)], daysNote: left }} /> : null
 }
 /** The line under the title, and why the vehicle cannot be used. */
-export function subOf(v: Vehicle, m: Pick<Shared, 'why'> & { headline: string }): ReactNode {
-  const main = m.headline === 'kind' ? [has(v.vehicleType) && v.vehicleType, `${v.passengerCapacity} passengers`].filter(Boolean).join(', ') : m.headline === 'who' ? (v.driver ? `Driver: ${v.driver.name}` : 'No driver') : ''
+export function subOf(v: Vehicle, m: Pick<Shared, 'why' | 'whyLook' | 'whyLong'> & { headline: string }, noSub?: boolean): ReactNode {
+  const main = noSub ? '' : m.headline === 'kind' ? [has(v.vehicleType) && v.vehicleType, `${v.passengerCapacity} passengers`].filter(Boolean).join(', ') : m.headline === 'who' ? (v.driver ? `Driver: ${v.driver.name}` : 'No driver') : ''
   const why = m.why === 'sub' ? causes(v) : []
   if (!main && !why.length) return undefined
-  return <>{main && <span className="fx-line">{main}</span>}{why.map((t) => <span key={t.key} className="fx-why" title={t.at.reason}>{t.name}: {t.at.reason}</span>)}</>
+  return <>{main && <span className="fx-line">{main}</span>}{why.length > 0 && <Reasons list={why} look={m.whyLook} long={m.whyLong} />}</>
 }
 export const Chips = ({ v, look }: { v: Vehicle; look: string }) => (look === 'fields' ? null : <><span title="Vehicle Status"><FleetStatusTag status={v.vehicleStatus} /></span>{look !== 'one' && <>{' '}<span title="Approval Status"><FleetStatusTag status={v.approvalStatus} /></span></>}</>)
 
@@ -139,7 +143,7 @@ export function issuesOf(v: Vehicle, m: Pick<Shared, 'why'>, onEdit?: () => void
     ...(due.length ? [{ key: 'soon', tone: 'warning' as const, label: 'Expires within 30 days', text: due.map((p) => `${p.name}, ${leftOf(p.date!)}`).join('; ') }] : []),
     ...(v.driver ? [] : [{ key: 'driver', tone: 'info' as const, label: 'No driver' }]),
     ...(checks.length ? [{ key: 'checks', tone: 'info' as const, label: 'Pending checks', text: checks.join(', ') }] : []),
-    ...(open.length ? [{ key: 'gaps', tone: 'info' as const, label: 'Not filled in yet', text: open.join(', '), action: edit }] : []),
+    ...(open.length ? [{ key: 'gaps', tone: 'info' as const, label: 'Not filled in', text: open.join(', '), action: edit }] : []),
   ]
 }
 const causeOf = (v: Vehicle): Issue[] => causes(v).map((t) => ({ key: 'cause', tone: t.key === 'suspended' ? 'warning' : 'error', label: t.name, text: t.at.reason }))
@@ -175,7 +179,7 @@ export function basicOf(v: Vehicle, m: Shared, told: string[], off: string[]): B
     ...(m.joined === 'one' && seen.length > 1
       ? [{ key: 'park', group: 'Carpark and diesel tag', item: ['Assigned Carpark', seen.some(([, x]) => has(x)) && <>{seen.slice(0, 2).map(([, x]) => x).filter(has).join(', ')}{seen[2] && has(seen[2][1]) && <small>{seen[2][1]}</small>}</>] as FieldItem }]
       : park.map(([l, x], n) => ({ key: `park${n}`, group: 'Carpark and diesel tag', item: [l, n === 1 ? x : text(x)] as FieldItem }))),
-    { key: 'country', group: 'Registration', item: ['Country of Registration', v.country && <span key="c" className="fx-flag"><Flag country={v.country} />{v.country}</span>] },
+    { key: 'country', group: 'Registration', item: ['Country of Registration', v.country && <span key="c" className="fx-flag">{m.flag === 'show' && <Flag country={v.country} />}{v.country}</span>] },
     m.apart === 'in' && { key: 'notes', group: 'Remarks', main: true, item: ['Remarks', v.remarks, true] },
   ]
   return all.filter((b): b is Basic => !!b && !told.includes(b.key) && show(b.item[0] as string))

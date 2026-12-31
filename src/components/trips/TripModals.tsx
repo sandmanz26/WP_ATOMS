@@ -7,6 +7,7 @@ import { createContext, useContext, useMemo, useState, type ReactNode } from 're
 import { Alert, Button, Collapse, ConfigProvider, DatePicker, Form, Input, InputNumber, Modal, Radio, Select, Tag, TimePicker, Tooltip, Typography, message } from 'antd'
 import { LookTable as Table } from '../common/LookTable'
 import dayjs, { type Dayjs } from 'dayjs'
+import { sampleNow } from '../../sampleDay'
 import { CalendarOutlined, DeleteOutlined, DownOutlined, EditOutlined, UpOutlined, UserOutlined } from '@ant-design/icons'
 import { ALL, HOLIDAY_RULES, NTH, WEEKDAYS, isEveryDate, slotLabel, slotWeekday, sortSlots, trimSlots, type HolidayRule, type Unit } from './pattern'
 import {
@@ -212,7 +213,7 @@ export function ManageDriverModal({ assign, switcher, onClose }: {
                 {byWeekday && <Button size="small" shape="round" onClick={() => pick('weekends')}>Weekends</Button>}
                 <Button size="small" shape="round" onClick={() => pick('none')}>Clear Selected</Button>
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 16, background: '#f4f4f4', border: '1px solid #d9d9d9', borderRadius: 8, padding: 16, maxHeight: 300, overflowY: 'auto' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 16, background: '#f5f5f5', border: '1px solid #d9d9d9', borderRadius: 8, padding: 16, maxHeight: 300, overflowY: 'auto' }}>
                 {options.map((s) => {
                   const taken = takenBy(s)
                   return (
@@ -310,7 +311,7 @@ export function BlackoutRangesModal({ onClose, onSave }: { onClose: () => void; 
       <Form layout="vertical" style={{ marginTop: 24 }}>
         <Tall>
           <Item label="Effective Date Range" error={error}>
-            <RangePicker aria-label="Blackout range" format={DATE_FORMAT} placeholder={['', '']} style={{ width: '100%' }} value={draft} disabledDate={(d) => d.isBefore(dayjs(), 'day')} onChange={(v) => { setDraft(v as [Dayjs, Dayjs] | null); setError(undefined) }} />
+            <RangePicker aria-label="Blackout range" format={DATE_FORMAT} placeholder={['', '']} style={{ width: '100%' }} value={draft} disabledDate={(d) => d.isBefore(sampleNow(), 'day')} onChange={(v) => { setDraft(v as [Dayjs, Dayjs] | null); setError(undefined) }} />
           </Item>
           <Button block onClick={() => (draft ? add() : setError(INVALID_RANGE))}>Add Date Range</Button>
         </Tall>
@@ -383,7 +384,7 @@ export function EditFieldModal({ field, value, trip, planned, onClose, onSave }:
   onSave: (value: string | number | undefined, futureOn?: string) => void
 }) {
   /** A trip that hasn't started yet changes from its first day. */
-  const now = isoOf(dayjs())
+  const now = isoOf(sampleNow())
   const earliest = trip.start > now ? trip.start : now
   const [next, setNext] = useState(value)
   const [effective, setEffective] = useState<string | undefined>(earliest)

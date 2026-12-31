@@ -62,13 +62,13 @@ export default function EditPricePage({ contractId, onNavigate, onBack }: { cont
     const changes = ([
       ['Trips', trips.filter((t) => t.tripPrice !== c.trips.find((x) => x.id === t.id)?.tripPrice).map((t) => `[${money(t.tripPrice)}] ${t.tripDescription ?? t.linkedRoute}`).join('; ')],
       ['Other Charges', charges.filter((o) => !same(o, c.otherCharges.find((x) => x.id === o.id))).map((o) => `[${money(o.quantity * (o.unitPrice ?? 0))}] ${o.description}`).join('; ')],
-      ['Discount', (+discount || 0) !== (c.discount ?? 0) || dUnit !== (c.discountType ?? '$') ? adjusted(dUnit, discount) : ''],
-      ['Surcharge', (+surcharge || 0) !== (c.surcharge ?? 0) || sUnit !== (c.surchargeType ?? '$') ? adjusted(sUnit, surcharge) : ''],
+      ['Discount', (+discount || 0) !== (c.discount ?? 0) || dUnit !== (c.discountType ?? '$') || dReason.trim() !== (c.discountReason ?? '') ? adjusted(dUnit, discount) : ''],
+      ['Surcharge', (+surcharge || 0) !== (c.surcharge ?? 0) || sUnit !== (c.surchargeType ?? '$') || sReason.trim() !== (c.surchargeReason ?? '') ? adjusted(sUnit, surcharge) : ''],
     ] as const).filter(([, made]) => made)
     updateContracts([c.id], {
       trips, otherCharges: charges, price: price.total,
       discountType: dUnit, discount: +discount || 0, discountReason: dReason, surchargeType: sUnit, surcharge: +surcharge || 0, surchargeReason: sReason,
-      priceEdits: [...changes.map(([editType, editMade], i) => ({ id: `edit-${(c.priceEdits?.length ?? 0) + i + 1}`, effectiveDate: v.effectiveDate.format('D MMM YYYY'), editType, editMade, reason: v.reason, addedBy: ME })), ...(c.priceEdits ?? [])],
+      priceEdits: [...changes.map(([editType, editMade], i) => ({ id: `edit-${(c.priceEdits?.length ?? 0) + i + 1}`, effectiveDate: v.effectiveDate.format('D MMM YYYY'), editType, editMade, why: { Discount: dReason, Surcharge: sReason }[editType as string]?.trim() || undefined, reason: v.reason, addedBy: ME })), ...(c.priceEdits ?? [])],
     })
     message.success('Price edits saved successfully')
     onBack()

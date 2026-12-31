@@ -11,7 +11,7 @@
 .quo-card-table.quo-detail-table .ant-table-tbody > tr > td { height: 48px; font-size: 14px; padding: 8px; }
 
 /* Pill tabs (Segmented) with the error count badge. */
-.quo-pills.ant-segmented { flex: none; margin: 0 16px; padding: 3px; border: 1px solid #e5e7eb; background: #fff; border-radius: 8px; }
+.quo-pills.ant-segmented { flex: none; margin: 0 16px; padding: 3px; border: 1px solid #f0f0f0; background: #fff; border-radius: 8px; }
 .quo-pills .ant-segmented-item { border-radius: 6px; }
 .quo-pills .ant-segmented-item-label { font-size: 14px; font-weight: 600; min-height: 30px; line-height: 30px; color: rgba(0, 0, 0, 0.75); }
 .quo-pills .ant-segmented-item-selected .ant-segmented-item-label { color: #fff; }
@@ -43,6 +43,6 @@
 .quo-sub-label { font-size: 14px; line-height: 22px; margin-bottom: 8px; }
 
 /* Read-only field (details) */
-.quo-field-label { font-size: 12px; line-height: 16px; color: rgba(37, 42, 49, 0.45); }
+.quo-field-label { font-size: 12px; line-height: 16px; color: rgba(0, 0, 0, 0.45); }
 .quo-field-value { margin-top: 9px; font-size: 13px; line-height: 16px; font-weight: 600; word-break: break-word; }
-.quo-field-sub { margin-top: 2px; font-size: 12px; line-height: 16px; color: #697d95; }
+.quo-field-sub { margin-top: 2px; font-size: 12px; line-height: 16px; color: #595959; }

@@ -2,6 +2,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Alert, Button, ConfigProvider, DatePicker, Dropdown, Form, Select, Tabs } from 'antd'
 import dayjs from 'dayjs'
+import { sampleNow } from '../../../sampleDay'
 import { CalendarOutlined, CheckOutlined, DeleteOutlined, DownOutlined, EditOutlined, EnvironmentOutlined, ClockCircleOutlined, ExclamationCircleFilled, IdcardOutlined, InfoCircleOutlined, PlusOutlined, TeamOutlined } from '@ant-design/icons'
 import { FormFrame, FormTheme, ToField, hint, type FormError, type FormSection } from '../../formmix/FormFrame'
 import '../drawermix/drawermix.css'
@@ -101,8 +102,8 @@ function Basic({ f, m, route }: { f: TripFormProps; m: TripFormMix; /** Stands r
   ]
   const times = [own('startTime', { required: true }), own('endTime', { required: true, tip: 'With a linked route, changing one time updates the other' })]
   const dates = [
-    item('Start Date', FIELD_ID.start, <DatePicker id={FIELD_ID.start} aria-label="Start Date" format={DATE_FORMAT} placeholder="" style={{ width: '100%' }} disabled={f.running} value={dayOf(d.start)} disabledDate={(x) => x.isBefore(dayjs(), 'day')} onChange={(x) => f.setStart(x ? x.format('YYYY-MM-DD') : undefined)} />, { required: true, error: wrong.start, tip: f.running ? 'Closed, the trip has already started' : undefined }),
-    item('End Date', FIELD_ID.end, <DatePicker id={FIELD_ID.end} aria-label="End Date" format={DATE_FORMAT} placeholder="" style={{ width: '100%' }} value={dayOf(d.end)} disabledDate={(x) => x.isBefore(dayjs(), 'day') || (!!d.start && !x.isAfter(dayjs(d.start), 'day'))} onChange={(x) => f.patch({ end: x ? x.format('YYYY-MM-DD') : OPEN })} />, { error: wrong.end, tip: 'Empty means no end date' }),
+    item('Start Date', FIELD_ID.start, <DatePicker id={FIELD_ID.start} aria-label="Start Date" format={DATE_FORMAT} placeholder="" style={{ width: '100%' }} disabled={f.running} value={dayOf(d.start)} disabledDate={(x) => x.isBefore(sampleNow(), 'day')} onChange={(x) => f.setStart(x ? x.format('YYYY-MM-DD') : undefined)} />, { required: true, error: wrong.start, tip: f.running ? 'Closed, the trip has already started' : undefined }),
+    item('End Date', FIELD_ID.end, <DatePicker id={FIELD_ID.end} aria-label="End Date" format={DATE_FORMAT} placeholder="" style={{ width: '100%' }} value={dayOf(d.end)} disabledDate={(x) => x.isBefore(sampleNow(), 'day') || (!!d.start && !x.isAfter(dayjs(d.start), 'day'))} onChange={(x) => f.patch({ end: x ? x.format('YYYY-MM-DD') : OPEN })} />, { error: wrong.end, tip: 'Empty means no end date' }),
   ]
   const write = own('instructions', { className: line ? 'tf-notes wide' : 'tf-notes' })
   const notes = [m.notes === 'ask' ? <Notes key="notes" filled={!!d.instructions} className={line ? 'tf-notes wide' : 'tf-notes'}>{write}</Notes> : write]

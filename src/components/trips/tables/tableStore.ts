@@ -2,10 +2,10 @@
 import { useSyncExternalStore } from 'react'
 import { readStore, styleChanged, styleParam, writeStore } from '@/url'
 import { ORIGINAL_TABLE, type TableSet } from '../../detailmix/tableLook'
-import { LOCKED, ORIGINAL, PART_KEYS, cleanMix, sameMix, type LayoutKey, type TableMix } from './mix'
+import { CELL_KEYS, LOCKED, ORIGINAL, PART_KEYS, cleanMix, sameMix, type LayoutKey, type TableMix } from './mix'
 
-// A new name with the lock of 28 Dec 2026, so what a browser kept from before does not hide it.
-const STORE = 'trips.table.locked'
+// A new name with each new lock (28 and 31 Dec 2026), so what a browser kept from before does not hide it.
+const STORE = 'trips.table.locked.2'
 let now: TableMix = (() => { try { const s = readStore(STORE); return s ? cleanMix(JSON.parse(s)) : LOCKED } catch { return LOCKED } })()
 const listeners = new Set<() => void>()
 let tables = 0
@@ -36,6 +36,6 @@ export const useTablesOnPage = () => useSyncExternalStore((l) => { listeners.add
 /** The main table's look, for the tables inside a drawer or page. */
 export function useMainTable(base: TableSet = ORIGINAL_TABLE): TableSet {
   const [m] = useTableMix()
-  const own = Object.fromEntries((Object.keys(ORIGINAL_TABLE) as (keyof TableSet)[]).flatMap((k) => (m[k] ? [[k, m[k]]] : [])))
+  const own = Object.fromEntries(([...Object.keys(ORIGINAL_TABLE), ...CELL_KEYS] as (keyof TableSet)[]).flatMap((k) => (m[k] ? [[k, m[k]]] : [])))
   return { ...base, ...own }
 }

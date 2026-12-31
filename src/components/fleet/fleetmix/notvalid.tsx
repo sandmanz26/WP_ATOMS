@@ -1,7 +1,8 @@
 // "Not valid only" (user, 29 Dec 2026: "ada variant klo misalnya kita mau kelompokan yang not valid only"): what is expired,
 // and when asked what is due soon or pending, in one section on top instead of spread over four. Drawer and page alike.
+import { useRows } from '../../detailmix/rows'
 import type { ReactNode } from 'react'
-import { Fields, More, useCap, type FieldItem } from '../../detailmix/blocks'
+import { Fields, More, type FieldItem } from '../../detailmix/blocks'
 import { isExpired, type Vehicle } from '../fleetData'
 import type { Shared } from './mix'
 import { Expiry } from './parts'
@@ -29,7 +30,7 @@ const statesOf = (list: Bad[]) => [...new Set(list.map((b) => b.state))]
 export const badTitle = (list: Bad[]) => statesOf(list).join(', ').replace(/, ([^,]*)$/, ' and $1')
 
 export function NotValidLook({ v, m, list, page }: { v: Vehicle; m: Shared; list: Bad[]; page?: boolean }) {
-  const [shown, more] = useCap(list, page ? 12 : 8, 'items')
+  const [shown, more] = useRows(list, page ? 12 : 8, 'items', m.bad === 'table')
   const value = (b: { date?: string }, tag = 'days'): ReactNode => (b.date ? <Expiry iso={b.date} tag={tag} off={!inUse(v)} /> : <span className="fx-due">Pending</span>)
   const no = (b: { no?: string; noLabel?: string }) => b.no && <span className="dm-sub">{b.noLabel === 'ICCID Number' ? `ICCID Number: ${b.no}` : b.no}</span>
   const lines = (l: Bad[]) => <ul className="fx-dates soon">{l.map((b) => <li key={b.key}><span>{b.name}{no(b)}</span><b>{value(b)}</b></li>)}</ul>

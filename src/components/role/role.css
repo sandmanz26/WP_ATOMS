@@ -44,7 +44,7 @@
 .rol-empty-state { background: #fff; border-radius: 8px; padding: 36px 24px; text-align: center; }
 .rol-empty-state h4 { font-size: 16px; line-height: 24px; font-weight: 700; margin: 0 0 6px; color: rgba(0,0,0,0.88); }
 .rol-empty-state p { font-size: 14px; line-height: 24px; color: rgba(0,0,0,0.65); max-width: 460px; margin: 0 auto 12px; }
-.rol-hint { display: inline-block; padding: 1px 8px; font-size: 12px; line-height: 20px; color: rgba(0,0,0,0.65); background: #fafafa; border: 1px solid #e5e5e5; border-radius: 4px; }
+.rol-hint { display: inline-block; padding: 1px 8px; font-size: 12px; line-height: 20px; color: rgba(0,0,0,0.65); background: #fafafa; border: 1px solid #f0f0f0; border-radius: 4px; }
 
 /* Right: editor */
 .rol-ed-head { background: #fff; border-radius: 8px; padding: 12px; margin-bottom: 16px; }
@@ -76,7 +76,7 @@
 .rol-mod-row .rol-cell-name { cursor: pointer; }
 .rol-mod-name { font-size: 14px; font-weight: 700; color: rgba(0,0,0,0.85); }
 .rol-mod-toggle { width: 14px; color: rgba(0,0,0,0.65); font-size: 12px; }
-.rol-perm-row { height: 44px; background: #fcfcfc; }
+.rol-perm-row { height: 44px; background: #fafafa; }
 .rol-perm-row .rol-cell-name { padding-left: 40px; font-size: 14px; color: rgba(0,0,0,0.80); }
 .rol-grid-empty { padding: 32px 0; text-align: center; color: rgba(0,0,0,0.45); }
 

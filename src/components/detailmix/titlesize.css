@@ -1,0 +1,6 @@
+/* Title sizes (theme parts `titleSize`, `secSize`), on drawers, pages (.dm) and the Assign Driver dialog (.ad-root). Without the attribute the size
+   is the one of the layout and of Typography. */
+[data-h1='16'] { --ts: 16px; --tsl: 24px; } [data-h1='18'] { --ts: 18px; --tsl: 26px; } [data-h1='20'] { --ts: 20px; --tsl: 28px; } [data-h1='24'] { --ts: 24px; --tsl: 32px; } [data-h1='28'] { --ts: 28px; --tsl: 36px; } [data-h1='32'] { --ts: 32px; --tsl: 40px; }
+[data-h2='12'] { --ss: 12px; --ssl: 20px; } [data-h2='14'] { --ss: 14px; --ssl: 22px; } [data-h2='16'] { --ss: 16px; --ssl: 24px; } [data-h2='18'] { --ss: 18px; --ssl: 26px; } [data-h2='20'] { --ss: 20px; --ssl: 28px; } [data-h2='24'] { --ss: 24px; --ssl: 32px; }
+.dm.dm.dm.dm.dm[data-h1] .dm-h1 h1, .ad-root.ad-root[data-h1] .ad-title b { font-size: var(--ts); line-height: var(--tsl); }
+.dm.dm.dm.dm.dm[data-h2] .dm-sec h2, .ad-root.ad-root[data-h2] .ad-sec h3 { font-size: var(--ss); line-height: var(--ssl); }

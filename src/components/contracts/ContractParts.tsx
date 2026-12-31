@@ -20,8 +20,8 @@ export function ContractStatusTag({ status }: { status: ContractStatus }) {
 const mockPriceHistory: PriceEdit[] = [
   { id: '1', effectiveDate: '14 Jan 2026', editType: 'Trips', editMade: '[$ 1,200.00] Cross-border customs route A', reason: 'Annual price review', addedBy: 'Aldan Kwok' },
   { id: '2', effectiveDate: '14 Jan 2026', editType: 'Trips', editMade: '[$ 950.00] Cross-border customs route B', reason: 'Annual price review', addedBy: 'Monica Leo' },
-  { id: '3', effectiveDate: '14 Jan 2026', editType: 'Surcharge', editMade: '$ 200.00', reason: 'Fuel cost increase', addedBy: 'Richard Jen' },
-  { id: '4', effectiveDate: '17 Jan 2026', editType: 'Discount', editMade: '$ 500.00', reason: 'Customer loyalty discount', addedBy: 'Richie Ken' },
+  { id: '3', effectiveDate: '14 Jan 2026', editType: 'Surcharge', editMade: '$ 200.00', why: 'Fuel surcharge', reason: 'Fuel cost increase', addedBy: 'Richard Jen' },
+  { id: '4', effectiveDate: '17 Jan 2026', editType: 'Discount', editMade: '$ 500.00', why: 'Renewal discount', reason: 'Customer loyalty discount', addedBy: 'Richie Ken' },
   { id: '5', effectiveDate: '15 Jan 2026', editType: 'Other Charges', editMade: '[$ 160.00] Parking Fee', reason: 'Service fee update', addedBy: 'Nicholas Maung' },
   { id: '6', effectiveDate: '20 Feb 2026', editType: 'Trips', editMade: '[$ 1,050.00] Shuttle route central', reason: 'Q1 2026 price revision', addedBy: 'Jasmine Tan' },
   { id: '7', effectiveDate: '5 Mar 2026', editType: 'Surcharge', editMade: '$ 0.00', reason: 'Fuel cost stabilised', addedBy: 'Aldan Kwok' },

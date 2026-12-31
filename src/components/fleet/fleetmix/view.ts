@@ -1,6 +1,7 @@
 // What a vehicle screen needs to say, worked out once. No layout in here.
 // Drawer: can this vehicle take a trip, who has it, what runs out next. Page: the whole record.
 import dayjs from 'dayjs'
+import { sampleNow } from '../../../sampleDay'
 import { canEdit, isExpired, isExpiring, type StatusRecord, type Vehicle } from '../fleetData'
 
 export const has = (v?: string | number | null) => v !== undefined && v !== null && v !== '' && v !== '-'
@@ -11,7 +12,7 @@ export const unit = (n: number | undefined, u: string) => (n === undefined ? und
 export const isOwn = (v: Vehicle) => v.owners.some((o) => o.isTenant)
 
 /** Whole days from today; negative once it has passed. */
-export const daysLeft = (iso: string) => dayjs(iso).startOf('day').diff(dayjs().startOf('day'), 'day')
+export const daysLeft = (iso: string) => dayjs(iso).startOf('day').diff(sampleNow().startOf('day'), 'day')
 /** How far a date is, in words: "8 days left", "7 months left", "Expired 3 days ago". */
 export function leftOf(iso: string) {
   const n = daysLeft(iso)

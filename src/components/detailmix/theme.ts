@@ -3,7 +3,7 @@
 // not theme; it lives in that module's own mix (./engine).
 import { useSyncExternalStore } from 'react'
 import { readStore, slug, styleChanged, styleParam, writeStore } from '@/url'
-import { BAND, BOTTOM, DETAIL, DRAWER_LAYOUT, FACTS, FIELD, FIELD_INK, FIELD_SIZE, HEAD, PAGE_JUMP, PAGE_LAYOUT, PAGE_STICK, PAGE_TOP, PROBLEMS, REC, REC_AGO, ACTS_AS, ACTS_AT, CHIPS_AT, KEEP, KEEP_PAD, NAV, OLD_HEADS, OLD_TONES, ROW_HUE, ROW_LINES, ROW_NOTE, ROW_TONE, SEC_AS, SEC_ICON, SEC_AT, SEC_HEAD, SEC_INFO, SPACE, STYLE, TABLE, TABLE_COLS, TABLE_RADIUS, UNDER, WAYS, WAYS_SHOW, type MixOf } from './parts'
+import { BAND, BOTTOM, DETAIL, DRAWER_LAYOUT, FACTS, FIELD, FIELD_INK, FIELD_SIZE, HEAD, PAGE_JUMP, PAGE_LAYOUT, PAGE_STICK, PAGE_TOP, PROBLEMS, REC, REC_AGO, ACTS_AS, ACTS_AT, CHIPS_AT, KEEP, KEEP_PAD, NAV, OLD_HEADS, OLD_TONES, NAMED, pairOf, LABEL_INK, VALUE_INK, ROW_HUE, ROW_LINES, ROW_NOTE, ROW_TONE, SEC_AS, SEC_ICON, SEC_AT, SEC_HEAD, SEC_INFO, SPACE, STYLE, TABLE, TABLE_COLS, TABLE_FIX, TABLE_RADIUS, SUBTITLE, ALSO, TITLE_SIZE, SEC_SIZE, TABLE_PAGE, UNDER, WAYS, WAYS_SHOW, type MixOf } from './parts'
 import { LOOKS, OLD_NAMES, STYLE_NAMES, type StyleName } from './styles'
 
 const { paint, type, font, ...STYLE_FIRST } = STYLE
@@ -12,10 +12,14 @@ const { paint, type, font, ...STYLE_FIRST } = STYLE
 export const THEME_PARTS = { layout: DRAWER_LAYOUT, head: HEAD, band: BAND, facts: FACTS, problems: PROBLEMS, ...STYLE_FIRST, detail: DETAIL, under: UNDER, table: TABLE, paint, type, font, rowtone: ROW_TONE, bottom: BOTTOM,
   spSec: SPACE.sec, spPad: SPACE.pad, spHead: SPACE.head, spRows: SPACE.rows, spLabel: SPACE.label, rowhue: ROW_HUE,
   actsAt: ACTS_AT, actsAs: ACTS_AS, chipsAt: CHIPS_AT, nav: NAV, keep: KEEP, field: FIELD, fieldSize: FIELD_SIZE, rowline: ROW_LINES, rec: REC, inks: FIELD_INK, ways: WAYS,
-  secAt: SEC_AT, secAs: SEC_AS, secInfo: SEC_INFO, secHead: SEC_HEAD, tcols: TABLE_COLS, recAgo: REC_AGO, secIcon: SEC_ICON, waysShow: WAYS_SHOW, tabRad: TABLE_RADIUS, rowNote: ROW_NOTE, keepPad: KEEP_PAD } as const
+  secAt: SEC_AT, secAs: SEC_AS, secInfo: SEC_INFO, secHead: SEC_HEAD, tcols: TABLE_COLS, recAgo: REC_AGO, secIcon: SEC_ICON, waysShow: WAYS_SHOW, tabRad: TABLE_RADIUS, rowNote: ROW_NOTE, keepPad: KEEP_PAD, tabFix: TABLE_FIX, subAt: SUBTITLE, also: ALSO, titleSize: TITLE_SIZE, secSize: SEC_SIZE, tabPage: TABLE_PAGE, labInk: LABEL_INK, valInk: VALUE_INK } as const
 const AS_SPACING = { spSec: 'auto', spPad: 'auto', spHead: 'auto', spRows: 'auto', spLabel: 'auto' } as const
 /** The title row of a section, and the columns of a table, as they always were. */
-const SEC_NOW = { secAt: 'now', secAs: 'now', secInfo: 'right', secHead: 'plain', tcols: 'fit', recAgo: 'show', secIcon: 'now', waysShow: 'both', tabRad: 'style', rowNote: 'label', keepPad: 'now' } as const
+const SEC_NOW = { secAt: 'now', secAs: 'now', secInfo: 'right', secHead: 'plain', tcols: 'fit', recAgo: 'show', secIcon: 'now', waysShow: 'both', tabRad: 'style', rowNote: 'label', keepPad: 'now', tabFix: 'none', subAt: 'show', also: 'show', titleSize: 'now', secSize: 'now', tabPage: 'more', labInk: 'auto', valInk: 'auto' } as const
+/** Attributes for ./titlesize.css. */
+export const titleSizes = (m: { titleSize: string; secSize: string }) => ({ 'data-h1': m.titleSize === 'now' ? undefined : m.titleSize, 'data-h2': m.secSize === 'now' ? undefined : m.secSize })
+/** The line below the title is hidden: the module has to say its fact in a section. */
+export const useNoSub = () => { const { on, mix } = THEME.use(); return on && mix.subAt === 'hide' }
 /** "17 days ago" beside the dates of Additional Information. */
 export const agoShown = () => THEME.get().mix.recAgo !== 'hide'
 /** Space per element as attributes for the frame; ./spacing.css reads them. */
@@ -145,14 +149,16 @@ interface State {
   saved: Record<string, Saved>
 }
 type Saved = Pick<State, 'style' | 'mix' | 'version' | 'page'>
-export const lookOf = (style: StyleName): ThemeMix => ({ gutter: '16', tone: 'blue', ink: 'blue', inkat: 'head', detail: 'lines', under: 'none', table: 'inset', paint: 'plain', type: 'standard', font: 'helvetica', rowtone: 'light', rowhue: 'white', actsAt: 'beside', actsAs: 'all', chipsAt: 'after', nav: 'bar', keep: 'none', field: 'outline', fieldSize: 'middle', rowline: 'full', rec: 'fields', inks: 'auto', ways: 'link', ...SEC_NOW, bottom: 'auto', ...AS_SPACING, ...LOOKS[style] })
+export const lookOf = (style: StyleName): ThemeMix => ({ gutter: '16', tone: 'blue-1', ink: 'blue-8', inkat: 'head', detail: 'lines', under: 'none', table: 'inset', paint: 'plain', type: 'standard', font: 'helvetica', rowtone: 'light', rowhue: 'gray-1', actsAt: 'beside', actsAs: 'all', chipsAt: 'after', nav: 'bar', keep: 'none', field: 'outline', fieldSize: 'middle', rowline: 'full', rec: 'fields', inks: 'auto', ways: 'link', ...SEC_NOW, bottom: 'auto', ...AS_SPACING, ...LOOKS[style] })
 /** The design every module starts with (user, 24 Dec 2026: "jadikan ini sebagai default"), and what the Default button
  *  brings back. Each module shows the content suggested for this style, which for Trips is what the user chose. The user
- *  sent the theme again on 29 Dec 2026 ("simpan ini untuk theme"). */
+ *  sent the theme again on 29 Dec 2026 ("simpan ini untuk theme") and on 31 Dec 2026 ("update detail page template style", then a white header with blue-9 titles). */
 const DEFAULT_STYLE: StyleName = 'Sky cards'
 export const DEFAULT_MIX: ThemeMix = {
-  layout: 'bento', head: 'title', band: 'lfade', facts: 'details', problems: 'none', surface: 'cards', titles: 'bold', radius: '16', density: 'medium', gutter: '16',
-  tone: 'geekblue', ink: 'navy', inkat: 'all', detail: 'lines', under: 'strip', table: 'main', paint: 'plain', type: 'small', font: 'helvetica', rowtone: 'light', rowhue: 'white', actsAt: 'beside', actsAs: 'join', chipsAt: 'own', nav: 'bar', keep: 'facts', field: 'outline', fieldSize: 'middle', rowline: 'full', rec: 'name', inks: 'auto', ways: 'link', ...SEC_NOW, recAgo: 'hide', keepPad: 'text', bottom: 'auto',
+  layout: 'bento', head: 'title', band: 'tint', facts: 'details', problems: 'list', surface: 'cards', titles: 'bold', radius: '16', density: 'medium', gutter: '16',
+  tone: 'gray-1', ink: 'blue-9', inkat: 'all', detail: 'lines', under: 'strip', table: 'main', paint: 'plain', type: 'small', font: 'helvetica', rowtone: 'light', rowhue: 'gray-1', actsAt: 'beside', actsAs: 'join', chipsAt: 'own', nav: 'bar', keep: 'facts', field: 'outline', fieldSize: 'middle', rowline: 'full', rec: 'name', inks: 'auto', ways: 'link', ...SEC_NOW, recAgo: 'hide', bottom: 'auto',
+  // Sent on 31 Dec 2026 with the Customer Contract page.
+  tcols: 'all', tabFix: 'ends', subAt: 'hide', titleSize: '24', tabRad: 'r12', also: 'hide',
   spSec: 'x12', spPad: 'x16', spHead: 'x12', spRows: 'x24', spLabel: 'auto',
 }
 const DEFAULT: State = { on: true, product: false, style: DEFAULT_STYLE, mix: DEFAULT_MIX, version: 0, page: {}, slot: 'default', saved: {} }
@@ -160,7 +166,7 @@ const DEFAULT: State = { on: true, product: false, style: DEFAULT_STYLE, mix: DE
  *  suggested for Tiles; for Trips that is what the user sent. */
 const DEFAULT_2: State = { ...DEFAULT, slot: 'default-2', style: 'Tiles', mix: {
   layout: 'bento', head: 'title', band: 'white', facts: 'details', problems: 'list', surface: 'gap', titles: 'icon', radius: '8', density: 'compact', gutter: '16',
-  tone: 'blue', ink: 'blue', inkat: 'head', detail: 'lines', under: 'none', table: 'inset', paint: 'plain', type: 'small', font: 'helvetica', rowtone: 'light', rowhue: 'white', actsAt: 'beside', actsAs: 'small', chipsAt: 'after', nav: 'bar', keep: 'none', field: 'outline', fieldSize: 'middle', rowline: 'full', rec: 'fields', inks: 'auto', ways: 'link', ...SEC_NOW, bottom: 'one',
+  tone: 'blue-1', ink: 'blue-8', inkat: 'head', detail: 'lines', under: 'none', table: 'inset', paint: 'plain', type: 'small', font: 'helvetica', rowtone: 'light', rowhue: 'gray-1', actsAt: 'beside', actsAs: 'small', chipsAt: 'after', nav: 'bar', keep: 'none', field: 'outline', fieldSize: 'middle', rowline: 'full', rec: 'fields', inks: 'auto', ways: 'link', ...SEC_NOW, bottom: 'one',
   spSec: 'x8', spPad: 'auto', spHead: 'x8', spRows: 'auto', spLabel: 'auto',
 } }
 /** The Default buttons, in order. The slug is the word in the address (`style=default-2`). */
@@ -179,7 +185,11 @@ function renamed(m: Any): Any {
   const out: Any = { ...m, facts: 'details' }
   for (const k of Object.keys(OLD)) if (out[k] in OLD[k]) out[k] = OLD[k][out[k]]
   if (out.ink === 'match') out.ink = out.tone === 'geekblue' ? 'navy' : 'blue'
-  if (out.rowhue && !(out.rowhue in ROW_HUE.options)) out.rowhue = (out.rowhue === 'same' ? out.tone : out.rowhue) === 'grey' || out.rowhue === 'stone' ? 'grey' : 'blue'
+  if (out.rowhue && !(out.rowhue in NAMED.rowhue) && !(out.rowhue in ROW_HUE.options)) out.rowhue = (out.rowhue === 'same' ? out.tone : out.rowhue) === 'grey' || out.rowhue === 'stone' ? 'grey' : 'blue'
+  // These had no fill: another one could stay chosen behind it.
+  if (['white', 'softblue', 'softgrey'].includes(out.rowhue)) out.rowtone = 'light'
+  for (const k of Object.keys(NAMED)) if (out[k] in NAMED[k]) out[k] = NAMED[k][out[k]]
+  if (out.inks && out.inks !== 'auto') { Object.assign(out, pairOf(out.inks)); out.inks = 'auto' }
   return out
 }
 /** Until 24 Dec 2026 the row below the header had its colour in the shape ("White strip") and in the fill ("Grey") too.
@@ -238,15 +248,17 @@ export const THEME = {
   setPage: (p: Partial<PageSet>) => theme.put({ ...theme.get(), on: true, page: { ...theme.get().page, ...p } }),
   shuffle: (page?: boolean) => {
     const s = theme.get()
-    const mix = random(THEME_PARTS) as ThemeMix
+    const one = (...l: string[]) => l[Math.floor(Math.random() * l.length)]
+    // Of the whole palette only a few: most colours do not go together.
+    const mix = { ...random(THEME_PARTS), tone: one('blue-1', 'geekblue-1', 'orange-1', 'gray-4'), ink: one('blue-8', 'geekblue-9'), rowhue: one('gray-1', 'geekblue-1', 'blue-1', 'gray-2', 'gray-4'), inks: 'auto', labInk: s.mix.labInk, valInk: s.mix.valInk } as ThemeMix
     // Square corners only without boxes.
-    theme.put({ ...s, on: true, mix: { ...mix, radius: mix.radius === '0' ? '8' : mix.radius, gutter: s.mix.gutter, nav: s.mix.nav, spSec: s.mix.spSec, spPad: s.mix.spPad, spHead: s.mix.spHead, spRows: s.mix.spRows, spLabel: s.mix.spLabel }, ...(page && { page: random(PAGE_PARTS) as PageSet }) })
+    theme.put({ ...s, on: true, mix: { ...mix, radius: mix.radius === '0' ? '8' : mix.radius, gutter: s.mix.gutter, nav: s.mix.nav, tabFix: s.mix.tabFix, subAt: s.mix.subAt, also: s.mix.also, titleSize: s.mix.titleSize, secSize: s.mix.secSize, tabPage: s.mix.tabPage, spSec: s.mix.spSec, spPad: s.mix.spPad, spHead: s.mix.spHead, spRows: s.mix.spRows, spLabel: s.mix.spLabel }, ...(page && { page: random(PAGE_PARTS) as PageSet }) })
   },
-  text: () => { const s = theme.get(); return `Theme: ${KEYS.filter((k) => k !== 'nav').map((k) => `${THEME_PARTS[k].label} ${(THEME_PARTS[k].options as Any)[s.mix[k]]}`).join(' · ')}` },
+  text: () => { const s = theme.get(); return `Theme: ${KEYS.filter((k) => k !== 'nav' && k !== 'inks').map((k) => `${THEME_PARTS[k].label} ${(THEME_PARTS[k].options as Any)[s.mix[k]]}`).join(' · ')}` },
 }
 
 /** Pages with a themed screen: the address carries the theme there. */
-export const THEMED = /^(trips|incident$|customer-contract|(subcontractors|subcon-contracts|subcon-drivers|subcon-fleet|subcon-payments|customer|quotation|staff|employees|routes|route-point|driver-app-accounts|account-management|leave|leave\/[^/]+|claims|personal-dashboard)$|fleet$|fleet\/(?!create)[^/]+$)/
+export const THEMED = /^(trips|incident$|service-maintenance$|customer-contract|(subcontractors|subcon-contracts|subcon-drivers|subcon-fleet|subcon-payments|customer|quotation|staff|employees|routes|route-point|driver-app-accounts|account-management|leave|leave\/[^/]+|claims|personal-dashboard)$|fleet$|fleet\/(?!create)[^/]+$)/
 export const styleOf = (v: string) => STYLE_NAMES.find((n) => slug(n) === v) ?? STYLE_NAMES.find((n) => slug(n) === OLD_NAMES[v])
 styleParam({
   name: 'style', on: THEMED,

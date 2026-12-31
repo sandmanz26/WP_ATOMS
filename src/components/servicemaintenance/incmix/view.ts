@@ -79,7 +79,7 @@ export function onPage(i: Incident) {
     ...(has(i.response) ? ['Response and Follow Up'] : []),
     ...(i.attachments.length ? [count(i.attachments.length, 'attachment')] : []),
     ...(env(i).some(([, v]) => has(v)) ? ['Environmental Conditions'] : []),
-    ...(penalties(i).some(([, v]) => has(v)) && !pending(i) ? ['Penalties'] : []),
+    ...(penalties(i).some(([, v]) => has(v)) ? ['Penalties'] : []),
   ]
 }
 /** What this incident does not have, among the sections on screen. */

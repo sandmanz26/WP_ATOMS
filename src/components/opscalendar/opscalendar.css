@@ -52,7 +52,7 @@
 .opc-pair .ant-form-item.ant-form-item-with-help { margin-bottom: 24px; }
 .opc-impacted-head { display: flex; align-items: center; justify-content: space-between; height: 32px; margin-bottom: 18px; }
 .opc-impacted-title { font-size: 14px; font-weight: 600; color: rgba(0, 0, 0, 0.85); }
-.opc-impacted-box { border: 1px solid #f3f3f3; border-radius: 8px; padding: 10px; }
+.opc-impacted-box { border: 1px solid #f5f5f5; border-radius: 8px; padding: 10px; }
 .opc-impacted-labels, .opc-impacted-row { display: flex; align-items: center; gap: 16px; }
 .opc-impacted-labels > div { flex: 1; font-size: 14px; line-height: 22px; color: rgba(0, 0, 0, 0.88); margin-bottom: 19px; }
 .opc-impacted-row > .ant-select { flex: 1; min-width: 0; }
